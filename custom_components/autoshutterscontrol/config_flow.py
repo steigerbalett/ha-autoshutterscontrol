@@ -21,6 +21,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers import selector, translation
+from homeassistant.loader import async_get_loaded_integration
 import voluptuous as vol
 
 from .const import (
@@ -38,7 +39,7 @@ from .const import (
     SUBENTRY_COVER,
     SUBENTRY_PROFILE,
 )
-from .engine import fhem
+from .engine import backup, fhem
 from .engine.period import valid_day
 from .engine.resolve import inherited_value, resolve
 from .engine.settings import (
@@ -74,6 +75,11 @@ STEP_BASE = "base"
 STEP_FHEM = "fhem_import"
 STEP_SUMMARY = "summary"
 CONF_FHEM_CFG = "fhem_cfg"
+STEP_EXPORT = "export"
+STEP_IMPORT = "import"
+STEP_IMPORT_DONE = "import_done"
+CONF_TEXT = "text"
+CONF_REPLACE = "replace"
 
 
 # --- form helpers ---------------------------------------------------------
@@ -284,6 +290,66 @@ def _effective(values: Mapping[str, Any]) -> dict[str, Any]:
 # --- main entry -----------------------------------------------------------
 
 
+# --- export and import ------------------------------------------------------
+
+
+def _version(hass) -> str:
+    try:
+        return str(async_get_loaded_integration(hass, DOMAIN).version or "")
+    except Exception:  # noqa: BLE001 - only a comment in the export
+        return ""
+
+
+def _profile_names(entry: ConfigEntry) -> dict[str, str]:
+    return {
+        sub_id: sub.title
+        for sub_id, sub in entry.subentries.items()
+        if sub.subentry_type == SUBENTRY_PROFILE
+    }
+
+
+def _cover_item(entry: ConfigEntry, title: str, data: Mapping[str, Any]) -> tuple[str, dict]:
+    names = _profile_names(entry)
+    item: dict[str, Any] = {
+        "cover": data.get(CONF_COVER_ENTITY),
+        "profile": names.get(data.get(CONF_PROFILE) or ""),
+        "profile_alt": names.get(data.get(CONF_PROFILE_ALT) or ""),
+        "settings": data.get(CONF_SETTINGS) or {},
+    }
+    for key in backup.COVER_KEYS:
+        item[key] = data.get(key)
+    return title, item
+
+
+def export_all(hass, entry: ConfigEntry, global_settings: Mapping[str, Any]) -> str:
+    """Everything as one text."""
+    profiles = [
+        (sub.title, sub.data.get(CONF_SETTINGS) or {})
+        for sub in entry.subentries.values()
+        if sub.subentry_type == SUBENTRY_PROFILE
+    ]
+    covers = [
+        _cover_item(entry, sub.title, sub.data)
+        for sub in entry.subentries.values()
+        if sub.subentry_type == SUBENTRY_COVER
+    ]
+    return backup.dump(global_settings, profiles, covers, version=_version(hass))
+
+
+def _code(text: str) -> str:
+    return f"```yaml\n{text.rstrip()}\n```"
+
+
+def _profile_id(entry: ConfigEntry, name: str | None) -> str | None:
+    if not name:
+        return None
+    return next((i for i, n in _profile_names(entry).items() if n == name), None)
+
+
+def _merged(old: Mapping[str, Any], new: Mapping[str, Any], replace: bool) -> dict[str, Any]:
+    return dict(new) if replace else {**old, **new}
+
+
 class AscConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create the one main entry."""
 
@@ -323,6 +389,8 @@ class AscOptionsFlow(OptionsFlow):
         self._fhem: fhem.FhemImport | None = None
         self._fhem_covers: dict[str, str | None] = {}
         self._fhem_plan: fhem.Plan | None = None
+        self._backup: backup.Backup | None = None
+        self._backup_replace = False
 
     @property
     def settings(self) -> dict[str, Any]:
@@ -338,6 +406,8 @@ class AscOptionsFlow(OptionsFlow):
                 STEP_SUMMARY,
                 *sections_for(LEVEL_GLOBAL),
                 STEP_FHEM,
+                STEP_EXPORT,
+                STEP_IMPORT,
                 STEP_RESET,
                 STEP_SAVE,
             ],
@@ -454,6 +524,158 @@ class AscOptionsFlow(OptionsFlow):
         return self.async_create_entry(
             data={**self.config_entry.options, CONF_SETTINGS: self.settings}
         )
+
+    # --- export and import ----------------------------------------------------
+
+    async def async_step_export(self, user_input=None) -> ConfigFlowResult:
+        """Show all settings as text."""
+        if user_input is not None:
+            return await self.async_step_init()
+        text = export_all(self.hass, self.config_entry, self.settings)
+        return self.async_show_form(
+            step_id=STEP_EXPORT,
+            data_schema=vol.Schema({}),
+            description_placeholders={"text": _code(text)},
+        )
+
+    async def async_step_import(self, user_input=None) -> ConfigFlowResult:
+        """Paste an export."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                self._backup = backup.parse(user_input.get(CONF_TEXT, ""))
+            except backup.BackupError:
+                errors[CONF_TEXT] = "backup_invalid"
+            else:
+                self._backup_replace = bool(user_input.get(CONF_REPLACE))
+                return await self.async_step_import_done()
+        return self.async_show_form(
+            step_id=STEP_IMPORT,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TEXT): selector.TextSelector(
+                        selector.TextSelectorConfig(multiline=True)
+                    ),
+                    vol.Optional(CONF_REPLACE, default=False): bool,
+                }
+            ),
+            errors=errors,
+        )
+
+    def _import_plan(self) -> dict[str, list[str]]:
+        """What the import does: new and changed profiles and covers."""
+        assert self._backup is not None
+        entry = self.config_entry
+        profiles = set(_profile_names(entry).values())
+        covers = {
+            sub.data.get(CONF_COVER_ENTITY)
+            for sub in entry.subentries.values()
+            if sub.subentry_type == SUBENTRY_COVER
+        }
+        plan: dict[str, list[str]] = {
+            "profiles_new": [],
+            "profiles_changed": [],
+            "covers_new": [],
+            "covers_changed": [],
+            "covers_missing": [],
+        }
+        for item in self._backup.profiles:
+            plan["profiles_changed" if item.name in profiles else "profiles_new"].append(item.name)
+        for item in self._backup.covers:
+            if item.cover in covers:
+                plan["covers_changed"].append(item.cover)
+            elif item.cover and self.hass.states.get(item.cover) is not None:
+                plan["covers_new"].append(item.cover)
+            else:
+                plan["covers_missing"].append(item.cover or item.name)
+        return plan
+
+    async def async_step_import_done(self, user_input=None) -> ConfigFlowResult:
+        """Summary, then take over and save."""
+        assert self._backup is not None
+        data = self._backup
+        plan = self._import_plan()
+        if user_input is not None:
+            self._apply_import(plan)
+            return await self.async_step_save()
+        dash = "–"
+        return self.async_show_form(
+            step_id=STEP_IMPORT_DONE,
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "global": str(len(data.global_settings or {}))
+                if data.global_settings is not None
+                else dash,
+                "replace": "✓" if self._backup_replace else "✗",
+                **{key: ", ".join(values) or dash for key, values in plan.items()},
+                "skipped": ", ".join(data.skipped) or dash,
+            },
+        )
+
+    def _apply_import(self, plan: dict[str, list[str]]) -> None:
+        assert self._backup is not None
+        data, replace = self._backup, self._backup_replace
+        entry = self.config_entry
+        hass = self.hass
+        if data.global_settings is not None:
+            merged = _merged(self.settings, data.global_settings, replace)
+            self.settings.clear()
+            self.settings.update(merged)
+        by_name = {
+            sub.title: sub
+            for sub in entry.subentries.values()
+            if sub.subentry_type == SUBENTRY_PROFILE
+        }
+        for item in data.profiles:
+            if (sub := by_name.get(item.name)) is not None:
+                old = sub.data.get(CONF_SETTINGS) or {}
+                hass.config_entries.async_update_subentry(
+                    entry,
+                    sub,
+                    data={**sub.data, CONF_SETTINGS: _merged(old, item.settings, replace)},
+                )
+            else:
+                hass.config_entries.async_add_subentry(
+                    entry,
+                    ConfigSubentry(
+                        data={CONF_SETTINGS: item.settings},
+                        subentry_type=SUBENTRY_PROFILE,
+                        title=item.name,
+                        unique_id=None,
+                    ),
+                )
+        by_cover = {
+            sub.data.get(CONF_COVER_ENTITY): sub
+            for sub in entry.subentries.values()
+            if sub.subentry_type == SUBENTRY_COVER
+        }
+        for item in data.covers:
+            links = {
+                CONF_PROFILE: _profile_id(entry, item.profile),
+                CONF_PROFILE_ALT: _profile_id(entry, item.profile_alt),
+                **{key: item.extra.get(key) for key in backup.COVER_KEYS},
+            }
+            if (sub := by_cover.get(item.cover)) is not None:
+                old = sub.data.get(CONF_SETTINGS) or {}
+                hass.config_entries.async_update_subentry(
+                    entry,
+                    sub,
+                    data={
+                        **sub.data,
+                        **links,
+                        CONF_SETTINGS: _merged(old, item.settings, replace),
+                    },
+                )
+            elif item.cover in plan["covers_new"]:
+                hass.config_entries.async_add_subentry(
+                    entry,
+                    ConfigSubentry(
+                        data={CONF_COVER_ENTITY: item.cover, **links, CONF_SETTINGS: item.settings},
+                        subentry_type=SUBENTRY_COVER,
+                        title=item.name or item.cover,
+                        unique_id=item.cover,
+                    ),
+                )
 
     # --- import from FHEM ---------------------------------------------------
 
@@ -646,7 +868,99 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
     def _profile_settings(self) -> Mapping[str, Any] | None:
         return None
 
-    extra_menu: tuple[str, ...] = ()
+    extra_menu: tuple[str, ...] = (STEP_EXPORT, STEP_IMPORT)
+    _import_item: backup.Item | None = None
+    _import_skipped: list[str] | None = None
+    _import_replace = False
+
+    def _export_text(self) -> str:
+        entry = self._get_entry()
+        if self.level == LEVEL_PROFILE:
+            return backup.dump(
+                None,
+                [(self._title or "", self.settings)],
+                [],
+                kind=backup.KIND_PROFILE,
+                version=_version(self.hass),
+            )
+        return backup.dump(
+            None,
+            [],
+            [_cover_item(entry, self._title or "", self._data)],
+            kind=backup.KIND_COVER,
+            version=_version(self.hass),
+        )
+
+    async def async_step_export(self, user_input=None) -> SubentryFlowResult:
+        """Show the settings of this profile or cover as text."""
+        if user_input is not None:
+            return self._menu()
+        return self.async_show_form(
+            step_id=STEP_EXPORT,
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "name": self._title or "",
+                "text": _code(self._export_text()),
+            },
+        )
+
+    async def async_step_import(self, user_input=None) -> SubentryFlowResult:
+        """Paste an export (of this one or of everything)."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                data = backup.parse(user_input.get(CONF_TEXT, ""))
+            except backup.BackupError:
+                errors[CONF_TEXT] = "backup_invalid"
+            else:
+                item = backup.pick(
+                    data, self.level, self._title or "", self._data.get(CONF_COVER_ENTITY)
+                )
+                if item is None:
+                    errors[CONF_TEXT] = "backup_no_item"
+                else:
+                    self._import_item = item
+                    self._import_skipped = [
+                        s.removeprefix(f"{item.name}: ")
+                        for s in data.skipped
+                        if s.startswith(f"{item.name}: ")
+                    ]
+                    self._import_replace = bool(user_input.get(CONF_REPLACE))
+                    return await self.async_step_import_done()
+        return self.async_show_form(
+            step_id=STEP_IMPORT,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TEXT): selector.TextSelector(
+                        selector.TextSelectorConfig(multiline=True)
+                    ),
+                    vol.Optional(CONF_REPLACE, default=False): bool,
+                }
+            ),
+            errors=errors,
+            description_placeholders={"name": self._title or ""},
+        )
+
+    async def async_step_import_done(self, user_input=None) -> SubentryFlowResult:
+        """What is taken over; back to the menu (then save)."""
+        item = self._import_item
+        assert item is not None
+        if user_input is not None:
+            merged = _merged(self.settings, item.settings, self._import_replace)
+            self.settings.clear()
+            self.settings.update(merged)
+            return self._menu()
+        return self.async_show_form(
+            step_id=STEP_IMPORT_DONE,
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "name": self._title or "",
+                "source": item.name,
+                "count": str(len(item.settings)),
+                "replace": "✓" if self._import_replace else "✗",
+                "skipped": ", ".join(self._import_skipped or []) or "–",
+            },
+        )
 
     def _menu(self) -> SubentryFlowResult:
         extra = list(self.extra_menu) if self.source != "user" else []
@@ -783,7 +1097,7 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
     """One cover; several can be added at once."""
 
     level = LEVEL_COVER
-    extra_menu = (STEP_FHEM,)
+    extra_menu = (STEP_FHEM, STEP_EXPORT, STEP_IMPORT)
 
     def __init__(self) -> None:
         super().__init__()

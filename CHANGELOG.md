@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.0
+
+- *Brightness threshold by season* (default off): *Start from brightness* is the winter threshold, it rises
+  to the *Summer threshold* towards summer and follows a sine over the day down to the *Minimum threshold* at
+  sunrise and sunset.
+- *Low sun below* / *Low sun threshold*: a lower brightness threshold for shading and glare protection while the
+  sun is low.
+- Slats: *Look through after*: while the end of the shading waits, the slats turn horizontal first.
+- Options *Export* and *Import* (all settings as YAML), also per profile and cover. Profiles by name, covers by
+  entity; checked against the settings, what does not fit is listed.
+- *Heat build-up protection: at least open*: shading and glare protection never close further.
+- *Use the winter sun* (default off): in winter the cover opens while the sun shines brightly on the window and
+  the room is cooler than *Winter sun up to room temperature*. New drive reason *Winter sun*.
+- *Facade group* (profile or cover): covers of one group share the lowest shading position.
+- *Intermediate positions by travel time* (default off) for covers without a position: drive, then stop after
+  the travel time; the position is remembered.
+
 ## 0.10.1
 
 - Import from FHEM also reads the *Raw definition* of devices (`defmod` and `attr` lines), globally and on the

@@ -197,6 +197,18 @@ Two ways, depending on what you already have:
    automatic off or pause.
 3. Afterwards press **Reset emergency** on the central device. Only then the covers drive normally again.
 
+### Radio covers without a position (Somfy RTS, relays)
+
+1. On the cover, page *Drive behaviour*: switch on *Intermediate positions by travel time*.
+2. Time the way from fully closed to fully open with a stopwatch and enter it as *Travel time all the way up*,
+   the same for *Travel time all the way down*.
+3. Open the cover fully once. From then on it reaches intermediate positions like the shading by time.
+
+### Back up the settings or move them to a new installation
+
+*Configure* → *Export*, copy the text and keep it as a file. In the new installation add the integration (the
+covers must exist there with the same entities), then *Configure* → *Import*.
+
 ## 10. Moving from FHEM
 
 Your settings from ASC in FHEM can be taken over. The names in FHEM and in Home Assistant may differ, because

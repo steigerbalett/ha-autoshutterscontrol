@@ -203,6 +203,19 @@ Zwei Wege, je nachdem, was du schon hast:
    Automatik aus oder Pause.
 3. Danach am zentralen Gerät **Notfall zurücksetzen** drücken. Erst dann fahren die Rollläden wieder normal.
 
+### Funk-Rollläden ohne Position (Somfy RTS, Relais)
+
+1. Am Rollladen, Seite *Fahrverhalten*: *Zwischenpositionen über die Fahrzeit* einschalten.
+2. Die Zeit von ganz zu bis ganz offen mit der Stoppuhr messen und als *Fahrzeit ganz hoch* eintragen, ebenso
+   *Fahrzeit ganz runter*.
+3. Den Rollladen einmal ganz öffnen. Danach fährt er Zwischenpositionen wie die Beschattung über die Zeit an.
+
+### Einstellungen sichern oder auf eine neue Installation übertragen
+
+*Konfigurieren* → *Exportieren*, den Text kopieren und als Datei sichern. In der neuen Installation die
+Integration hinzufügen, die Rollläden müssen dort mit gleicher Entität existieren, dann *Konfigurieren* →
+*Importieren*.
+
 ## 10. Umstieg von FHEM
 
 Deine Einstellungen aus ASC in FHEM lassen sich übernehmen. Die Namen in FHEM und in Home Assistant dürfen

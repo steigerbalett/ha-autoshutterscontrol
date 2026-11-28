@@ -253,6 +253,33 @@ Helligkeitssensor der Beschattung); ohne Helligkeitssensor entscheidet sonniges 
 das Fenster verlässt. Nur tagsüber und nicht, solange niemand zu Hause ist. Mit Beschattung zugleich gilt die
 tiefere Position. Binärsensor *Blendschutz* je Rollladen.
 
+**Helligkeitsschwelle je Jahreszeit** (Standard aus): Im Sommer ist es viel heller als im Winter. Mit dem
+Schalter gilt *Beginn ab Helligkeit* als Schwelle im Winter. Bis zum Sommer steigt sie bis zur *Sommerschwelle*
+(50000 lx). Über den Tag folgt sie einer Sinuskurve: mittags am höchsten, bei Sonnenauf- und -untergang die
+*Mindestschwelle* (20000 lx). Das Ende der Beschattung behält das Verhältnis zur Startschwelle. Auf der
+Südhalbkugel ist Hochsommer im Dezember.
+
+**Tiefe Sonne**: Unter *Tiefe Sonne unter* (z. B. 15°, leer = aus) gilt die *Schwelle bei tiefer Sonne*
+(3500 lx) für Beschattung und Blendschutz. Eine tiefe Abendsonne blendet, obwohl der Helligkeitssensor schon
+wenig misst.
+
+**Hitzestau-Schutz** (*Hitzestau-Schutz: mindestens offen*, leer = aus): Beschattung und Blendschutz fahren nie
+tiefer als dieser Wert, z. B. 10 %. Durch die offenen Schlitze entweicht die Wärme zwischen Rollladen und
+Scheibe. Nacht, Schlafen, Schutzfahrten und Handfahrten schließen weiter ganz.
+
+**Fassadengruppe** (Profil oder Rollladen, leer = keine): Rollläden mit dem gleichen Gruppennamen fahren bei der
+Beschattung alle auf die tiefste Position, die einer von ihnen gerade berechnet (Beschattungsposition, Sonne im
+Raum, Blendschutz). So sieht die Fassade einheitlich aus. Endet die Beschattung bei einem Rollladen, fahren die
+anderen auf ihre eigene Position zurück. Am einfachsten im Profil der Fassade eintragen.
+
+**Wintersonne nutzen** (Standard aus): Im Winter (Binärsensor *Winter*, Tagesmittel der Außentemperatur unter
+der Wintergrenze) öffnet der Rollladen, solange die Sonne hell auf das Fenster scheint (Sonnenrichtung,
+Sonnenhöhe, Horizont und Helligkeit der Beschattung, ohne Helligkeitssensor sonniges Wetter). Mit
+Innentemperatur-Sensor nur, solange der Raum kühler ist als *Wintersonne bis Raumtemperatur* (22 °C). Das
+gilt auch, wenn der Rollladen sonst zu bliebe: ohne Morgenfahrt bei Abwesenheit oder unter der Temperaturgrenze
+*Schließen unter*. Endet die Wintersonne, gilt wieder der Zielzustand. Selbstschutz, Schlafen und Sichtschutz
+gehen vor.
+
 **Niemand zu Hause**: Mit *Niemand zu Hause: Hitzegrenzen niedriger um* (Standard 0 = aus) beschattet
 AutoShuttersControl früher, solange der Haus-Status abwesend oder verreist ist oder der Schalter *Urlaub* an ist.
 Außentemperatur, Innentemperatur und *Hitzeschutz ab* liegen dann um den Wert niedriger. Beispiel: Hitzeschutz
@@ -279,6 +306,12 @@ viel Licht hereinkommt, und stellt die Lamellen jede Minute in 5-%-Schritten nac
 *senkrecht* (0 %) und auf der Seite *Beschattung* die *Fensterrichtung* (leer = Mitte von *Sonnenrichtung
 von/bis*). Steht die Sonne hoch oder seitlich, öffnen die Lamellen weiter, steht sie tief vor dem Fenster,
 schließen sie fast. Die Stufen nach Sonnenhöhe gelten dann nicht.
+
+**Durchsicht** (*Durchsicht nach*, leer = aus): Endet die Beschattung und läuft die *Wartezeit vor dem Ende*,
+stellen sich die Lamellen nach dieser Zeit waagerecht (Lamellenposition *waagerecht*). Der Rollladen bleibt
+unten, man sieht schon hinaus. Ganz geöffnet wird erst, wenn die Wartezeit vor dem Ende um ist. Beispiel:
+Wartezeit 20 min, Durchsicht nach 5 min. Kommt die Sonne zurück, gehen die Lamellen wieder in die
+Beschattungsstellung.
 
 ## Regen, Wind und Frost
 
@@ -544,6 +577,22 @@ zuordnen; die Liste zeigt jeden Wert, der übernommen wird. Werte, die der Rolll
 geerbt. *Bisherige eigene Werte dieses Rollladens vorher löschen* fängt neu an. Zurück im Menü übernimmt
 **💾 Speichern und schließen**.
 
+## Exportieren und importieren
+
+Optionen → *Exportieren* zeigt alle Einstellungen als Text (YAML): global, alle Profile und alle Rollläden mit
+Profilzuordnung. Markieren, kopieren und z. B. als Datei sichern. Optionen → *Importieren* liest so einen Text
+wieder ein, auch in einer anderen Installation:
+
+- Profile werden über den Namen zugeordnet, Rollläden über ihre Entität. Fehlende Profile werden angelegt,
+  fehlende Rollläden auch, wenn es die Entität gibt.
+- *Ersetzen statt ergänzen* aus: nur die Werte aus dem Text werden gesetzt, alles andere bleibt. An: was im Text
+  nicht steht, geht auf Standard bzw. Erben zurück.
+- Unbekannte Felder und Werte außerhalb der Grenzen werden nicht übernommen und vorher angezeigt.
+
+Am Profil oder Rollladen gibt es unter *Neu konfigurieren* ebenfalls *Exportieren* und *Importieren*, nur für
+diesen einen. So lassen sich die Werte eines Rollladens auf einen anderen übertragen. Ein Export von allem geht
+hier auch, genommen wird der Eintrag mit dieser Entität oder diesem Namen. Danach **💾 Speichern und schließen**.
+
 ## Manuelle Übersteuerung
 
 Eine Fahrt, die nicht von AutoShuttersControl kommt (App, Taster, Wandschalter, andere Automation), startet
@@ -579,6 +628,12 @@ Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenf
   entscheidet und protokolliert alles wie sonst, fährt aber nicht („würde auf 30 % fahren (Beschattung),
   Simulation“ im Logbuch, Ereignis `autoshutterscontrol_drive` mit `simulation: true`). Der Diagnose-Sensor
   *Simulierte Fahrt* zeigt die letzte. Aktionen von Hand (`autoshutterscontrol.drive`) fahren weiter.
+- *Zwischenpositionen über die Fahrzeit* (Standard aus): für Rollläden ohne Positionsrückmeldung, die nur Auf,
+  Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Bisher fuhren sie bei einer Zwischenposition ganz auf
+  oder zu. Mit dem Schalter fährt der Rollladen in die richtige Richtung und stoppt nach der passenden Zeit:
+  Weg in Prozent mal *Fahrzeit ganz hoch* bzw. *Fahrzeit ganz runter* (leer = *Fahrzeit*). Die Position merkt sich
+  AutoShuttersControl. Nach einer Handfahrt ist sie unbekannt, der Rollladen gilt dann wieder als ganz offen oder
+  zu. Die Fahrzeiten möglichst genau messen.
 
 ## Entitäten
 

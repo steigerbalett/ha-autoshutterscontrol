@@ -56,13 +56,17 @@
           "override": "Manuelle Übersteuerung",
           "extra": "Zusatzbedingungen und -aktionen",
           "fhem_import": "Aus FHEM übernehmen",
+          "export": "Exportieren",
+          "import": "Importieren",
           "reset": "Felder auf Standard zurücksetzen",
           "save": "💾 Speichern und schließen"
         },
         "menu_option_descriptions": {
           "summary": "Alle Rollläden und Sensoren auf einen Blick",
           "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
-          "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren."
+          "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
+          "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
+          "import": "Einen exportierten Text einlesen"
         }
       },
       "schedule": {
@@ -191,6 +195,9 @@
           "delay_fixed": "Feste Verzögerung",
           "delay_random": "Zufällige Verzögerung (höchstens)",
           "drive_time": "Fahrzeit",
+          "timed_position": "Zwischenpositionen über die Fahrzeit",
+          "travel_time_up": "Fahrzeit ganz hoch",
+          "travel_time_down": "Fahrzeit ganz runter",
           "open_never_down": "Öffnen fährt nie nach unten",
           "close_never_up": "Schließen fährt nie nach oben",
           "recovery": "Verpasste Fahrten nachholen",
@@ -208,6 +215,9 @@
           "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.",
           "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.",
           "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.",
+          "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.",
+          "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.",
+          "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.",
           "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.",
           "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.",
           "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde.",
@@ -357,6 +367,11 @@
           "shading_brightness_start": "Beginn ab Helligkeit",
           "shading_brightness_end": "Ende unter Helligkeit",
           "shading_brightness_average": "Mittelwert der Helligkeit über",
+          "shading_brightness_adaptive": "Helligkeitsschwelle je Jahreszeit",
+          "shading_brightness_summer": "Sommerschwelle",
+          "shading_brightness_min": "Mindestschwelle",
+          "shading_low_sun_elevation": "Tiefe Sonne unter",
+          "shading_low_sun_brightness": "Schwelle bei tiefer Sonne",
           "shading_temp_out_min": "Außentemperatur ab",
           "shading_temp_in_min": "Innentemperatur ab",
           "shading_forecast_min": "Vorhersage-Temperatur ab",
@@ -383,6 +398,9 @@
           "glare_brightness_end": "Blendschutz endet unter Helligkeit",
           "glare_delay_start": "Blendschutz nach",
           "glare_delay_end": "Blendschutz endet nach",
+          "shading_min_open": "Hitzestau-Schutz: mindestens offen",
+          "solar_gain": "Wintersonne nutzen",
+          "solar_gain_temp_in": "Wintersonne bis Raumtemperatur",
           "away_heat_offset": "Niemand zu Hause: Hitzegrenzen niedriger um",
           "shading_alt_entity": "Entität für die alternative Position"
         },
@@ -391,6 +409,11 @@
           "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.",
           "shading_brightness_sensor": "Leer = der Helligkeitssensor der Seite Sensoren.",
           "shading_brightness_average": "Minuten; 0 = aktueller Wert.",
+          "shading_brightness_adaptive": "Die Schwelle Beschattung ab Helligkeit gilt im Winter. Bis zum Sommer steigt sie auf die Sommerschwelle. Über den Tag folgt sie einer Kurve: mittags am höchsten, bei Sonnenauf- und -untergang die Mindestschwelle. Das Ende behält das Verhältnis zur Startschwelle.",
+          "shading_brightness_summer": "Helligkeit für die Beschattung mittags im Hochsommer. Nur mit Helligkeitsschwelle je Jahreszeit.",
+          "shading_brightness_min": "Niedrigste Schwelle, morgens und abends. Nur mit Helligkeitsschwelle je Jahreszeit.",
+          "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.",
+          "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird.",
           "shading_temp_in_min": "Leer = nicht genutzt.",
           "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.",
           "shading_temp_hysteresis": "Die Beschattung endet erst unter der Schwelle minus diesem Wert.",
@@ -409,6 +432,9 @@
           "glare": "Bei greller Sonne auf dem Fenster auf die Blendschutz-Position fahren, unabhängig von der Temperatur, auch im Winter. Nur tagsüber, nicht wenn niemand zu Hause ist.",
           "glare_brightness_start": "Ohne Helligkeitssensor entscheidet sonniges Wetter.",
           "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt.",
+          "shading_min_open": "Beschattung und Blendschutz fahren nie tiefer. Ein Spalt lässt die Wärme zwischen Rollladen und Scheibe entweichen. Nacht, Schutzfahrten und Handfahrten bleiben ausgenommen. Leer: aus.",
+          "solar_gain": "Im Winter (Tagesmittel unter der Wintergrenze) öffnet der Rollladen, solange die Sonne hell auf das Fenster scheint und der Raum kühler als die Raumgrenze ist. Das gilt auch, wenn er sonst zu bliebe, etwa ohne Morgenfahrt bei Abwesenheit oder unter der Temperaturgrenze. Selbstschutz, Schlafen und Sichtschutz gehen vor.",
+          "solar_gain_temp_in": "Ist der Raum so warm (Innentemperatur-Sensor), endet die Wintersonne. Ohne Sensor zählt nur die Sonne.",
           "away_heat_offset": "Solange niemand zu Hause ist (abwesend, verreist oder Urlaub), liegen die Temperaturgrenzen der Beschattung und des Hitzeschutzes um diesen Wert niedriger. 0: aus.",
           "shading_alt_entity": "Solange an, gilt die alternative Beschattungsposition."
         }
@@ -433,7 +459,8 @@
           "tilt_delay": "Wartezeit zwischen Position und Lamellen",
           "tilt_timeout": "Zeitlimit für den Stillstand",
           "tilt_close_first": "Lamellen vor neuer Einstellung erst schließen",
-          "tilt_tolerance": "Toleranz der Lamellen"
+          "tilt_tolerance": "Toleranz der Lamellen",
+          "tilt_look_through": "Durchsicht nach"
         },
         "data_description": {
           "tilt_sleep": "Leer = Lamellen geschlossen.",
@@ -443,7 +470,8 @@
           "tilt_horizontal": "Lamellenposition, bei der die Lamellen waagerecht stehen (ganz offen).",
           "tilt_vertical": "Lamellenposition, bei der die Lamellen senkrecht stehen (zu).",
           "tilt_mode": "Position, dann Lamellen nach der Wartezeit oder bei Stillstand, oder erst Lamellen (z. B. Z-Wave).",
-          "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde."
+          "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.",
+          "tilt_look_through": "Wenn die Beschattung endet und die Wartezeit vor dem Ende läuft: nach dieser Zeit stellen sich die Lamellen waagerecht. Ganz geöffnet wird erst, wenn die Wartezeit vor dem Ende um ist. Nur sinnvoll, wenn kürzer als diese Wartezeit. Leer: aus."
         }
       },
       "protection": {
@@ -584,10 +612,31 @@
         "data_description": {
           "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Übernommen mit *Absenden* und dann **💾 Speichern und schließen**."
         }
+      },
+      "export": {
+        "title": "Exportieren",
+        "description": "Alle Einstellungen: global, Profile und Rollläden. Markiere den Text und kopiere ihn, z. B. in eine Datei. Mit Importieren kommt er zurück, auch in eine andere Installation.\n\n{text}"
+      },
+      "import": {
+        "title": "Importieren",
+        "description": "Füge einen exportierten Text ein. Profile werden über den Namen zugeordnet, Rollläden über die Entität. Fehlende Profile werden angelegt, fehlende Rollläden auch, wenn es die Entität gibt.",
+        "data": {
+          "text": "Exportierter Text",
+          "replace": "Ersetzen statt ergänzen"
+        },
+        "data_description": {
+          "text": "Ein Export aus Exportieren (global, Profil oder Rollladen).",
+          "replace": "An: Was im Text nicht steht, wird auf den Standard bzw. Erben zurückgesetzt. Aus: Nur die Werte aus dem Text werden gesetzt."
+        }
+      },
+      "import_done": {
+        "title": "Importieren",
+        "description": "Absenden übernimmt alles und speichert.\n\n**Globale Werte:** {global}\n\n**Ersetzen:** {replace}\n\n**Neue Profile:** {profiles_new}\n\n**Geänderte Profile:** {profiles_changed}\n\n**Neue Rollläden:** {covers_new}\n\n**Geänderte Rollläden:** {covers_changed}\n\n**Rollläden, die es hier nicht gibt:** {covers_missing}\n\n**Nicht übernommen:** {skipped}"
       }
     },
     "error": {
-      "fhem_nothing_found": "Kein AutoShuttersControl-Gerät und kein Rollladen mit ASC-Attributen gefunden."
+      "fhem_nothing_found": "Kein AutoShuttersControl-Gerät und kein Rollladen mit ASC-Attributen gefunden.",
+      "backup_invalid": "Das ist kein Export von AutoShuttersControl."
     }
   },
   "config_subentries": {
@@ -623,11 +672,15 @@
             "drive": "Fahrverhalten",
             "override": "Manuelle Übersteuerung",
             "extra": "Zusatzbedingungen und -aktionen",
+            "export": "Exportieren",
+            "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
             "save": "💾 Speichern und schließen"
           },
           "menu_option_descriptions": {
-            "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren."
+            "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
+            "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
+            "import": "Einen exportierten Text einlesen"
           }
         },
         "reset": {
@@ -778,6 +831,9 @@
             "delay_fixed": "Feste Verzögerung",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
+            "timed_position": "Zwischenpositionen über die Fahrzeit",
+            "travel_time_up": "Fahrzeit ganz hoch",
+            "travel_time_down": "Fahrzeit ganz runter",
             "open_never_down": "Öffnen fährt nie nach unten",
             "close_never_up": "Schließen fährt nie nach oben",
             "recovery": "Verpasste Fahrten nachholen",
@@ -793,6 +849,9 @@
             "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
+            "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
+            "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.\n↳ {inh_travel_time_up}",
+            "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.\n↳ {inh_travel_time_down}",
             "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.\n↳ {inh_open_never_down}",
             "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.\n↳ {inh_close_never_up}",
             "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde.\n↳ {inh_recovery}",
@@ -944,6 +1003,11 @@
             "shading_brightness_start": "Beginn ab Helligkeit",
             "shading_brightness_end": "Ende unter Helligkeit",
             "shading_brightness_average": "Mittelwert der Helligkeit über",
+            "shading_brightness_adaptive": "Helligkeitsschwelle je Jahreszeit",
+            "shading_brightness_summer": "Sommerschwelle",
+            "shading_brightness_min": "Mindestschwelle",
+            "shading_low_sun_elevation": "Tiefe Sonne unter",
+            "shading_low_sun_brightness": "Schwelle bei tiefer Sonne",
             "shading_temp_out_min": "Außentemperatur ab",
             "shading_temp_in_min": "Innentemperatur ab",
             "shading_forecast_min": "Vorhersage-Temperatur ab",
@@ -970,6 +1034,10 @@
             "glare_brightness_end": "Blendschutz endet unter Helligkeit",
             "glare_delay_start": "Blendschutz nach",
             "glare_delay_end": "Blendschutz endet nach",
+            "shading_min_open": "Hitzestau-Schutz: mindestens offen",
+            "shading_group": "Fassadengruppe",
+            "solar_gain": "Wintersonne nutzen",
+            "solar_gain_temp_in": "Wintersonne bis Raumtemperatur",
             "away_heat_offset": "Niemand zu Hause: Hitzegrenzen niedriger um",
             "shading_alt_entity": "Entität für die alternative Position"
           },
@@ -983,6 +1051,11 @@
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minuten; 0 = aktueller Wert.\n↳ {inh_shading_brightness_average}",
+            "shading_brightness_adaptive": "Die Schwelle Beschattung ab Helligkeit gilt im Winter. Bis zum Sommer steigt sie auf die Sommerschwelle. Über den Tag folgt sie einer Kurve: mittags am höchsten, bei Sonnenauf- und -untergang die Mindestschwelle. Das Ende behält das Verhältnis zur Startschwelle.\n↳ {inh_shading_brightness_adaptive}",
+            "shading_brightness_summer": "Helligkeit für die Beschattung mittags im Hochsommer. Nur mit Helligkeitsschwelle je Jahreszeit.\n↳ {inh_shading_brightness_summer}",
+            "shading_brightness_min": "Niedrigste Schwelle, morgens und abends. Nur mit Helligkeitsschwelle je Jahreszeit.\n↳ {inh_shading_brightness_min}",
+            "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.\n↳ {inh_shading_low_sun_elevation}",
+            "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird.\n↳ {inh_shading_low_sun_brightness}",
             "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
             "shading_temp_in_min": "Leer = nicht genutzt.\n↳ {inh_shading_temp_in_min}",
             "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.\n↳ {inh_shading_forecast_min}",
@@ -1009,6 +1082,10 @@
             "glare_brightness_end": "↳ {inh_glare_brightness_end}",
             "glare_delay_start": "↳ {inh_glare_delay_start}",
             "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt.\n↳ {inh_glare_delay_end}",
+            "shading_min_open": "Beschattung und Blendschutz fahren nie tiefer. Ein Spalt lässt die Wärme zwischen Rollladen und Scheibe entweichen. Nacht, Schutzfahrten und Handfahrten bleiben ausgenommen. Leer: aus.\n↳ {inh_shading_min_open}",
+            "shading_group": "Rollläden mit gleichem Namen (z. B. Süd) fahren bei Beschattung alle auf die tiefste Position der Gruppe, damit die Fassade einheitlich aussieht. Leer: keine Gruppe.\n↳ {inh_shading_group}",
+            "solar_gain": "Im Winter (Tagesmittel unter der Wintergrenze) öffnet der Rollladen, solange die Sonne hell auf das Fenster scheint und der Raum kühler als die Raumgrenze ist. Das gilt auch, wenn er sonst zu bliebe, etwa ohne Morgenfahrt bei Abwesenheit oder unter der Temperaturgrenze. Selbstschutz, Schlafen und Sichtschutz gehen vor.\n↳ {inh_solar_gain}",
+            "solar_gain_temp_in": "Ist der Raum so warm (Innentemperatur-Sensor), endet die Wintersonne. Ohne Sensor zählt nur die Sonne.\n↳ {inh_solar_gain_temp_in}",
             "away_heat_offset": "Solange niemand zu Hause ist (abwesend, verreist oder Urlaub), liegen die Temperaturgrenzen der Beschattung und des Hitzeschutzes um diesen Wert niedriger. 0: aus.\n↳ {inh_away_heat_offset}",
             "shading_alt_entity": "Solange an, gilt die alternative Beschattungsposition.\n↳ {inh_shading_alt_entity}"
           }
@@ -1033,7 +1110,8 @@
             "tilt_delay": "Wartezeit zwischen Position und Lamellen",
             "tilt_timeout": "Zeitlimit für den Stillstand",
             "tilt_close_first": "Lamellen vor neuer Einstellung erst schließen",
-            "tilt_tolerance": "Toleranz der Lamellen"
+            "tilt_tolerance": "Toleranz der Lamellen",
+            "tilt_look_through": "Durchsicht nach"
           },
           "data_description": {
             "tilt_open": "↳ {inh_tilt_open}",
@@ -1052,7 +1130,8 @@
             "tilt_delay": "↳ {inh_tilt_delay}",
             "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.\n↳ {inh_tilt_timeout}",
             "tilt_close_first": "↳ {inh_tilt_close_first}",
-            "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+            "tilt_tolerance": "↳ {inh_tilt_tolerance}",
+            "tilt_look_through": "Wenn die Beschattung endet und die Wartezeit vor dem Ende läuft: nach dieser Zeit stellen sich die Lamellen waagerecht. Ganz geöffnet wird erst, wenn die Wartezeit vor dem Ende um ist. Nur sinnvoll, wenn kürzer als diese Wartezeit. Leer: aus.\n↳ {inh_tilt_look_through}"
           }
         },
         "protection": {
@@ -1160,7 +1239,31 @@
             "action_override_end": "↳ {inh_action_override_end}",
             "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}"
           }
+        },
+        "export": {
+          "title": "Exportieren",
+          "description": "Die Einstellungen von **{name}**. Markiere den Text und kopiere ihn. Unter Importieren lässt er sich bei einem anderen Profil oder Rollladen einlesen.\n\n{text}"
+        },
+        "import": {
+          "title": "Importieren",
+          "description": "Füge einen Export ein, für **{name}**. Ein Export von allem geht auch: Genommen wird der Eintrag mit dieser Entität oder diesem Namen.",
+          "data": {
+            "text": "Exportierter Text",
+            "replace": "Ersetzen statt ergänzen"
+          },
+          "data_description": {
+            "text": "Ein Export aus Exportieren (global, Profil oder Rollladen).",
+            "replace": "An: Was im Text nicht steht, wird auf den Standard bzw. Erben zurückgesetzt. Aus: Nur die Werte aus dem Text werden gesetzt."
+          }
+        },
+        "import_done": {
+          "title": "Importieren",
+          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Danach Speichern.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
         }
+      },
+      "error": {
+        "backup_invalid": "Das ist kein Export von AutoShuttersControl.",
+        "backup_no_item": "Im Text ist mehr als ein Eintrag und keiner passt zu diesem Namen oder Rollladen."
       }
     },
     "cover": {
@@ -1217,13 +1320,17 @@
             "drive": "Fahrverhalten",
             "override": "Manuelle Übersteuerung",
             "extra": "Zusatzbedingungen und -aktionen",
+            "export": "Exportieren",
+            "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
             "save": "💾 Speichern und schließen",
             "fhem_import": "Aus FHEM übernehmen"
           },
           "menu_option_descriptions": {
             "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
-            "fhem_import": "Einstellungen aus ASC in FHEM einlesen"
+            "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
+            "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
+            "import": "Einen exportierten Text einlesen"
           }
         },
         "schedule": {
@@ -1380,6 +1487,9 @@
             "delay_fixed": "Feste Verzögerung",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
+            "timed_position": "Zwischenpositionen über die Fahrzeit",
+            "travel_time_up": "Fahrzeit ganz hoch",
+            "travel_time_down": "Fahrzeit ganz runter",
             "open_never_down": "Öffnen fährt nie nach unten",
             "close_never_up": "Schließen fährt nie nach oben",
             "recovery": "Verpasste Fahrten nachholen",
@@ -1395,6 +1505,9 @@
             "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
+            "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
+            "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.\n↳ {inh_travel_time_up}",
+            "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.\n↳ {inh_travel_time_down}",
             "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.\n↳ {inh_open_never_down}",
             "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.\n↳ {inh_close_never_up}",
             "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde.\n↳ {inh_recovery}",
@@ -1562,7 +1675,8 @@
             "tilt_delay": "Wartezeit zwischen Position und Lamellen",
             "tilt_timeout": "Zeitlimit für den Stillstand",
             "tilt_close_first": "Lamellen vor neuer Einstellung erst schließen",
-            "tilt_tolerance": "Toleranz der Lamellen"
+            "tilt_tolerance": "Toleranz der Lamellen",
+            "tilt_look_through": "Durchsicht nach"
           },
           "data_description": {
             "tilt_entity": "Eigene Cover-Entität für die Lamellen. Leer = dieser Rollladen.\n↳ {inh_tilt_entity}",
@@ -1582,7 +1696,8 @@
             "tilt_delay": "↳ {inh_tilt_delay}",
             "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.\n↳ {inh_tilt_timeout}",
             "tilt_close_first": "↳ {inh_tilt_close_first}",
-            "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+            "tilt_tolerance": "↳ {inh_tilt_tolerance}",
+            "tilt_look_through": "Wenn die Beschattung endet und die Wartezeit vor dem Ende läuft: nach dieser Zeit stellen sich die Lamellen waagerecht. Ganz geöffnet wird erst, wenn die Wartezeit vor dem Ende um ist. Nur sinnvoll, wenn kürzer als diese Wartezeit. Leer: aus.\n↳ {inh_tilt_look_through}"
           },
           "title": "Lamellen",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert."
@@ -1600,6 +1715,11 @@
             "shading_brightness_start": "Beginn ab Helligkeit",
             "shading_brightness_end": "Ende unter Helligkeit",
             "shading_brightness_average": "Mittelwert der Helligkeit über",
+            "shading_brightness_adaptive": "Helligkeitsschwelle je Jahreszeit",
+            "shading_brightness_summer": "Sommerschwelle",
+            "shading_brightness_min": "Mindestschwelle",
+            "shading_low_sun_elevation": "Tiefe Sonne unter",
+            "shading_low_sun_brightness": "Schwelle bei tiefer Sonne",
             "shading_temp_out_min": "Außentemperatur ab",
             "shading_temp_in_min": "Innentemperatur ab",
             "shading_forecast_min": "Vorhersage-Temperatur ab",
@@ -1629,6 +1749,10 @@
             "glare_brightness_end": "Blendschutz endet unter Helligkeit",
             "glare_delay_start": "Blendschutz nach",
             "glare_delay_end": "Blendschutz endet nach",
+            "shading_min_open": "Hitzestau-Schutz: mindestens offen",
+            "shading_group": "Fassadengruppe",
+            "solar_gain": "Wintersonne nutzen",
+            "solar_gain_temp_in": "Wintersonne bis Raumtemperatur",
             "away_heat_offset": "Niemand zu Hause: Hitzegrenzen niedriger um",
             "shading_alt_entity": "Entität für die alternative Position"
           },
@@ -1642,6 +1766,11 @@
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minuten; 0 = aktueller Wert.\n↳ {inh_shading_brightness_average}",
+            "shading_brightness_adaptive": "Die Schwelle Beschattung ab Helligkeit gilt im Winter. Bis zum Sommer steigt sie auf die Sommerschwelle. Über den Tag folgt sie einer Kurve: mittags am höchsten, bei Sonnenauf- und -untergang die Mindestschwelle. Das Ende behält das Verhältnis zur Startschwelle.\n↳ {inh_shading_brightness_adaptive}",
+            "shading_brightness_summer": "Helligkeit für die Beschattung mittags im Hochsommer. Nur mit Helligkeitsschwelle je Jahreszeit.\n↳ {inh_shading_brightness_summer}",
+            "shading_brightness_min": "Niedrigste Schwelle, morgens und abends. Nur mit Helligkeitsschwelle je Jahreszeit.\n↳ {inh_shading_brightness_min}",
+            "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.\n↳ {inh_shading_low_sun_elevation}",
+            "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird.\n↳ {inh_shading_low_sun_brightness}",
             "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
             "shading_temp_in_min": "Leer = nicht genutzt.\n↳ {inh_shading_temp_in_min}",
             "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.\n↳ {inh_shading_forecast_min}",
@@ -1671,6 +1800,10 @@
             "glare_brightness_end": "↳ {inh_glare_brightness_end}",
             "glare_delay_start": "↳ {inh_glare_delay_start}",
             "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt.\n↳ {inh_glare_delay_end}",
+            "shading_min_open": "Beschattung und Blendschutz fahren nie tiefer. Ein Spalt lässt die Wärme zwischen Rollladen und Scheibe entweichen. Nacht, Schutzfahrten und Handfahrten bleiben ausgenommen. Leer: aus.\n↳ {inh_shading_min_open}",
+            "shading_group": "Rollläden mit gleichem Namen (z. B. Süd) fahren bei Beschattung alle auf die tiefste Position der Gruppe, damit die Fassade einheitlich aussieht. Leer: keine Gruppe.\n↳ {inh_shading_group}",
+            "solar_gain": "Im Winter (Tagesmittel unter der Wintergrenze) öffnet der Rollladen, solange die Sonne hell auf das Fenster scheint und der Raum kühler als die Raumgrenze ist. Das gilt auch, wenn er sonst zu bliebe, etwa ohne Morgenfahrt bei Abwesenheit oder unter der Temperaturgrenze. Selbstschutz, Schlafen und Sichtschutz gehen vor.\n↳ {inh_solar_gain}",
+            "solar_gain_temp_in": "Ist der Raum so warm (Innentemperatur-Sensor), endet die Wintersonne. Ohne Sensor zählt nur die Sonne.\n↳ {inh_solar_gain_temp_in}",
             "away_heat_offset": "Solange niemand zu Hause ist (abwesend, verreist oder Urlaub), liegen die Temperaturgrenzen der Beschattung und des Hitzeschutzes um diesen Wert niedriger. 0: aus.\n↳ {inh_away_heat_offset}",
             "shading_alt_entity": "Solange an, gilt die alternative Beschattungsposition.\n↳ {inh_shading_alt_entity}"
           }
@@ -1832,13 +1965,35 @@
           "data_description": {
             "replace": "Aus: nur die Werte aus FHEM werden ersetzt, alles andere bleibt."
           }
+        },
+        "export": {
+          "title": "Exportieren",
+          "description": "Die Einstellungen von **{name}**. Markiere den Text und kopiere ihn. Unter Importieren lässt er sich bei einem anderen Profil oder Rollladen einlesen.\n\n{text}"
+        },
+        "import": {
+          "title": "Importieren",
+          "description": "Füge einen Export ein, für **{name}**. Ein Export von allem geht auch: Genommen wird der Eintrag mit dieser Entität oder diesem Namen.",
+          "data": {
+            "text": "Exportierter Text",
+            "replace": "Ersetzen statt ergänzen"
+          },
+          "data_description": {
+            "text": "Ein Export aus Exportieren (global, Profil oder Rollladen).",
+            "replace": "An: Was im Text nicht steht, wird auf den Standard bzw. Erben zurückgesetzt. Aus: Nur die Werte aus dem Text werden gesetzt."
+          }
+        },
+        "import_done": {
+          "title": "Importieren",
+          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Danach Speichern.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
         }
       },
       "error": {
         "no_new_cover": "Alle gewählten Rollläden sind schon eingerichtet.",
         "invalid_day": "Bitte als Tag und Monat eingeben, z. B. 1.11. oder 31.03.",
         "period_incomplete": "Für einen Zeitraum braucht es Beginn und Ende.",
-        "fhem_nothing_found": "Im Text ist kein Rollladen mit ASC-Attributen (attr … ASC_…)."
+        "fhem_nothing_found": "Im Text ist kein Rollladen mit ASC-Attributen (attr … ASC_…).",
+        "backup_invalid": "Das ist kein Export von AutoShuttersControl.",
+        "backup_no_item": "Im Text ist mehr als ein Eintrag und keiner passt zu diesem Namen oder Rollladen."
       }
     }
   },
@@ -2023,6 +2178,11 @@
         "shading_brightness_start": "Beginn ab Helligkeit",
         "shading_brightness_end": "Ende unter Helligkeit",
         "shading_brightness_average": "Mittelwert der Helligkeit über",
+        "shading_brightness_adaptive": "Helligkeitsschwelle je Jahreszeit",
+        "shading_brightness_summer": "Sommerschwelle",
+        "shading_brightness_min": "Mindestschwelle",
+        "shading_low_sun_elevation": "Tiefe Sonne unter",
+        "shading_low_sun_brightness": "Schwelle bei tiefer Sonne",
         "shading_temp_out_min": "Außentemperatur ab",
         "shading_temp_in_min": "Innentemperatur ab",
         "shading_forecast_min": "Vorhersage-Temperatur ab",
@@ -2052,6 +2212,10 @@
         "glare_brightness_end": "Blendschutz endet unter Helligkeit",
         "glare_delay_start": "Blendschutz nach",
         "glare_delay_end": "Blendschutz endet nach",
+        "shading_min_open": "Hitzestau-Schutz: mindestens offen",
+        "shading_group": "Fassadengruppe",
+        "solar_gain": "Wintersonne nutzen",
+        "solar_gain_temp_in": "Wintersonne bis Raumtemperatur",
         "away_heat_offset": "Niemand zu Hause: Hitzegrenzen niedriger um",
         "shading_alt_entity": "Entität für die alternative Position",
         "tilt_entity": "Eigene Lamellen-Entität",
@@ -2072,6 +2236,7 @@
         "tilt_timeout": "Zeitlimit für den Stillstand",
         "tilt_close_first": "Lamellen vor neuer Einstellung erst schließen",
         "tilt_tolerance": "Toleranz der Lamellen",
+        "tilt_look_through": "Durchsicht nach",
         "rain_protection": "Regenschutz",
         "rain_threshold": "Regen ab",
         "rain_hysteresis": "Hysterese des Regens",
@@ -2136,6 +2301,9 @@
         "delay_fixed": "Feste Verzögerung",
         "delay_random": "Zufällige Verzögerung (höchstens)",
         "drive_time": "Fahrzeit",
+        "timed_position": "Zwischenpositionen über die Fahrzeit",
+        "travel_time_up": "Fahrzeit ganz hoch",
+        "travel_time_down": "Fahrzeit ganz runter",
         "open_never_down": "Öffnen fährt nie nach unten",
         "close_never_up": "Schließen fährt nie nach oben",
         "recovery": "Verpasste Fahrten nachholen",
@@ -2542,7 +2710,8 @@
           "night": "Nachtposition",
           "advent": "Advent",
           "awning_out": "Markise aus",
-          "awning_in": "Markise ein"
+          "awning_in": "Markise ein",
+          "solar_gain": "Wintersonne"
         }
       },
       "target": {

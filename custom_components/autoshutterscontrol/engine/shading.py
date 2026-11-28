@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 import math
 from typing import Any
 
@@ -247,3 +247,65 @@ def depth_position(
     position = 100 * opening / height
     position = max(0.0, min(100.0, position))
     return int(position // 10 * 10)
+
+
+# --- brightness thresholds ----------------------------------------------------
+
+
+def season_factor(day: date, southern: bool = False) -> float:
+    """1 at the summer solstice, 0 at the winter solstice, linear in between."""
+    solstice = date(day.year, 12 if southern else 6, 21)
+    days = abs((day - solstice).days)
+    days = min(days, 365 - days) if days > 182 else days
+    return max(0.0, min(1.0, 1 - days / 182.5))
+
+
+def adaptive_threshold(
+    winter: float,
+    summer: float,
+    minimum: float,
+    season: float,
+    progress: float | None,
+) -> float:
+    """Shading threshold of the moment (adaptive brightness).
+
+    The maximum of the day lies between the winter and the summer threshold
+    (``season`` 0..1). Over the day it follows a sine from sunrise
+    (``progress`` 0) to sunset (1), with ``minimum`` at both ends. Outside the
+    day (``progress`` None): the minimum.
+    """
+    peak = winter + (summer - winter) * season
+    low = min(minimum, peak)
+    if progress is None or not 0 <= progress <= 1:
+        return low
+    return low + (peak - low) * math.sin(math.pi * progress)
+
+
+def brightness_limits(
+    cfg: Mapping[str, Any],
+    start: float,
+    end: float,
+    elevation: float | None,
+    *,
+    adaptive: tuple[float, float | None] | None = None,
+) -> tuple[float, float]:
+    """Start and end threshold now: by the season (``adaptive`` = season,
+    progress) and lower while the sun is low. The end threshold keeps its
+    ratio to the start threshold."""
+    ratio = end / start if start > 0 else 1.0
+    if adaptive is not None:
+        season, progress = adaptive
+        start = adaptive_threshold(
+            start,
+            cfg["shading_brightness_summer"],
+            cfg["shading_brightness_min"],
+            season,
+            progress,
+        )
+        end = start * ratio
+    low_elevation = cfg["shading_low_sun_elevation"]
+    if low_elevation and elevation is not None and 0 < elevation < low_elevation:
+        low = cfg["shading_low_sun_brightness"]
+        if low < start:
+            start, end = low, min(end, low * ratio)
+    return start, end

@@ -248,6 +248,32 @@ ends below brightness* (35000 lx) after *Glare protection ends after* (20 min), 
 window. Only by day and not while nobody is at home. Together with shading the lower position wins. Binary
 sensor *Glare protection* per cover.
 
+**Brightness threshold by season** (default off): summer is much brighter than winter. With the switch
+*Start from brightness* is the threshold in winter. Towards summer it rises to the *Summer threshold*
+(50000 lx). Over the day it follows a sine: highest at noon, the *Minimum threshold* (20000 lx) at sunrise
+and sunset. The end of the shading keeps its ratio to the start threshold. In the southern hemisphere
+midsummer is in December.
+
+**Low sun**: below *Low sun below* (e.g. 15°, empty = off) the *Low sun threshold* (3500 lx) applies to
+shading and glare protection. A low evening sun blinds although the brightness sensor measures little.
+
+**Heat build-up protection** (*Heat build-up protection: at least open*, empty = off): shading and glare
+protection never go lower than this value, e.g. 10 %. Through the open slots the heat between shutter and
+glass escapes. Night, sleeping, protections and manual drives still close completely.
+
+**Facade group** (profile or cover, empty = none): covers with the same group name all go to the lowest
+position one of them calculates while shading (shading position, depth of the sun, glare protection). The
+facade looks even. When the shading of one cover ends, the others go back to their own position. Easiest in
+the profile of the facade.
+
+**Use the winter sun** (default off): in winter (binary sensor *Winter*, daily mean of the outdoor temperature
+below the winter limit) the cover opens while the sun shines brightly on the window (sun direction, elevation,
+horizon and brightness of the shading, without a brightness sensor a sunny weather). With an indoor temperature
+sensor only while the room is cooler than *Winter sun up to room temperature* (22 °C). This also applies when
+the cover would stay closed otherwise: without the morning drive while away or below the temperature limit
+*Close below*. When the winter sun ends, the target applies again. Self defense, sleeping and privacy come
+first.
+
 **Nobody at home**: with *Nobody at home: heat limits lower by* (default 0 = off) AutoShuttersControl shades
 earlier while the house status is absent or gone or the switch *Holiday* is on. Outdoor temperature, indoor
 temperature and *Heat protection from* are then lower by that value. Example: heat protection from 25 °C and
@@ -274,6 +300,11 @@ possible, and adjusts the slats every minute in steps of 5 %. Settings: *Slat di
 the *Window direction* (empty = middle of *Sun direction from/until*). With a high or sideways sun the slats
 open further, with a low sun in front of the window they nearly close. The steps by sun elevation do not
 apply then.
+
+**Look through** (*Look through after*, empty = off): when shading ends and the *Wait before the end* is
+running, the slats turn horizontal after this time (tilt position *horizontal*). The cover stays down, but you
+can see out. It opens fully only when the wait before the end is over. Example: wait 20 min, look through after
+5 min. If the sun comes back, the slats return to the shading tilt.
 
 ## Rain, wind and frost
 
@@ -532,6 +563,22 @@ shutters share move to the global settings; values that only repeat the default 
 that is taken over. Values that equal what the cover inherits stay inherited. *Delete the own values of this
 cover first* starts from scratch. Back in the menu, **💾 Save and close** keeps it.
 
+## Export and import
+
+Options → *Export* shows all settings as text (YAML): global, all profiles and all covers with their profiles.
+Select, copy and keep it, e.g. as a file. Options → *Import* reads such a text back, also in another
+installation:
+
+- Profiles are matched by name, covers by their entity. Missing profiles are created, missing covers too if the
+  entity exists.
+- *Replace instead of adding* off: only the values in the text are set, everything else stays. On: what is not
+  in the text goes back to the default or to inherit.
+- Unknown fields and values outside the limits are not taken over and are shown first.
+
+On a profile or cover, *Reconfigure* also offers *Export* and *Import*, for this one only. This copies the values
+of one cover to another. An export of everything works here too: the entry with this entity or this name is
+used. Then **💾 Save and close**.
+
 ## Manual override
 
 A drive that did not come from AutoShuttersControl (app, button, wall switch, other automation)
@@ -567,6 +614,12 @@ context; position reports during the *drive time* after its own command also cou
   logs everything as usual but does not drive ("would drive to 30 % (Shading), simulation" in the logbook,
   event `autoshutterscontrol_drive` with `simulation: true`). The diagnostic sensor *Simulated drive* shows
   the last one. Drives by action (`autoshutterscontrol.drive`) still happen.
+- *Intermediate positions by travel time* (default off): for covers without position feedback that only know
+  open, close and stop (e.g. Somfy RTS, simple relays). Before, they went fully open or closed for an
+  intermediate position. With the switch the cover drives in the right direction and stops after the matching
+  time: the way in percent times *Travel time all the way up* or *… down* (empty = *Drive time*).
+  AutoShuttersControl remembers the position. After a manual drive it is unknown, and the cover counts as fully
+  open or closed again. Measure the travel times as exactly as possible.
 
 ## Entities
 

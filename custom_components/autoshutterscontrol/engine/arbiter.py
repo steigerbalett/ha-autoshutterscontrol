@@ -69,6 +69,8 @@ TRIGGER_PROFILE = "profile"
 TRIGGER_LOCK = "lock"
 TRIGGER_EMERGENCY = "emergency"
 TRIGGER_NIGHT = "night"
+TRIGGER_SOLAR_GAIN = "solar_gain"
+TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
 SCHEDULE_TRIGGERS = frozenset({TRIGGER_SCHEDULE_UP, TRIGGER_SCHEDULE_DOWN, TRIGGER_RECOVERY})
 
 # Reasons of a wish (stored as keys, translated only for display)
@@ -102,6 +104,7 @@ REASON_NIGHT = "night"
 REASON_ADVENT = "advent"
 REASON_AWNING_OUT = "awning_out"
 REASON_AWNING_IN = "awning_in"
+REASON_SOLAR_GAIN = "solar_gain"
 # Drives that are undone when their cause ends
 TEMPORARY_REASONS = frozenset(
     {
@@ -391,12 +394,15 @@ def shading_wish(
     hot_day: bool = False,
     glare: bool = False,
     depth: int | None = None,
+    group: int | None = None,
 ) -> Wish | None:
     """Shading (sun conditions met, heat protection, a hot day ahead) or glare protection.
 
     ``depth`` is the position that keeps the sun within the allowed depth of the
     room; it never goes below the fixed position. With shading and glare at
-    once the lower position wins.
+    once the lower position wins. ``shading_min_open`` keeps a gap against heat
+    build-up behind the shutter. ``group`` is the lowest shading position of
+    the covers of the same group; the cover goes there too.
     """
     options: list[tuple[int, str]] = []
     if shaded or heat or hot_day:
@@ -414,7 +420,18 @@ def shading_wish(
     position, reason = min(options, key=lambda o: o[0])
     if depth is not None:
         position = max(position, depth)
+    if cfg["shading_min_open"] is not None:
+        position = max(position, cfg["shading_min_open"])
+    if group is not None:
+        position = min(position, group)
     return Wish(PRIO_SHADING, "shading", KIND_SHADING, position, reason)
+
+
+def solar_gain_wish(cfg: Mapping[str, Any], active: bool) -> Wish | None:
+    """Winter sun on the window: open, the sun warms the room."""
+    if not active:
+        return None
+    return Wish(PRIO_SHADING, "solar_gain", KIND_OPEN, cfg["pos_open"], REASON_SOLAR_GAIN)
 
 
 _FORCE = {
@@ -532,6 +549,8 @@ def build_wishes(
     temp_limit: str | None = None,
     emergency: bool = False,
     night_stage: bool = False,
+    group: int | None = None,
+    solar_gain: bool = False,
 ) -> list[Wish]:
     """All wishes, from the emergency input down to the schedule.
 
@@ -552,8 +571,14 @@ def build_wishes(
     temp = temp_limit_wish(cfg, temp_limit)
     shade = None
     if is_day and (not sleeping or cfg["sleep_allow_shading"]):
-        shade = shading_wish(cfg, shaded, heat, shading_alt, hot_day, glare, depth)
-    base = res or temp or shade or priv or sched
+        shade = shading_wish(cfg, shaded, heat, shading_alt, hot_day, glare, depth, group)
+    gain = None
+    if is_day and shade is None and priv is None:
+        gain = solar_gain_wish(cfg, solar_gain)
+        if gain is not None and temp is not None and temp.reason == REASON_TEMP_LOW:
+            # The sun warms more than the closed cover keeps warm
+            temp = None
+    base = res or temp or shade or gain or priv or sched
     win = None
     if not sleeping or cfg["sleep_allow_ventilate"]:
         win = window_wish(window, base, current, trigger)
@@ -570,7 +595,7 @@ def build_wishes(
         defense,
         trig,
     ]
-    return [w for w in (*top, win, res, temp, shade, priv, sched) if w is not None]
+    return [w for w in (*top, win, res, temp, shade, gain, priv, sched) if w is not None]
 
 
 def _blocked(situation: Situation, wish: Wish | None, block: str) -> Decision:
@@ -631,6 +656,9 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
         return _blocked(situation, wish, BLOCK_NO_WISH)
     if situation.trigger == TRIGGER_SHADING and wish.source != "shading":
         # The start of shading only ever starts a shading drive
+        return _blocked(situation, wish, BLOCK_NO_WISH)
+    if situation.trigger == TRIGGER_SOLAR_GAIN and wish.source != "solar_gain":
+        # Winter sun only ever opens
         return _blocked(situation, wish, BLOCK_NO_WISH)
     if (
         situation.quiet

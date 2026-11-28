@@ -56,13 +56,17 @@
           "override": "Manual override",
           "extra": "Extra conditions and actions",
           "fhem_import": "Import from FHEM",
+          "export": "Export",
+          "import": "Import",
           "reset": "Reset fields to the default",
           "save": "💾 Save and close"
         },
         "menu_option_descriptions": {
           "summary": "All covers and sensors at a glance",
           "fhem_import": "Read the settings of ASC in FHEM",
-          "save": "Keeps all changes made on the pages above. Without saving they are lost."
+          "save": "Keeps all changes made on the pages above. Without saving they are lost.",
+          "export": "All settings as text, to keep or to move",
+          "import": "Read an exported text"
         }
       },
       "schedule": {
@@ -191,6 +195,9 @@
           "delay_fixed": "Fixed delay",
           "delay_random": "Random delay (maximum)",
           "drive_time": "Drive time",
+          "timed_position": "Intermediate positions by travel time",
+          "travel_time_up": "Travel time all the way up",
+          "travel_time_down": "Travel time all the way down",
           "open_never_down": "Opening never drives down",
           "close_never_up": "Closing never drives up",
           "recovery": "Catch up missed drives",
@@ -208,6 +215,9 @@
           "delay_fixed": "Seconds to wait before a scheduled drive.",
           "delay_random": "Up to this many seconds are added at random, so that not all motors start together.",
           "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.",
+          "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.",
+          "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.",
+          "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.",
           "open_never_down": "No morning drive if the cover is already further open.",
           "close_never_up": "No evening drive if the cover is already further closed.",
           "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed.",
@@ -357,6 +367,11 @@
           "shading_brightness_start": "Start from brightness",
           "shading_brightness_end": "End below brightness",
           "shading_brightness_average": "Average of the brightness over",
+          "shading_brightness_adaptive": "Brightness threshold by season",
+          "shading_brightness_summer": "Summer threshold",
+          "shading_brightness_min": "Minimum threshold",
+          "shading_low_sun_elevation": "Low sun below",
+          "shading_low_sun_brightness": "Low sun threshold",
           "shading_temp_out_min": "Outdoor temperature from",
           "shading_temp_in_min": "Indoor temperature from",
           "shading_forecast_min": "Forecast temperature from",
@@ -383,6 +398,9 @@
           "glare_brightness_end": "Glare ends below brightness",
           "glare_delay_start": "Glare protection after",
           "glare_delay_end": "Glare protection ends after",
+          "shading_min_open": "Heat build-up protection: at least open",
+          "solar_gain": "Use the winter sun",
+          "solar_gain_temp_in": "Winter sun up to room temperature",
           "away_heat_offset": "Nobody at home: heat limits lower by",
           "shading_alt_entity": "Entity for the alternative position"
         },
@@ -391,6 +409,11 @@
           "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.",
           "shading_brightness_sensor": "Empty = the brightness sensor of the page Sensors.",
           "shading_brightness_average": "Minutes; 0 = current value.",
+          "shading_brightness_adaptive": "The threshold Shading from brightness applies in winter. Towards summer it rises to the summer threshold. Over the day it follows a curve: highest at noon, the minimum threshold at sunrise and sunset. The end keeps its ratio to the start threshold.",
+          "shading_brightness_summer": "Brightness for shading at noon in midsummer. Only with brightness threshold by season.",
+          "shading_brightness_min": "Lowest threshold, in the morning and evening. Only with brightness threshold by season.",
+          "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.",
+          "shading_low_sun_brightness": "Brightness from which a low sun shades.",
           "shading_temp_in_min": "Empty = not used.",
           "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.",
           "shading_temp_hysteresis": "Shading ends only below the threshold minus this value.",
@@ -409,6 +432,9 @@
           "glare": "Lower the cover to the glare position when bright sun shines on the window, whatever the temperature, also in winter. Only by day, not while nobody is at home.",
           "glare_brightness_start": "Without a brightness sensor a sunny weather decides.",
           "glare_delay_end": "It ends at once when the sun leaves the window.",
+          "shading_min_open": "Shading and glare protection never go lower. A gap lets the heat between shutter and glass escape. Night, protections and manual drives are not affected. Empty: off.",
+          "solar_gain": "In winter (daily mean below the winter limit) the cover opens while the sun shines brightly on the window and the room is cooler than the room limit. Also when it would stay closed otherwise, e.g. without the morning drive while away or below the temperature limit. Self defense, sleeping and privacy come first.",
+          "solar_gain_temp_in": "When the room is this warm (indoor temperature sensor), the winter sun ends. Without a sensor only the sun counts.",
           "away_heat_offset": "While nobody is at home (absent, gone or holiday) the temperature limits of the shading and the heat protection are this much lower. 0: off.",
           "shading_alt_entity": "While on, the alternative shading position is used."
         }
@@ -433,7 +459,8 @@
           "tilt_delay": "Wait between position and slats",
           "tilt_timeout": "Time limit for standstill",
           "tilt_close_first": "Close the slats before a new setting",
-          "tilt_tolerance": "Tolerance of the slats"
+          "tilt_tolerance": "Tolerance of the slats",
+          "tilt_look_through": "Look through after"
         },
         "data_description": {
           "tilt_sleep": "Empty = slats when closed.",
@@ -443,7 +470,8 @@
           "tilt_horizontal": "Tilt position at which the slats are horizontal (fully open).",
           "tilt_vertical": "Tilt position at which the slats are vertical (closed).",
           "tilt_mode": "Position then slats after the wait, when the cover stands still, or slats first (e.g. Z-Wave).",
-          "tilt_timeout": "After this time the slats are set even if no standstill was reported."
+          "tilt_timeout": "After this time the slats are set even if no standstill was reported.",
+          "tilt_look_through": "When shading ends and the wait before the end is running: after this time the slats turn horizontal. The cover opens fully only when the wait before the end is over. Only useful if shorter than that wait. Empty: off."
         }
       },
       "protection": {
@@ -584,10 +612,31 @@
         "data_description": {
           "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Taken over with *Submit* and then **💾 Save and close**."
         }
+      },
+      "export": {
+        "title": "Export",
+        "description": "All settings: global, profiles and covers. Select the text and copy it, e.g. into a file. Import brings it back, also into another installation.\n\n{text}"
+      },
+      "import": {
+        "title": "Import",
+        "description": "Paste an exported text. Profiles are matched by name, covers by entity. Missing profiles are created, missing covers too if the entity exists.",
+        "data": {
+          "text": "Exported text",
+          "replace": "Replace instead of adding"
+        },
+        "data_description": {
+          "text": "An export from Export (global, profile or cover).",
+          "replace": "On: what is not in the text goes back to the default or to inherit. Off: only the values in the text are set."
+        }
+      },
+      "import_done": {
+        "title": "Import",
+        "description": "Submit takes everything over and saves.\n\n**Global values:** {global}\n\n**Replace:** {replace}\n\n**New profiles:** {profiles_new}\n\n**Changed profiles:** {profiles_changed}\n\n**New covers:** {covers_new}\n\n**Changed covers:** {covers_changed}\n\n**Covers that do not exist here:** {covers_missing}\n\n**Not taken over:** {skipped}"
       }
     },
     "error": {
-      "fhem_nothing_found": "No AutoShuttersControl device and no shutter with ASC attributes found."
+      "fhem_nothing_found": "No AutoShuttersControl device and no shutter with ASC attributes found.",
+      "backup_invalid": "This is not an export of AutoShuttersControl."
     }
   },
   "config_subentries": {
@@ -623,11 +672,15 @@
             "drive": "Drive behaviour",
             "override": "Manual override",
             "extra": "Extra conditions and actions",
+            "export": "Export",
+            "import": "Import",
             "reset": "Back to the inherited value",
             "save": "💾 Save and close"
           },
           "menu_option_descriptions": {
-            "save": "Keeps all changes made on the pages above. Without saving they are lost."
+            "save": "Keeps all changes made on the pages above. Without saving they are lost.",
+            "export": "All settings as text, to keep or to move",
+            "import": "Read an exported text"
           }
         },
         "reset": {
@@ -778,6 +831,9 @@
             "delay_fixed": "Fixed delay",
             "delay_random": "Random delay (maximum)",
             "drive_time": "Drive time",
+            "timed_position": "Intermediate positions by travel time",
+            "travel_time_up": "Travel time all the way up",
+            "travel_time_down": "Travel time all the way down",
             "open_never_down": "Opening never drives down",
             "close_never_up": "Closing never drives up",
             "recovery": "Catch up missed drives",
@@ -793,6 +849,9 @@
             "delay_fixed": "Seconds to wait before a scheduled drive.\n↳ {inh_delay_fixed}",
             "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
             "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.\n↳ {inh_drive_time}",
+            "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.\n↳ {inh_timed_position}",
+            "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.\n↳ {inh_travel_time_up}",
+            "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.\n↳ {inh_travel_time_down}",
             "open_never_down": "No morning drive if the cover is already further open.\n↳ {inh_open_never_down}",
             "close_never_up": "No evening drive if the cover is already further closed.\n↳ {inh_close_never_up}",
             "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed.\n↳ {inh_recovery}",
@@ -944,6 +1003,11 @@
             "shading_brightness_start": "Start from brightness",
             "shading_brightness_end": "End below brightness",
             "shading_brightness_average": "Average of the brightness over",
+            "shading_brightness_adaptive": "Brightness threshold by season",
+            "shading_brightness_summer": "Summer threshold",
+            "shading_brightness_min": "Minimum threshold",
+            "shading_low_sun_elevation": "Low sun below",
+            "shading_low_sun_brightness": "Low sun threshold",
             "shading_temp_out_min": "Outdoor temperature from",
             "shading_temp_in_min": "Indoor temperature from",
             "shading_forecast_min": "Forecast temperature from",
@@ -970,6 +1034,10 @@
             "glare_brightness_end": "Glare ends below brightness",
             "glare_delay_start": "Glare protection after",
             "glare_delay_end": "Glare protection ends after",
+            "shading_min_open": "Heat build-up protection: at least open",
+            "shading_group": "Facade group",
+            "solar_gain": "Use the winter sun",
+            "solar_gain_temp_in": "Winter sun up to room temperature",
             "away_heat_offset": "Nobody at home: heat limits lower by",
             "shading_alt_entity": "Entity for the alternative position"
           },
@@ -983,6 +1051,11 @@
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minutes; 0 = current value.\n↳ {inh_shading_brightness_average}",
+            "shading_brightness_adaptive": "The threshold Shading from brightness applies in winter. Towards summer it rises to the summer threshold. Over the day it follows a curve: highest at noon, the minimum threshold at sunrise and sunset. The end keeps its ratio to the start threshold.\n↳ {inh_shading_brightness_adaptive}",
+            "shading_brightness_summer": "Brightness for shading at noon in midsummer. Only with brightness threshold by season.\n↳ {inh_shading_brightness_summer}",
+            "shading_brightness_min": "Lowest threshold, in the morning and evening. Only with brightness threshold by season.\n↳ {inh_shading_brightness_min}",
+            "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.\n↳ {inh_shading_low_sun_elevation}",
+            "shading_low_sun_brightness": "Brightness from which a low sun shades.\n↳ {inh_shading_low_sun_brightness}",
             "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
             "shading_temp_in_min": "Empty = not used.\n↳ {inh_shading_temp_in_min}",
             "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.\n↳ {inh_shading_forecast_min}",
@@ -1009,6 +1082,10 @@
             "glare_brightness_end": "↳ {inh_glare_brightness_end}",
             "glare_delay_start": "↳ {inh_glare_delay_start}",
             "glare_delay_end": "It ends at once when the sun leaves the window.\n↳ {inh_glare_delay_end}",
+            "shading_min_open": "Shading and glare protection never go lower. A gap lets the heat between shutter and glass escape. Night, protections and manual drives are not affected. Empty: off.\n↳ {inh_shading_min_open}",
+            "shading_group": "Covers with the same name (e.g. South) all go to the lowest shading position of the group, so the facade looks even. Empty: no group.\n↳ {inh_shading_group}",
+            "solar_gain": "In winter (daily mean below the winter limit) the cover opens while the sun shines brightly on the window and the room is cooler than the room limit. Also when it would stay closed otherwise, e.g. without the morning drive while away or below the temperature limit. Self defense, sleeping and privacy come first.\n↳ {inh_solar_gain}",
+            "solar_gain_temp_in": "When the room is this warm (indoor temperature sensor), the winter sun ends. Without a sensor only the sun counts.\n↳ {inh_solar_gain_temp_in}",
             "away_heat_offset": "While nobody is at home (absent, gone or holiday) the temperature limits of the shading and the heat protection are this much lower. 0: off.\n↳ {inh_away_heat_offset}",
             "shading_alt_entity": "While on, the alternative shading position is used.\n↳ {inh_shading_alt_entity}"
           }
@@ -1033,7 +1110,8 @@
             "tilt_delay": "Wait between position and slats",
             "tilt_timeout": "Time limit for standstill",
             "tilt_close_first": "Close the slats before a new setting",
-            "tilt_tolerance": "Tolerance of the slats"
+            "tilt_tolerance": "Tolerance of the slats",
+            "tilt_look_through": "Look through after"
           },
           "data_description": {
             "tilt_open": "↳ {inh_tilt_open}",
@@ -1052,7 +1130,8 @@
             "tilt_delay": "↳ {inh_tilt_delay}",
             "tilt_timeout": "After this time the slats are set even if no standstill was reported.\n↳ {inh_tilt_timeout}",
             "tilt_close_first": "↳ {inh_tilt_close_first}",
-            "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+            "tilt_tolerance": "↳ {inh_tilt_tolerance}",
+            "tilt_look_through": "When shading ends and the wait before the end is running: after this time the slats turn horizontal. The cover opens fully only when the wait before the end is over. Only useful if shorter than that wait. Empty: off.\n↳ {inh_tilt_look_through}"
           }
         },
         "protection": {
@@ -1160,7 +1239,31 @@
             "action_override_end": "↳ {inh_action_override_end}",
             "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}"
           }
+        },
+        "export": {
+          "title": "Export",
+          "description": "The settings of **{name}**. Select the text and copy it. Import reads it into another profile or cover.\n\n{text}"
+        },
+        "import": {
+          "title": "Import",
+          "description": "Paste an export, for **{name}**. An export of everything works too: the entry with this entity or this name is used.",
+          "data": {
+            "text": "Exported text",
+            "replace": "Replace instead of adding"
+          },
+          "data_description": {
+            "text": "An export from Export (global, profile or cover).",
+            "replace": "On: what is not in the text goes back to the default or to inherit. Off: only the values in the text are set."
+          }
+        },
+        "import_done": {
+          "title": "Import",
+          "description": "{count} values of **{source}** are taken over for **{name}**. Save afterwards.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
         }
+      },
+      "error": {
+        "backup_invalid": "This is not an export of AutoShuttersControl.",
+        "backup_no_item": "The text has more than one entry and none fits this name or cover."
       }
     },
     "cover": {
@@ -1217,13 +1320,17 @@
             "drive": "Drive behaviour",
             "override": "Manual override",
             "extra": "Extra conditions and actions",
+            "export": "Export",
+            "import": "Import",
             "reset": "Back to the inherited value",
             "save": "💾 Save and close",
             "fhem_import": "Import from FHEM"
           },
           "menu_option_descriptions": {
             "save": "Keeps all changes made on the pages above. Without saving they are lost.",
-            "fhem_import": "Read the settings of ASC in FHEM"
+            "fhem_import": "Read the settings of ASC in FHEM",
+            "export": "All settings as text, to keep or to move",
+            "import": "Read an exported text"
           }
         },
         "schedule": {
@@ -1380,6 +1487,9 @@
             "delay_fixed": "Fixed delay",
             "delay_random": "Random delay (maximum)",
             "drive_time": "Drive time",
+            "timed_position": "Intermediate positions by travel time",
+            "travel_time_up": "Travel time all the way up",
+            "travel_time_down": "Travel time all the way down",
             "open_never_down": "Opening never drives down",
             "close_never_up": "Closing never drives up",
             "recovery": "Catch up missed drives",
@@ -1395,6 +1505,9 @@
             "delay_fixed": "Seconds to wait before a scheduled drive.\n↳ {inh_delay_fixed}",
             "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
             "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.\n↳ {inh_drive_time}",
+            "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.\n↳ {inh_timed_position}",
+            "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.\n↳ {inh_travel_time_up}",
+            "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.\n↳ {inh_travel_time_down}",
             "open_never_down": "No morning drive if the cover is already further open.\n↳ {inh_open_never_down}",
             "close_never_up": "No evening drive if the cover is already further closed.\n↳ {inh_close_never_up}",
             "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed.\n↳ {inh_recovery}",
@@ -1562,7 +1675,8 @@
             "tilt_delay": "Wait between position and slats",
             "tilt_timeout": "Time limit for standstill",
             "tilt_close_first": "Close the slats before a new setting",
-            "tilt_tolerance": "Tolerance of the slats"
+            "tilt_tolerance": "Tolerance of the slats",
+            "tilt_look_through": "Look through after"
           },
           "data_description": {
             "tilt_entity": "Separate cover entity for the slats. Empty = this cover.\n↳ {inh_tilt_entity}",
@@ -1582,7 +1696,8 @@
             "tilt_delay": "↳ {inh_tilt_delay}",
             "tilt_timeout": "After this time the slats are set even if no standstill was reported.\n↳ {inh_tilt_timeout}",
             "tilt_close_first": "↳ {inh_tilt_close_first}",
-            "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+            "tilt_tolerance": "↳ {inh_tilt_tolerance}",
+            "tilt_look_through": "When shading ends and the wait before the end is running: after this time the slats turn horizontal. The cover opens fully only when the wait before the end is over. Only useful if shorter than that wait. Empty: off.\n↳ {inh_tilt_look_through}"
           },
           "title": "Slats",
           "description": "Empty fields inherit. ↳ shows the inherited value."
@@ -1600,6 +1715,11 @@
             "shading_brightness_start": "Start from brightness",
             "shading_brightness_end": "End below brightness",
             "shading_brightness_average": "Average of the brightness over",
+            "shading_brightness_adaptive": "Brightness threshold by season",
+            "shading_brightness_summer": "Summer threshold",
+            "shading_brightness_min": "Minimum threshold",
+            "shading_low_sun_elevation": "Low sun below",
+            "shading_low_sun_brightness": "Low sun threshold",
             "shading_temp_out_min": "Outdoor temperature from",
             "shading_temp_in_min": "Indoor temperature from",
             "shading_forecast_min": "Forecast temperature from",
@@ -1629,6 +1749,10 @@
             "glare_brightness_end": "Glare ends below brightness",
             "glare_delay_start": "Glare protection after",
             "glare_delay_end": "Glare protection ends after",
+            "shading_min_open": "Heat build-up protection: at least open",
+            "shading_group": "Facade group",
+            "solar_gain": "Use the winter sun",
+            "solar_gain_temp_in": "Winter sun up to room temperature",
             "away_heat_offset": "Nobody at home: heat limits lower by",
             "shading_alt_entity": "Entity for the alternative position"
           },
@@ -1642,6 +1766,11 @@
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minutes; 0 = current value.\n↳ {inh_shading_brightness_average}",
+            "shading_brightness_adaptive": "The threshold Shading from brightness applies in winter. Towards summer it rises to the summer threshold. Over the day it follows a curve: highest at noon, the minimum threshold at sunrise and sunset. The end keeps its ratio to the start threshold.\n↳ {inh_shading_brightness_adaptive}",
+            "shading_brightness_summer": "Brightness for shading at noon in midsummer. Only with brightness threshold by season.\n↳ {inh_shading_brightness_summer}",
+            "shading_brightness_min": "Lowest threshold, in the morning and evening. Only with brightness threshold by season.\n↳ {inh_shading_brightness_min}",
+            "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.\n↳ {inh_shading_low_sun_elevation}",
+            "shading_low_sun_brightness": "Brightness from which a low sun shades.\n↳ {inh_shading_low_sun_brightness}",
             "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
             "shading_temp_in_min": "Empty = not used.\n↳ {inh_shading_temp_in_min}",
             "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.\n↳ {inh_shading_forecast_min}",
@@ -1671,6 +1800,10 @@
             "glare_brightness_end": "↳ {inh_glare_brightness_end}",
             "glare_delay_start": "↳ {inh_glare_delay_start}",
             "glare_delay_end": "It ends at once when the sun leaves the window.\n↳ {inh_glare_delay_end}",
+            "shading_min_open": "Shading and glare protection never go lower. A gap lets the heat between shutter and glass escape. Night, protections and manual drives are not affected. Empty: off.\n↳ {inh_shading_min_open}",
+            "shading_group": "Covers with the same name (e.g. South) all go to the lowest shading position of the group, so the facade looks even. Empty: no group.\n↳ {inh_shading_group}",
+            "solar_gain": "In winter (daily mean below the winter limit) the cover opens while the sun shines brightly on the window and the room is cooler than the room limit. Also when it would stay closed otherwise, e.g. without the morning drive while away or below the temperature limit. Self defense, sleeping and privacy come first.\n↳ {inh_solar_gain}",
+            "solar_gain_temp_in": "When the room is this warm (indoor temperature sensor), the winter sun ends. Without a sensor only the sun counts.\n↳ {inh_solar_gain_temp_in}",
             "away_heat_offset": "While nobody is at home (absent, gone or holiday) the temperature limits of the shading and the heat protection are this much lower. 0: off.\n↳ {inh_away_heat_offset}",
             "shading_alt_entity": "While on, the alternative shading position is used.\n↳ {inh_shading_alt_entity}"
           }
@@ -1832,13 +1965,35 @@
           "data_description": {
             "replace": "Off: only the values from FHEM are replaced, everything else stays."
           }
+        },
+        "export": {
+          "title": "Export",
+          "description": "The settings of **{name}**. Select the text and copy it. Import reads it into another profile or cover.\n\n{text}"
+        },
+        "import": {
+          "title": "Import",
+          "description": "Paste an export, for **{name}**. An export of everything works too: the entry with this entity or this name is used.",
+          "data": {
+            "text": "Exported text",
+            "replace": "Replace instead of adding"
+          },
+          "data_description": {
+            "text": "An export from Export (global, profile or cover).",
+            "replace": "On: what is not in the text goes back to the default or to inherit. Off: only the values in the text are set."
+          }
+        },
+        "import_done": {
+          "title": "Import",
+          "description": "{count} values of **{source}** are taken over for **{name}**. Save afterwards.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
         }
       },
       "error": {
         "no_new_cover": "All chosen covers are already set up.",
         "invalid_day": "Please enter day and month, e.g. 1.11. or 31.03.",
         "period_incomplete": "A period needs a start and an end.",
-        "fhem_nothing_found": "The text contains no shutter with ASC attributes (attr … ASC_…)."
+        "fhem_nothing_found": "The text contains no shutter with ASC attributes (attr … ASC_…).",
+        "backup_invalid": "This is not an export of AutoShuttersControl.",
+        "backup_no_item": "The text has more than one entry and none fits this name or cover."
       }
     }
   },
@@ -2023,6 +2178,11 @@
         "shading_brightness_start": "Start from brightness",
         "shading_brightness_end": "End below brightness",
         "shading_brightness_average": "Average of the brightness over",
+        "shading_brightness_adaptive": "Brightness threshold by season",
+        "shading_brightness_summer": "Summer threshold",
+        "shading_brightness_min": "Minimum threshold",
+        "shading_low_sun_elevation": "Low sun below",
+        "shading_low_sun_brightness": "Low sun threshold",
         "shading_temp_out_min": "Outdoor temperature from",
         "shading_temp_in_min": "Indoor temperature from",
         "shading_forecast_min": "Forecast temperature from",
@@ -2052,6 +2212,10 @@
         "glare_brightness_end": "Glare ends below brightness",
         "glare_delay_start": "Glare protection after",
         "glare_delay_end": "Glare protection ends after",
+        "shading_min_open": "Heat build-up protection: at least open",
+        "shading_group": "Facade group",
+        "solar_gain": "Use the winter sun",
+        "solar_gain_temp_in": "Winter sun up to room temperature",
         "away_heat_offset": "Nobody at home: heat limits lower by",
         "shading_alt_entity": "Entity for the alternative position",
         "tilt_entity": "Own slat entity",
@@ -2072,6 +2236,7 @@
         "tilt_timeout": "Time limit for standstill",
         "tilt_close_first": "Close the slats before a new setting",
         "tilt_tolerance": "Tolerance of the slats",
+        "tilt_look_through": "Look through after",
         "rain_protection": "Rain protection",
         "rain_threshold": "Rain from",
         "rain_hysteresis": "Hysteresis of the rain",
@@ -2136,6 +2301,9 @@
         "delay_fixed": "Fixed delay",
         "delay_random": "Random delay (maximum)",
         "drive_time": "Drive time",
+        "timed_position": "Intermediate positions by travel time",
+        "travel_time_up": "Travel time all the way up",
+        "travel_time_down": "Travel time all the way down",
         "open_never_down": "Opening never drives down",
         "close_never_up": "Closing never drives up",
         "recovery": "Catch up missed drives",
@@ -2542,7 +2710,8 @@
           "night": "Night position",
           "advent": "Advent",
           "awning_out": "Awning out",
-          "awning_in": "Awning in"
+          "awning_in": "Awning in",
+          "solar_gain": "Winter sun"
         }
       },
       "target": {

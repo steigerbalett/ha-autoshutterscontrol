@@ -34,6 +34,7 @@ from homeassistant.const import (
     SERVICE_OPEN_COVER,
     SERVICE_SET_COVER_POSITION,
     SERVICE_SET_COVER_TILT_POSITION,
+    SERVICE_STOP_COVER,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
@@ -144,6 +145,8 @@ from .engine.arbiter import (
     TRIGGER_SCHEDULE_UP,
     TRIGGER_SHADING,
     TRIGGER_SHADING_END,
+    TRIGGER_SOLAR_GAIN,
+    TRIGGER_SOLAR_GAIN_END,
     TRIGGER_WINDOW,
     TRIGGER_WINDOW_CLOSED,
     Decision,
@@ -227,6 +230,7 @@ from .engine.settings import (
     SETTINGS,
     TILT_AFTER,
     TILT_FIRST,
+    TWILIGHT_REAL,
     TYPE_AWNING,
     WIND_POSITION,
     WINDOW_CLOSED,
@@ -236,16 +240,19 @@ from .engine.settings import (
 )
 from .engine.shading import (
     OUT as SHADING_OUT,
+    OUT_RESERVED as SHADING_OUT_RESERVED,
     SHADED,
     Configured,
     Inputs,
     average,
+    brightness_limits as limits_now,
     combine as shading_combine,
     conditions as shading_conditions,
     depth_position,
     heat_active,
     in_azimuth,
     in_time_window,
+    season_factor,
     step as shading_step,
     sun_left,
 )
@@ -258,6 +265,7 @@ _LOGGER = logging.getLogger(__name__)
 
 _UNUSABLE = (None, STATE_UNAVAILABLE, STATE_UNKNOWN)
 STARTUP_GRACE = 30  # seconds after start without manual detection
+SOLAR_GAIN_HYSTERESIS = 0.5  # °C above the room limit before the winter sun ends
 ATTR_MESSAGE = "message"
 RECOVERY_WAIT = 45  # seconds after start before missed drives are caught up
 # Triggers whose blocked decision is not worth a logbook entry
@@ -410,6 +418,8 @@ class AscManager:
         self.data: dict[str, Any] = {"global": {}, "covers": {}}
         self.switches: dict[str, bool] = dict(GLOBAL_SWITCHES)
         self.controllers: dict[str, CoverController] = {}
+        self._day_cache: tuple[date, datetime | None, datetime | None] | None = None
+        self._groups: dict[str, int | None] = {}
         self.sun = self._make_sun()
         self._unsubs: list[CALLBACK_TYPE] = []
         self._unsub_residents: CALLBACK_TYPE | None = None
@@ -540,6 +550,16 @@ class AscManager:
             self.hass, self._send_queued(service, data, context, gap), name
         )
 
+    async def send_cover_wait(self, service: str, data: dict[str, Any], context: Context) -> None:
+        """Send a cover command and return once it is sent (after the gap)."""
+        gap = float(self.global_cfg["command_gap"] or 0)
+        if gap <= 0:
+            await self.hass.services.async_call(
+                COVER_DOMAIN, service, data, blocking=False, context=context
+            )
+            return
+        await self._send_queued(service, data, context, gap)
+
     async def _send_queued(
         self, service: str, data: dict[str, Any], context: Context, gap: float
     ) -> None:
@@ -636,6 +656,45 @@ class AscManager:
         if weather is None:
             return None
         return weather in cfg["shading_weather_conditions"]
+
+    def group_shading(self, group: str | None) -> int | None:
+        """Lowest shading position of the covers of a group (None: nobody shades)."""
+        if not group:
+            return None
+        values = [
+            c.shade_own
+            for c in self.controllers.values()
+            if c.cfg["shading_group"] == group and c.shade_own is not None and not c.awning
+        ]
+        return min(values) if values else None
+
+    def group_changed(self, group: str, source: CoverController) -> None:
+        """The shading position of one cover of a group changed: the others follow."""
+        lowest = self.group_shading(group)
+        if self._groups.get(group) == lowest:
+            return
+        self._groups[group] = lowest
+        for controller in list(self.controllers.values()):
+            if (
+                controller is not source
+                and controller.cfg["shading_group"] == group
+                and controller.shade_own is not None
+            ):
+                self.hass.loop.call_soon(controller.evaluate, TRIGGER_SHADING)
+
+    def day_progress(self, now: datetime) -> float | None:
+        """Share of the day between sunrise (0) and sunset (1); None at night."""
+        day = now.astimezone(dt_util.get_default_time_zone()).date()
+        if self._day_cache is None or self._day_cache[0] != day:
+            self._day_cache = (
+                day,
+                self.sun.morning(day, TWILIGHT_REAL),
+                self.sun.evening(day, TWILIGHT_REAL),
+            )
+        _day, rise, sunset = self._day_cache
+        if rise is None or sunset is None or sunset <= rise or not rise <= now <= sunset:
+            return None
+        return (now - rise) / (sunset - rise)
 
     def stagger(self, delay: float) -> float:
         """Extra wait so that drives start at least ``drive_stagger`` seconds apart."""
@@ -1201,6 +1260,9 @@ class CoverController:
         self._last_logged: tuple | None = None
         self._issues: set[str] = set()
         self._hot = False
+        self._unsub_stop: CALLBACK_TYPE | None = None
+        self._gain = False
+        self._shade_own: int | None = None
         self._quiet: bool | None = None
         self._sun_cache: tuple[Any, bool] | None = None
         self._guest = False
@@ -1251,6 +1313,7 @@ class CoverController:
             "_unsub_lock",
             "_unsub_later",
             "_unsub_contact_issue",
+            "_unsub_stop",
         ):
             unsub = getattr(self, name)
             if unsub:
@@ -1712,6 +1775,10 @@ class CoverController:
             value = state.attributes.get(ATTR_CURRENT_POSITION)
             if value is None:
                 if state.state == CoverState.OPEN:
+                    assumed = self.state.get("assumed") if self.cfg["timed_position"] else None
+                    if assumed is not None:
+                        # Stopped by the travel time (already in our direction)
+                        return float(assumed)
                     value = 100
                 elif state.state == CoverState.CLOSED:
                     value = 0
@@ -2600,16 +2667,47 @@ class CoverController:
         return self.house_status(now) in (RES_ABSENT, RES_GONE)
 
     def shading_cfg(self, now: datetime) -> Mapping[str, Any]:
-        """Settings for the shading: heat limits lower while nobody is at home."""
+        """Settings for the shading: heat limits lower while nobody is at home,
+        brightness thresholds by the season and the low sun."""
+        changed = self.brightness_limits(now)
         offset = self.cfg["away_heat_offset"]
-        if not offset or not self.away(now):
+        if offset and self.away(now):
+            changed.update(
+                {
+                    key: self.cfg[key] - offset
+                    for key in (
+                        "shading_temp_out_min",
+                        "shading_temp_in_min",
+                        "heat_protection_temp",
+                    )
+                    if self.cfg[key] is not None
+                }
+            )
+        if not changed:
             return self.cfg
-        lowered = {
-            key: self.cfg[key] - offset
-            for key in ("shading_temp_out_min", "shading_temp_in_min", "heat_protection_temp")
-            if self.cfg[key] is not None
-        }
-        return ChainMap(lowered, dict(self.cfg))
+        return ChainMap(changed, dict(self.cfg))
+
+    def brightness_limits(self, now: datetime) -> dict[str, float]:
+        """Brightness thresholds of the moment that differ from the settings."""
+        cfg = self.cfg
+        if not cfg["shading_brightness_adaptive"] and not cfg["shading_low_sun_elevation"]:
+            return {}
+        elevation = self.manager.sun.elevation(now)
+        adaptive = None
+        if cfg["shading_brightness_adaptive"]:
+            adaptive = (
+                season_factor(now.astimezone(self.tz).date(), self.hass.config.latitude < 0),
+                self.manager.day_progress(now),
+            )
+        out: dict[str, float] = {}
+        for prefix, use_adaptive in (("shading", adaptive), ("glare", None)):
+            start_key, end_key = f"{prefix}_brightness_start", f"{prefix}_brightness_end"
+            start, end = limits_now(
+                cfg, cfg[start_key], cfg[end_key], elevation, adaptive=use_adaptive
+            )
+            if start != cfg[start_key] or end != cfg[end_key]:
+                out[start_key], out[end_key] = round(start), round(end)
+        return out
 
     @property
     def glare_state(self) -> str:
@@ -2629,8 +2727,9 @@ class CoverController:
             "shading_elevation_max"
         ] and in_azimuth(inputs.azimuth, cfg["shading_azimuth_start"], cfg["shading_azimuth_end"])
 
-    def _bright(self, inputs: Inputs, configured: Configured, active: bool) -> bool:
-        cfg = self.cfg
+    def _bright(
+        self, inputs: Inputs, configured: Configured, active: bool, cfg: Mapping[str, Any]
+    ) -> bool:
         if configured.brightness:
             if inputs.brightness is None:
                 return active
@@ -2648,6 +2747,7 @@ class CoverController:
         if not cfg["glare"] and old == SHADING_OUT:
             return False
         sun = self._sun_on_window(inputs)
+        limits = self.shading_cfg(now)
         stored = self.state.get("glare") or {}
         since = _parse(stored.get("since"))
         glare_cfg = {
@@ -2660,8 +2760,8 @@ class CoverController:
             old,
             since,
             now,
-            start_ok=sun and self._bright(inputs, configured, False),
-            still_ok=sun and self._bright(inputs, configured, True),
+            start_ok=sun and self._bright(inputs, configured, False, limits),
+            still_ok=sun and self._bright(inputs, configured, True, limits),
             left=not sun,
             allowed=allowed and cfg["glare"] and not self.away(now),
         )
@@ -2702,9 +2802,11 @@ class CoverController:
             and cfg["heat_protection_temp"] is None
             and not cfg["hot_day"]
             and not cfg["glare"]
+            and not cfg["solar_gain"]
             and old == SHADING_OUT
             and self.glare_state == SHADING_OUT
             and not self._hot
+            and not self._gain
         ):
             return
         scfg = self.shading_cfg(now)
@@ -2756,6 +2858,11 @@ class CoverController:
         glare = self._glare_tick(now, inputs, configured, switch_on and day)
         depth_before = self.depth
         depth = self._depth_tick(now, inputs)
+        gain = self._solar_gain_tick(now, inputs, configured, scfg)
+        if gain != self._gain:
+            self._gain = gain
+            self.notify()
+            self.evaluate(TRIGGER_SOLAR_GAIN if gain else TRIGGER_SOLAR_GAIN_END)
         before = old in SHADED or (latched and heat_allowed) or hot_before or glare_before
         after = new in SHADED or heat or hot or glare
         if after and not before:
@@ -2765,7 +2872,8 @@ class CoverController:
         elif after and (
             glare != glare_before
             or depth != depth_before
-            or shading_tilt(cfg, inputs.elevation, inputs.azimuth) != self.state.get("shading_tilt")
+            or self._shading_tilt_now(now, inputs.elevation, inputs.azimuth)
+            != self.state.get("shading_tilt")
         ):
             # Glare starts or ends, the sun goes deeper, next slat step by the sun
             self.evaluate(TRIGGER_SHADING)
@@ -2801,6 +2909,19 @@ class CoverController:
         except (TypeError, ValueError):
             return None
 
+    def look_through(self, now: datetime) -> bool:
+        """End of the shading is running long enough: slats horizontal (look through)."""
+        minutes = self.cfg["tilt_look_through"]
+        if minutes is None or self.shading_state != SHADING_OUT_RESERVED:
+            return False
+        since = _parse((self.state.get("shading") or {}).get("since"))
+        return since is not None and now - since >= timedelta(minutes=minutes)
+
+    def _shading_tilt_now(self, now: datetime, elevation: float | None, azimuth: float | None):
+        if self.look_through(now):
+            return self.cfg["tilt_horizontal"]
+        return shading_tilt(self.cfg, elevation, azimuth)
+
     def tilt_for_reason(self, reason: str | None) -> int | None:
         """Tilt for a drive reason, None if no tilt is configured or supported."""
         now = dt_util.utcnow()
@@ -2810,6 +2931,8 @@ class CoverController:
             self.manager.sun.elevation(now),
             azimuth=self.manager.sun.azimuth(now),
         )
+        if tilt is not None and reason == REASON_SHADING and self.look_through(now):
+            tilt = self.cfg["tilt_horizontal"]
         if tilt is None or not self.tilt_supported():
             return None
         return tilt
@@ -2986,7 +3109,8 @@ class CoverController:
     def _shutter_wishes(self, trigger, now, situation, shaded, heat, hot, glare, house):
         guest = self.guest_present()
         guest_mode = self.cfg["guest_mode"] if guest else None
-        return build_wishes(
+        build = partial(
+            build_wishes,
             self.cfg,
             trigger=trigger,
             is_day=self.is_day(now),
@@ -3016,8 +3140,55 @@ class CoverController:
             temp_limit=self.temp_limit,
             emergency=self.manager.emergency,
             night_stage=self.night_stage(now),
+            solar_gain=self.solar_gain,
             **{k: v for k, v in self.protections().items() if k != FROST},
         )
+        wishes = build()
+        own = next((w.position for w in wishes if w.source == "shading"), None)
+        self._set_shade_own(own)
+        group = self.manager.group_shading(self.cfg["shading_group"])
+        if own is not None and group is not None and group < own:
+            # Same height as the other covers of the group
+            wishes = build(group=group)
+        return wishes
+
+    @property
+    def solar_gain(self) -> bool:
+        """The winter sun warms the room: the cover stays open."""
+        return self._gain
+
+    @property
+    def shade_own(self) -> int | None:
+        """Own shading position (before the group), None while not shading."""
+        return self._shade_own
+
+    def _set_shade_own(self, own: int | None) -> None:
+        if own == self._shade_own:
+            return
+        self._shade_own = own
+        if self.cfg["shading_group"]:
+            self.manager.group_changed(self.cfg["shading_group"], self)
+
+    def _solar_gain_tick(
+        self, now: datetime, inputs: Inputs, configured: Configured, scfg: Mapping[str, Any]
+    ) -> bool:
+        """Winter sun: sun on the window, bright, winter and the room not warm yet."""
+        cfg = self.cfg
+        active = self._gain
+        if not (cfg["solar_gain"] and self.manager.winter and self.is_day(now)):
+            return False
+        if not self._sun_on_window(inputs):
+            return False
+        if configured.brightness:
+            if inputs.brightness is None:
+                return active
+            limit = scfg["shading_brightness_end"] if active else scfg["shading_brightness_start"]
+            if inputs.brightness < limit:
+                return False
+        elif not self.manager.sunny(cfg):
+            return False
+        limit = cfg["solar_gain_temp_in"] + (SOLAR_GAIN_HYSTERESIS if active else 0)
+        return inputs.temp_in is None or inputs.temp_in < limit
 
     def _finish_target(self, situation, wishes, house, shaded, heat, guest) -> Decision:
         now = dt_util.now(self.tz)
@@ -3040,6 +3211,9 @@ class CoverController:
             "guest": guest,
             "glare": self.glare_active,
             "depth": self.depth,
+            "group": self.manager.group_shading(self.cfg["shading_group"]),
+            "solar_gain": self._gain,
+            "look_through": self.look_through(now),
             "lock": self.lock,
             "temp_limit": self.temp_limit,
             "quiet": situation.quiet,
@@ -3213,6 +3387,8 @@ class CoverController:
             opening = position > (current if current is not None else 50)
             service = SERVICE_OPEN_COVER if opening else SERVICE_CLOSE_COVER
             data = {ATTR_ENTITY_ID: self.cover_entity}
+        timed = self._timed_seconds(position, features)
+        self._cancel_stop()
         self._cancel_tilt()
         tilt = self.tilt_for_reason(reason) if reason != REASON_SERVICE else None
         if reason in _SHADING_REASONS:
@@ -3228,8 +3404,13 @@ class CoverController:
                 wait,
                 partial(self._send_position, service, data, context),
             )
+        elif timed is not None:
+            # Open or close, stop after the travel time
+            self.entry_task(self._timed_drive(service, data, context, timed, position))
         else:
             self._send_position(service, data, context)
+            if self.cfg["timed_position"] and service != SERVICE_SET_COVER_POSITION:
+                self.state["assumed"] = 100 if service == SERVICE_OPEN_COVER else 0
             if tilt is not None and mode == TILT_AFTER:
                 self._unsub_tilt = async_call_later(
                     self.hass, self.cfg["tilt_delay"], partial(self._send_tilt, tilt, context)
@@ -3419,6 +3600,60 @@ class CoverController:
         self.notify()
 
     @callback
+    def _timed_seconds(self, position: int, features: int) -> float | None:
+        """Travel time to an intermediate position of a cover without positions."""
+        cfg = self.cfg
+        if (
+            not cfg["timed_position"]
+            or features & CoverEntityFeature.SET_POSITION
+            or not features & CoverEntityFeature.STOP
+            or position in (0, 100)
+        ):
+            return None
+        current = self.current_position()
+        if current is None or abs(current - position) <= cfg["tolerance"]:
+            return None
+        up = position > current
+        travel = cfg["travel_time_up" if up else "travel_time_down"] or cfg["drive_time"]
+        return abs(position - current) / 100 * float(travel)
+
+    def entry_task(self, coro) -> None:
+        """Run a coroutine that belongs to this cover."""
+        self.manager.entry.async_create_background_task(
+            self.hass, coro, f"{DOMAIN} timed {self.cover_entity}"
+        )
+
+    async def _timed_drive(
+        self, service: str, data: dict[str, Any], context: Context, seconds: float, position: int
+    ) -> None:
+        await self.manager.send_cover_wait(service, data, context)
+        self._unsub_stop = async_call_later(
+            self.hass, seconds, partial(self._timed_stop, position, context)
+        )
+
+    @callback
+    def _timed_stop(self, position: int, context: Context, _now: datetime) -> None:
+        self._unsub_stop = None
+        self._active_drive = (position, monotonic_time.monotonic())
+        self.hass.async_create_task(
+            self.hass.services.async_call(
+                COVER_DOMAIN,
+                SERVICE_STOP_COVER,
+                {ATTR_ENTITY_ID: self.cover_entity},
+                blocking=False,
+                context=context,
+            ),
+            f"{DOMAIN} stop {self.cover_entity}",
+        )
+        self.state["assumed"] = position
+        self._save()
+        self.notify()
+
+    def _cancel_stop(self) -> None:
+        if self._unsub_stop:
+            self._unsub_stop()
+            self._unsub_stop = None
+
     def _send_position(
         self, service: str, data: dict[str, Any], context: Context, _now: datetime | None = None
     ) -> None:
@@ -3542,6 +3777,9 @@ class CoverController:
         if self._own_drive_running() and context.user_id is None:
             # Position reports of our own drive after the context expired
             return
+        if self.state.pop("assumed", None) is not None:
+            # Moved by hand: the position by the travel time is no longer known
+            self._save()
         self.set_override(dt_util.now(self.tz))
 
     @callback
