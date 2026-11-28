@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+- The action *Set option* changes the stored configuration and is now, like the editor, only allowed for
+  administrators. Automations and scripts are not affected (they run as system).
+- CI: GitHub Actions pinned to commit SHAs.
+
 ## 0.11.0
 
 - *Brightness threshold by season* (default off): *Start from brightness* is the winter threshold, it rises

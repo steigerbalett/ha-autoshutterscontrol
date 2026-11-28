@@ -364,3 +364,18 @@ async def test_startup_grace(hass: HomeAssistant, base, freezer) -> None:
     set_cover(hass, position=20, context=Context())
     await hass.async_block_till_done()
     assert hass.states.get(eid(hass, "binary_sensor", "manual_override")).state == "on"
+
+
+async def test_set_option_only_for_admins(hass: HomeAssistant, base, hass_read_only_user) -> None:
+    """set_option changes the stored configuration: refused for a non-admin user."""
+    from homeassistant.exceptions import Unauthorized
+
+    await setup_entry(hass, TIME_MODE)
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_option",
+            {"entity_id": [COVER], "option": "up_mode", "value": "astro"},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )

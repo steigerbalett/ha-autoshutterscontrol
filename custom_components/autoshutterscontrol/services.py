@@ -8,6 +8,7 @@ from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 import voluptuous as vol
 
 from .const import (
@@ -209,7 +210,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_CLEAR_OVERRIDE, clear_override, schema=TARGET_ONLY_SCHEMA
     )
-    hass.services.async_register(DOMAIN, SERVICE_SET_OPTION, set_option, schema=SET_OPTION_SCHEMA)
+    # changes the stored configuration: like the editor only for administrators (automations run as system)
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_SET_OPTION, set_option, schema=SET_OPTION_SCHEMA
+    )
     hass.services.async_register(DOMAIN, SERVICE_WIGGLE, wiggle, schema=TARGET_ONLY_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_SET_LOCK, set_lock, schema=SET_LOCK_SCHEMA)
     hass.services.async_register(
