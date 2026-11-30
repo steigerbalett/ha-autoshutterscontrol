@@ -127,6 +127,14 @@ def _numbers(text: str) -> list[float]:
     return [float(p) for p in re.split(r"[:,]", text) if p.strip()]
 
 
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
 def _is_numbers(text: str) -> bool:
     try:
         return bool(_numbers(text))
@@ -326,8 +334,19 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         out["override_reset"] = "minutes"
         return True
     if key in ("ASC_PrivacyDownValue_beforeNightClose", "ASC_PrivacyUpValue_beforeDayOpen"):
-        minutes = round(_int(value) / 60)
-        out["privacy_down_minutes" if "Down" in key else "privacy_up_minutes"] = minutes
+        # "seconds" or "seconds:brightness" (-1 = off)
+        down = "Down" in key
+        if lower in ("-", "", "-1:-1"):
+            return True
+        parts = [p.strip() for p in value.split(":")]
+        if not parts or not all(_is_number(p) for p in parts) or len(parts) > 2:
+            return False
+        seconds = float(parts[0])
+        out["privacy_down_minutes" if down else "privacy_up_minutes"] = (
+            min(240, round(seconds / 60)) if seconds > 0 else 0
+        )
+        if len(parts) == 2 and float(parts[1]) >= 0:
+            out["privacy_brightness" if down else "privacy_up_brightness"] = _int(parts[1])
         return True
     if key == "ASC_Shading_MinMax_Elevation":
         numbers = _numbers(value)

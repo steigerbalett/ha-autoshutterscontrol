@@ -170,7 +170,25 @@ class AscEditor extends HTMLElement {
     }
     const known = new Set((this._data?.covers || []).map((c) => c.subentry_id));
     this._selected = new Set([...this._selected].filter((id) => known.has(id)));
+    if (this._openTarget && this._data) {
+      this._openPending();
+      return;
+    }
     this._render();
+  }
+
+  // Open the edit view of one cover (by cover entity or subentry id)
+  openCover(target) {
+    this._openTarget = target;
+    if (this._data) this._openPending();
+  }
+
+  _openPending() {
+    const target = this._openTarget;
+    this._openTarget = null;
+    const cover = this._data.covers.find((c) => c.subentry_id === target || c.cover_entity === target);
+    if (cover) this._startEdit([cover.subentry_id]);
+    else this._render();
   }
 
   async _loadTexts() {

@@ -96,7 +96,7 @@ Wichtig: Änderungen auf den Seiten werden erst übernommen, wenn du am Ende im 
 1. Am Eintrag auf **Rollläden hinzufügen** klicken.
 2. Wähle einen oder gleich mehrere Rollläden aus. Ein Profil brauchst du jetzt noch nicht.
 3. *Absenden*. Jeder Rollladen bekommt eigene Entitäten, z. B. *Nächste Öffnung*, *Nächstes Schließen*,
-   *Zielzustand*, die Schalter *Automatik* und *Pause* und den Knopf *Zielzustand anfahren*.
+   *Zielzustand*, die Schalter *Steuerung per ASC* und *Pause* und den Knopf *Zielzustand anfahren*.
 
 Hat der Rollladen in Home Assistant ein eigenes Gerät, erscheinen diese Entitäten direkt auf diesem Gerät.
 
@@ -300,6 +300,6 @@ prüfen* für diesen Rollladen aus.
 und ob er vom Rollladen, vom Profil, global oder vom Standard kommt.
 
 **Ich will kurz alles anhalten.** Schalter *Pause* (danach fährt der Rollladen in seinen Zielzustand) oder
-*Automatik* aus (es passiert gar nichts), global oder je Rollladen.
+*Automatik* aus (es passiert gar nichts), global, bzw. *Steuerung per ASC* aus je Rollladen.
 
 Weitere Fragen beantwortet die [Dokumentation](README.md#häufige-fragen).

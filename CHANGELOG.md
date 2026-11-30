@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.2
+
+- Privacy: *Morning: when brighter than*: the morning privacy starts as soon as it is this bright (from the
+  earliest opening until the morning drive), like ASC_PrivacyUpValue_beforeDayOpen with a brightness value.
+- Import from FHEM: `ASC_PrivacyUpValue_beforeDayOpen` and `ASC_PrivacyDownValue_beforeNightClose` with
+  `seconds:brightness` (e.g. `1800:600`) take over both values; `-1` and `-` mean off.
+- The cover switch *Automatic* is now *Control by ASC* and sits with the controls of the cover device.
+- Entity names by topic, so that the device page (sorted alphabetically) shows them together: *Drive in the
+  morning …* / *Drive in the evening …* (switches, selects, times, next drive), *Pause (catch up afterwards)*,
+  *Simulation (log only)*, *Protection: …*, *Weather: …*, *Sun: …*. Entity IDs of existing installations stay.
+- *Pause ends after* (page *Special functions*): the *Pause* switch turns itself off after this time; attribute
+  `until` on the switch.
+- The config entities (positions and times) are enabled, also on existing installations (unless disabled by
+  hand).
+- Link from the device info to the settings: the central device opens the AutoShuttersControl page, the device
+  of a cover opens *Edit covers* with this cover (only if the device has no address of its own). The page is
+  always reachable by its address now, in the sidebar only with *Overview in the sidebar*.
+
 ## 0.11.1
 
 - The action *Set option* changes the stored configuration and is now, like the editor, only allowed for

@@ -93,7 +93,7 @@ you close the dialog with the X before that, they are lost.
 1. Click **Add covers** on the entry.
 2. Choose one or several covers at once. You do not need a profile yet.
 3. *Submit*. Each cover gets its own entities, e.g. *Next opening*, *Next closing*, *Target*, the
-   switches *Automatic* and *Pause* and the button *Drive to target*.
+   switches *Control by ASC* and *Pause* and the button *Drive to target*.
 
 If the cover has its own device in Home Assistant, these entities appear right on that device.
 
@@ -286,6 +286,6 @@ report its position reliably, switch off *Check every drive* for this cover on t
 `effective_config` and whether it comes from the cover, the profile, global or the default.
 
 **I want to stop everything for a moment.** Switch *Pause* (afterwards the cover drives to its target state)
-or *Automatic* off (nothing happens at all), globally or per cover.
+or *Automatic* off (nothing happens at all) globally, or *Control by ASC* off per cover.
 
 More questions are answered in the [documentation](README.md#faq).

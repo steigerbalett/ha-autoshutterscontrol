@@ -61,30 +61,32 @@ async def async_setup_card(hass: HomeAssistant) -> None:
 
 
 async def async_update_panel(hass: HomeAssistant, enabled: bool) -> None:
-    """Show or hide the page in the sidebar."""
+    """Register the page; in the sidebar only when enabled.
+
+    Without the sidebar entry the page is still reachable by its address, e.g.
+    from the link on the device page.
+    """
     if "frontend" not in hass.config.components:
         return
-    if not enabled:
-        async_remove_panel(hass)
+    if hass.data.get(_PANEL_ON) is enabled:
         return
-    if hass.data.get(_PANEL_ON):
-        return
+    async_remove_panel(hass)
     await _async_static(hass)
     version = (await async_get_integration(hass, DOMAIN)).version
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=URL_PATH,
         webcomponent_name=ELEMENT,
-        sidebar_title="AutoShuttersControl",
-        sidebar_icon="mdi:window-shutter-auto",
+        sidebar_title="AutoShuttersControl" if enabled else None,
+        sidebar_icon="mdi:window-shutter-auto" if enabled else None,
         module_url=f"{STATIC_URL}/summary-panel.js?v={version}",
         require_admin=False,
     )
-    hass.data[_PANEL_ON] = True
+    hass.data[_PANEL_ON] = enabled
 
 
 @callback
 def async_remove_panel(hass: HomeAssistant) -> None:
     """Remove the page from the sidebar."""
-    if hass.data.pop(_PANEL_ON, False):
+    if hass.data.pop(_PANEL_ON, None) is not None:
         frontend.async_remove_panel(hass, URL_PATH, warn_if_unknown=False)

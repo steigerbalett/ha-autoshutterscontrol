@@ -29,8 +29,37 @@ _spec.loader.exec_module(settings)  # type: ignore[union-attr]
 
 INHERIT_MARK = "↳ {inh_%s}"
 
+# Names of config entities that differ from the field label, so that the
+# device page (sorted by name) shows them next to each other
+ENTITY_NAMES = {
+    "de": {
+        "up_mode": "Fahrt morgens nach",
+        "down_mode": "Fahrt abends nach",
+        "time_up_early_workday": "Fahrt morgens frühestens (Arbeitstag)",
+        "time_up_late_workday": "Fahrt morgens spätestens (Arbeitstag)",
+        "time_up_early_free": "Fahrt morgens frühestens (freier Tag)",
+        "time_up_late_free": "Fahrt morgens spätestens (freier Tag)",
+        "time_down_early_workday": "Fahrt abends frühestens (Arbeitstag)",
+        "time_down_late_workday": "Fahrt abends spätestens (Arbeitstag)",
+        "time_down_early_free": "Fahrt abends frühestens (freier Tag)",
+        "time_down_late_free": "Fahrt abends spätestens (freier Tag)",
+    },
+    "en": {
+        "up_mode": "Drive in the morning by",
+        "down_mode": "Drive in the evening by",
+        "time_up_early_workday": "Drive in the morning earliest (workday)",
+        "time_up_late_workday": "Drive in the morning latest (workday)",
+        "time_up_early_free": "Drive in the morning earliest (day off)",
+        "time_up_late_free": "Drive in the morning latest (day off)",
+        "time_down_early_workday": "Drive in the evening earliest (workday)",
+        "time_down_late_workday": "Drive in the evening latest (workday)",
+        "time_down_early_free": "Drive in the evening earliest (day off)",
+        "time_down_late_free": "Drive in the evening latest (day off)",
+    },
+}
 
-def expand(lang: dict) -> dict:
+
+def expand(lang: dict, code: str = "en") -> dict:
     """Return the expanded translation."""
     out = copy.deepcopy(lang)
     options_steps = out["options"]["step"]
@@ -109,7 +138,7 @@ def expand(lang: dict) -> dict:
         if not s.active or not s.entity:
             continue
         platform = entity.setdefault(s.entity, {})
-        item: dict = {"name": labels[s.key]}
+        item: dict = {"name": ENTITY_NAMES.get(code, {}).get(s.key, labels[s.key])}
         if s.entity == "select":
             item["state"] = {
                 "inherit": inherit_label,
@@ -128,7 +157,7 @@ def main() -> int:
     changed = []
     for path in sorted(TRANSLATIONS.glob("*.json")):
         text = path.read_text(encoding="utf-8")
-        new = _dump(expand(json.loads(text)))
+        new = _dump(expand(json.loads(text), path.stem))
         if new != text:
             changed.append(path)
             if not check:

@@ -1076,6 +1076,8 @@ SETTINGS: tuple[Setting, ...] = (
         levels=COVER_ONLY,
         domains=("binary_sensor", "input_boolean", "switch"),
     ),
+    # Pause switch turns itself off after this time (empty = until switched off)
+    Setting("pause_duration", INT, None, SEC_SPECIAL, stage=5, minimum=1, maximum=1440, unit="min"),
     Setting("party", BOOL, True, SEC_SPECIAL, stage=4),
     Setting("advent", BOOL, True, SEC_SPECIAL, stage=4),
     Setting(
@@ -1146,6 +1148,16 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     # --- privacy ----------------------------------------------------------
     Setting("privacy_up_minutes", INT, 0, SEC_PRIVACY, stage=2, minimum=0, maximum=240, unit="min"),
+    Setting(
+        "privacy_up_brightness",
+        INT,
+        None,
+        SEC_PRIVACY,
+        stage=5,
+        minimum=0,
+        maximum=200000,
+        unit="lx",
+    ),
     Setting(
         "privacy_down_minutes", INT, 0, SEC_PRIVACY, stage=2, minimum=0, maximum=240, unit="min"
     ),

@@ -312,11 +312,13 @@
         "description": "Before the evening drive the cover goes to the privacy position, before the morning drive to the morning privacy position.",
         "data": {
           "privacy_up_minutes": "Morning: minutes before opening",
+          "privacy_up_brightness": "Morning: when brighter than",
           "privacy_down_minutes": "Evening: minutes before closing",
           "privacy_brightness": "Evening: when darker than"
         },
         "data_description": {
           "privacy_up_minutes": "0 = off.",
+          "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).",
           "privacy_down_minutes": "0 = off.",
           "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark."
         }
@@ -527,6 +529,7 @@
         "description": "Force functions, pause, party, advent, trigger and wiggle. Fields with entities are set per cover.",
         "data": {
           "force_return": "Go back after a force function",
+          "pause_duration": "Pause ends after",
           "party": "Takes part in the party mode",
           "advent": "Takes part in the advent mode",
           "advent_start": "Advent mode from",
@@ -544,6 +547,7 @@
         },
         "data_description": {
           "force_return": "When the force entity turns off, the cover goes to its target.",
+          "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.",
           "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).",
           "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.",
           "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.",
@@ -945,11 +949,13 @@
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
             "privacy_up_minutes": "Morning: minutes before opening",
+            "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
           },
           "data_description": {
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark.\n↳ {inh_privacy_brightness}"
           }
@@ -1189,6 +1195,7 @@
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
             "force_return": "Go back after a force function",
+            "pause_duration": "Pause ends after",
             "party": "Takes part in the party mode",
             "advent": "Takes part in the advent mode",
             "advent_start": "Advent mode from",
@@ -1202,6 +1209,7 @@
           },
           "data_description": {
             "force_return": "When the force entity turns off, the cover goes to its target.\n↳ {inh_force_return}",
+            "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.\n↳ {inh_pause_duration}",
             "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).\n↳ {inh_party}",
             "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.\n↳ {inh_advent}",
             "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
@@ -1607,11 +1615,13 @@
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
             "privacy_up_minutes": "Morning: minutes before opening",
+            "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
           },
           "data_description": {
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark.\n↳ {inh_privacy_brightness}"
           }
@@ -1816,6 +1826,7 @@
             "force_shading": "Force shading",
             "force_return": "Go back after a force function",
             "pause_entity": "Pause entity",
+            "pause_duration": "Pause ends after",
             "party": "Takes part in the party mode",
             "advent": "Takes part in the advent mode",
             "advent_start": "Advent mode from",
@@ -1841,6 +1852,7 @@
             "force_shading": "While on, the cover stays at the shading position.\n↳ {inh_force_shading}",
             "force_return": "When the force entity turns off, the cover goes to its target.\n↳ {inh_force_return}",
             "pause_entity": "While on, this cover does not move automatically.\n↳ {inh_pause_entity}",
+            "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.\n↳ {inh_pause_duration}",
             "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).\n↳ {inh_party}",
             "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.\n↳ {inh_advent}",
             "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
@@ -2265,6 +2277,7 @@
         "force_shading": "Force shading",
         "force_return": "Go back after a force function",
         "pause_entity": "Pause entity",
+        "pause_duration": "Pause ends after",
         "party": "Takes part in the party mode",
         "advent": "Takes part in the advent mode",
         "advent_start": "Advent mode from",
@@ -2296,6 +2309,7 @@
         "action_override_end": "Action at the end of the override",
         "action_rain_window": "Action at water protection",
         "privacy_up_minutes": "Morning: minutes before opening",
+        "privacy_up_brightness": "Morning: when brighter than",
         "privacy_down_minutes": "Evening: minutes before closing",
         "privacy_brightness": "Evening: when darker than",
         "delay_fixed": "Fixed delay",
@@ -2561,22 +2575,22 @@
         "name": "Automatic"
       },
       "global_weekend_times": {
-        "name": "Weekend and holiday times"
+        "name": "Drive times on weekends and holidays"
       },
       "global_morning": {
-        "name": "Morning drive"
+        "name": "Drive in the morning"
       },
       "global_evening": {
-        "name": "Evening drive"
+        "name": "Drive in the evening"
       },
       "global_pause": {
-        "name": "Pause"
+        "name": "Pause (catch up afterwards)"
       },
       "cover_automatic": {
-        "name": "Automatic"
+        "name": "Control by ASC"
       },
       "cover_pause": {
-        "name": "Pause"
+        "name": "Pause (catch up afterwards)"
       },
       "global_comfort": {
         "name": "Comfort"
@@ -2597,10 +2611,10 @@
         "name": "Hardware lock"
       },
       "global_simulation": {
-        "name": "Simulation"
+        "name": "Simulation (log only)"
       },
       "cover_simulation": {
-        "name": "Simulation"
+        "name": "Simulation (log only)"
       },
       "cover_guest": {
         "name": "Guest present"
@@ -2620,34 +2634,34 @@
         "name": "Self defense"
       },
       "global_rain": {
-        "name": "Rain"
+        "name": "Weather: rain"
       },
       "global_wind": {
-        "name": "Wind"
+        "name": "Weather: wind"
       },
       "global_frost": {
-        "name": "Frost"
+        "name": "Weather: frost"
       },
       "protection_rain": {
-        "name": "Rain protection"
+        "name": "Protection: rain"
       },
       "protection_rain_window": {
-        "name": "Water protection"
+        "name": "Protection: water at the window"
       },
       "protection_wind": {
-        "name": "Wind protection"
+        "name": "Protection: wind"
       },
       "protection_frost": {
-        "name": "Frost protection"
+        "name": "Protection: frost"
       },
       "force": {
         "name": "Force function"
       },
       "sunny": {
-        "name": "Sunny"
+        "name": "Weather: sunny"
       },
       "hot": {
-        "name": "Hot day (forecast)"
+        "name": "Weather: hot day (forecast)"
       },
       "hot_day": {
         "name": "Hot day"
@@ -2659,7 +2673,7 @@
         "name": "Guest"
       },
       "winter": {
-        "name": "Winter"
+        "name": "Weather: winter"
       },
       "glare": {
         "name": "Glare protection"
@@ -2673,10 +2687,10 @@
     },
     "sensor": {
       "next_up": {
-        "name": "Next opening"
+        "name": "Next drive in the morning"
       },
       "next_down": {
-        "name": "Next closing"
+        "name": "Next drive in the evening"
       },
       "last_reason": {
         "name": "Last drive reason",
@@ -2791,13 +2805,13 @@
         }
       },
       "sun_azimuth": {
-        "name": "Sun azimuth"
+        "name": "Sun: azimuth"
       },
       "sun_elevation": {
-        "name": "Sun elevation"
+        "name": "Sun: elevation"
       },
       "forecast_max_temperature": {
-        "name": "Forecast maximum today"
+        "name": "Weather: maximum today (forecast)"
       },
       "simulated_drive": {
         "name": "Simulated drive"
@@ -2834,7 +2848,7 @@
     },
     "select": {
       "up_mode": {
-        "name": "Morning drive by",
+        "name": "Drive in the morning by",
         "state": {
           "inherit": "Inherit",
           "time": "Time",
@@ -2847,7 +2861,7 @@
         }
       },
       "down_mode": {
-        "name": "Evening drive by",
+        "name": "Drive in the evening by",
         "state": {
           "inherit": "Inherit",
           "time": "Time",
@@ -2881,28 +2895,28 @@
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Earliest opening on workdays"
+        "name": "Drive in the morning earliest (workday)"
       },
       "time_up_late_workday": {
-        "name": "Latest opening on workdays"
+        "name": "Drive in the morning latest (workday)"
       },
       "time_up_early_free": {
-        "name": "Earliest opening on days off"
+        "name": "Drive in the morning earliest (day off)"
       },
       "time_up_late_free": {
-        "name": "Latest opening on days off"
+        "name": "Drive in the morning latest (day off)"
       },
       "time_down_early_workday": {
-        "name": "Earliest closing on workdays"
+        "name": "Drive in the evening earliest (workday)"
       },
       "time_down_late_workday": {
-        "name": "Latest closing on workdays"
+        "name": "Drive in the evening latest (workday)"
       },
       "time_down_early_free": {
-        "name": "Earliest closing on days off"
+        "name": "Drive in the evening earliest (day off)"
       },
       "time_down_late_free": {
-        "name": "Latest closing on days off"
+        "name": "Drive in the evening latest (day off)"
       }
     },
     "number": {

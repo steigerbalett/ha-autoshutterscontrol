@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import AscConfigEntry
-from .const import COVER_SWITCHES, GLOBAL_SWITCHES, SWITCH_GUEST, SWITCH_PAUSE
+from .const import COVER_SWITCHES, GLOBAL_SWITCHES, SWITCH_AUTOMATIC, SWITCH_GUEST, SWITCH_PAUSE
 from .engine.arbiter import TRIGGER_RESUME
 from .entity import AscCoverEntity, AscGlobalEntity
 from .runtime import AscManager, CoverController
@@ -44,6 +44,13 @@ class GlobalSwitch(AscGlobalEntity, SwitchEntity):
     def is_on(self) -> bool:
         return self.manager.switches[self._key]
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self._key == SWITCH_PAUSE:
+            until = self.manager.pause_until
+            return {"until": until.isoformat() if until else None}
+        return None
+
     async def async_turn_on(self, **kwargs: Any) -> None:
         self.manager.set_switch(self._key, True)
 
@@ -59,14 +66,26 @@ class CoverSwitch(AscCoverEntity, SwitchEntity):
     def __init__(self, controller: CoverController, key: str) -> None:
         super().__init__(controller, f"cover_{key}")
         self._key = key
+        if key == SWITCH_AUTOMATIC:
+            # "Control by ASC": with the controls, right below the cover itself
+            self._attr_entity_category = None
 
     @property
     def is_on(self) -> bool:
         return self.controller.switches[self._key]
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self._key == SWITCH_PAUSE:
+            until = self.controller.pause_until
+            return {"until": until.isoformat() if until else None}
+        return None
+
     def _set(self, value: bool) -> None:
         old = self.controller.switches[self._key]
         self.controller.switches[self._key] = value
+        if self._key == SWITCH_PAUSE and old != value:
+            self.controller.pause_changed(value)
         self.controller.manager.save()
         self.controller.notify()
         if self._key == SWITCH_PAUSE and old and not value:

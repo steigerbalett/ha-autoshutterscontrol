@@ -58,8 +58,8 @@ either one applies.
 | Earliest/latest opening and closing | Separate for workdays and days off. |
 | Evening by tomorrow's day type | On Friday evening the day-off times apply. |
 
-The global switch *Weekend and holiday times* off uses the workday times every day.
-The switches *Morning drive* and *Evening drive* turn these drives off for all covers.
+The global switch *Drive times on weekends and holidays* off uses the workday times every day.
+The switches *Drive in the morning* and *Drive in the evening* turn these drives off for all covers.
 
 ### Brightness and sun elevation
 
@@ -127,7 +127,14 @@ open.
   (default 50 %).
 - *Morning: minutes before opening*: that long before the morning drive to *Privacy position (morning)*
   (empty = same as evening).
+- *Morning: when brighter than*: in the morning from the earliest opening to *Privacy position (morning)* as
+  soon as it is brighter than this value, until the morning drive. With the morning drive by brightness this
+  gives two stages: e.g. privacy from 600 lx, fully open from 1500 lx. The minutes before opening apply as
+  well, whichever comes first.
 - *Evening: when darker than*: in the evening already earlier, as soon as it is darker than this value.
+
+From FHEM `ASC_PrivacyUpValue_beforeDayOpen` and `ASC_PrivacyDownValue_beforeNightClose` are imported, also with
+a brightness: `1800:600` means 30 minutes before opening or from 600 lx.
 
 The sensor *Next privacy* shows the next privacy drive.
 
@@ -347,7 +354,8 @@ Rain and wind protection win over manual override, self defence and all schedule
 hard* also makes rain and wind protection wait until the door is closed.
 
 On the central device the binary sensors *Rain*, *Wind* and *Frost* show the global sensors; per cover
-*Rain protection*, *Water protection*, *Wind protection* and *Frost protection* show what acts now.
+*Protection: rain*, *Protection: water at the window*, *Protection: wind* and *Protection: frost* show what
+acts now.
 
 ## Special functions
 
@@ -357,6 +365,8 @@ Page *Special functions*; fields with entities exist only on the cover.
   binary sensor). While on, the cover holds the position, above all other rules (also with Automatic off or
   pause). Off: back to the target (*Go back after a force function*).
 - **Pause entity**: while on, this cover does not move automatically; off: target.
+- **Pause ends after** (minutes, empty = until switched off): the *Pause* switch turns itself off after this
+  time, then the cover drives to its target.
 - **Party**: switch *Party* of the central device (off by default). While on, all covers taking part do not
   move automatically (protections still do); off: target.
 - **Advent**: switch *Advent* of the central device (off by default). From the 1st Sunday of Advent until
@@ -510,7 +520,7 @@ card* → *Custom*:
 
 Every cover shows a window with the curtain at the current position, a dashed line at the target, the target
 with its reason, *Not driven because* and the next drives. Below are the buttons Open, Stop, Close, *Drive to
-target* and Automatic. During an override the automatic button shows ✋. A click on it ends the override,
+target* and *Control by ASC*. During an override this button shows ✋. A click on it ends the override,
 otherwise it switches the automatic of the cover. While the lock-out protection is active, the card asks before
 closing. A click on the name opens the dialog of the cover.
 
@@ -553,7 +563,7 @@ the commands: [setup guide](setup.md#10-moving-from-fhem).
    Submit creates the covers and saves the global settings.
 
 The attributes of the ASC device become global settings, those of the shutters cover settings.
-`ASC_autoShuttersControlMorning`, `…Evening` and `…Comfort` set the switches *Morning drive*, *Evening drive*
+`ASC_autoShuttersControlMorning`, `…Evening` and `…Comfort` set the switches *Drive in the morning*, *Drive in the evening*
 and *Comfort* of the central device. `ASC_ShuttersPlace terrace` sets the preset *Patio door*, `awning` the
 type *Awning*. Values all
 shutters share move to the global settings; values that only repeat the default are dropped.
@@ -623,25 +633,47 @@ context; position reports during the *drive time* after its own command also cou
 
 ## Entities
 
-**Central device**: switches Automatic, Weekend and holiday times, Morning drive, Evening drive,
-Pause, Comfort, Shading, Self defense, Party, Advent, Hardware lock, Simulation, Holiday; sensor House status; binary sensors Rain,
-Wind, Frost, Winter, Emergency; cover *All covers* and one group per profile; diagnostics: sensors Sun azimuth, Sun elevation (calculated from the location of Home
-Assistant), Forecast maximum today (global forecast sensor or daily forecast of the global weather entity),
-binary sensors Sunny (weather now in the list of the shading) and Hot day (forecast from *Hot day from*);
-buttons Recalculate times, All covers to target, Wiggle all, Release deferred drives, Reset emergency.
+The names are built by topic (*Drive in the morning …*, *Drive in the evening …*, *… position*, *Protection: …*,
+*Weather: …*, *Sun: …*), because Home Assistant sorts the entities of a device alphabetically.
+
+**Central device**: switches Automatic, Drive in the morning, Drive in the evening, Drive times on weekends and
+holidays, Pause (catch up afterwards), Simulation (log only), Comfort, Shading, Self defense, Party, Advent,
+Hardware lock, Holiday; sensor House status; binary sensors Weather: rain, Weather: wind, Weather: frost,
+Weather: winter, Emergency; cover *All covers* and one group per profile; diagnostics: sensors Sun: azimuth,
+Sun: elevation (calculated from the location of Home Assistant), Weather: maximum today (forecast) (global
+forecast sensor or daily forecast of the global weather entity), binary sensors Weather: sunny (weather now in
+the list of the shading) and Weather: hot day (forecast) (from *Hot day from*); buttons Recalculate times, All
+covers to target, Wiggle all, Release deferred drives, Reset emergency.
 
 The entities of a cover are on the device of the real cover (e.g. the Shelly or Homematic actuator), as
 with the helpers of Home Assistant. A cover without a device (e.g. a template cover) gets an own device
 "ASC ‹name›" below the central device.
 
-**Per cover**: switches Automatic, Pause, Simulation and Guest present; binary sensors Day, Manual override, Self defense, Rain
-protection, Water protection, Wind protection, Frost protection, Force function, Hot day, Quiet hours, Guest, Glare
-protection and (diagnostic) Stuck; sensors Next
-opening, Next closing, Next privacy, Last drive reason, Target, Not driven because, Window, Residents, Shading, Simulated drive; buttons Drive to target, End manual override, Wiggle and Sun has left the window;
-selects Lock and Morning/Evening drive by (with *Inherit*); disabled config entities for positions and times.
+**Per cover**:
+- Controls: switch *Control by ASC* (off = ASC does not drive this cover, only force and emergency); buttons
+  Drive to target, End manual override, Wiggle and Sun has left the window.
+- Configuration (all enabled): switches Pause (catch up afterwards), Simulation (log only) and Guest present;
+  selects Lock, Shading, Drive in the morning by and Drive in the evening by (with *Inherit*); times Drive in the
+  morning/evening earliest or latest (workday, day off); numbers Open, Closed and Shading position. Numbers and
+  times show the effective value: with nothing set on the cover, the one from the profile or the global
+  settings (attribute `source`). A value you set here applies to this cover only; back to the inherited value
+  with *Reset fields to the default* in the cover menu.
+- Sensors: binary sensors Day, Manual override, Self defense, Protection: rain, Protection: water at the window,
+  Protection: wind, Protection: frost, Force function, Hot day, Quiet hours, Guest, Glare protection and
+  (diagnostic) Stuck. Sensors Next drive in the morning, Next drive in the evening, Next privacy, Last drive
+  reason, Target, Not driven because, Window, Residents, Shading, Simulated drive.
 
-Pause: nothing is driven, the target is still tracked; when the pause ends the cover drives to its
-target. Automatic off: nothing is driven, and nothing happens when it is turned on again.
+**Pause (catch up afterwards)**: nothing is driven, the target is still tracked; when the pause ends the cover
+drives to its target. With *Pause ends after* (page *Special functions*, global, in the profile or on the
+cover) the pause turns itself off after this time; the attribute `until` of the switch shows when.
+**Simulation (log only)**: ASC decides and logs as usual but does not drive (see *Special functions*).
+Automatic or *Control by ASC* off: nothing is driven, and nothing happens when it is turned on again.
+
+**Link to the settings**: in the device info of the central device the link opens the page
+AutoShuttersControl. On the device of a cover it opens *Edit covers* with this cover, also when the page is not
+in the sidebar. If the device already has its own address (e.g. the web interface of a Shelly), that stays and
+there is no link. AutoShuttersControl does not appear as a second integration in the device info, because a
+device belongs to one integration only in Home Assistant.
 
 ## Actions
 
@@ -670,8 +702,9 @@ The sensor *Target* shows what would apply now and, in `effective_config`, where
 **After a manual drive the cover no longer moves automatically.** That is the manual override. It ends
 after the configured time or with the button *End manual override*.
 
-**Can I switch AutoShuttersControl off for a while?** Switch *Pause* (the target is tracked and driven to
-afterwards) or *Automatic* (nothing happens, not even when turned on again), globally or per cover.
+**Can I switch AutoShuttersControl off for a while?** Switch *Pause (catch up afterwards)* (the target is
+tracked and driven to afterwards, with *Pause ends after* also for a fixed time) or *Automatic* on the central device or *Control by ASC* on the cover (nothing happens, not
+even when turned on again).
 
 **Do I need profiles?** No. They save work when several covers share the same deviations, e.g. one facade for
 shading.

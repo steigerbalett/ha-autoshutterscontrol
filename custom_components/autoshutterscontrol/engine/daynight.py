@@ -31,6 +31,7 @@ class DayMarks:
     up: datetime | None = None
     down: datetime | None = None
     privacy_down: datetime | None = None
+    privacy_up: datetime | None = None
 
 
 def elevation_threshold(
@@ -119,8 +120,13 @@ def privacy_times(
     out: dict[str, datetime] = {}
     up = effective_up(sched, marks)
     down = effective_down(sched, marks)
+    ups = []
     if cfg["privacy_up_minutes"]:
-        out[PRIVACY_UP] = up - timedelta(minutes=cfg["privacy_up_minutes"])
+        ups.append(up - timedelta(minutes=cfg["privacy_up_minutes"]))
+    if marks.privacy_up is not None and marks.privacy_up < up:
+        ups.append(marks.privacy_up)
+    if ups:
+        out[PRIVACY_UP] = min(ups)
     starts = []
     if cfg["privacy_down_minutes"]:
         starts.append(down - timedelta(minutes=cfg["privacy_down_minutes"]))
@@ -155,3 +161,23 @@ def privacy_by_brightness(
     if threshold is None or brightness is None or marks.privacy_down is not None:
         return False
     return sched.down_early <= now < effective_down(sched, marks) and brightness <= threshold
+
+
+def privacy_up_by_brightness(
+    cfg: Mapping[str, Any],
+    sched: DaySchedule,
+    marks: DayMarks,
+    now: datetime,
+    brightness: float | None,
+) -> bool:
+    """True if the morning privacy should start now because it got bright enough.
+
+    From the earliest opening until the morning drive (ASC_PrivacyUpValue_beforeDayOpen
+    with a brightness value).
+    """
+    threshold = cfg["privacy_up_brightness"]
+    if threshold is None or brightness is None or marks.privacy_up is not None:
+        return False
+    if marks.up is not None:
+        return False
+    return sched.up_early <= now < effective_up(sched, marks) and brightness >= threshold

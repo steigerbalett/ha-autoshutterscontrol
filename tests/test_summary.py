@@ -82,23 +82,25 @@ async def test_panel_registered(hass: HomeAssistant, freezer) -> None:
         patch.object(panel.frontend, "add_extra_js_url"),
     ):
         entry = await setup_entry(hass, {})
-        assert register.call_count == 0  # off by default
+        # Off by default: registered without sidebar entry (for the device link)
+        assert register.call_count == 1
+        assert register.call_args.kwargs["sidebar_title"] is None
         hass.config_entries.async_update_entry(entry, options={"settings": {"panel": True}})
         await hass.async_block_till_done()
-        assert register.call_count == 1
+        assert register.call_count == 2
+        assert register.call_args.kwargs["sidebar_title"] == "AutoShuttersControl"
         assert register.call_args.kwargs["frontend_url_path"] == "autoshutterscontrol"
         assert register.call_args.kwargs["module_url"].startswith(
             "/autoshutterscontrol_static/summary-panel.js?v="
         )
-        # Switched off in the options: removed
+        # Switched off in the options: hidden again
         hass.config_entries.async_update_entry(entry, options={"settings": {"panel": False}})
         await hass.async_block_till_done()
-        assert remove.call_count == 1
-        hass.config_entries.async_update_entry(entry, options={"settings": {"panel": True}})
-        await hass.async_block_till_done()
-        assert register.call_count == 2
-        await hass.config_entries.async_unload(entry.entry_id)
         assert remove.call_count == 2
+        assert register.call_count == 3
+        assert register.call_args.kwargs["sidebar_title"] is None
+        await hass.config_entries.async_unload(entry.entry_id)
+        assert remove.call_count == 3
 
 
 async def test_summary_in_options(hass: HomeAssistant) -> None:

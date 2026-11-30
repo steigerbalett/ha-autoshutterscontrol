@@ -160,6 +160,7 @@ from .engine.checks import check as check_settings
 from .engine.daynight import (
     DOWN,
     PRIVACY_DOWN,
+    PRIVACY_UP,
     UP,
     DayMarks,
     condition_held,
@@ -171,6 +172,7 @@ from .engine.daynight import (
     privacy_by_brightness,
     privacy_phase,
     privacy_times,
+    privacy_up_by_brightness,
 )
 from .engine.horizon import add as horizon_add, hidden as horizon_hidden, safe_parse
 from .engine.hotday import is_hot, sun_on_window
@@ -832,8 +834,24 @@ class AscManager:
         self.save()
         self.global_protection(now)
         self.sample_temperature(now)
+        self.pause_tick(now)
         for controller in self.controllers.values():
+            controller.pause_tick(now)
             controller.tick()
+
+    @property
+    def pause_until(self) -> datetime | None:
+        """End of the global pause (only with a pause duration)."""
+        if not self.switches[SWITCH_PAUSE]:
+            return None
+        return _parse(self.data["global"].get("pause_until"))
+
+    @callback
+    def pause_tick(self, now: datetime) -> None:
+        """End the global pause when its time is over."""
+        until = self.pause_until
+        if until is not None and now >= until:
+            self.set_switch(SWITCH_PAUSE, False)
 
     @callback
     def global_protection(self, now: datetime) -> None:
@@ -1171,6 +1189,13 @@ class AscManager:
         """Change a global switch."""
         old = self.switches[key]
         self.switches[key] = value
+        if key == SWITCH_PAUSE:
+            minutes = self.global_cfg["pause_duration"]
+            if value and not old and minutes:
+                until = dt_util.utcnow() + timedelta(minutes=minutes)
+                self.data["global"]["pause_until"] = _iso(until)
+            elif not value:
+                self.data["global"].pop("pause_until", None)
         self.save()
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
         if key in (SWITCH_WEEKEND_TIMES, SWITCH_MORNING, SWITCH_EVENING, SWITCH_HOLIDAY):
@@ -1623,6 +1648,34 @@ class CoverController:
         """Per cover switches."""
         return self.state["switches"]
 
+    @property
+    def pause_until(self) -> datetime | None:
+        """End of the pause of this cover (only with a pause duration)."""
+        if not self.switches[SWITCH_PAUSE]:
+            return None
+        return _parse(self.state.get("pause_until"))
+
+    @callback
+    def pause_changed(self, on: bool) -> None:
+        """Pause switch of this cover changed: start or clear its end time."""
+        minutes = self.cfg["pause_duration"]
+        if on and minutes:
+            self.state["pause_until"] = _iso(dt_util.utcnow() + timedelta(minutes=minutes))
+        else:
+            self.state.pop("pause_until", None)
+
+    @callback
+    def pause_tick(self, now: datetime) -> None:
+        """End the pause of this cover when its time is over."""
+        until = self.pause_until
+        if until is None or now < until:
+            return
+        self.state.pop("pause_until", None)
+        self.switches[SWITCH_PAUSE] = False
+        self.manager.save()
+        self.notify()
+        self.evaluate(TRIGGER_RESUME)
+
     @callback
     def notify(self) -> None:
         """Tell the entities to update."""
@@ -1683,6 +1736,7 @@ class CoverController:
             up=_parse(marks.get("up")),
             down=_parse(marks.get("down")),
             privacy_down=_parse(marks.get("privacy_down")),
+            privacy_up=_parse(marks.get("privacy_up")),
         )
 
     def _set_mark(self, now: datetime, key: str) -> None:
@@ -2053,6 +2107,11 @@ class CoverController:
                 self._set_mark(now, direction)
                 self._schedule_event(trigger)
                 return
+        if privacy_up_by_brightness(self.cfg, sched, marks, now, brightness):
+            self._set_mark(now, PRIVACY_UP)
+            self.evaluate(TRIGGER_PRIVACY, delayed=True)
+            self.recalculate(fetch=False)
+            return
         if privacy_by_brightness(self.cfg, sched, marks, now, brightness):
             self._set_mark(now, PRIVACY_DOWN)
             self.evaluate(TRIGGER_PRIVACY, delayed=True)

@@ -14,7 +14,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
 from .editor import async_setup_editor
-from .entity import cover_device
+from .entity import PANEL_URL, cover_device, edit_url
 from .panel import async_remove_panel, async_setup_card, async_setup_websocket, async_update_panel
 from .runtime import AscManager
 from .services import async_setup_services
@@ -63,8 +63,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
         await async_update_panel(hass, entry.runtime_data.global_cfg["panel"])
 
     entry.async_on_unload(entry.add_update_listener(_updated))
+    _enable_config_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _remove_empty_cover_devices(hass, manager)
+    _link_cover_devices(hass, manager, devices)
     await async_setup_card(hass)
     await async_update_panel(hass, manager.global_cfg["panel"])
     return True
@@ -78,6 +80,69 @@ def _cover_devices(hass: HomeAssistant, manager: AscManager) -> dict[str, str | 
             device = cover_device(hass, sub.data["cover_entity"])
             out[sub_id] = device.id if device else None
     return out
+
+
+@callback
+def _enable_config_entities(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    """Enable the config entities that were disabled by default up to 0.11.0.
+
+    Entities the user disabled stay disabled.
+    """
+    ent_reg = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+        if (
+            entity.domain in (Platform.NUMBER, Platform.TIME)
+            and entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        ):
+            ent_reg.async_update_entity(entity.entity_id, disabled_by=None)
+
+
+@callback
+def _link_cover_devices(
+    hass: HomeAssistant, manager: AscManager, devices: dict[str, str | None]
+) -> None:
+    """Link from the device info of the real covers to their ASC settings.
+
+    Only devices without an address of their own get it ("configuration_url");
+    it is removed again with the cover. Since Home Assistant 2026.10 a device
+    belongs to one config entry only, so ASC is not added as a second one.
+    """
+    dev_reg = dr.async_get(hass)
+    links: dict[str, str] = manager.data["global"].setdefault("device_links", {})
+    wanted: dict[str, str] = {}
+    for sub_id, device_id in devices.items():
+        device = dev_reg.async_get(device_id) if device_id else None
+        if device is None:
+            continue
+        url = edit_url(sub_id)
+        if device.configuration_url in (None, links.get(device.id)):
+            wanted[device.id] = url
+            if device.configuration_url != url:
+                dev_reg.async_update_device(device.id, configuration_url=url)
+    for device_id, url in list(links.items()):
+        if device_id not in wanted:
+            _clear_link(dev_reg, device_id, url)
+    links.clear()
+    links.update(wanted)
+    manager.save()
+
+
+@callback
+def _clear_link(dev_reg: dr.DeviceRegistry, device_id: str, url: str) -> None:
+    device = dev_reg.async_get(device_id)
+    if device is not None and device.configuration_url == url:
+        dev_reg.async_update_device(device_id, configuration_url=None)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    """Remove the links to the ASC settings from the devices of the covers."""
+    dev_reg = dr.async_get(hass)
+    for device in list(dev_reg.devices.values()):
+        url = device.configuration_url or ""
+        if url.startswith(f"{PANEL_URL}?edit="):
+            sub_id = url.split("=", 1)[1]
+            if sub_id in entry.subentries:
+                _clear_link(dev_reg, device.id, url)
 
 
 @callback

@@ -312,11 +312,13 @@
         "description": "Vor der Abendfahrt fährt der Rollladen in die Sichtschutzposition, vor der Morgenfahrt in die Sichtschutzposition morgens.",
         "data": {
           "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+          "privacy_up_brightness": "Morgens: wenn heller als",
           "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
           "privacy_brightness": "Abends: wenn dunkler als"
         },
         "data_description": {
           "privacy_up_minutes": "0 = aus.",
+          "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).",
           "privacy_down_minutes": "0 = aus.",
           "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist."
         }
@@ -527,6 +529,7 @@
         "description": "Zwangsfunktionen, Pause, Party, Advent, Trigger und Wackeln. Felder mit Entitäten werden je Rollladen gesetzt.",
         "data": {
           "force_return": "Nach einer Zwangsfunktion zurückfahren",
+          "pause_duration": "Pause endet nach",
           "party": "Nimmt am Partymodus teil",
           "advent": "Nimmt am Adventsmodus teil",
           "advent_start": "Adventsmodus ab",
@@ -544,6 +547,7 @@
         },
         "data_description": {
           "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.",
+          "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.",
           "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).",
           "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.",
           "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.",
@@ -945,11 +949,13 @@
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+            "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
           },
           "data_description": {
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist.\n↳ {inh_privacy_brightness}"
           }
@@ -1189,6 +1195,7 @@
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
             "force_return": "Nach einer Zwangsfunktion zurückfahren",
+            "pause_duration": "Pause endet nach",
             "party": "Nimmt am Partymodus teil",
             "advent": "Nimmt am Adventsmodus teil",
             "advent_start": "Adventsmodus ab",
@@ -1202,6 +1209,7 @@
           },
           "data_description": {
             "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.\n↳ {inh_force_return}",
+            "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.\n↳ {inh_pause_duration}",
             "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).\n↳ {inh_party}",
             "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.\n↳ {inh_advent}",
             "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
@@ -1607,11 +1615,13 @@
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+            "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
           },
           "data_description": {
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist.\n↳ {inh_privacy_brightness}"
           }
@@ -1816,6 +1826,7 @@
             "force_shading": "Zwangsweise beschatten",
             "force_return": "Nach einer Zwangsfunktion zurückfahren",
             "pause_entity": "Pause-Entität",
+            "pause_duration": "Pause endet nach",
             "party": "Nimmt am Partymodus teil",
             "advent": "Nimmt am Adventsmodus teil",
             "advent_start": "Adventsmodus ab",
@@ -1841,6 +1852,7 @@
             "force_shading": "Solange an, bleibt der Rollladen auf der Beschattungsposition.\n↳ {inh_force_shading}",
             "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.\n↳ {inh_force_return}",
             "pause_entity": "Solange an, fährt dieser Rollladen nicht automatisch.\n↳ {inh_pause_entity}",
+            "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.\n↳ {inh_pause_duration}",
             "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).\n↳ {inh_party}",
             "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.\n↳ {inh_advent}",
             "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
@@ -2265,6 +2277,7 @@
         "force_shading": "Zwangsweise beschatten",
         "force_return": "Nach einer Zwangsfunktion zurückfahren",
         "pause_entity": "Pause-Entität",
+        "pause_duration": "Pause endet nach",
         "party": "Nimmt am Partymodus teil",
         "advent": "Nimmt am Adventsmodus teil",
         "advent_start": "Adventsmodus ab",
@@ -2296,6 +2309,7 @@
         "action_override_end": "Aktion am Ende der Übersteuerung",
         "action_rain_window": "Aktion beim Wasserschutz",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+        "privacy_up_brightness": "Morgens: wenn heller als",
         "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
         "privacy_brightness": "Abends: wenn dunkler als",
         "delay_fixed": "Feste Verzögerung",
@@ -2561,22 +2575,22 @@
         "name": "Automatik"
       },
       "global_weekend_times": {
-        "name": "Wochenend- und Feiertagszeiten"
+        "name": "Fahrtzeiten am Wochenende und Feiertag"
       },
       "global_morning": {
-        "name": "Morgenfahrt"
+        "name": "Fahrt morgens"
       },
       "global_evening": {
-        "name": "Abendfahrt"
+        "name": "Fahrt abends"
       },
       "global_pause": {
-        "name": "Pause"
+        "name": "Pause (danach nachfahren)"
       },
       "cover_automatic": {
-        "name": "Automatik"
+        "name": "Steuerung per ASC"
       },
       "cover_pause": {
-        "name": "Pause"
+        "name": "Pause (danach nachfahren)"
       },
       "global_comfort": {
         "name": "Komfort"
@@ -2597,10 +2611,10 @@
         "name": "Hardware-Sperre"
       },
       "global_simulation": {
-        "name": "Simulation"
+        "name": "Simulation (nur protokollieren)"
       },
       "cover_simulation": {
-        "name": "Simulation"
+        "name": "Simulation (nur protokollieren)"
       },
       "cover_guest": {
         "name": "Gast anwesend"
@@ -2620,34 +2634,34 @@
         "name": "Selbstschutz"
       },
       "global_rain": {
-        "name": "Regen"
+        "name": "Wetter: Regen"
       },
       "global_wind": {
-        "name": "Wind"
+        "name": "Wetter: Wind"
       },
       "global_frost": {
-        "name": "Frost"
+        "name": "Wetter: Frost"
       },
       "protection_rain": {
-        "name": "Regenschutz"
+        "name": "Schutz: Regen"
       },
       "protection_rain_window": {
-        "name": "Wasserschutz"
+        "name": "Schutz: Wasser am Fenster"
       },
       "protection_wind": {
-        "name": "Windschutz"
+        "name": "Schutz: Wind"
       },
       "protection_frost": {
-        "name": "Frostschutz"
+        "name": "Schutz: Frost"
       },
       "force": {
         "name": "Zwangsfunktion"
       },
       "sunny": {
-        "name": "Sonnig"
+        "name": "Wetter: sonnig"
       },
       "hot": {
-        "name": "Heißer Tag (Vorhersage)"
+        "name": "Wetter: heißer Tag (Vorhersage)"
       },
       "hot_day": {
         "name": "Heißer Tag"
@@ -2659,7 +2673,7 @@
         "name": "Gast"
       },
       "winter": {
-        "name": "Winter"
+        "name": "Wetter: Winter"
       },
       "glare": {
         "name": "Blendschutz"
@@ -2673,10 +2687,10 @@
     },
     "sensor": {
       "next_up": {
-        "name": "Nächste Öffnung"
+        "name": "Nächste Fahrt morgens"
       },
       "next_down": {
-        "name": "Nächstes Schließen"
+        "name": "Nächste Fahrt abends"
       },
       "last_reason": {
         "name": "Letzter Fahrgrund",
@@ -2791,13 +2805,13 @@
         }
       },
       "sun_azimuth": {
-        "name": "Sonnenrichtung"
+        "name": "Sonne: Richtung"
       },
       "sun_elevation": {
-        "name": "Sonnenhöhe"
+        "name": "Sonne: Höhe"
       },
       "forecast_max_temperature": {
-        "name": "Höchstwert Vorhersage heute"
+        "name": "Wetter: Höchstwert heute (Vorhersage)"
       },
       "simulated_drive": {
         "name": "Simulierte Fahrt"
@@ -2834,7 +2848,7 @@
     },
     "select": {
       "up_mode": {
-        "name": "Morgens fahren nach",
+        "name": "Fahrt morgens nach",
         "state": {
           "inherit": "Erben",
           "time": "Zeit",
@@ -2847,7 +2861,7 @@
         }
       },
       "down_mode": {
-        "name": "Abends fahren nach",
+        "name": "Fahrt abends nach",
         "state": {
           "inherit": "Erben",
           "time": "Zeit",
@@ -2881,28 +2895,28 @@
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Früheste Öffnung an Arbeitstagen"
+        "name": "Fahrt morgens frühestens (Arbeitstag)"
       },
       "time_up_late_workday": {
-        "name": "Späteste Öffnung an Arbeitstagen"
+        "name": "Fahrt morgens spätestens (Arbeitstag)"
       },
       "time_up_early_free": {
-        "name": "Früheste Öffnung an freien Tagen"
+        "name": "Fahrt morgens frühestens (freier Tag)"
       },
       "time_up_late_free": {
-        "name": "Späteste Öffnung an freien Tagen"
+        "name": "Fahrt morgens spätestens (freier Tag)"
       },
       "time_down_early_workday": {
-        "name": "Frühestes Schließen an Arbeitstagen"
+        "name": "Fahrt abends frühestens (Arbeitstag)"
       },
       "time_down_late_workday": {
-        "name": "Spätestes Schließen an Arbeitstagen"
+        "name": "Fahrt abends spätestens (Arbeitstag)"
       },
       "time_down_early_free": {
-        "name": "Frühestes Schließen an freien Tagen"
+        "name": "Fahrt abends frühestens (freier Tag)"
       },
       "time_down_late_free": {
-        "name": "Spätestes Schließen an freien Tagen"
+        "name": "Fahrt abends spätestens (freier Tag)"
       }
     },
     "number": {

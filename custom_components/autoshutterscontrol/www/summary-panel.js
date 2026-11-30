@@ -10,8 +10,8 @@ const TEXTS = {
     updated: "Updated",
     covers: "Cover",
     profile: "Profile",
-    next_up: "Next opening",
-    next_down: "Next closing",
+    next_up: "Next drive in the morning",
+    next_down: "Next drive in the evening",
     up_mode: "Morning by",
     down_mode: "Evening by",
     presence: "Residents up / down",
@@ -45,7 +45,7 @@ const TEXTS = {
     missing: "missing",
     override: "manual until",
     paused: "pause",
-    automatic_off: "automatic off",
+    automatic_off: "control by ASC off",
     simulation: "simulation",
     hot_day: "hot day",
     quiet: "quiet hours",
@@ -55,8 +55,8 @@ const TEXTS = {
     sw: {
       automatic: "Automatic",
       weekend_times: "Weekend times",
-      morning: "Morning drive",
-      evening: "Evening drive",
+      morning: "Drive in the morning",
+      evening: "Drive in the evening",
       pause: "Pause",
       comfort: "Comfort",
       shading: "Shading",
@@ -77,8 +77,8 @@ const TEXTS = {
     updated: "Stand",
     covers: "Rollladen",
     profile: "Profil",
-    next_up: "Nächste Öffnung",
-    next_down: "Nächstes Schließen",
+    next_up: "Nächste Fahrt morgens",
+    next_down: "Nächste Fahrt abends",
     up_mode: "Morgens nach",
     down_mode: "Abends nach",
     presence: "Bewohner auf / zu",
@@ -112,7 +112,7 @@ const TEXTS = {
     missing: "fehlt",
     override: "Hand bis",
     paused: "Pause",
-    automatic_off: "Automatik aus",
+    automatic_off: "Steuerung per ASC aus",
     simulation: "Simulation",
     hot_day: "heißer Tag",
     quiet: "Ruhezeit",
@@ -122,8 +122,8 @@ const TEXTS = {
     sw: {
       automatic: "Automatik",
       weekend_times: "Wochenendzeiten",
-      morning: "Morgenfahrt",
-      evening: "Abendfahrt",
+      morning: "Fahrt morgens",
+      evening: "Fahrt abends",
       pause: "Pause",
       comfort: "Komfort",
       shading: "Beschattung",
@@ -166,7 +166,31 @@ class AscSummaryPanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (this._editor) this._editor.hass = hass;
-    if (first) this._load();
+    if (first) {
+      this._checkLink();
+      this._load();
+    }
+  }
+
+  set route(route) {
+    this._route = route;
+    if (this._hass) this._checkLink();
+  }
+
+  // Link from the device page: /autoshutterscontrol?edit=<cover entity or subentry id>
+  _checkLink() {
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get("edit");
+    if (!target) return;
+    params.delete("edit");
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, "", window.location.pathname + (rest ? `?${rest}` : ""));
+    this._tab = "edit";
+    loadEditor().then(() => {
+      if (this._editor) this._editor.openCover(target);
+      else this._linkTarget = target;
+      this._render();
+    });
   }
 
   get hass() {
@@ -436,6 +460,10 @@ class AscSummaryPanel extends HTMLElement {
       <main>${body}</main>`;
     if (editing && customElements.get("asc-editor")) {
       if (!this._editor) this._editor = document.createElement("asc-editor");
+      if (this._linkTarget) {
+        this._editor.openCover(this._linkTarget);
+        this._linkTarget = null;
+      }
       this._editor.hass = this._hass;
       this.shadowRoot.querySelector("main").appendChild(this._editor);
     }

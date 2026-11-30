@@ -59,8 +59,8 @@ eins von beiden zutrifft.
 | Früheste/späteste Öffnung und Schließen | Getrennt für Arbeitstage und freie Tage. |
 | Abends nach dem morgigen Tag richten | Freitagabend gelten schon die Zeiten des freien Tages. |
 
-Der globale Schalter *Wochenend- und Feiertagszeiten* aus nimmt jeden Tag die Arbeitstag-Zeiten.
-Die Schalter *Morgenfahrt* und *Abendfahrt* schalten diese Fahrten für alle Rollläden ab.
+Der globale Schalter *Fahrtzeiten am Wochenende und Feiertag* aus nimmt jeden Tag die Arbeitstag-Zeiten.
+Die Schalter *Fahrt morgens* und *Fahrt abends* schalten diese Fahrten für alle Rollläden ab.
 
 ### Helligkeit und Sonnenhöhe
 
@@ -128,7 +128,14 @@ geschlossen, gekippt oder offen.
   (Standard 50 %).
 - *Morgens: Minuten vor dem Öffnen*: so lange vor der Morgenfahrt auf *Position Sichtschutz (morgens)*
   (leer = wie abends).
+- *Morgens: wenn heller als*: morgens ab dem frühesten Öffnen auf *Position Sichtschutz (morgens)*, sobald es
+  heller als dieser Wert ist, bis zur Morgenfahrt. Mit der Morgenfahrt nach Helligkeit ergibt das zwei Stufen:
+  z. B. ab 600 lx Sichtschutz, ab 1500 lx ganz auf. Die Minuten vor dem Öffnen gelten zusätzlich, es zählt, was
+  zuerst eintritt.
 - *Abends: wenn dunkler als*: abends schon früher, sobald es dunkler als dieser Wert ist.
+
+Aus FHEM werden `ASC_PrivacyUpValue_beforeDayOpen` und `ASC_PrivacyDownValue_beforeNightClose` übernommen,
+auch mit Helligkeit: `1800:600` heißt 30 Minuten vor dem Öffnen oder ab 600 lx.
 
 Der Sensor *Nächster Sichtschutz* zeigt die nächste Sichtschutzfahrt.
 
@@ -355,7 +362,7 @@ Regen- und Windschutz gehen vor Übersteuerung, Selbstschutz und allen Fahrplän
 lässt auch Regen- und Windschutz warten, bis die Tür zu ist.
 
 Am zentralen Gerät zeigen die Binärsensoren *Regen*, *Wind* und *Frost* die globalen Sensoren, je Rollladen
-*Regenschutz*, *Wasserschutz*, *Windschutz* und *Frostschutz*, was gerade wirkt.
+*Schutz: Regen*, *Schutz: Wasser am Fenster*, *Schutz: Wind* und *Schutz: Frost*, was gerade wirkt.
 
 ## Sonderfunktionen
 
@@ -365,6 +372,8 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   Schalter, Binärsensor). Solange an, hält der Rollladen die Position, vor allen anderen Regeln (auch bei
   Automatik aus oder Pause). Aus: zurück in den Zielzustand (*Nach einer Zwangsfunktion zurückfahren*).
 - **Pause-Entität**: solange an, fährt dieser Rollladen nicht automatisch; aus: Zielzustand.
+- **Pause endet nach** (Minuten, leer = bis zum Ausschalten): der Schalter *Pause* schaltet sich nach dieser Zeit
+  selbst aus, danach fährt der Rollladen in seinen Zielzustand.
 - **Party**: Schalter *Party* am zentralen Gerät (Standard aus). Solange an, fahren alle teilnehmenden
   Rollläden nicht automatisch (Schutzfunktionen schon); aus: Zielzustand.
 - **Advent**: Schalter *Advent* am zentralen Gerät (Standard aus). Vom 1. Advent bis 6. Januar (oder 2. Februar)
@@ -522,8 +531,8 @@ Nach dem ersten Installieren lädst du die Seite im Browser einmal neu. Danach f
 
 Jeder Rollladen zeigt ein Fenster mit dem Behang auf der aktuellen Position, eine gestrichelte Linie am Ziel, das
 Ziel mit Grund, *Nicht gefahren wegen* und die nächsten Fahrten. Darunter liegen die Knöpfe Auf, Stopp, Zu,
-*Zielzustand anfahren* und Automatik. Bei Übersteuerung zeigt der Automatik-Knopf ✋. Ein Klick darauf beendet
-die Übersteuerung, sonst schaltet er die Automatik des Rollladens. Ist der Aussperrschutz aktiv, fragt die Karte
+*Zielzustand anfahren* und *Steuerung per ASC*. Bei Übersteuerung zeigt dieser Knopf ✋. Ein Klick darauf beendet
+die Übersteuerung, sonst schaltet er *Steuerung per ASC* des Rollladens. Ist der Aussperrschutz aktiv, fragt die Karte
 vor dem Schließen nach. Ein Klick auf den Namen öffnet den Dialog des Rollladens.
 
 Alles lässt sich im Karteneditor einstellen, auch als YAML:
@@ -565,7 +574,7 @@ Schritt mit den Befehlen: [Einrichtungsanleitung](einrichtung.md#10-umstieg-von-
    aktualisieren* ist an. Absenden legt die Rollläden an und speichert die globalen Einstellungen.
 
 Übernommen werden die Attribute des ASC-Geräts als globale Einstellungen und die der Rollläden je Rollladen.
-`ASC_autoShuttersControlMorning`, `…Evening` und `…Comfort` schalten die Schalter *Morgenfahrt*, *Abendfahrt* und
+`ASC_autoShuttersControlMorning`, `…Evening` und `…Comfort` schalten die Schalter *Fahrt morgens*, *Fahrt abends* und
 *Komfort* am zentralen Gerät. `ASC_ShuttersPlace terrace` setzt die Vorlage *Terrassentür*, `awning` die Art
 *Markise*.
 Werte, die alle Rollläden gleich haben, wandern in die globalen Einstellungen; Werte, die nur den Standard
@@ -637,28 +646,49 @@ Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenf
 
 ## Entitäten
 
-**Zentrales Gerät**: Schalter Automatik, Wochenend- und Feiertagszeiten, Morgenfahrt, Abendfahrt, Pause,
-Komfort, Beschattung, Selbstschutz, Party, Advent, Hardware-Sperre, Simulation, Urlaub; Sensor Haus-Status; Binärsensoren Regen,
-Wind, Frost, Winter, Notfall; Cover *Alle Rollläden* und je Profil eine Gruppe; Diagnose: Sensoren Sonnenrichtung, Sonnenhöhe (aus dem Standort von Home Assistant berechnet),
-Höchstwert Vorhersage heute (globaler Vorhersage-Sensor oder Tagesvorhersage der globalen Wetter-Entität),
-Binärsensoren Sonnig (Wetterlage jetzt in der Liste der Beschattung) und Heißer Tag (Vorhersage ab *Heißer Tag
-ab*); Knöpfe Zeiten neu berechnen, Alle Rollläden in den Zielzustand, Alle wackeln, Aufgeschobene
-Fahrten freigeben, Notfall zurücksetzen.
+Die Namen sind nach Themen gebaut (*Fahrt morgens …*, *Fahrt abends …*, *Position …*, *Schutz: …*, *Wetter: …*,
+*Sonne: …*), denn Home Assistant sortiert die Entitäten eines Geräts alphabetisch.
+
+**Zentrales Gerät**: Schalter Automatik, Fahrt morgens, Fahrt abends, Fahrtzeiten am Wochenende und Feiertag,
+Pause (danach nachfahren), Simulation (nur protokollieren), Komfort, Beschattung, Selbstschutz, Party, Advent,
+Hardware-Sperre, Urlaub; Sensor Haus-Status; Binärsensoren Wetter: Regen, Wetter: Wind, Wetter: Frost,
+Wetter: Winter, Notfall; Cover *Alle Rollläden* und je Profil eine Gruppe; Diagnose: Sensoren Sonne: Richtung,
+Sonne: Höhe (aus dem Standort von Home Assistant berechnet), Wetter: Höchstwert heute (Vorhersage) (globaler
+Vorhersage-Sensor oder Tagesvorhersage der globalen Wetter-Entität), Binärsensoren Wetter: sonnig (Wetterlage
+jetzt in der Liste der Beschattung) und Wetter: heißer Tag (Vorhersage) (ab *Heißer Tag ab*); Knöpfe Zeiten neu
+berechnen, Alle Rollläden in den Zielzustand, Alle wackeln, Aufgeschobene Fahrten freigeben, Notfall
+zurücksetzen.
 
 Die Entitäten eines Rollladens stehen auf dem Gerät des echten Rollladens (z. B. dem Shelly- oder
 Homematic-Aktor), so wie bei den Helfern von Home Assistant. Hat der Rollladen kein Gerät (z. B. ein
 Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem zentralen Gerät.
 
-**Je Rollladen**: Schalter Automatik, Pause, Simulation und Gast anwesend; Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz,
-Regenschutz, Wasserschutz, Windschutz, Frostschutz, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und
-(Diagnose) Hängt; Sensoren
-Nächste Öffnung, Nächstes Schließen, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand, Nicht gefahren wegen, Fenster, Bewohner, Beschattung, Simulierte Fahrt; Knöpfe Zielzustand anfahren,
-Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen; Auswahl Sperre und Morgens/Abends fahren
-nach (mit *Erben*); ausgeblendete
-Konfigurations-Entitäten für Positionen und Zeiten.
+**Je Rollladen**:
+- Steuerelemente: Schalter *Steuerung per ASC* (aus = ASC fährt diesen Rollladen nicht, nur Zwang und Notfall);
+  Knöpfe Zielzustand anfahren, Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen.
+- Konfiguration (alle aktiv): Schalter Pause (danach nachfahren), Simulation (nur protokollieren) und Gast
+  anwesend; Auswahl Sperre, Beschattung, Fahrt morgens nach und Fahrt abends nach (mit *Erben*); Zeiten
+  Fahrt morgens/abends frühestens bzw. spätestens (Arbeitstag, freier Tag); Zahlen Position offen, geschlossen
+  und Beschattung. Zahlen und Zeiten zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem
+  Profil oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
+  Rollladen; zurück zum geerbten Wert mit *Felder auf Standard zurücksetzen* im Rollladen-Menü.
+- Sensoren: Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz, Schutz: Regen, Schutz: Wasser am Fenster,
+  Schutz: Wind, Schutz: Frost, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und (Diagnose) Hängt.
+  Sensoren Nächste Fahrt morgens, Nächste Fahrt abends, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,
+  Nicht gefahren wegen, Fenster, Bewohner, Beschattung, Simulierte Fahrt.
 
-Pause: es wird nicht gefahren, der Zielzustand läuft mit; endet die Pause, fährt der Rollladen ihn an.
-Automatik aus: es wird nicht gefahren, und beim Einschalten passiert nichts.
+**Pause (danach nachfahren)**: es wird nicht gefahren, der Zielzustand läuft mit; endet die Pause, fährt der
+Rollladen ihn an. Mit *Pause endet nach* (Seite *Sonderfunktionen*, global, im Profil oder am Rollladen) schaltet
+sich die Pause nach dieser Zeit selbst aus; das Attribut `until` des Schalters zeigt, wann.
+**Simulation (nur protokollieren)**: ASC entscheidet und protokolliert wie sonst, fährt aber nicht (siehe
+*Sonderfunktionen*).
+Automatik bzw. *Steuerung per ASC* aus: es wird nicht gefahren, und beim Einschalten passiert nichts.
+
+**Link zu den Einstellungen**: In der Geräteinfo des zentralen Geräts öffnet der Link die Seite
+AutoShuttersControl. Am Gerät eines Rollladens öffnet er *Rollläden bearbeiten* direkt mit diesem Rollladen, auch
+wenn die Seite nicht in der Seitenleiste steht. Hat das Gerät schon eine eigene Adresse (z. B. die Weboberfläche
+eines Shelly), bleibt diese und es gibt dort keinen Link. In der Geräteinfo als zweite Integration erscheint
+AutoShuttersControl nicht, denn ein Gerät gehört in Home Assistant nur zu einer Integration.
 
 ## Aktionen
 
@@ -687,8 +717,9 @@ Grund. Der Sensor *Zielzustand* zeigt, was gerade gelten würde, und in `effecti
 **Der Rollladen fährt nach einer Handfahrt nicht mehr automatisch.** Das ist die manuelle Übersteuerung. Sie
 endet nach der eingestellten Zeit oder mit der Taste *Übersteuerung beenden*.
 
-**Kann ich AutoShuttersControl kurz abschalten?** Schalter *Pause* (Zielzustand läuft mit und wird danach
-angefahren) oder *Automatik* (nichts passiert, auch nicht beim Einschalten), global oder je Rollladen.
+**Kann ich AutoShuttersControl kurz abschalten?** Schalter *Pause (danach nachfahren)* (Zielzustand läuft mit
+und wird danach angefahren, mit *Pause endet nach* auch für eine feste Zeit) oder *Automatik* am zentralen Gerät bzw. *Steuerung per ASC* am Rollladen (nichts passiert, auch
+nicht beim Einschalten).
 
 **Brauche ich Profile?** Nein. Sie sparen Arbeit, wenn mehrere Rollläden dieselben Abweichungen haben,
 z. B. eine Fassade für die Beschattung.

@@ -12,6 +12,8 @@ from homeassistant.helpers.entity import Entity
 from .const import DOMAIN, SIGNAL_COVER_UPDATE, SIGNAL_GLOBAL_UPDATE
 from .runtime import AscManager, CoverController
 
+PANEL_URL = f"homeassistant://{DOMAIN}"
+
 
 def global_device(manager: AscManager) -> DeviceInfo:
     """Central device."""
@@ -21,7 +23,13 @@ def global_device(manager: AscManager) -> DeviceInfo:
         manufacturer="AutoShuttersControl for HA",
         model="AutoShuttersControl",
         entry_type=DeviceEntryType.SERVICE,
+        configuration_url=PANEL_URL,
     )
+
+
+def edit_url(subentry_id: str) -> str:
+    """Address of the page "Edit covers" with this cover open."""
+    return f"{PANEL_URL}?edit={subentry_id}"
 
 
 class AscGlobalEntity(Entity):
@@ -75,6 +83,7 @@ class AscCoverEntity(Entity):
             model="Cover",
             entry_type=DeviceEntryType.SERVICE,
             via_device_id=controller.manager.central_device_id,
+            configuration_url=edit_url(controller.subentry_id),
         )
         self._attr_device_info = info
 

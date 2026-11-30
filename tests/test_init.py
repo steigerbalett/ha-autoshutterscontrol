@@ -65,9 +65,11 @@ async def test_entities_and_next_times(hass: HomeAssistant, base) -> None:
     central = dev.async_get_device_by_identifier((DOMAIN, entry_id), entry_id)
     cover_dev = dev.async_get_device_by_identifier((DOMAIN, "sub_cover"), entry_id)
     assert cover_dev.via_device_id == central.id
-    # config entities disabled by default
+    # config entities are enabled (since 0.11.2)
     time_entity = ent.async_get(eid(hass, "time", "time_up_early_workday"))
-    assert time_entity.disabled_by is not None
+    assert time_entity.disabled_by is None
+    assert central.configuration_url == "homeassistant://autoshutterscontrol"
+    assert cover_dev.configuration_url == "homeassistant://autoshutterscontrol?edit=sub_cover"
 
 
 async def test_morning_and_evening_drive(hass: HomeAssistant, base, freezer) -> None:

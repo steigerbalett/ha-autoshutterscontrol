@@ -34,7 +34,6 @@ class SettingTime(AscCoverEntity, TimeEntity):
     """Time for one cover setting; shows the effective value."""
 
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_entity_registry_enabled_default = False
 
     def __init__(self, controller: CoverController, setting: Setting) -> None:
         super().__init__(controller, setting.key)
