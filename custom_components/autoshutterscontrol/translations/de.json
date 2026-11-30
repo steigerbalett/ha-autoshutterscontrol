@@ -14,7 +14,8 @@
           "outdoor_temperature_sensor": "Außentemperatur",
           "indoor_temperature_sensor": "Innentemperatur",
           "weather_entity": "Wetter",
-          "forecast_sensor": "Sensor für die Vorhersage-Temperatur"
+          "forecast_sensor": "Sensor für die Vorhersage-Temperatur",
+          "forecast_low_sensor": "Sensor für den Tiefstwert"
         },
         "data_description": {
           "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.",
@@ -26,7 +27,8 @@
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
           "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.",
-          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt."
+          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.",
+          "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt."
         }
       }
     },
@@ -132,7 +134,8 @@
           "outdoor_temperature_sensor": "Außentemperatur",
           "indoor_temperature_sensor": "Innentemperatur",
           "weather_entity": "Wetter",
-          "forecast_sensor": "Sensor für die Vorhersage-Temperatur"
+          "forecast_sensor": "Sensor für die Vorhersage-Temperatur",
+          "forecast_low_sensor": "Sensor für den Tiefstwert"
         },
         "data_description": {
           "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.",
@@ -144,7 +147,8 @@
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
           "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.",
-          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt."
+          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.",
+          "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt."
         }
       },
       "positions": {
@@ -361,6 +365,9 @@
         "description": "Die Beschattung beginnt, wenn alle Bedingungen der Liste Muss und eine der Liste Oder erfüllt sind, und endet mit Hysterese. Bedingungen ohne Sensor zählen nicht.",
         "data": {
           "shading_mode": "Beschattung",
+          "shading_strategy": "Art der Beschattung",
+          "shading_smart_temp": "Intelligent: ab Temperatur",
+          "shading_smart_low": "Intelligent: Tiefstwert mindestens",
           "shading_azimuth_start": "Sonnenrichtung von",
           "shading_azimuth_end": "Sonnenrichtung bis",
           "shading_elevation_min": "Sonnenhöhe ab",
@@ -408,6 +415,9 @@
         },
         "data_description": {
           "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.",
+          "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.",
+          "shading_smart_temp": "Außentemperatur jetzt oder Höchstwert der Vorhersage für heute.",
+          "shading_smart_low": "Tiefstwert der Vorhersage für heute. Ist er niedriger, wird erst beschattet, wenn es draußen wirklich so warm ist. Leer = nicht prüfen.",
           "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.",
           "shading_brightness_sensor": "Leer = der Helligkeitssensor der Seite Sensoren.",
           "shading_brightness_average": "Minuten; 0 = aktueller Wert.",
@@ -767,7 +777,8 @@
             "outdoor_temperature_sensor": "Außentemperatur",
             "indoor_temperature_sensor": "Innentemperatur",
             "weather_entity": "Wetter",
-            "forecast_sensor": "Sensor für die Vorhersage-Temperatur"
+            "forecast_sensor": "Sensor für die Vorhersage-Temperatur",
+            "forecast_low_sensor": "Sensor für den Tiefstwert"
           },
           "data_description": {
             "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.\n↳ {inh_workday_sensor}",
@@ -779,7 +790,8 @@
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
             "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}"
+            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "positions": {
@@ -1001,6 +1013,9 @@
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
             "shading_mode": "Beschattung",
+            "shading_strategy": "Art der Beschattung",
+            "shading_smart_temp": "Intelligent: ab Temperatur",
+            "shading_smart_low": "Intelligent: Tiefstwert mindestens",
             "shading_azimuth_start": "Sonnenrichtung von",
             "shading_azimuth_end": "Sonnenrichtung bis",
             "shading_elevation_min": "Sonnenhöhe ab",
@@ -1049,6 +1064,9 @@
           },
           "data_description": {
             "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.\n↳ {inh_shading_mode}",
+            "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.\n↳ {inh_shading_strategy}",
+            "shading_smart_temp": "Außentemperatur jetzt oder Höchstwert der Vorhersage für heute.\n↳ {inh_shading_smart_temp}",
+            "shading_smart_low": "Tiefstwert der Vorhersage für heute. Ist er niedriger, wird erst beschattet, wenn es draußen wirklich so warm ist. Leer = nicht prüfen.\n↳ {inh_shading_smart_low}",
             "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.\n↳ {inh_shading_azimuth_start}",
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
@@ -1473,7 +1491,8 @@
             "outdoor_temperature_sensor": "Außentemperatur",
             "indoor_temperature_sensor": "Innentemperatur",
             "weather_entity": "Wetter",
-            "forecast_sensor": "Sensor für die Vorhersage-Temperatur"
+            "forecast_sensor": "Sensor für die Vorhersage-Temperatur",
+            "forecast_low_sensor": "Sensor für den Tiefstwert"
           },
           "data_description": {
             "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.\n↳ {inh_workday_sensor}",
@@ -1485,7 +1504,8 @@
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
             "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}"
+            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "drive": {
@@ -1717,6 +1737,9 @@
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
             "shading_mode": "Beschattung",
+            "shading_strategy": "Art der Beschattung",
+            "shading_smart_temp": "Intelligent: ab Temperatur",
+            "shading_smart_low": "Intelligent: Tiefstwert mindestens",
             "shading_azimuth_start": "Sonnenrichtung von",
             "shading_azimuth_end": "Sonnenrichtung bis",
             "shading_elevation_min": "Sonnenhöhe ab",
@@ -1768,6 +1791,9 @@
           },
           "data_description": {
             "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.\n↳ {inh_shading_mode}",
+            "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.\n↳ {inh_shading_strategy}",
+            "shading_smart_temp": "Außentemperatur jetzt oder Höchstwert der Vorhersage für heute.\n↳ {inh_shading_smart_temp}",
+            "shading_smart_low": "Tiefstwert der Vorhersage für heute. Ist er niedriger, wird erst beschattet, wenn es draußen wirklich so warm ist. Leer = nicht prüfen.\n↳ {inh_shading_smart_low}",
             "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.\n↳ {inh_shading_azimuth_start}",
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
@@ -2130,6 +2156,7 @@
         "indoor_temperature_sensor": "Innentemperatur",
         "weather_entity": "Wetter",
         "forecast_sensor": "Sensor für die Vorhersage-Temperatur",
+        "forecast_low_sensor": "Sensor für den Tiefstwert",
         "residents_house": "Quellen des Haus-Status",
         "residents_room": "Quellen des Raum-Status",
         "residents_map": "Eigene Zuordnung von Quellwerten",
@@ -2182,6 +2209,9 @@
         "lockout": "Aussperrschutz",
         "lockout_tilted": "Aussperrschutz auch bei gekippt",
         "shading_mode": "Beschattung",
+        "shading_strategy": "Art der Beschattung",
+        "shading_smart_temp": "Intelligent: ab Temperatur",
+        "shading_smart_low": "Intelligent: Tiefstwert mindestens",
         "shading_azimuth_start": "Sonnenrichtung von",
         "shading_azimuth_end": "Sonnenrichtung bis",
         "shading_elevation_min": "Sonnenhöhe ab",
@@ -2567,6 +2597,13 @@
         "awning": "Markise",
         "inherit": "Erben"
       }
+    },
+    "shading_strategy": {
+      "options": {
+        "conditions": "Nach den Bedingungen",
+        "smart": "Intelligent (nach Temperatur des Tages)",
+        "inherit": "Erben"
+      }
     }
   },
   "entity": {
@@ -2578,10 +2615,10 @@
         "name": "Fahrtzeiten am Wochenende und Feiertag"
       },
       "global_morning": {
-        "name": "Fahrt morgens"
+        "name": "Öffnen morgens"
       },
       "global_evening": {
-        "name": "Fahrt abends"
+        "name": "Schließen abends"
       },
       "global_pause": {
         "name": "Pause (danach nachfahren)"
@@ -2687,10 +2724,10 @@
     },
     "sensor": {
       "next_up": {
-        "name": "Nächste Fahrt morgens"
+        "name": "Nächstes Öffnen"
       },
       "next_down": {
-        "name": "Nächste Fahrt abends"
+        "name": "Nächstes Schließen"
       },
       "last_reason": {
         "name": "Letzter Fahrgrund",
@@ -2848,7 +2885,7 @@
     },
     "select": {
       "up_mode": {
-        "name": "Fahrt morgens nach",
+        "name": "Öffnen nach",
         "state": {
           "inherit": "Erben",
           "time": "Zeit",
@@ -2861,7 +2898,7 @@
         }
       },
       "down_mode": {
-        "name": "Fahrt abends nach",
+        "name": "Schließen nach",
         "state": {
           "inherit": "Erben",
           "time": "Zeit",
@@ -2891,32 +2928,40 @@
           "open": "Auf erzwingen",
           "closed": "Zu erzwingen"
         }
+      },
+      "shading_strategy": {
+        "name": "Beschattung Art",
+        "state": {
+          "inherit": "Erben",
+          "conditions": "Nach den Bedingungen",
+          "smart": "Intelligent (nach Temperatur des Tages)"
+        }
       }
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Fahrt morgens frühestens (Arbeitstag)"
+        "name": "Öffnen ab Arbeitstag"
       },
       "time_up_late_workday": {
-        "name": "Fahrt morgens spätestens (Arbeitstag)"
+        "name": "Öffnen bis Arbeitstag"
       },
       "time_up_early_free": {
-        "name": "Fahrt morgens frühestens (freier Tag)"
+        "name": "Öffnen ab frei"
       },
       "time_up_late_free": {
-        "name": "Fahrt morgens spätestens (freier Tag)"
+        "name": "Öffnen bis frei"
       },
       "time_down_early_workday": {
-        "name": "Fahrt abends frühestens (Arbeitstag)"
+        "name": "Schließen ab Arbeitstag"
       },
       "time_down_late_workday": {
-        "name": "Fahrt abends spätestens (Arbeitstag)"
+        "name": "Schließen bis Arbeitstag"
       },
       "time_down_early_free": {
-        "name": "Fahrt abends frühestens (freier Tag)"
+        "name": "Schließen ab frei"
       },
       "time_down_late_free": {
-        "name": "Fahrt abends spätestens (freier Tag)"
+        "name": "Schließen bis frei"
       }
     },
     "number": {
@@ -2928,6 +2973,9 @@
       },
       "pos_shading": {
         "name": "Position Beschattung"
+      },
+      "pause_duration": {
+        "name": "Pause endet nach"
       }
     },
     "cover": {

@@ -230,6 +230,7 @@ from .engine.settings import (
     RESET_NEXT_SCHEDULE,
     RETURN_PREVIOUS,
     SETTINGS,
+    STRATEGY_SMART,
     TILT_AFTER,
     TILT_FIRST,
     TWILIGHT_REAL,
@@ -255,6 +256,7 @@ from .engine.shading import (
     in_azimuth,
     in_time_window,
     season_factor,
+    smart_heat,
     step as shading_step,
     sun_left,
 )
@@ -430,7 +432,7 @@ class AscManager:
         self.resident_sources: dict[str, Source] = {}
         # Weather forecast per entity:
         # (monotonic time of fetch, max temperature today, condition today)
-        self.forecasts: dict[str, tuple[float, float | None, str | None]] = {}
+        self.forecasts: dict[str, tuple[float, float | None, str | None, float | None]] = {}
         # Planned drive times (monotonic) for staggered drives
         self._slots: list[float] = []
         self._forecast_pending: set[str] = set()
@@ -636,6 +638,24 @@ class AscManager:
             self._refresh_forecast(entity_id)
         return entry[1] if entry else None
 
+    def forecast_low(self, entity_id: str) -> float | None:
+        """Forecast lowest temperature of today."""
+        self.forecast(entity_id)
+        entry = self.forecasts.get(entity_id)
+        return entry[3] if entry else None
+
+    def forecast_range(self, cfg: Mapping[str, Any]) -> tuple[float | None, float | None]:
+        """Highest and lowest temperature of today (sensors, else the weather entity)."""
+        high = _number(self.hass, cfg["forecast_sensor"])
+        low = _number(self.hass, cfg["forecast_low_sensor"])
+        weather = cfg["weather_entity"]
+        if weather:
+            if high is None:
+                high = self.forecast(weather)
+            if low is None:
+                low = self.forecast_low(weather)
+        return high, low
+
     def forecast_condition(self, entity_id: str) -> str | None:
         """Forecast condition of today (e.g. sunny)."""
         self.forecast(entity_id)
@@ -723,6 +743,7 @@ class AscManager:
     async def _async_fetch_forecast(self, entity_id: str) -> None:
         value: float | None = None
         condition: str | None = None
+        low: float | None = None
         try:
             response = await self.hass.services.async_call(
                 "weather",
@@ -738,16 +759,19 @@ class AscManager:
                 if when is None or dt_util.as_local(when).date() == today:
                     value = item.get("temperature")
                     condition = item.get("condition")
+                    low = item.get("templow")
                     break
             if value is None and forecasts:
                 value = forecasts[0].get("temperature")
                 condition = forecasts[0].get("condition")
+                low = forecasts[0].get("templow")
             value = float(value) if value is not None else None
+            low = float(low) if low is not None else None
         except Exception as err:  # noqa: BLE001 - weather may be unavailable
             _LOGGER.warning("Forecast of %s not readable: %s", entity_id, err)
         finally:
             self._forecast_pending.discard(entity_id)
-        self.forecasts[entity_id] = (monotonic_time.monotonic(), value, condition)
+        self.forecasts[entity_id] = (monotonic_time.monotonic(), value, condition, low)
 
     def structure(self) -> set[str]:
         """Return the subentry ids; a change needs a reload."""
@@ -1285,6 +1309,7 @@ class CoverController:
         self._last_logged: tuple | None = None
         self._issues: set[str] = set()
         self._hot = False
+        self._smart: bool | None = None
         self._unsub_stop: CALLBACK_TYPE | None = None
         self._gain = False
         self._shade_own: int | None = None
@@ -2670,6 +2695,13 @@ class CoverController:
             return None
         return state.state == STATE_ON
 
+    def smart_heat(self, now: datetime, inputs: Inputs, active: bool) -> bool | None:
+        """Smart shading: warm enough to shade (None: not smart or no temperature)."""
+        if self.cfg["shading_strategy"] != STRATEGY_SMART:
+            return None
+        high, low = self.manager.forecast_range(self.cfg)
+        return smart_heat(self.cfg, inputs.temp_out, high, low, active)
+
     def shading_inputs(self, now: datetime, *, sample: bool = False) -> tuple[Inputs, Configured]:
         """Measured values of the shading conditions."""
         cfg = self.cfg
@@ -2880,6 +2912,12 @@ class CoverController:
             and in_time_window(cfg, local.time().replace(tzinfo=None))
             and day
         )
+        smart = self.smart_heat(now, inputs, old in SHADED)
+        if smart != self._smart:
+            self._smart = smart
+            self.notify()
+        if smart is False:
+            allowed = False
         start_ok = shading_combine(cfg, shading_conditions(scfg, inputs, configured, False))
         still = shading_conditions(scfg, inputs, configured, True)
         stored = self.state.get("shading") or {}

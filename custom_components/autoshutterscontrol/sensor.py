@@ -290,6 +290,7 @@ class ShadingSensor(AscCoverEntity, SensorEntity):
             "temp_in": inputs.temp_in,
             "forecast": inputs.forecast,
             "weather": inputs.weather,
+            "smart_heat": self.controller.smart_heat(now, inputs, False),
         }
 
 

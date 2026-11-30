@@ -59,7 +59,7 @@ either one applies.
 | Evening by tomorrow's day type | On Friday evening the day-off times apply. |
 
 The global switch *Drive times on weekends and holidays* off uses the workday times every day.
-The switches *Drive in the morning* and *Drive in the evening* turn these drives off for all covers.
+The switches *Morning drive* and *Night drive* turn these drives off for all covers.
 
 ### Brightness and sun elevation
 
@@ -211,6 +211,19 @@ home), best in the profile of the facade. The switch *Shading* of the central de
 *Must (all)* (default: all) and *Or (at least one)*: shading starts when all Must conditions and, if the Or
 list has configured conditions, one of them are met. An unavailable sensor starts no shading but does not end
 one either.
+
+**Smart** (*Shading kind* = *Smart*, default *By the conditions*): shades only when it is warm enough, otherwise
+the sun warms the room:
+
+- outside now at least *Smart: from temperature* (default 23 °C; ends only below it minus the hysteresis), or
+- a maximum of at least this temperature forecast for today **and** a minimum of at least *Smart: lowest at
+  least* (default 10 °C, empty = not checked). After a cold night shading starts only when it really is that
+  warm outside.
+
+Maximum and minimum come from the daily forecast of the weather entity (e.g. DWD) or from the sensors *Forecast
+temperature sensor* and *Sensor for the minimum* (page *Sensors*). The other conditions (sun,
+brightness …) still apply. Works well with *Use the winter sun*. The attribute `smart_heat` of the sensor *Shading*
+shows the decision.
 
 **Sequence** as in ASC: none → *starts soon* (*Wait before shading*, default 10 min) → shading → *ends soon*
 (*Wait before ending*, default 20 min) → none. When the sun leaves the area it ends at once (can be turned
@@ -563,7 +576,7 @@ the commands: [setup guide](setup.md#10-moving-from-fhem).
    Submit creates the covers and saves the global settings.
 
 The attributes of the ASC device become global settings, those of the shutters cover settings.
-`ASC_autoShuttersControlMorning`, `…Evening` and `…Comfort` set the switches *Drive in the morning*, *Drive in the evening*
+`ASC_autoShuttersControlMorning`, `…Evening` and `…Comfort` set the switches *Morning drive*, *Night drive*
 and *Comfort* of the central device. `ASC_ShuttersPlace terrace` sets the preset *Patio door*, `awning` the
 type *Awning*. Values all
 shutters share move to the global settings; values that only repeat the default are dropped.
@@ -633,10 +646,10 @@ context; position reports during the *drive time* after its own command also cou
 
 ## Entities
 
-The names are built by topic (*Drive in the morning …*, *Drive in the evening …*, *… position*, *Protection: …*,
-*Weather: …*, *Sun: …*), because Home Assistant sorts the entities of a device alphabetically.
+The names are short and built by topic (*Morning …* before *Night …*, *… position*, *Protection: …*,
+*Weather: …*, *Sun: …*), because Home Assistant sorts the entities of a device alphabetically and cuts long names.
 
-**Central device**: switches Automatic, Drive in the morning, Drive in the evening, Drive times on weekends and
+**Central device**: switches Automatic, Morning drive, Night drive, Drive times on weekends and
 holidays, Pause (catch up afterwards), Simulation (log only), Comfort, Shading, Self defense, Party, Advent,
 Hardware lock, Holiday; sensor House status; binary sensors Weather: rain, Weather: wind, Weather: frost,
 Weather: winter, Emergency; cover *All covers* and one group per profile; diagnostics: sensors Sun: azimuth,
@@ -653,14 +666,14 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
 - Controls: switch *Control by ASC* (off = ASC does not drive this cover, only force and emergency); buttons
   Drive to target, End manual override, Wiggle and Sun has left the window.
 - Configuration (all enabled): switches Pause (catch up afterwards), Simulation (log only) and Guest present;
-  selects Lock, Shading, Drive in the morning by and Drive in the evening by (with *Inherit*); times Drive in the
-  morning/evening earliest or latest (workday, day off); numbers Open, Closed and Shading position. Numbers and
+  selects Lock, Shading, Morning by and Night by (with *Inherit*); times Morning from / until and Night from /
+  until, each for workday and day off; numbers Open, Closed and Shading position and Pause ends after. Numbers and
   times show the effective value: with nothing set on the cover, the one from the profile or the global
   settings (attribute `source`). A value you set here applies to this cover only; back to the inherited value
   with *Reset fields to the default* in the cover menu.
 - Sensors: binary sensors Day, Manual override, Self defense, Protection: rain, Protection: water at the window,
   Protection: wind, Protection: frost, Force function, Hot day, Quiet hours, Guest, Glare protection and
-  (diagnostic) Stuck. Sensors Next drive in the morning, Next drive in the evening, Next privacy, Last drive
+  (diagnostic) Stuck. Sensors Next morning drive, Next night drive, Next privacy, Last drive
   reason, Target, Not driven because, Window, Residents, Shading, Simulated drive.
 
 **Pause (catch up afterwards)**: nothing is driven, the target is still tracked; when the pause ends the cover

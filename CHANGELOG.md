@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.3
+
+- Shorter entity names, morning before evening on the device page (German: *Öffnen …* before *Schließen …*,
+  English: *Morning …* before *Night …*), e.g. *Öffnen ab Arbeitstag* / *Morning from workday*.
+- *Pause ends after* is also a config entity on the cover device, next to the *Pause* switch.
+- Smart shading (*Shading kind* = *Smart*): shades only when it is warm: outdoor temperature now at least
+  *Smart: from temperature* (23 °C), or today's forecast maximum that high and the night not colder than *Smart:
+  lowest at least* (10 °C). Otherwise the sun warms the room. Maximum and minimum from the weather entity (e.g.
+  DWD) or from sensors (new *Sensor for the minimum*).
+- Import from FHEM: `ASC_Self_Defense_AbsentDelay`, `ASC_Shading_BetweenTheTime` (one window from the first
+  start to the last end) and `ASC_WindowRec_PosAfterDayClosed`.
+
 ## 0.11.2
 
 - Privacy: *Morning: when brighter than*: the morning privacy starts as soon as it is this bright (from the

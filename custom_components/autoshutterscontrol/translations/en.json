@@ -14,7 +14,8 @@
           "outdoor_temperature_sensor": "Outdoor temperature",
           "indoor_temperature_sensor": "Indoor temperature",
           "weather_entity": "Weather",
-          "forecast_sensor": "Forecast temperature sensor"
+          "forecast_sensor": "Forecast temperature sensor",
+          "forecast_low_sensor": "Sensor for the minimum"
         },
         "data_description": {
           "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.",
@@ -26,7 +27,8 @@
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
           "weather_entity": "Weather condition and daily forecast for shading.",
-          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity."
+          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.",
+          "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity."
         }
       }
     },
@@ -132,7 +134,8 @@
           "outdoor_temperature_sensor": "Outdoor temperature",
           "indoor_temperature_sensor": "Indoor temperature",
           "weather_entity": "Weather",
-          "forecast_sensor": "Forecast temperature sensor"
+          "forecast_sensor": "Forecast temperature sensor",
+          "forecast_low_sensor": "Sensor for the minimum"
         },
         "data_description": {
           "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.",
@@ -144,7 +147,8 @@
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
           "weather_entity": "Weather condition and daily forecast for shading.",
-          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity."
+          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.",
+          "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity."
         }
       },
       "positions": {
@@ -361,6 +365,9 @@
         "description": "Shading starts when all conditions of the list Must and one of the list Or are met, and ends with hysteresis. Conditions without a sensor are ignored.",
         "data": {
           "shading_mode": "Shading",
+          "shading_strategy": "Kind of shading",
+          "shading_smart_temp": "Smart: from temperature",
+          "shading_smart_low": "Smart: lowest at least",
           "shading_azimuth_start": "Sun direction from",
           "shading_azimuth_end": "Sun direction to",
           "shading_elevation_min": "Sun elevation from",
@@ -408,6 +415,9 @@
         },
         "data_description": {
           "shading_mode": "Off by default. Always, or only when someone / nobody is at home.",
+          "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.",
+          "shading_smart_temp": "Outdoor temperature now or the forecast maximum of today.",
+          "shading_smart_low": "Forecast minimum of today. If it is lower, shading starts only when it really is that warm outside. Empty = not checked.",
           "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.",
           "shading_brightness_sensor": "Empty = the brightness sensor of the page Sensors.",
           "shading_brightness_average": "Minutes; 0 = current value.",
@@ -767,7 +777,8 @@
             "outdoor_temperature_sensor": "Outdoor temperature",
             "indoor_temperature_sensor": "Indoor temperature",
             "weather_entity": "Weather",
-            "forecast_sensor": "Forecast temperature sensor"
+            "forecast_sensor": "Forecast temperature sensor",
+            "forecast_low_sensor": "Sensor for the minimum"
           },
           "data_description": {
             "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.\n↳ {inh_workday_sensor}",
@@ -779,7 +790,8 @@
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
             "weather_entity": "Weather condition and daily forecast for shading.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}"
+            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "positions": {
@@ -1001,6 +1013,9 @@
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
             "shading_mode": "Shading",
+            "shading_strategy": "Kind of shading",
+            "shading_smart_temp": "Smart: from temperature",
+            "shading_smart_low": "Smart: lowest at least",
             "shading_azimuth_start": "Sun direction from",
             "shading_azimuth_end": "Sun direction to",
             "shading_elevation_min": "Sun elevation from",
@@ -1049,6 +1064,9 @@
           },
           "data_description": {
             "shading_mode": "Off by default. Always, or only when someone / nobody is at home.\n↳ {inh_shading_mode}",
+            "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.\n↳ {inh_shading_strategy}",
+            "shading_smart_temp": "Outdoor temperature now or the forecast maximum of today.\n↳ {inh_shading_smart_temp}",
+            "shading_smart_low": "Forecast minimum of today. If it is lower, shading starts only when it really is that warm outside. Empty = not checked.\n↳ {inh_shading_smart_low}",
             "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.\n↳ {inh_shading_azimuth_start}",
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
@@ -1473,7 +1491,8 @@
             "outdoor_temperature_sensor": "Outdoor temperature",
             "indoor_temperature_sensor": "Indoor temperature",
             "weather_entity": "Weather",
-            "forecast_sensor": "Forecast temperature sensor"
+            "forecast_sensor": "Forecast temperature sensor",
+            "forecast_low_sensor": "Sensor for the minimum"
           },
           "data_description": {
             "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.\n↳ {inh_workday_sensor}",
@@ -1485,7 +1504,8 @@
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
             "weather_entity": "Weather condition and daily forecast for shading.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}"
+            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "drive": {
@@ -1717,6 +1737,9 @@
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
             "shading_mode": "Shading",
+            "shading_strategy": "Kind of shading",
+            "shading_smart_temp": "Smart: from temperature",
+            "shading_smart_low": "Smart: lowest at least",
             "shading_azimuth_start": "Sun direction from",
             "shading_azimuth_end": "Sun direction to",
             "shading_elevation_min": "Sun elevation from",
@@ -1768,6 +1791,9 @@
           },
           "data_description": {
             "shading_mode": "Off by default. Always, or only when someone / nobody is at home.\n↳ {inh_shading_mode}",
+            "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.\n↳ {inh_shading_strategy}",
+            "shading_smart_temp": "Outdoor temperature now or the forecast maximum of today.\n↳ {inh_shading_smart_temp}",
+            "shading_smart_low": "Forecast minimum of today. If it is lower, shading starts only when it really is that warm outside. Empty = not checked.\n↳ {inh_shading_smart_low}",
             "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.\n↳ {inh_shading_azimuth_start}",
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
@@ -2130,6 +2156,7 @@
         "indoor_temperature_sensor": "Indoor temperature",
         "weather_entity": "Weather",
         "forecast_sensor": "Forecast temperature sensor",
+        "forecast_low_sensor": "Sensor for the minimum",
         "residents_house": "Sources of the house status",
         "residents_room": "Sources of the room status",
         "residents_map": "Own mapping of source values",
@@ -2182,6 +2209,9 @@
         "lockout": "Lock-out protection",
         "lockout_tilted": "Lock-out protection also when tilted",
         "shading_mode": "Shading",
+        "shading_strategy": "Kind of shading",
+        "shading_smart_temp": "Smart: from temperature",
+        "shading_smart_low": "Smart: lowest at least",
         "shading_azimuth_start": "Sun direction from",
         "shading_azimuth_end": "Sun direction to",
         "shading_elevation_min": "Sun elevation from",
@@ -2567,6 +2597,13 @@
         "awning": "Awning",
         "inherit": "Inherit"
       }
+    },
+    "shading_strategy": {
+      "options": {
+        "conditions": "By the conditions",
+        "smart": "Smart (by the temperature of the day)",
+        "inherit": "Inherit"
+      }
     }
   },
   "entity": {
@@ -2578,10 +2615,10 @@
         "name": "Drive times on weekends and holidays"
       },
       "global_morning": {
-        "name": "Drive in the morning"
+        "name": "Morning drive"
       },
       "global_evening": {
-        "name": "Drive in the evening"
+        "name": "Night drive"
       },
       "global_pause": {
         "name": "Pause (catch up afterwards)"
@@ -2687,10 +2724,10 @@
     },
     "sensor": {
       "next_up": {
-        "name": "Next drive in the morning"
+        "name": "Next morning drive"
       },
       "next_down": {
-        "name": "Next drive in the evening"
+        "name": "Next night drive"
       },
       "last_reason": {
         "name": "Last drive reason",
@@ -2848,7 +2885,7 @@
     },
     "select": {
       "up_mode": {
-        "name": "Drive in the morning by",
+        "name": "Morning by",
         "state": {
           "inherit": "Inherit",
           "time": "Time",
@@ -2861,7 +2898,7 @@
         }
       },
       "down_mode": {
-        "name": "Drive in the evening by",
+        "name": "Night by",
         "state": {
           "inherit": "Inherit",
           "time": "Time",
@@ -2891,32 +2928,40 @@
           "open": "Force open",
           "closed": "Force closed"
         }
+      },
+      "shading_strategy": {
+        "name": "Shading kind",
+        "state": {
+          "inherit": "Inherit",
+          "conditions": "By the conditions",
+          "smart": "Smart (by the temperature of the day)"
+        }
       }
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Drive in the morning earliest (workday)"
+        "name": "Morning from workday"
       },
       "time_up_late_workday": {
-        "name": "Drive in the morning latest (workday)"
+        "name": "Morning until workday"
       },
       "time_up_early_free": {
-        "name": "Drive in the morning earliest (day off)"
+        "name": "Morning from day off"
       },
       "time_up_late_free": {
-        "name": "Drive in the morning latest (day off)"
+        "name": "Morning until day off"
       },
       "time_down_early_workday": {
-        "name": "Drive in the evening earliest (workday)"
+        "name": "Night from workday"
       },
       "time_down_late_workday": {
-        "name": "Drive in the evening latest (workday)"
+        "name": "Night until workday"
       },
       "time_down_early_free": {
-        "name": "Drive in the evening earliest (day off)"
+        "name": "Night from day off"
       },
       "time_down_late_free": {
-        "name": "Drive in the evening latest (day off)"
+        "name": "Night until day off"
       }
     },
     "number": {
@@ -2928,6 +2973,9 @@
       },
       "pos_shading": {
         "name": "Shading position"
+      },
+      "pause_duration": {
+        "name": "Pause ends after"
       }
     },
     "cover": {

@@ -185,6 +185,10 @@ PRESENCE_ALWAYS = "always"
 PRESENCE_HOME = "home"
 PRESENCE_ABSENT = "absent"
 PRESENCE_OFF = "off"
+# How the shading decides: by the conditions only, or "smart" by the heat of the day
+STRATEGY_CONDITIONS = "conditions"
+STRATEGY_SMART = "smart"
+SHADING_STRATEGIES = (STRATEGY_CONDITIONS, STRATEGY_SMART)
 PRESENCE_MODES = (PRESENCE_ALWAYS, PRESENCE_HOME, PRESENCE_ABSENT, PRESENCE_OFF)
 
 SELF_DEFENSE_OFF = "off"
@@ -455,6 +459,14 @@ SETTINGS: tuple[Setting, ...] = (
         stage=3,
         domains=("sensor", "input_number", "number"),
     ),
+    Setting(
+        "forecast_low_sensor",
+        ENTITY,
+        None,
+        SEC_SENSORS,
+        stage=5,
+        domains=("sensor", "input_number", "number"),
+    ),
     # --- residents ------------------------------------------------------
     Setting("residents_house", ENTITIES, (), SEC_RESIDENTS, stage=3, domains=RESIDENT_DOMAINS),
     Setting(
@@ -596,6 +608,37 @@ SETTINGS: tuple[Setting, ...] = (
         stage=3,
         options=PRESENCE_MODES,
         entity="select",
+    ),
+    Setting(
+        "shading_strategy",
+        SELECT,
+        STRATEGY_CONDITIONS,
+        SEC_SHADING,
+        stage=5,
+        options=SHADING_STRATEGIES,
+        entity="select",
+    ),
+    Setting(
+        "shading_smart_temp",
+        FLOAT,
+        23.0,
+        SEC_SHADING,
+        stage=5,
+        minimum=-10,
+        maximum=45,
+        step=0.5,
+        unit="°C",
+    ),
+    Setting(
+        "shading_smart_low",
+        FLOAT,
+        10.0,
+        SEC_SHADING,
+        stage=5,
+        minimum=-30,
+        maximum=40,
+        step=0.5,
+        unit="°C",
     ),
     Setting(
         "shading_azimuth_start", INT, 105, SEC_SHADING, stage=3, minimum=0, maximum=360, unit="°"
@@ -1077,7 +1120,17 @@ SETTINGS: tuple[Setting, ...] = (
         domains=("binary_sensor", "input_boolean", "switch"),
     ),
     # Pause switch turns itself off after this time (empty = until switched off)
-    Setting("pause_duration", INT, None, SEC_SPECIAL, stage=5, minimum=1, maximum=1440, unit="min"),
+    Setting(
+        "pause_duration",
+        INT,
+        None,
+        SEC_SPECIAL,
+        stage=5,
+        minimum=1,
+        maximum=1440,
+        unit="min",
+        entity="number",
+    ),
     Setting("party", BOOL, True, SEC_SPECIAL, stage=4),
     Setting("advent", BOOL, True, SEC_SPECIAL, stage=4),
     Setting(

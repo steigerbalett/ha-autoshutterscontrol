@@ -329,6 +329,22 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         if _onoff(value):
             out["self_defense_mode"] = "off"
         return True
+    if key == "ASC_Self_Defense_AbsentDelay":
+        out["self_defense_delay"] = min(240, max(0, round(_int(value) / 60)))
+        return True
+    if key == "ASC_Shading_BetweenTheTime":
+        # "09:00-13:00 14:00-18:00": only one window here, from the first start to the last end
+        slots = [s.split("-") for s in value.split()]
+        if not slots or not all(len(s) == 2 for s in slots):
+            return False
+        out["shading_time_start"] = _time(slots[0][0])
+        out["shading_time_end"] = _time(slots[-1][1])
+        return True
+    if key == "ASC_WindowRec_PosAfterDayClosed":
+        if lower not in ("open", "lastmanual"):
+            return False
+        out["window_close_return"] = "target" if lower == "open" else "previous"
+        return True
     if key == "ASC_BlockingTime_afterManual":
         out["override_minutes"] = max(1, round(_int(value) / 60))
         out["override_reset"] = "minutes"

@@ -29,32 +29,36 @@ _spec.loader.exec_module(settings)  # type: ignore[union-attr]
 
 INHERIT_MARK = "↳ {inh_%s}"
 
-# Names of config entities that differ from the field label, so that the
-# device page (sorted by name) shows them next to each other
+# Names of config entities that differ from the field label: short (the device
+# page cuts long names) and sorted morning before evening (Ö < S, M < N)
 ENTITY_NAMES = {
     "de": {
-        "up_mode": "Fahrt morgens nach",
-        "down_mode": "Fahrt abends nach",
-        "time_up_early_workday": "Fahrt morgens frühestens (Arbeitstag)",
-        "time_up_late_workday": "Fahrt morgens spätestens (Arbeitstag)",
-        "time_up_early_free": "Fahrt morgens frühestens (freier Tag)",
-        "time_up_late_free": "Fahrt morgens spätestens (freier Tag)",
-        "time_down_early_workday": "Fahrt abends frühestens (Arbeitstag)",
-        "time_down_late_workday": "Fahrt abends spätestens (Arbeitstag)",
-        "time_down_early_free": "Fahrt abends frühestens (freier Tag)",
-        "time_down_late_free": "Fahrt abends spätestens (freier Tag)",
+        "up_mode": "Öffnen nach",
+        "down_mode": "Schließen nach",
+        "time_up_early_workday": "Öffnen ab Arbeitstag",
+        "time_up_late_workday": "Öffnen bis Arbeitstag",
+        "time_up_early_free": "Öffnen ab frei",
+        "time_up_late_free": "Öffnen bis frei",
+        "time_down_early_workday": "Schließen ab Arbeitstag",
+        "time_down_late_workday": "Schließen bis Arbeitstag",
+        "time_down_early_free": "Schließen ab frei",
+        "time_down_late_free": "Schließen bis frei",
+        "pause_duration": "Pause endet nach",
+        "shading_strategy": "Beschattung Art",
     },
     "en": {
-        "up_mode": "Drive in the morning by",
-        "down_mode": "Drive in the evening by",
-        "time_up_early_workday": "Drive in the morning earliest (workday)",
-        "time_up_late_workday": "Drive in the morning latest (workday)",
-        "time_up_early_free": "Drive in the morning earliest (day off)",
-        "time_up_late_free": "Drive in the morning latest (day off)",
-        "time_down_early_workday": "Drive in the evening earliest (workday)",
-        "time_down_late_workday": "Drive in the evening latest (workday)",
-        "time_down_early_free": "Drive in the evening earliest (day off)",
-        "time_down_late_free": "Drive in the evening latest (day off)",
+        "up_mode": "Morning by",
+        "down_mode": "Night by",
+        "time_up_early_workday": "Morning from workday",
+        "time_up_late_workday": "Morning until workday",
+        "time_up_early_free": "Morning from day off",
+        "time_up_late_free": "Morning until day off",
+        "time_down_early_workday": "Night from workday",
+        "time_down_late_workday": "Night until workday",
+        "time_down_early_free": "Night from day off",
+        "time_down_late_free": "Night until day off",
+        "pause_duration": "Pause ends after",
+        "shading_strategy": "Shading kind",
     },
 }
 

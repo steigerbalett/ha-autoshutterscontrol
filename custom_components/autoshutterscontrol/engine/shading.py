@@ -309,3 +309,30 @@ def brightness_limits(
         if low < start:
             start, end = low, min(end, low * ratio)
     return start, end
+
+
+def smart_heat(
+    cfg: Mapping[str, Any],
+    temp_out: float | None,
+    forecast_max: float | None,
+    forecast_low: float | None,
+    active: bool,
+) -> bool | None:
+    """Smart shading: is it warm enough today to keep the sun out?
+
+    Yes when it is already ``shading_smart_temp`` outside, or when today's
+    maximum reaches it and the night was not cold (lowest temperature at least
+    ``shading_smart_low``; empty or unknown = not checked). Otherwise the sun may
+    warm the room. None: no temperature at all (the conditions decide alone).
+    """
+    limit = cfg["shading_smart_temp"]
+    if temp_out is not None:
+        if temp_out >= (limit - cfg["shading_temp_hysteresis"] if active else limit):
+            return True
+    if forecast_max is not None and forecast_max >= limit:
+        low = cfg["shading_smart_low"]
+        if low is None or forecast_low is None or forecast_low >= low:
+            return True
+    if temp_out is None and forecast_max is None:
+        return None
+    return False

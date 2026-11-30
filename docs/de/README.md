@@ -60,7 +60,7 @@ eins von beiden zutrifft.
 | Abends nach dem morgigen Tag richten | Freitagabend gelten schon die Zeiten des freien Tages. |
 
 Der globale Schalter *Fahrtzeiten am Wochenende und Feiertag* aus nimmt jeden Tag die Arbeitstag-Zeiten.
-Die Schalter *Fahrt morgens* und *Fahrt abends* schalten diese Fahrten für alle Rollläden ab.
+Die Schalter *Öffnen morgens* und *Schließen abends* schalten diese Fahrten für alle Rollläden ab.
 
 ### Helligkeit und Sonnenhöhe
 
@@ -213,6 +213,20 @@ am besten im Profil der Fassade. Der Schalter *Beschattung* am zentralen Gerät 
 *Muss (alle)* (Standard: alle) und *Oder (mindestens eine)*: Beginn, wenn alle Muss-Bedingungen und, falls
 die Oder-Liste eingestellte Bedingungen hat, eine davon erfüllt sind. Ein nicht erreichbarer Sensor startet
 keine Beschattung, beendet aber auch keine.
+
+**Intelligent** (*Beschattung Art* = *Intelligent*, Standard *Nach den Bedingungen*): beschattet nur, wenn es
+warm genug ist, sonst wärmt die Sonne den Raum:
+
+- draußen jetzt mindestens *Intelligent: ab Temperatur* (Standard 23 °C; endet erst unter diesem Wert minus
+  Hysterese), oder
+- heute ein Höchstwert ab dieser Temperatur vorhergesagt **und** ein Tiefstwert von mindestens *Intelligent:
+  Tiefstwert mindestens* (Standard 10 °C, leer = nicht prüfen). Nach einer kalten Nacht wird also erst beschattet,
+  wenn es draußen wirklich so warm ist.
+
+Höchst- und Tiefstwert kommen aus der Tagesvorhersage der Wetter-Entität (z. B. DWD) oder aus den Sensoren
+*Sensor für die Vorhersage-Temperatur* und *Sensor für den Tiefstwert* (Seite *Sensoren*). Die übrigen Bedingungen
+(Sonne, Helligkeit …) gelten weiter. Gut zusammen mit *Wintersonne nutzen*. Das Attribut `smart_heat` des
+Sensors *Beschattung* zeigt die Entscheidung.
 
 **Ablauf** wie ASC: keine → *beginnt gleich* (*Wartezeit vor der Beschattung*, Standard 10 min) →
 Beschattung → *endet gleich* (*Wartezeit vor dem Ende*, Standard 20 min) → keine. Verlässt die Sonne den
@@ -574,7 +588,7 @@ Schritt mit den Befehlen: [Einrichtungsanleitung](einrichtung.md#10-umstieg-von-
    aktualisieren* ist an. Absenden legt die Rollläden an und speichert die globalen Einstellungen.
 
 Übernommen werden die Attribute des ASC-Geräts als globale Einstellungen und die der Rollläden je Rollladen.
-`ASC_autoShuttersControlMorning`, `…Evening` und `…Comfort` schalten die Schalter *Fahrt morgens*, *Fahrt abends* und
+`ASC_autoShuttersControlMorning`, `…Evening` und `…Comfort` schalten die Schalter *Öffnen morgens*, *Schließen abends* und
 *Komfort* am zentralen Gerät. `ASC_ShuttersPlace terrace` setzt die Vorlage *Terrassentür*, `awning` die Art
 *Markise*.
 Werte, die alle Rollläden gleich haben, wandern in die globalen Einstellungen; Werte, die nur den Standard
@@ -646,10 +660,10 @@ Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenf
 
 ## Entitäten
 
-Die Namen sind nach Themen gebaut (*Fahrt morgens …*, *Fahrt abends …*, *Position …*, *Schutz: …*, *Wetter: …*,
-*Sonne: …*), denn Home Assistant sortiert die Entitäten eines Geräts alphabetisch.
+Die Namen sind kurz und nach Themen gebaut (*Öffnen …* vor *Schließen …*, *Position …*, *Schutz: …*, *Wetter: …*,
+*Sonne: …*), denn Home Assistant sortiert die Entitäten eines Geräts alphabetisch und kürzt lange Namen.
 
-**Zentrales Gerät**: Schalter Automatik, Fahrt morgens, Fahrt abends, Fahrtzeiten am Wochenende und Feiertag,
+**Zentrales Gerät**: Schalter Automatik, Öffnen morgens, Schließen abends, Fahrtzeiten am Wochenende und Feiertag,
 Pause (danach nachfahren), Simulation (nur protokollieren), Komfort, Beschattung, Selbstschutz, Party, Advent,
 Hardware-Sperre, Urlaub; Sensor Haus-Status; Binärsensoren Wetter: Regen, Wetter: Wind, Wetter: Frost,
 Wetter: Winter, Notfall; Cover *Alle Rollläden* und je Profil eine Gruppe; Diagnose: Sensoren Sonne: Richtung,
@@ -667,14 +681,14 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
 - Steuerelemente: Schalter *Steuerung per ASC* (aus = ASC fährt diesen Rollladen nicht, nur Zwang und Notfall);
   Knöpfe Zielzustand anfahren, Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen.
 - Konfiguration (alle aktiv): Schalter Pause (danach nachfahren), Simulation (nur protokollieren) und Gast
-  anwesend; Auswahl Sperre, Beschattung, Fahrt morgens nach und Fahrt abends nach (mit *Erben*); Zeiten
-  Fahrt morgens/abends frühestens bzw. spätestens (Arbeitstag, freier Tag); Zahlen Position offen, geschlossen
-  und Beschattung. Zahlen und Zeiten zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem
+  anwesend; Auswahl Sperre, Beschattung, Öffnen nach und Schließen nach (mit *Erben*); Zeiten Öffnen ab / bis
+  und Schließen ab / bis, je für Arbeitstag und frei (Wochenende, Feiertag); Zahlen Position offen, geschlossen
+  und Beschattung sowie Pause endet nach. Zahlen und Zeiten zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem
   Profil oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
   Rollladen; zurück zum geerbten Wert mit *Felder auf Standard zurücksetzen* im Rollladen-Menü.
 - Sensoren: Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz, Schutz: Regen, Schutz: Wasser am Fenster,
   Schutz: Wind, Schutz: Frost, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und (Diagnose) Hängt.
-  Sensoren Nächste Fahrt morgens, Nächste Fahrt abends, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,
+  Sensoren Nächstes Öffnen, Nächstes Schließen, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,
   Nicht gefahren wegen, Fenster, Bewohner, Beschattung, Simulierte Fahrt.
 
 **Pause (danach nachfahren)**: es wird nicht gefahren, der Zielzustand läuft mit; endet die Pause, fährt der
