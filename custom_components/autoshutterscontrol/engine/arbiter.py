@@ -72,6 +72,8 @@ TRIGGER_NIGHT = "night"
 TRIGGER_SOLAR_GAIN = "solar_gain"
 TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
 SCHEDULE_TRIGGERS = frozenset({TRIGGER_SCHEDULE_UP, TRIGGER_SCHEDULE_DOWN, TRIGGER_RECOVERY})
+# Drives that are not held back shortly before the scheduled drives
+BEFORE_DRIVE_FREE = SCHEDULE_TRIGGERS | {TRIGGER_PRIVACY, TRIGGER_APPLY_TARGET, TRIGGER_NIGHT}
 
 # Reasons of a wish (stored as keys, translated only for display)
 REASON_DAY_OPEN = "day_open"
@@ -139,6 +141,7 @@ BLOCK_QUIET = "quiet"
 BLOCK_GUEST = "guest"
 BLOCK_LOCK = "locked"
 BLOCK_SUMMER = "summer"
+BLOCK_BEFORE_DRIVE = "before_drive"
 # Blocks that mean "deliberately not driven" (logbook)
 LOGGED_BLOCKS = frozenset(
     {
@@ -158,6 +161,7 @@ LOGGED_BLOCKS = frozenset(
         BLOCK_GUEST,
         BLOCK_LOCK,
         BLOCK_SUMMER,
+        BLOCK_BEFORE_DRIVE,
     }
 )
 BLOCKS = (
@@ -180,6 +184,7 @@ BLOCKS = (
     BLOCK_GUEST,
     BLOCK_LOCK,
     BLOCK_SUMMER,
+    BLOCK_BEFORE_DRIVE,
 )
 
 
@@ -231,6 +236,9 @@ class Situation:
     summer: bool = False
     # The cover is an awning (shading extends it)
     awning: bool = False
+    # Shortly before the morning opening / evening closing (ASC_BlockingTime_before…)
+    before_up: bool = False
+    before_down: bool = False
 
 
 @dataclass(frozen=True)
@@ -701,6 +709,18 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
 
     current = situation.current_position
     tol = cfg["tolerance"]
+    if (
+        current is not None
+        and not wish.bypass_rules
+        and not protective
+        and situation.trigger not in BEFORE_DRIVE_FREE
+        and (
+            (situation.before_up and wish.position < current - tol)
+            or (situation.before_down and wish.position > current + tol)
+        )
+    ):
+        # The scheduled drive in the other direction comes soon: wait for it
+        return _blocked(situation, wish, BLOCK_BEFORE_DRIVE)
     if situation.trigger == TRIGGER_SHADING_END and not wish.bypass_rules:
         if not cfg["shading_end_open"] and not situation.awning:
             return _blocked(situation, wish, BLOCK_NO_WISH)

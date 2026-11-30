@@ -18,6 +18,7 @@ import re
 from typing import Any
 
 from .settings import BY_KEY, LEVEL_COVER, LEVEL_GLOBAL, Setting
+from .shading import time_slots
 
 
 @dataclass(frozen=True)
@@ -333,12 +334,26 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         out["self_defense_delay"] = min(240, max(0, round(_int(value) / 60)))
         return True
     if key == "ASC_Shading_BetweenTheTime":
-        # "09:00-13:00 14:00-18:00": only one window here, from the first start to the last end
-        slots = [s.split("-") for s in value.split()]
-        if not slots or not all(len(s) == 2 for s in slots):
+        # "09:00-13:00 14:00-18:00"
+        if not time_slots(value):
             return False
-        out["shading_time_start"] = _time(slots[0][0])
-        out["shading_time_end"] = _time(slots[-1][1])
+        out["shading_time_slots"] = " ".join(value.split())
+        return True
+    if key in (
+        "ASC_BlockingTime_beforeDayOpen",
+        "ASC_BlockingTime_beforDayOpen",
+        "ASC_BlockingTime_beforeNightClose",
+        "ASC_BlockingTime_beforNightClose",
+    ):
+        target = "block_before_up" if "DayOpen" in key else "block_before_down"
+        out[target] = min(240, max(0, round(_int(value) / 60)))
+        return True
+    if key == "ASC_blockAscDrivesAfterManual":
+        if _onoff(value):
+            # No automatic drive after a manual one (until the override ends),
+            # except when the cover was moved to one of its known positions
+            out["override_blocks"] = ["open", "close", "ventilate", "shading"]
+            out["manual_known"] = True
         return True
     if key == "ASC_WindowRec_PosAfterDayClosed":
         if lower not in ("open", "lastmanual"):

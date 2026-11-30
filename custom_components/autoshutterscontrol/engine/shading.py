@@ -144,17 +144,34 @@ def sun_left(results: Mapping[str, bool | None]) -> bool:
     return results.get(COND_AZIMUTH) is False or results.get(COND_ELEVATION) is False
 
 
+def time_slots(text: str | None) -> list[tuple[time, time]]:
+    """Time windows like "09:00-13:00 14:00-18:00" (empty or invalid: none)."""
+    slots: list[tuple[time, time]] = []
+    for part in (text or "").replace(",", " ").split():
+        try:
+            start, end = (time.fromisoformat(p.strip().zfill(5)) for p in part.split("-"))
+        except ValueError:
+            return []
+        slots.append((start, end))
+    return slots
+
+
+def _in_slot(start: time, end: time, now_time: time) -> bool:
+    if start <= end:
+        return start <= now_time <= end
+    return now_time >= start or now_time <= end
+
+
 def in_time_window(cfg: Mapping[str, Any], now_time: time) -> bool:
     """Shading only between the configured times (ASC_Shading_BetweenTheTime)."""
+    slots = time_slots(cfg["shading_time_slots"])
+    if slots:
+        return any(_in_slot(start, end, now_time) for start, end in slots)
     start = cfg["shading_time_start"]
     end = cfg["shading_time_end"]
     if start is None and end is None:
         return True
-    start = start or time(0, 0)
-    end = end or time(23, 59, 59)
-    if start <= end:
-        return start <= now_time <= end
-    return now_time >= start or now_time <= end
+    return _in_slot(start or time(0, 0), end or time(23, 59, 59), now_time)
 
 
 def step(

@@ -85,11 +85,10 @@ def test_raw_shutter() -> None:
     assert values["window_state_sensor"] == fhem.Ref("Fenster")
     assert values["up_mode"] == "brightness"
     assert "window_preset" not in values  # EG_window: an ordinary window
-    # Only ASC attributes count; the ones without a counterpart are named
-    assert sorted(imp.not_transferred) == [
-        "Rollo_KiZi_W: ASC_BlockingTime_beforeDayOpen",
-        "Rollo_KiZi_W: ASC_BlockingTime_beforeNightClose",
-    ]
+    # Only ASC attributes count (all of these have a counterpart since 0.11.4)
+    assert imp.not_transferred == []
+    assert values["block_before_up"] == 120
+    assert values["block_before_down"] == 120
     # Also with the ASC device and the shutter in one text, and in the per cover import
     both = fhem.convert(RAW_ASC + "\n" + RAW_SHUTTER, loose=True)
     assert list(both.shutters) == ["Rollo_KiZi_W"]

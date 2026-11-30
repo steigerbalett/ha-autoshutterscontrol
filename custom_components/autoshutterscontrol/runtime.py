@@ -2452,7 +2452,7 @@ class CoverController:
     def apply_hardware_lock(self) -> None:
         """Hard lock-out: lock the actuator while the door is open."""
         entity = self.cfg["lockout_entity"]
-        if not entity or self.cfg["lockout"] != LOCKOUT_HARD:
+        if self.cfg["lockout"] != LOCKOUT_HARD or not (entity or "lockout" in self._actions):
             return
         want = self.manager.switches[SWITCH_HARDWARE_LOCK] and lockout_active(
             self.cfg, self.window_state
@@ -2461,6 +2461,10 @@ class CoverController:
             return
         self.state["hardware_lock"] = want
         self._save()
+        # e.g. Homematic inhibit / blocked / protection (ASC_LockOut_Cmd)
+        self.run_action("lockout", {"locked": want})
+        if not entity:
+            return
         domain = entity.split(".", 1)[0]
         if domain == "lock":
             service = "lock" if want else "unlock"
@@ -3115,6 +3119,13 @@ class CoverController:
 
     # --- decisions ----------------------------------------------------------
 
+    @staticmethod
+    def _before(when: datetime | None, minutes: int, now: datetime) -> bool:
+        """Within ``minutes`` before a scheduled drive."""
+        return (
+            bool(minutes) and when is not None and when - timedelta(minutes=minutes) <= now < when
+        )
+
     def situation(self, trigger: str, now: datetime) -> Situation:
         """Collect the inputs of the arbiter."""
         variables = {"cover": self.cover_entity, "trigger": trigger}
@@ -3153,6 +3164,8 @@ class CoverController:
             lock_hold=self.lock == LOCK_HOLD,
             shading_from=self._shading_from(),
             summer=self.summer_now(now),
+            before_up=self._before(self.next_up, self.cfg["block_before_up"], now),
+            before_down=self._before(self.next_down, self.cfg["block_before_down"], now),
             awning=self.awning,
         )
 

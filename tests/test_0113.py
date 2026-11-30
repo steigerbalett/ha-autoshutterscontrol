@@ -76,8 +76,6 @@ async def test_smart_shading_by_outdoor_temperature(hass: HomeAssistant, noon, f
 
 
 def test_fhem_more_attributes() -> None:
-    from datetime import time
-
     from custom_components.autoshutterscontrol.engine import fhem
 
     imp = fhem.convert(
@@ -86,6 +84,5 @@ def test_fhem_more_attributes() -> None:
         "attr R ASC_WindowRec_PosAfterDayClosed lastManual\n"
     )
     assert imp.shutters["R"]["self_defense_delay"] == 10
-    assert imp.shutters["R"]["shading_time_start"] in (time(9, 0), "09:00:00")
-    assert imp.shutters["R"]["shading_time_end"] in (time(18, 30), "18:30:00")
+    assert imp.shutters["R"]["shading_time_slots"] == "09:00-13:00 14:00-18:30"
     assert imp.shutters["R"]["window_close_return"] == "previous"

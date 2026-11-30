@@ -69,6 +69,12 @@ Sonnenhöhe**. Gefahren wird, sobald die Bedingung zwischen frühester und spät
 so lange erfüllt bleibt, wie *Bedingung muss gelten für* angibt (Prüfung jede Minute). Die späteste Zeit ist die Frist: Ist die
 Bedingung bis dahin nicht erfüllt, wird dann gefahren. Pro Tag gibt es nur eine Morgen- und eine Abendfahrt.
 
+**Sperrzeit vor den geplanten Fahrten** (wie ASC_BlockingTime_beforeDayOpen / _beforeNightClose):
+*Vor dem Öffnen nicht schließen* hält so viele Minuten vor der Morgenfahrt alle Fahrten nach unten zurück
+(z. B. Beschattung, Fenster zu), *Vor dem Schließen nicht öffnen* vor der Abendfahrt alle Fahrten nach oben
+(z. B. Ende der Beschattung). Die geplanten Fahrten selbst, Sichtschutz, Schutzfunktionen, Zwang und Notfall
+fahren trotzdem. *Nicht gefahren wegen* zeigt dann *Gleich kommt die geplante Fahrt*. Standard 0 = aus.
+
 | Einstellung | Bedeutung |
 |---|---|
 | Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für den Helligkeitssensor (Seite *Sensoren*). |
@@ -231,7 +237,8 @@ Sensors *Beschattung* zeigt die Entscheidung.
 **Ablauf** wie ASC: keine → *beginnt gleich* (*Wartezeit vor der Beschattung*, Standard 10 min) →
 Beschattung → *endet gleich* (*Wartezeit vor dem Ende*, Standard 20 min) → keine. Verlässt die Sonne den
 Bereich, endet sie sofort (abschaltbar). Geprüft wird jede Minute, nur am Tag und im Zeitfenster
-*Beschattung ab/bis*.
+*Beschattung ab/bis*. Mehrere Zeitfenster gehen mit *Beschattung nur in diesen Zeitfenstern*, z. B.
+`09:00-13:00 14:00-18:00` (wie ASC_Shading_BetweenTheTime); dann gilt *ab/bis* nicht.
 
 **Fahren**: auf *Position Beschattung* (30 %), solange *Entität für die alternative Position* an ist auf die
 alternative Position. *Beschattung fährt nur nach unten* (Standard an). Am Ende fährt der Rollladen zurück in
@@ -425,7 +432,10 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   Sie übersteht einen Neustart.
 - **Hardware-Sperre**: Mit *Aussperrschutz hart* und einer Entität unter *Hardware-Sperre* (Schalter,
   Schloss, Input Boolean) wird der Aktor gesperrt, solange die Tür offen ist, und danach entsperrt. Schalter
-  *Hardware-Sperre* am zentralen Gerät (Standard an) schaltet das ab.
+  *Hardware-Sperre* am zentralen Gerät (Standard an) schaltet das ab. Statt oder zusätzlich zur Entität kann
+  die *Aktion bei Hardware-Sperre* (Seite *Zusatzbedingungen und -aktionen*) sperren, mit der Variable
+  `locked` (true/false), z. B. für den Sperrbefehl eines Homematic-Aktors wie ASC_LockOut_Cmd
+  (inhibit, blocked, protection).
 
 ## Markisen
 
@@ -630,6 +640,10 @@ Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenf
 - *Handfahrt auf bekannte Position lässt Automatik an* (Standard aus): Endet eine Handfahrt auf *Position offen*,
   *geschlossen*, *Beschattung*, *Schlafen* oder der *Nachtposition* (± Toleranz, mindestens 2 %), gibt es keine
   Übersteuerung. Das Logbuch vermerkt es. Gut für Taster, die nur ganz auf oder ganz zu fahren.
+
+Wie ASC_blockAscDrivesAfterManual: unter *Gesperrt während der Übersteuerung* alles ankreuzen (Öffnen,
+Schließen, Lüften, Beschattung), *Die Übersteuerung endet* = nach einer Dauer mit den gewünschten Minuten und
+*Handfahrt auf bekannte Position lässt Automatik an* einschalten. Der Import aus FHEM stellt das so ein.
 
 ## Regeln
 

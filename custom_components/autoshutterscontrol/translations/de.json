@@ -100,7 +100,9 @@
           "night_entity": "Nachtposition, sobald an",
           "time_source": "Früheste und späteste Zeiten aus",
           "calendar_open_title": "Kalender: Titel für Öffnen",
-          "calendar_close_title": "Kalender: Titel für Schließen"
+          "calendar_close_title": "Kalender: Titel für Schließen",
+          "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
+          "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
         },
         "data_description": {
           "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.",
@@ -118,7 +120,9 @@
           "night_entity": "Z. B. ein Schlafmodus: Ist er an, gilt nachts die Nachtposition.",
           "time_source": "Kalender: Ein Termin, dessen Titel den Text unten enthält, legt früheste (Beginn) und späteste (Ende) Zeit dieses Tages fest. Tage ohne Termin nehmen die Zeiten.",
           "calendar_open_title": "Groß-/Kleinschreibung egal, z. B. „auf“.",
-          "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“."
+          "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“.",
+          "block_before_up": "So lange vor der Morgenfahrt fährt AutoShuttersControl nicht nach unten (z. B. Beschattung, Fenster zu), weil gleich geöffnet wird. Schutzfunktionen, Zwang und Notfall fahren trotzdem. 0 = aus (ASC_BlockingTime_beforeDayOpen).",
+          "block_before_down": "So lange vor der Abendfahrt fährt AutoShuttersControl nicht nach oben (z. B. Ende der Beschattung), weil gleich geschlossen wird. 0 = aus (ASC_BlockingTime_beforeNightClose)."
         }
       },
       "sensors": {
@@ -396,6 +400,7 @@
           "shading_only_down": "Beschattung fährt nur nach unten",
           "shading_time_start": "Beschattung ab",
           "shading_time_end": "Beschattung bis",
+          "shading_time_slots": "Beschattung nur in diesen Zeitfenstern",
           "heat_protection_temp": "Hitzeschutz ab",
           "hot_day": "Heißer Tag: morgens Beschattungsposition",
           "hot_day_temp": "Heißer Tag ab (Höchstwert Vorhersage)",
@@ -435,6 +440,7 @@
           "shading_end_open": "Aus: Der Rollladen bleibt bis zum Abend auf der Beschattungsposition.",
           "shading_only_down": "Ein Rollladen, der tiefer steht als die Beschattungsposition, bleibt stehen.",
           "shading_time_start": "Leer = den ganzen Tag.",
+          "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.",
           "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.",
           "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.",
           "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.",
@@ -583,13 +589,15 @@
           "action_drive": "Aktion bei jeder Fahrt",
           "action_manual": "Aktion bei einer Handfahrt",
           "action_override_end": "Aktion am Ende der Übersteuerung",
-          "action_rain_window": "Aktion beim Wasserschutz"
+          "action_rain_window": "Aktion beim Wasserschutz",
+          "action_lockout": "Aktion bei Hardware-Sperre"
         },
         "data_description": {
           "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.",
           "action_drive": "Variablen: position, reason.",
           "action_manual": "Variable: position.",
-          "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung."
+          "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.",
+          "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection)."
         }
       },
       "fhem_import": {
@@ -733,7 +741,9 @@
             "night_entity": "Nachtposition, sobald an",
             "time_source": "Früheste und späteste Zeiten aus",
             "calendar_open_title": "Kalender: Titel für Öffnen",
-            "calendar_close_title": "Kalender: Titel für Schließen"
+            "calendar_close_title": "Kalender: Titel für Schließen",
+            "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
+            "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
           },
           "data_description": {
             "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_up_mode}",
@@ -761,7 +771,9 @@
             "night_entity": "Z. B. ein Schlafmodus: Ist er an, gilt nachts die Nachtposition.\n↳ {inh_night_entity}",
             "time_source": "Kalender: Ein Termin, dessen Titel den Text unten enthält, legt früheste (Beginn) und späteste (Ende) Zeit dieses Tages fest. Tage ohne Termin nehmen die Zeiten.\n↳ {inh_time_source}",
             "calendar_open_title": "Groß-/Kleinschreibung egal, z. B. „auf“.\n↳ {inh_calendar_open_title}",
-            "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“.\n↳ {inh_calendar_close_title}"
+            "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“.\n↳ {inh_calendar_close_title}",
+            "block_before_up": "So lange vor der Morgenfahrt fährt AutoShuttersControl nicht nach unten (z. B. Beschattung, Fenster zu), weil gleich geöffnet wird. Schutzfunktionen, Zwang und Notfall fahren trotzdem. 0 = aus (ASC_BlockingTime_beforeDayOpen).\n↳ {inh_block_before_up}",
+            "block_before_down": "So lange vor der Abendfahrt fährt AutoShuttersControl nicht nach oben (z. B. Ende der Beschattung), weil gleich geschlossen wird. 0 = aus (ASC_BlockingTime_beforeNightClose).\n↳ {inh_block_before_down}"
           }
         },
         "sensors": {
@@ -1044,6 +1056,7 @@
             "shading_only_down": "Beschattung fährt nur nach unten",
             "shading_time_start": "Beschattung ab",
             "shading_time_end": "Beschattung bis",
+            "shading_time_slots": "Beschattung nur in diesen Zeitfenstern",
             "heat_protection_temp": "Hitzeschutz ab",
             "hot_day": "Heißer Tag: morgens Beschattungsposition",
             "hot_day_temp": "Heißer Tag ab (Höchstwert Vorhersage)",
@@ -1095,6 +1108,7 @@
             "shading_only_down": "Ein Rollladen, der tiefer steht als die Beschattungsposition, bleibt stehen.\n↳ {inh_shading_only_down}",
             "shading_time_start": "Leer = den ganzen Tag.\n↳ {inh_shading_time_start}",
             "shading_time_end": "↳ {inh_shading_time_end}",
+            "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.\n↳ {inh_shading_time_slots}",
             "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.\n↳ {inh_heat_protection_temp}",
             "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.\n↳ {inh_hot_day}",
             "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.\n↳ {inh_hot_day_temp}",
@@ -1252,7 +1266,8 @@
             "action_drive": "Aktion bei jeder Fahrt",
             "action_manual": "Aktion bei einer Handfahrt",
             "action_override_end": "Aktion am Ende der Übersteuerung",
-            "action_rain_window": "Aktion beim Wasserschutz"
+            "action_rain_window": "Aktion beim Wasserschutz",
+            "action_lockout": "Aktion bei Hardware-Sperre"
           },
           "data_description": {
             "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.\n↳ {inh_condition_all}",
@@ -1263,7 +1278,8 @@
             "action_drive": "Variablen: position, reason.\n↳ {inh_action_drive}",
             "action_manual": "Variable: position.\n↳ {inh_action_manual}",
             "action_override_end": "↳ {inh_action_override_end}",
-            "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}"
+            "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}",
+            "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
           }
         },
         "export": {
@@ -1388,7 +1404,9 @@
             "night_entity": "Nachtposition, sobald an",
             "time_source": "Früheste und späteste Zeiten aus",
             "calendar_open_title": "Kalender: Titel für Öffnen",
-            "calendar_close_title": "Kalender: Titel für Schließen"
+            "calendar_close_title": "Kalender: Titel für Schließen",
+            "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
+            "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
           },
           "data_description": {
             "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_up_mode}",
@@ -1416,7 +1434,9 @@
             "night_entity": "Z. B. ein Schlafmodus: Ist er an, gilt nachts die Nachtposition.\n↳ {inh_night_entity}",
             "time_source": "Kalender: Ein Termin, dessen Titel den Text unten enthält, legt früheste (Beginn) und späteste (Ende) Zeit dieses Tages fest. Tage ohne Termin nehmen die Zeiten.\n↳ {inh_time_source}",
             "calendar_open_title": "Groß-/Kleinschreibung egal, z. B. „auf“.\n↳ {inh_calendar_open_title}",
-            "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“.\n↳ {inh_calendar_close_title}"
+            "calendar_close_title": "Groß-/Kleinschreibung egal, z. B. „zu“.\n↳ {inh_calendar_close_title}",
+            "block_before_up": "So lange vor der Morgenfahrt fährt AutoShuttersControl nicht nach unten (z. B. Beschattung, Fenster zu), weil gleich geöffnet wird. Schutzfunktionen, Zwang und Notfall fahren trotzdem. 0 = aus (ASC_BlockingTime_beforeDayOpen).\n↳ {inh_block_before_up}",
+            "block_before_down": "So lange vor der Abendfahrt fährt AutoShuttersControl nicht nach oben (z. B. Ende der Beschattung), weil gleich geschlossen wird. 0 = aus (ASC_BlockingTime_beforeNightClose).\n↳ {inh_block_before_down}"
           }
         },
         "positions": {
@@ -1768,6 +1788,7 @@
             "shading_only_down": "Beschattung fährt nur nach unten",
             "shading_time_start": "Beschattung ab",
             "shading_time_end": "Beschattung bis",
+            "shading_time_slots": "Beschattung nur in diesen Zeitfenstern",
             "heat_protection_temp": "Hitzeschutz ab",
             "hot_day": "Heißer Tag: morgens Beschattungsposition",
             "hot_day_temp": "Heißer Tag ab (Höchstwert Vorhersage)",
@@ -1822,6 +1843,7 @@
             "shading_only_down": "Ein Rollladen, der tiefer steht als die Beschattungsposition, bleibt stehen.\n↳ {inh_shading_only_down}",
             "shading_time_start": "Leer = den ganzen Tag.\n↳ {inh_shading_time_start}",
             "shading_time_end": "↳ {inh_shading_time_end}",
+            "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.\n↳ {inh_shading_time_slots}",
             "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.\n↳ {inh_heat_protection_temp}",
             "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.\n↳ {inh_hot_day}",
             "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.\n↳ {inh_hot_day_temp}",
@@ -1962,7 +1984,8 @@
             "action_drive": "Aktion bei jeder Fahrt",
             "action_manual": "Aktion bei einer Handfahrt",
             "action_override_end": "Aktion am Ende der Übersteuerung",
-            "action_rain_window": "Aktion beim Wasserschutz"
+            "action_rain_window": "Aktion beim Wasserschutz",
+            "action_lockout": "Aktion bei Hardware-Sperre"
           },
           "data_description": {
             "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.\n↳ {inh_condition_all}",
@@ -1973,7 +1996,8 @@
             "action_drive": "Variablen: position, reason.\n↳ {inh_action_drive}",
             "action_manual": "Variable: position.\n↳ {inh_action_manual}",
             "action_override_end": "↳ {inh_action_override_end}",
-            "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}"
+            "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}",
+            "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
           }
         },
         "fhem_import": {
@@ -2240,6 +2264,7 @@
         "shading_only_down": "Beschattung fährt nur nach unten",
         "shading_time_start": "Beschattung ab",
         "shading_time_end": "Beschattung bis",
+        "shading_time_slots": "Beschattung nur in diesen Zeitfenstern",
         "heat_protection_temp": "Hitzeschutz ab",
         "hot_day": "Heißer Tag: morgens Beschattungsposition",
         "hot_day_temp": "Heißer Tag ab (Höchstwert Vorhersage)",
@@ -2338,6 +2363,7 @@
         "action_manual": "Aktion bei einer Handfahrt",
         "action_override_end": "Aktion am Ende der Übersteuerung",
         "action_rain_window": "Aktion beim Wasserschutz",
+        "action_lockout": "Aktion bei Hardware-Sperre",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
         "privacy_up_brightness": "Morgens: wenn heller als",
         "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
@@ -2355,6 +2381,8 @@
         "drive_check": "Jede Fahrt prüfen",
         "panel": "Übersicht in der Seitenleiste",
         "drive_stagger": "Gestaffelt fahren",
+        "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
+        "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)",
         "quiet_start": "Ruhezeit von",
         "quiet_end": "Ruhezeit bis",
         "quiet_start_entity": "Ruhezeit von (Entität)",
@@ -2838,7 +2866,8 @@
           "quiet": "Ruhezeit",
           "guest": "Gast",
           "locked": "Sperre",
-          "summer": "Sommer"
+          "summer": "Sommer",
+          "before_drive": "Gleich kommt die geplante Fahrt"
         }
       },
       "sun_azimuth": {

@@ -100,7 +100,9 @@
           "night_entity": "Night position as soon as on",
           "time_source": "Earliest and latest times from",
           "calendar_open_title": "Calendar: title for opening",
-          "calendar_close_title": "Calendar: title for closing"
+          "calendar_close_title": "Calendar: title for closing",
+          "block_before_up": "Do not close before opening (minutes)",
+          "block_before_down": "Do not open before closing (minutes)"
         },
         "data_description": {
           "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.",
@@ -118,7 +120,9 @@
           "night_entity": "E.g. a sleep mode: while it is on, the night position applies at night.",
           "time_source": "Calendar: an event whose title contains the text below sets the earliest (start) and latest (end) time of that day. Days without an event use the times.",
           "calendar_open_title": "Case does not matter, e.g. \"open\".",
-          "calendar_close_title": "Case does not matter, e.g. \"close\"."
+          "calendar_close_title": "Case does not matter, e.g. \"close\".",
+          "block_before_up": "For this long before the morning drive AutoShuttersControl does not drive down (e.g. shading, window closed), because it opens soon. Protections, force and emergency still drive. 0 = off (ASC_BlockingTime_beforeDayOpen).",
+          "block_before_down": "For this long before the evening drive AutoShuttersControl does not drive up (e.g. end of shading), because it closes soon. 0 = off (ASC_BlockingTime_beforeNightClose)."
         }
       },
       "sensors": {
@@ -396,6 +400,7 @@
           "shading_only_down": "Shading only drives down",
           "shading_time_start": "Shading from",
           "shading_time_end": "Shading until",
+          "shading_time_slots": "Shading only in these time windows",
           "heat_protection_temp": "Heat protection from",
           "hot_day": "Hot day: shading position in the morning",
           "hot_day_temp": "Hot day from (forecast maximum)",
@@ -435,6 +440,7 @@
           "shading_end_open": "Off: the cover stays at the shading position until the evening.",
           "shading_only_down": "A cover that is lower than the shading position stays where it is.",
           "shading_time_start": "Empty = the whole day.",
+          "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.",
           "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.",
           "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.",
           "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.",
@@ -583,13 +589,15 @@
           "action_drive": "Action at each drive",
           "action_manual": "Action at a manual drive",
           "action_override_end": "Action at the end of the override",
-          "action_rain_window": "Action at water protection"
+          "action_rain_window": "Action at water protection",
+          "action_lockout": "Action on hardware lock"
         },
         "data_description": {
           "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.",
           "action_drive": "Variables: position, reason.",
           "action_manual": "Variable: position.",
-          "action_rain_window": "Once per rain with an open window, e.g. a notification."
+          "action_rain_window": "Once per rain with an open window, e.g. a notification.",
+          "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection)."
         }
       },
       "fhem_import": {
@@ -733,7 +741,9 @@
             "night_entity": "Night position as soon as on",
             "time_source": "Earliest and latest times from",
             "calendar_open_title": "Calendar: title for opening",
-            "calendar_close_title": "Calendar: title for closing"
+            "calendar_close_title": "Calendar: title for closing",
+            "block_before_up": "Do not close before opening (minutes)",
+            "block_before_down": "Do not open before closing (minutes)"
           },
           "data_description": {
             "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_up_mode}",
@@ -761,7 +771,9 @@
             "night_entity": "E.g. a sleep mode: while it is on, the night position applies at night.\n↳ {inh_night_entity}",
             "time_source": "Calendar: an event whose title contains the text below sets the earliest (start) and latest (end) time of that day. Days without an event use the times.\n↳ {inh_time_source}",
             "calendar_open_title": "Case does not matter, e.g. \"open\".\n↳ {inh_calendar_open_title}",
-            "calendar_close_title": "Case does not matter, e.g. \"close\".\n↳ {inh_calendar_close_title}"
+            "calendar_close_title": "Case does not matter, e.g. \"close\".\n↳ {inh_calendar_close_title}",
+            "block_before_up": "For this long before the morning drive AutoShuttersControl does not drive down (e.g. shading, window closed), because it opens soon. Protections, force and emergency still drive. 0 = off (ASC_BlockingTime_beforeDayOpen).\n↳ {inh_block_before_up}",
+            "block_before_down": "For this long before the evening drive AutoShuttersControl does not drive up (e.g. end of shading), because it closes soon. 0 = off (ASC_BlockingTime_beforeNightClose).\n↳ {inh_block_before_down}"
           }
         },
         "sensors": {
@@ -1044,6 +1056,7 @@
             "shading_only_down": "Shading only drives down",
             "shading_time_start": "Shading from",
             "shading_time_end": "Shading until",
+            "shading_time_slots": "Shading only in these time windows",
             "heat_protection_temp": "Heat protection from",
             "hot_day": "Hot day: shading position in the morning",
             "hot_day_temp": "Hot day from (forecast maximum)",
@@ -1095,6 +1108,7 @@
             "shading_only_down": "A cover that is lower than the shading position stays where it is.\n↳ {inh_shading_only_down}",
             "shading_time_start": "Empty = the whole day.\n↳ {inh_shading_time_start}",
             "shading_time_end": "↳ {inh_shading_time_end}",
+            "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.\n↳ {inh_shading_time_slots}",
             "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.\n↳ {inh_heat_protection_temp}",
             "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.\n↳ {inh_hot_day}",
             "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.\n↳ {inh_hot_day_temp}",
@@ -1252,7 +1266,8 @@
             "action_drive": "Action at each drive",
             "action_manual": "Action at a manual drive",
             "action_override_end": "Action at the end of the override",
-            "action_rain_window": "Action at water protection"
+            "action_rain_window": "Action at water protection",
+            "action_lockout": "Action on hardware lock"
           },
           "data_description": {
             "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.\n↳ {inh_condition_all}",
@@ -1263,7 +1278,8 @@
             "action_drive": "Variables: position, reason.\n↳ {inh_action_drive}",
             "action_manual": "Variable: position.\n↳ {inh_action_manual}",
             "action_override_end": "↳ {inh_action_override_end}",
-            "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}"
+            "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}",
+            "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
           }
         },
         "export": {
@@ -1388,7 +1404,9 @@
             "night_entity": "Night position as soon as on",
             "time_source": "Earliest and latest times from",
             "calendar_open_title": "Calendar: title for opening",
-            "calendar_close_title": "Calendar: title for closing"
+            "calendar_close_title": "Calendar: title for closing",
+            "block_before_up": "Do not close before opening (minutes)",
+            "block_before_down": "Do not open before closing (minutes)"
           },
           "data_description": {
             "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_up_mode}",
@@ -1416,7 +1434,9 @@
             "night_entity": "E.g. a sleep mode: while it is on, the night position applies at night.\n↳ {inh_night_entity}",
             "time_source": "Calendar: an event whose title contains the text below sets the earliest (start) and latest (end) time of that day. Days without an event use the times.\n↳ {inh_time_source}",
             "calendar_open_title": "Case does not matter, e.g. \"open\".\n↳ {inh_calendar_open_title}",
-            "calendar_close_title": "Case does not matter, e.g. \"close\".\n↳ {inh_calendar_close_title}"
+            "calendar_close_title": "Case does not matter, e.g. \"close\".\n↳ {inh_calendar_close_title}",
+            "block_before_up": "For this long before the morning drive AutoShuttersControl does not drive down (e.g. shading, window closed), because it opens soon. Protections, force and emergency still drive. 0 = off (ASC_BlockingTime_beforeDayOpen).\n↳ {inh_block_before_up}",
+            "block_before_down": "For this long before the evening drive AutoShuttersControl does not drive up (e.g. end of shading), because it closes soon. 0 = off (ASC_BlockingTime_beforeNightClose).\n↳ {inh_block_before_down}"
           }
         },
         "positions": {
@@ -1768,6 +1788,7 @@
             "shading_only_down": "Shading only drives down",
             "shading_time_start": "Shading from",
             "shading_time_end": "Shading until",
+            "shading_time_slots": "Shading only in these time windows",
             "heat_protection_temp": "Heat protection from",
             "hot_day": "Hot day: shading position in the morning",
             "hot_day_temp": "Hot day from (forecast maximum)",
@@ -1822,6 +1843,7 @@
             "shading_only_down": "A cover that is lower than the shading position stays where it is.\n↳ {inh_shading_only_down}",
             "shading_time_start": "Empty = the whole day.\n↳ {inh_shading_time_start}",
             "shading_time_end": "↳ {inh_shading_time_end}",
+            "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.\n↳ {inh_shading_time_slots}",
             "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.\n↳ {inh_heat_protection_temp}",
             "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.\n↳ {inh_hot_day}",
             "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.\n↳ {inh_hot_day_temp}",
@@ -1962,7 +1984,8 @@
             "action_drive": "Action at each drive",
             "action_manual": "Action at a manual drive",
             "action_override_end": "Action at the end of the override",
-            "action_rain_window": "Action at water protection"
+            "action_rain_window": "Action at water protection",
+            "action_lockout": "Action on hardware lock"
           },
           "data_description": {
             "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.\n↳ {inh_condition_all}",
@@ -1973,7 +1996,8 @@
             "action_drive": "Variables: position, reason.\n↳ {inh_action_drive}",
             "action_manual": "Variable: position.\n↳ {inh_action_manual}",
             "action_override_end": "↳ {inh_action_override_end}",
-            "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}"
+            "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}",
+            "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
           }
         },
         "fhem_import": {
@@ -2240,6 +2264,7 @@
         "shading_only_down": "Shading only drives down",
         "shading_time_start": "Shading from",
         "shading_time_end": "Shading until",
+        "shading_time_slots": "Shading only in these time windows",
         "heat_protection_temp": "Heat protection from",
         "hot_day": "Hot day: shading position in the morning",
         "hot_day_temp": "Hot day from (forecast maximum)",
@@ -2338,6 +2363,7 @@
         "action_manual": "Action at a manual drive",
         "action_override_end": "Action at the end of the override",
         "action_rain_window": "Action at water protection",
+        "action_lockout": "Action on hardware lock",
         "privacy_up_minutes": "Morning: minutes before opening",
         "privacy_up_brightness": "Morning: when brighter than",
         "privacy_down_minutes": "Evening: minutes before closing",
@@ -2355,6 +2381,8 @@
         "drive_check": "Check every drive",
         "panel": "Overview in the sidebar",
         "drive_stagger": "Staggered drives",
+        "block_before_up": "Do not close before opening (minutes)",
+        "block_before_down": "Do not open before closing (minutes)",
         "quiet_start": "Quiet hours from",
         "quiet_end": "Quiet hours until",
         "quiet_start_entity": "Quiet hours from (entity)",
@@ -2838,7 +2866,8 @@
           "quiet": "Quiet hours",
           "guest": "Guest",
           "locked": "Lock",
-          "summer": "Summer"
+          "summer": "Summer",
+          "before_drive": "The scheduled drive comes soon"
         }
       },
       "sun_azimuth": {

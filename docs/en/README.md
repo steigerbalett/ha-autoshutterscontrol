@@ -69,6 +69,12 @@ stays met as long as *Condition must hold for* says (checked every minute). The 
 condition is not met by then, the cover drives at that time. There is only one morning and one evening
 drive per day.
 
+**Blocking time before the scheduled drives** (as ASC_BlockingTime_beforeDayOpen / _beforeNightClose):
+*Do not close before opening* holds back all drives down for this many minutes before the morning drive
+(e.g. shading, window closed), *Do not open before closing* all drives up before the evening drive (e.g.
+end of shading). The scheduled drives themselves, privacy, protections, force and emergency still drive.
+*Not driven because* then shows *The scheduled drive comes soon*. Default 0 = off.
+
 | Setting | Meaning |
 |---|---|
 | Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensor (page *Sensors*). |
@@ -227,7 +233,9 @@ shows the decision.
 
 **Sequence** as in ASC: none → *starts soon* (*Wait before shading*, default 10 min) → shading → *ends soon*
 (*Wait before ending*, default 20 min) → none. When the sun leaves the area it ends at once (can be turned
-off). Checked every minute, only by day and within *Shading from/until*.
+off). Checked every minute, only by day and within *Shading from/until*. Several windows work with *Shading
+only in these time windows*, e.g. `09:00-13:00 14:00-18:00` (as ASC_Shading_BetweenTheTime); then
+*from/until* is not used.
 
 **Driving**: to *Shading position* (30 %), to the alternative position while *Entity for the alternative
 position* is on. *Shading only drives down* (default on). At the end the cover goes back to its target, but
@@ -417,7 +425,9 @@ Page *Special functions*; fields with entities exist only on the cover.
   restart.
 - **Hardware lock**: with *Lock-out protection hard* and an entity in *Hardware lock* (switch, lock, input
   boolean) the actuator is locked while the door is open and unlocked afterwards. The switch *Hardware lock*
-  of the central device (on by default) turns this off.
+  of the central device (on by default) turns this off. Instead of or in addition to the entity the *Action on
+  hardware lock* (page *Extra conditions and actions*) can lock, with the variable `locked` (true/false), e.g.
+  for the lock command of a Homematic actuator like ASC_LockOut_Cmd (inhibit, blocked, protection).
 
 ## Awnings
 
@@ -616,6 +626,10 @@ context; position reports during the *drive time* after its own command also cou
 - *Manual drive to a known position keeps the automatic* (default off): when a manual drive ends at *Open
   position*, *Closed*, *Shading*, *Sleep* or the *Night position* (± tolerance, at least 2 %), there is no
   override. The logbook notes it. Good for buttons that only go fully up or fully down.
+
+Like ASC_blockAscDrivesAfterManual: tick everything in *Blocked during the override* (open, close,
+ventilate, shading), *The override ends* = after a duration with the minutes you want, and turn on *Manual
+drive to a known position keeps the automatic*. The import from FHEM sets it up this way.
 
 ## Rules
 

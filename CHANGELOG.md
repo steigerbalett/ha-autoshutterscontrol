@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.4
+
+- *Do not close before opening* / *Do not open before closing* (page *Schedule*, minutes): no drive in the
+  other direction shortly before the scheduled drives (ASC_BlockingTime_beforeDayOpen / _beforeNightClose).
+- *Shading only in these time windows*: several windows, e.g. `09:00-13:00 14:00-18:00`
+  (ASC_Shading_BetweenTheTime).
+- *Action on hardware lock* with the variable `locked`, e.g. for Homematic inhibit (ASC_LockOut_Cmd).
+- Import from FHEM: the blocking times, all shading windows and `ASC_blockAscDrivesAfterManual` (manual
+  override blocks all drives, a manual drive to a known position keeps the automatic).
+
 ## 0.11.3
 
 - Shorter entity names, morning before evening on the device page (German: *Öffnen …* before *Schließen …*,

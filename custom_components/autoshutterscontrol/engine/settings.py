@@ -828,6 +828,8 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("shading_only_down", BOOL, True, SEC_SHADING, stage=3),
     Setting("shading_time_start", TIME, None, SEC_SHADING, stage=3),
     Setting("shading_time_end", TIME, None, SEC_SHADING, stage=3),
+    # Several windows, e.g. "09:00-13:00 14:00-18:00" (instead of start/end)
+    Setting("shading_time_slots", TEXT, None, SEC_SHADING, stage=5),
     Setting(
         "heat_protection_temp",
         FLOAT,
@@ -1197,7 +1199,7 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     *(
         Setting(f"action_{name}", ACTION, None, SEC_EXTRA, stage=4)
-        for name in ("drive", "manual", "override_end", "rain_window")
+        for name in ("drive", "manual", "override_end", "rain_window", "lockout")
     ),
     # --- privacy ----------------------------------------------------------
     Setting("privacy_up_minutes", INT, 0, SEC_PRIVACY, stage=2, minimum=0, maximum=240, unit="min"),
@@ -1262,6 +1264,9 @@ SETTINGS: tuple[Setting, ...] = (
         maximum=120,
         unit="s",
     ),
+    # No drive in the other direction shortly before the scheduled drives
+    Setting("block_before_up", INT, 0, SEC_SCHEDULE, stage=5, minimum=0, maximum=240, unit="min"),
+    Setting("block_before_down", INT, 0, SEC_SCHEDULE, stage=5, minimum=0, maximum=240, unit="min"),
     Setting("quiet_start", TIME, None, SEC_DRIVE, stage=5),
     Setting("quiet_end", TIME, None, SEC_DRIVE, stage=5),
     Setting(
