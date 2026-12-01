@@ -1,5 +1,5 @@
 {
-  "name": "AutoShuttersControl for HA",
+  "name": "AutoShuttersControl for HA (ASC)",
   "homeassistant": "2026.10.0",
   "render_readme": true,
   "zip_release": true,

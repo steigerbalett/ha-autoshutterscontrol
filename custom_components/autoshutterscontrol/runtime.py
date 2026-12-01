@@ -230,12 +230,14 @@ from .engine.settings import (
     RES_HOME,
     RESET_NEXT_SCHEDULE,
     RETURN_PREVIOUS,
+    SEC_TILT,
     SETTINGS,
     STRATEGY_SMART,
     TILT_AFTER,
     TILT_FIRST,
     TWILIGHT_REAL,
     TYPE_AWNING,
+    TYPE_BLIND,
     WIND_POSITION,
     WINDOW_CLOSED,
     WINDOW_OPEN,
@@ -775,8 +777,13 @@ class AscManager:
         self.forecasts[entity_id] = (monotonic_time.monotonic(), value, condition, low)
 
     def structure(self) -> set[str]:
-        """Return the subentry ids; a change needs a reload."""
-        return set(self.entry.subentries)
+        """Return the subentry ids and the blinds; a change needs a reload."""
+        blinds = {
+            f"{sub_id}:blind"
+            for sub_id, sub in self.entry.subentries.items()
+            if sub.data.get(CONF_SETTINGS, {}).get("cover_type") == TYPE_BLIND
+        }
+        return set(self.entry.subentries) | blinds
 
     def _make_sun(self) -> SunCalculator:
         cfg = self.hass.config
@@ -797,7 +804,7 @@ class AscManager:
             config_entry_id=self.entry.entry_id,
             identifiers={(DOMAIN, self.entry.entry_id)},
             name="AutoShuttersControl",
-            manufacturer="AutoShuttersControl for HA",
+            manufacturer="AutoShuttersControl for HA (ASC)",
             model="AutoShuttersControl",
             entry_type=dr.DeviceEntryType.SERVICE,
         )
@@ -2988,13 +2995,19 @@ class CoverController:
 
     # --- slats ------------------------------------------------------------------
 
+    def shows(self, section: str) -> bool:
+        """The settings page is used: slats only for blinds."""
+        return section != SEC_TILT or self.cfg["cover_type"] == TYPE_BLIND
+
     @property
     def tilt_entity(self) -> str:
         """Entity that moves the slats."""
         return self.cfg["tilt_entity"] or self.cover_entity
 
     def tilt_supported(self) -> bool:
-        """The slat entity can be set to a tilt position."""
+        """The cover is a blind and its slat entity can be set to a tilt position."""
+        if self.cfg["cover_type"] != TYPE_BLIND:
+            return False
         state = self.hass.states.get(self.tilt_entity)
         if state is None or state.state in _UNUSABLE:
             return False

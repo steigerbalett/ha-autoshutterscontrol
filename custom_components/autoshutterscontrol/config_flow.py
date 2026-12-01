@@ -55,10 +55,13 @@ from .engine.settings import (
     LEVEL_GLOBAL,
     LEVEL_PROFILE,
     MULTI,
+    SEC_TILT,
     SELECT,
     TEXT,
     TIME,
+    TYPE_BLIND,
     Setting,
+    hidden,
     sections_for,
     settings_for,
     to_storage,
@@ -148,6 +151,15 @@ def _selector(setting: Setting, inherit: bool) -> selector.Selector:
     raise ValueError(kind)
 
 
+def _choice(options: list[selector.SelectOptionDict]) -> selector.SelectSelector:
+    """Check boxes: one per value to take over (all checked at first)."""
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=options, multiple=True, mode=selector.SelectSelectorMode.LIST
+        )
+    )
+
+
 def _form_value(setting: Setting, stored: Any, inherit: bool) -> Any:
     """Stored value -> value shown in the form."""
     if stored is None:
@@ -202,11 +214,15 @@ def _display(setting: Setting, value: Any) -> str:
     return str(value)
 
 
-def build_schema(level: str, section: str, current: Mapping[str, Any]) -> vol.Schema:
-    """Schema of one section on one level."""
+def build_schema(
+    level: str, section: str, current: Mapping[str, Any], values: Mapping[str, Any] | None = None
+) -> vol.Schema:
+    """Schema of one section on one level (without the fields not needed)."""
     inherit = level != LEVEL_GLOBAL
     fields: dict[Any, Any] = {}
     for setting in settings_for(level, section):
+        if hidden(setting, level, current, values):
+            continue
         stored = current.get(setting.key)
         if (
             level == LEVEL_GLOBAL
@@ -230,12 +246,19 @@ def build_schema(level: str, section: str, current: Mapping[str, Any]) -> vol.Sc
 
 
 def apply_section(
-    level: str, section: str, current: Mapping[str, Any], user_input: Mapping[str, Any]
+    level: str,
+    section: str,
+    current: Mapping[str, Any],
+    user_input: Mapping[str, Any],
+    values: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Merge the input of a section into the stored settings."""
     inherit = level != LEVEL_GLOBAL
     result = dict(current)
     for setting in settings_for(level, section):
+        if hidden(setting, level, current, values):
+            # Not in the form: stays as it is
+            continue
         value = _stored_value(setting, user_input.get(setting.key), inherit)
         if value is None:
             result.pop(setting.key, None)
@@ -447,10 +470,13 @@ class AscOptionsFlow(OptionsFlow):
 
     async def _section(self, section: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         if user_input is not None:
-            self._settings = apply_section(LEVEL_GLOBAL, section, self.settings, user_input)
+            self._settings = apply_section(
+                LEVEL_GLOBAL, section, self.settings, user_input, resolve(self.settings)
+            )
             return await self.async_step_init()
         return self.async_show_form(
-            step_id=section, data_schema=build_schema(LEVEL_GLOBAL, section, self.settings)
+            step_id=section,
+            data_schema=build_schema(LEVEL_GLOBAL, section, self.settings, resolve(self.settings)),
         )
 
     async def async_step_schedule(self, user_input=None) -> ConfigFlowResult:
@@ -766,11 +792,19 @@ class AscOptionsFlow(OptionsFlow):
         new = [c for c in plan.covers if c[0] not in existing]
         manager = getattr(entry, "runtime_data", None)
         if user_input is not None:
-            for key, value in plan.global_settings.items():
+            take = set(user_input.get("take", []))
+
+            def chosen(prefix: str, values: dict[str, Any]) -> dict[str, Any]:
+                # Without the check boxes (nothing to choose) everything is taken
+                if "take" not in user_input:
+                    return values
+                return {k: v for k, v in values.items() if f"{prefix}{k}" in take}
+
+            for key, value in chosen("global:", plan.global_settings).items():
                 self.settings[key] = to_storage(BY_KEY[key], value)
             if manager is not None:
                 # Morning drive, evening drive and comfort of the ASC device
-                for key, value in self._fhem.switches.items():
+                for key, value in chosen("switch:", self._fhem.switches).items():
                     manager.set_switch(key, value)
             if user_input.get("update_existing"):
                 by_cover = {
@@ -782,7 +816,12 @@ class AscOptionsFlow(OptionsFlow):
                     if (sub := by_cover.get(cover)) is None:
                         continue
                     merged = dict(sub.data.get(CONF_SETTINGS, {}))
-                    merged.update({k: to_storage(BY_KEY[k], v) for k, v in values.items()})
+                    merged.update(
+                        {
+                            k: to_storage(BY_KEY[k], v)
+                            for k, v in chosen(f"{cover}:", values).items()
+                        }
+                    )
                     self.hass.config_entries.async_update_subentry(
                         entry, sub, data={**sub.data, CONF_SETTINGS: merged}
                     )
@@ -795,7 +834,10 @@ class AscOptionsFlow(OptionsFlow):
                         data={
                             CONF_COVER_ENTITY: cover,
                             CONF_PROFILE: None,
-                            CONF_SETTINGS: {k: to_storage(BY_KEY[k], v) for k, v in values.items()},
+                            CONF_SETTINGS: {
+                                k: to_storage(BY_KEY[k], v)
+                                for k, v in chosen(f"{cover}:", values).items()
+                            },
                         },
                         subentry_type=SUBENTRY_COVER,
                         title=title,
@@ -804,13 +846,12 @@ class AscOptionsFlow(OptionsFlow):
                 )
             return await self.async_step_save()
         dash = "–"
-        texts = await translation.async_get_translations(
-            self.hass, self.hass.config.language, "options", [DOMAIN]
+        sel_texts = await translation.async_get_translations(
+            self.hass, self.hass.config.language, "selector", [DOMAIN]
         )
 
         def label(key: str) -> str:
-            section = BY_KEY[key].section
-            return texts.get(f"component.{DOMAIN}.options.step.{section}.data.{key}", key)
+            return sel_texts.get(f"component.{DOMAIN}.selector.setting_key.options.{key}", key)
 
         def switch(key: str, value: bool) -> str:
             name = manager.text(f"entity.switch.global_{key}.name") if manager else key
@@ -821,15 +862,36 @@ class AscOptionsFlow(OptionsFlow):
             )
             return f"{name}: {state}"
 
-        global_items = sorted(label(k) for k in plan.global_settings) + [
-            switch(k, v) for k, v in self._fhem.switches.items()
-        ]
+        def shown(key: str, value: Any) -> str:
+            if BY_KEY[key].kind == SELECT:
+                return sel_texts.get(
+                    f"component.{DOMAIN}.selector.{key}.options.{value}", str(value)
+                )
+            return _display(BY_KEY[key], value)
 
-        schema = (
-            vol.Schema({vol.Optional("update_existing", default=False): bool})
-            if any(c in existing for c, _n, _v in plan.covers)
-            else vol.Schema({})
-        )
+        options = [
+            selector.SelectOptionDict(value=f"global:{k}", label=f"{label(k)}: {shown(k, v)}")
+            for k, v in sorted(plan.global_settings.items(), key=lambda kv: label(kv[0]))
+        ] + [
+            selector.SelectOptionDict(value=f"switch:{k}", label=switch(k, v))
+            for k, v in self._fhem.switches.items()
+        ]
+        for cover, name, values in plan.covers:
+            options += [
+                selector.SelectOptionDict(
+                    value=f"{cover}:{k}", label=f"{name} → {label(k)}: {shown(k, v)}"
+                )
+                for k, v in sorted(values.items(), key=lambda kv: label(kv[0]))
+            ]
+        fields: dict[Any, Any] = {}
+        if options:
+            fields[vol.Optional("take", default=[o["value"] for o in options])] = _choice(options)
+        if any(c in existing for c, _n, _v in plan.covers):
+            fields[vol.Optional("update_existing", default=False)] = bool
+        schema = vol.Schema(fields)
+        global_items = [
+            o["label"] for o in options if o["value"].startswith(("global:", "switch:"))
+        ]
         return self.async_show_form(
             step_id="fhem_done",
             data_schema=schema,
@@ -966,7 +1028,7 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
         extra = list(self.extra_menu) if self.source != "user" else []
         return self.async_show_menu(
             step_id="menu",
-            menu_options=[STEP_BASE, *sections_for(self.level), *extra, STEP_RESET, STEP_SAVE],
+            menu_options=[STEP_BASE, *self._sections(), *extra, STEP_RESET, STEP_SAVE],
             description_placeholders={"name": self._title or ""},
         )
 
@@ -974,16 +1036,30 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
         """Menu."""
         return self._menu()
 
+    def _effective(self) -> Mapping[str, Any]:
+        """Values in effect on this level (to leave out the fields not needed)."""
+        global_settings = self._get_entry().options.get(CONF_SETTINGS, {})
+        if self.level == LEVEL_PROFILE:
+            return resolve(global_settings, self.settings)
+        return resolve(global_settings, self._profile_settings(), self.settings)
+
+    def _sections(self) -> list[str]:
+        """Pages of the menu: slats only for a blind (on the cover level)."""
+        sections = sections_for(self.level)
+        if self.level == LEVEL_COVER and self.settings.get("cover_type") != TYPE_BLIND:
+            sections = [s for s in sections if s != SEC_TILT]
+        return sections
+
     async def _section(self, section: str, user_input: dict[str, Any] | None) -> SubentryFlowResult:
         if user_input is not None:
             self._data[CONF_SETTINGS] = apply_section(
-                self.level, section, self.settings, user_input
+                self.level, section, self.settings, user_input, self._effective()
             )
             return self._menu()
         entry = self._get_entry()
         return self.async_show_form(
             step_id=section,
-            data_schema=build_schema(self.level, section, self.settings),
+            data_schema=build_schema(self.level, section, self.settings, self._effective()),
             description_placeholders=inherited_placeholders(
                 self.level, section, entry.options.get(CONF_SETTINGS, {}), self._profile_settings()
             ),
@@ -1336,13 +1412,15 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
         """What is taken over; back to the menu (then save)."""
         assert self._fhem is not None and self._fhem_name is not None
         if user_input is not None:
+            chosen = set(user_input.get("take", list(self._fhem_values)))
             if user_input.get("replace"):
                 self.settings.clear()
             for key in self._fhem_resolved - set(self._fhem_values):
                 # FHEM value equals the inherited one: inherit again
                 self.settings.pop(key, None)
             for key, value in self._fhem_values.items():
-                self.settings[key] = to_storage(BY_KEY[key], value)
+                if key in chosen:
+                    self.settings[key] = to_storage(BY_KEY[key], value)
             return self._menu()
         texts = await translation.async_get_translations(
             self.hass, self.hass.config.language, "selector", [DOMAIN]
@@ -1357,9 +1435,10 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                 return texts.get(f"component.{DOMAIN}.selector.{key}.options.{value}", str(value))
             return _display(BY_KEY[key], value)
 
-        lines = [
-            f"- {label(key)}: {shown(key, value)}"
-            for key, value in sorted(self._fhem_values.items(), key=lambda kv: label(kv[0]))
+        items = sorted(self._fhem_values.items(), key=lambda kv: label(kv[0]))
+        options = [
+            selector.SelectOptionDict(value=key, label=f"{label(key)}: {shown(key, value)}")
+            for key, value in items
         ]
         prefix = f"{self._fhem_name}: "
         not_transferred = [
@@ -1370,12 +1449,18 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
         dash = "–"
         return self.async_show_form(
             step_id="fhem_done",
-            data_schema=vol.Schema({vol.Optional("replace", default=False): bool}),
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("take", default=[o["value"] for o in options]): _choice(options),
+                    vol.Optional("replace", default=False): bool,
+                }
+                if options
+                else {vol.Optional("replace", default=False): bool}
+            ),
             description_placeholders={
                 "name": self._title or "",
                 "shutter": self._fhem_name,
-                "count": str(len(lines)),
-                "values": "\n".join(lines) or dash,
+                "count": str(len(options)),
                 "unmapped": ", ".join(sorted(set(self._fhem_unmapped))) or dash,
                 "not_transferred": ", ".join(not_transferred) or dash,
             },

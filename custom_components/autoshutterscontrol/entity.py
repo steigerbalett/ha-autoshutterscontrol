@@ -24,7 +24,7 @@ def global_device(manager: AscManager) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, manager.entry.entry_id)},
         name="AutoShuttersControl",
-        manufacturer="AutoShuttersControl for HA",
+        manufacturer="AutoShuttersControl for HA (ASC)",
         model="AutoShuttersControl",
         entry_type=DeviceEntryType.SERVICE,
         configuration_url=PANEL_URL,
@@ -70,7 +70,7 @@ def _own_device(controller: CoverController) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, controller.subentry_id)},
         name=f"ASC {controller.name}",
-        manufacturer="AutoShuttersControl for HA",
+        manufacturer="AutoShuttersControl for HA (ASC)",
         model="Cover",
         entry_type=DeviceEntryType.SERVICE,
         via_device_id=controller.manager.central_device_id,
@@ -96,7 +96,7 @@ class AscCoverEntity(Entity):
                 identifiers={(DOMAIN, f"{controller.subentry_id}_{section}")},
                 translation_key=f"section_{section}",
                 translation_placeholders={"cover": controller.name},
-                manufacturer="AutoShuttersControl for HA",
+                manufacturer="AutoShuttersControl for HA (ASC)",
                 model="Settings",
                 entry_type=DeviceEntryType.SERVICE,
                 configuration_url=edit_url(controller.subentry_id),

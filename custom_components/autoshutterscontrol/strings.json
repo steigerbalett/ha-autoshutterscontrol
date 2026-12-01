@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "AutoShuttersControl for HA",
+        "title": "AutoShuttersControl for HA (ASC)",
         "description": "One setup for all covers. Choose the global sensors now; everything else is in the options. Add covers and profiles afterwards with the buttons of the integration.",
         "data": {
           "workday_sensor": "Workday sensor (today)",
@@ -26,9 +26,9 @@
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
-          "weather_entity": "Weather condition and daily forecast for shading.",
-          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.",
-          "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity."
+          "weather_entity": "A `weather.…` entity with a daily forecast, e.g. from the HACS integration *Deutscher Wetterdienst (DWD)* (e.g. `weather.brilon`), Met.no or OpenWeatherMap. Condition, today's maximum and minimum come from it; the two sensors below are then not needed.",
+          "forecast_sensor": "Only needed without a weather entity: a sensor with today's maximum temperature in °C. When set, it goes before the weather entity.",
+          "forecast_low_sensor": "Only needed without a weather entity: a sensor with today's minimum temperature in °C. When set, it goes before the weather entity."
         }
       }
     },
@@ -150,9 +150,9 @@
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
-          "weather_entity": "Weather condition and daily forecast for shading.",
-          "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.",
-          "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity."
+          "weather_entity": "A `weather.…` entity with a daily forecast, e.g. from the HACS integration *Deutscher Wetterdienst (DWD)* (e.g. `weather.brilon`), Met.no or OpenWeatherMap. Condition, today's maximum and minimum come from it; the two sensors below are then not needed.",
+          "forecast_sensor": "Only needed without a weather entity: a sensor with today's maximum temperature in °C. When set, it goes before the weather entity.",
+          "forecast_low_sensor": "Only needed without a weather entity: a sensor with today's minimum temperature in °C. When set, it goes before the weather entity."
         }
       },
       "positions": {
@@ -617,12 +617,14 @@
       },
       "fhem_done": {
         "title": "Import",
-        "description": "Submit creates the covers and saves the global settings.\n\n**Global settings:** {global}\n\n**New covers:** {covers}\n\n**Already set up:** {existing}\n\n**FHEM shutters without a cover:** {skipped}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}",
+        "description": "Submit creates the covers and saves the global settings.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**New covers:** {covers}\n\n**Already set up:** {existing}\n\n**FHEM shutters without a cover:** {skipped}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}",
         "data": {
-          "update_existing": "Update covers that are already set up with the FHEM values"
+          "update_existing": "Update covers that are already set up with the FHEM values",
+          "take": "Take over"
         },
         "data_description": {
-          "update_existing": "Off: these covers stay as they are."
+          "update_existing": "Off: these covers stay as they are.",
+          "take": "Global values, switches and the values per cover (cover → setting)."
         }
       },
       "summary": {
@@ -801,9 +803,9 @@
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
-            "weather_entity": "Weather condition and daily forecast for shading.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}",
-            "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity.\n↳ {inh_forecast_low_sensor}"
+            "weather_entity": "A `weather.…` entity with a daily forecast, e.g. from the HACS integration *Deutscher Wetterdienst (DWD)* (e.g. `weather.brilon`), Met.no or OpenWeatherMap. Condition, today's maximum and minimum come from it; the two sensors below are then not needed.\n↳ {inh_weather_entity}",
+            "forecast_sensor": "Only needed without a weather entity: a sensor with today's maximum temperature in °C. When set, it goes before the weather entity.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Only needed without a weather entity: a sensor with today's minimum temperature in °C. When set, it goes before the weather entity.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "positions": {
@@ -1459,7 +1461,7 @@
             "pos_advent": "Advent position",
             "pos_emergency": "Emergency position",
             "pos_awning": "Awning extended",
-            "cover_type": "Type",
+            "cover_type": "Cover type",
             "tolerance": "Tolerance",
             "invert": "Invert direction",
             "position_entity": "Position from another entity"
@@ -1483,7 +1485,7 @@
             "pos_advent": "With Advent the cover closes in the evening only down to here instead of waiting. Empty = wait as before.\n↳ {inh_pos_advent}",
             "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract.\n↳ {inh_pos_emergency}",
             "pos_awning": "Awnings only: how far it extends for shading.\n↳ {inh_pos_awning}",
-            "cover_type": "Shutter or awning. An awning extends for shading and retracts otherwise, at night, in wind, rain and frost. It is in no group.\n↳ {inh_cover_type}",
+            "cover_type": "Brings matching values, as long as you do not set them on the cover yourself:\n- Window: as set.\n- Window / Door ground floor: self defense also with the window closed.\n- Roof window: rain protection.\n- Door / Door ground floor: like the preset Terrace door (lockout protection, ventilate = fully open).\n- Blind: only here there is the page Slats.\n- Awning: extends for shading and retracts otherwise, at night, with wind, rain and frost; in no group.\n- Curtain: no rain, wind, frost and self defense.\n↳ {inh_cover_type}",
             "tolerance": "A cover within this distance of a position counts as being there.\n↳ {inh_tolerance}",
             "invert": "For covers that report 0 % as open.\n↳ {inh_invert}",
             "position_entity": "Sensor or number with the position, if the cover itself does not report it.\n↳ {inh_position_entity}"
@@ -1523,9 +1525,9 @@
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
-            "weather_entity": "Weather condition and daily forecast for shading.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Today's maximum temperature; used instead of the forecast of the weather entity.\n↳ {inh_forecast_sensor}",
-            "forecast_low_sensor": "Lowest temperature of today (e.g. from DWD); used instead of the forecast of the weather entity.\n↳ {inh_forecast_low_sensor}"
+            "weather_entity": "A `weather.…` entity with a daily forecast, e.g. from the HACS integration *Deutscher Wetterdienst (DWD)* (e.g. `weather.brilon`), Met.no or OpenWeatherMap. Condition, today's maximum and minimum come from it; the two sensors below are then not needed.\n↳ {inh_weather_entity}",
+            "forecast_sensor": "Only needed without a weather entity: a sensor with today's maximum temperature in °C. When set, it goes before the weather entity.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Only needed without a weather entity: a sensor with today's minimum temperature in °C. When set, it goes before the weather entity.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "drive": {
@@ -2020,12 +2022,14 @@
         },
         "fhem_done": {
           "title": "Take over",
-          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\n{values}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. **Only *Save and close* keeps it.**",
+          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. **Only *Save and close* keeps it.**",
           "data": {
-            "replace": "Delete the own values of this cover first"
+            "replace": "Delete the own values of this cover first",
+            "take": "Take over"
           },
           "data_description": {
-            "replace": "Off: only the values from FHEM are replaced, everything else stays."
+            "replace": "Off: only the values from FHEM are replaced, everything else stays.",
+            "take": "Unchecked values stay as they are."
           }
         },
         "export": {
@@ -2062,7 +2066,7 @@
   "selector": {
     "tristate": {
       "options": {
-        "inherit": "Inherit",
+        "inherit": "Global",
         "on": "On",
         "off": "Off"
       }
@@ -2071,7 +2075,7 @@
       "options": {
         "time": "Time",
         "astro": "Sun",
-        "inherit": "Inherit",
+        "inherit": "Global",
         "brightness": "Brightness",
         "elevation": "Sun elevation",
         "brightness_elevation": "Brightness and sun elevation",
@@ -2083,7 +2087,7 @@
       "options": {
         "time": "Time",
         "astro": "Sun",
-        "inherit": "Inherit",
+        "inherit": "Global",
         "brightness": "Brightness",
         "elevation": "Sun elevation",
         "brightness_elevation": "Brightness and sun elevation",
@@ -2100,7 +2104,7 @@
         "horizon": "Own sun elevation",
         "golden": "Golden hour (sun 6°)",
         "blue": "Blue hour (sun −4°)",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "twilight_down": {
@@ -2112,7 +2116,7 @@
         "horizon": "Own sun elevation",
         "golden": "Golden hour (sun 6°)",
         "blue": "Blue hour (sun −4°)",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "override_blocks": {
@@ -2131,7 +2135,7 @@
         "time": "At a fixed time",
         "next_schedule": "At the next scheduled drive",
         "manual": "Only by hand",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "setting_key": {
@@ -2215,7 +2219,7 @@
         "pos_advent": "Advent position",
         "pos_emergency": "Emergency position",
         "pos_awning": "Awning extended",
-        "cover_type": "Type",
+        "cover_type": "Cover type",
         "tolerance": "Tolerance",
         "invert": "Invert direction",
         "position_entity": "Position from another entity",
@@ -2403,7 +2407,7 @@
       "options": {
         "and": "Both (AND)",
         "or": "One of them (OR)",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "elevation_source": {
@@ -2411,28 +2415,28 @@
         "fixed": "Fixed",
         "sensor": "Sensor",
         "hybrid": "Sensor + offset",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "time_source": {
       "options": {
         "times": "Times",
         "calendar": "Calendar",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "window_close_return": {
       "options": {
         "target": "Target state",
         "previous": "Previous position",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "rain_window_return": {
       "options": {
         "target": "Target state",
         "previous": "Previous position",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "lockout": {
@@ -2440,7 +2444,7 @@
         "off": "Off",
         "soft": "Soft",
         "hard": "Hard",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "presence_up": {
@@ -2449,7 +2453,7 @@
         "home": "Only when someone is at home",
         "absent": "Only when nobody is at home",
         "off": "Never",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "presence_down": {
@@ -2458,7 +2462,7 @@
         "home": "Only when someone is at home",
         "absent": "Only when nobody is at home",
         "off": "Never",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "shading_mode": {
@@ -2467,7 +2471,7 @@
         "home": "Only when someone is at home",
         "absent": "Only when nobody is at home",
         "off": "Off",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "self_defense_mode": {
@@ -2475,7 +2479,7 @@
         "off": "Off",
         "absent": "When nobody is at home (after the delay)",
         "gone": "Only when the residents are gone",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "shading_must": {
@@ -2526,7 +2530,7 @@
         "after": "Position, then slats after the delay",
         "standstill": "Position, then slats when the cover stands still",
         "first": "Slats first, then position",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "frost_mode": {
@@ -2536,7 +2540,7 @@
         "am": "No drives in the morning (until noon)",
         "pm": "No drives in the afternoon and evening",
         "hard": "No drives at all",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "advent_end": {
@@ -2544,7 +2548,7 @@
         "epiphany": "Epiphany (6 January)",
         "candlemas": "Candlemas (2 February)",
         "date": "Own day",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "advent_start": {
@@ -2552,7 +2556,7 @@
         "first_advent": "First Sunday of Advent",
         "date": "Own day",
         "dead_sunday": "Sunday before Advent (one week before the first Sunday of Advent)",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "rain_window_states": {
@@ -2566,7 +2570,7 @@
         "off": "Never",
         "failure": "After a failure (Home Assistant was off, cover unavailable)",
         "always": "Always after a restart",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "guest_mode": {
@@ -2574,7 +2578,7 @@
         "no_morning": "No morning drive",
         "no_morning_evening": "No morning and evening drive",
         "manual_only": "Only manual drives",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "wind_mode": {
@@ -2583,7 +2587,7 @@
         "nearest": "Nearest end (open or closed)",
         "open": "Always open",
         "closed": "Always closed",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "lock": {
@@ -2616,21 +2620,27 @@
         "terrace_door": "Patio door",
         "vent_window": "Vent window",
         "protection_only": "Protection only",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     },
     "cover_type": {
       "options": {
-        "shutter": "Shutter",
+        "shutter": "Window",
+        "window_ground": "Window ground floor",
+        "roof_window": "Roof window",
         "awning": "Awning",
-        "inherit": "Inherit"
+        "blind": "Blind",
+        "door": "Door",
+        "door_ground": "Door ground floor",
+        "curtain": "Curtain",
+        "inherit": "Global"
       }
     },
     "shading_strategy": {
       "options": {
         "conditions": "By the conditions",
         "smart": "Smart (by the temperature of the day)",
-        "inherit": "Inherit"
+        "inherit": "Global"
       }
     }
   },
@@ -3039,7 +3049,7 @@
       "up_mode": {
         "name": "Morning by",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "time": "Time",
           "astro": "Sun",
           "brightness": "Brightness",
@@ -3052,7 +3062,7 @@
       "down_mode": {
         "name": "Night by",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "time": "Time",
           "astro": "Sun",
           "brightness": "Brightness",
@@ -3065,7 +3075,7 @@
       "shading_mode": {
         "name": "Shading",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "always": "Always",
           "home": "Only when someone is at home",
           "absent": "Only when nobody is at home",
@@ -3084,7 +3094,7 @@
       "shading_strategy": {
         "name": "Shading kind",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "conditions": "By the conditions",
           "smart": "Smart (by the temperature of the day)"
         }
@@ -3092,7 +3102,7 @@
       "twilight_up": {
         "name": "Sun event in the morning",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "real": "Sunrise",
           "civil": "Civil twilight",
           "nautical": "Nautical twilight",
@@ -3105,7 +3115,7 @@
       "twilight_down": {
         "name": "Sun event in the evening",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "real": "Sunset",
           "civil": "Civil twilight",
           "nautical": "Nautical twilight",
@@ -3118,7 +3128,7 @@
       "time_source": {
         "name": "Earliest and latest times from",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "times": "Times",
           "calendar": "Calendar"
         }
@@ -3126,7 +3136,7 @@
       "light_logic": {
         "name": "Brightness and sun elevation combined with",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "and": "Both (AND)",
           "or": "One of them (OR)"
         }
@@ -3134,7 +3144,7 @@
       "elevation_source": {
         "name": "Sun elevation threshold from",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "fixed": "Fixed",
           "sensor": "Sensor",
           "hybrid": "Sensor + offset"
@@ -3143,7 +3153,7 @@
       "presence_up": {
         "name": "Morning drive",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "always": "Always",
           "home": "Only when someone is at home",
           "absent": "Only when nobody is at home",
@@ -3153,7 +3163,7 @@
       "presence_down": {
         "name": "Evening drive",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "always": "Always",
           "home": "Only when someone is at home",
           "absent": "Only when nobody is at home",
@@ -3163,7 +3173,7 @@
       "self_defense_mode": {
         "name": "Self defense",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "off": "Off",
           "absent": "When nobody is at home (after the delay)",
           "gone": "Only when the residents are gone"
@@ -3172,24 +3182,30 @@
       "guest_mode": {
         "name": "If a guest is present",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "no_morning": "No morning drive",
           "no_morning_evening": "No morning and evening drive",
           "manual_only": "Only manual drives"
         }
       },
       "cover_type": {
-        "name": "Type",
+        "name": "Cover type",
         "state": {
-          "inherit": "Inherit",
-          "shutter": "Shutter",
-          "awning": "Awning"
+          "inherit": "Global",
+          "shutter": "Window",
+          "window_ground": "Window ground floor",
+          "roof_window": "Roof window",
+          "awning": "Awning",
+          "blind": "Blind",
+          "door": "Door",
+          "door_ground": "Door ground floor",
+          "curtain": "Curtain"
         }
       },
       "window_preset": {
         "name": "Preset",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "custom": "Custom",
           "terrace_door": "Patio door",
           "vent_window": "Vent window",
@@ -3199,7 +3215,7 @@
       "window_close_return": {
         "name": "When the window is closed",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "target": "Target state",
           "previous": "Previous position"
         }
@@ -3207,7 +3223,7 @@
       "lockout": {
         "name": "Lock-out protection",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "off": "Off",
           "soft": "Soft",
           "hard": "Hard"
@@ -3216,7 +3232,7 @@
       "tilt_mode": {
         "name": "Order",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "after": "Position, then slats after the delay",
           "standstill": "Position, then slats when the cover stands still",
           "first": "Slats first, then position"
@@ -3225,7 +3241,7 @@
       "rain_window_return": {
         "name": "Back after the rain",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "target": "Target state",
           "previous": "Previous position"
         }
@@ -3233,7 +3249,7 @@
       "wind_mode": {
         "name": "Wind protection drives to",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "position": "Wind position",
           "nearest": "Nearest end (open or closed)",
           "open": "Always open",
@@ -3243,7 +3259,7 @@
       "frost_mode": {
         "name": "Frost protection",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "off": "Off",
           "soft": "Soft: do not close completely (frost position)",
           "am": "No drives in the morning (until noon)",
@@ -3254,7 +3270,7 @@
       "advent_start": {
         "name": "Advent mode from",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "first_advent": "First Sunday of Advent",
           "dead_sunday": "Sunday before Advent (one week before the first Sunday of Advent)",
           "date": "Own day"
@@ -3263,7 +3279,7 @@
       "advent_end": {
         "name": "Advent mode until",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "epiphany": "Epiphany (6 January)",
           "candlemas": "Candlemas (2 February)",
           "date": "Own day"
@@ -3272,7 +3288,7 @@
       "recovery": {
         "name": "Catch up missed drives",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "off": "Never",
           "failure": "After a failure (Home Assistant was off, cover unavailable)",
           "always": "Always after a restart"
@@ -3281,7 +3297,7 @@
       "override_reset": {
         "name": "The override ends",
         "state": {
-          "inherit": "Inherit",
+          "inherit": "Global",
           "minutes": "After a duration",
           "time": "At a fixed time",
           "next_schedule": "At the next scheduled drive",

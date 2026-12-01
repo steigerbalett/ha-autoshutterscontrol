@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "AutoShuttersControl for HA",
+        "title": "AutoShuttersControl for HA (ASC)",
         "description": "Eine Einrichtung für alle Rollläden. Wähle jetzt die globalen Sensoren; alles Weitere steht in den Optionen. Rollläden und Profile fügst du danach über die Knöpfe der Integration hinzu.",
         "data": {
           "workday_sensor": "Arbeitstag-Sensor (heute)",
@@ -26,9 +26,9 @@
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
-          "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.",
-          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.",
-          "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt."
+          "weather_entity": "Eine Entität `weather.…` mit Tagesvorhersage, z. B. von der Integration *Deutscher Wetterdienst (DWD)* aus HACS (z. B. `weather.brilon`), Met.no oder OpenWeatherMap. Daraus kommen Wetterlage, Höchst- und Tiefstwert von heute; die beiden Sensoren unten sind dann nicht nötig.",
+          "forecast_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Höchsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.",
+          "forecast_low_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Tiefsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität."
         }
       }
     },
@@ -150,9 +150,9 @@
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
-          "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.",
-          "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.",
-          "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt."
+          "weather_entity": "Eine Entität `weather.…` mit Tagesvorhersage, z. B. von der Integration *Deutscher Wetterdienst (DWD)* aus HACS (z. B. `weather.brilon`), Met.no oder OpenWeatherMap. Daraus kommen Wetterlage, Höchst- und Tiefstwert von heute; die beiden Sensoren unten sind dann nicht nötig.",
+          "forecast_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Höchsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.",
+          "forecast_low_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Tiefsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität."
         }
       },
       "positions": {
@@ -617,12 +617,14 @@
       },
       "fhem_done": {
         "title": "Übernehmen",
-        "description": "Absenden legt die Rollläden an und speichert die globalen Einstellungen.\n\n**Globale Einstellungen:** {global}\n\n**Neue Rollläden:** {covers}\n\n**Schon eingerichtet:** {existing}\n\n**FHEM-Rollläden ohne Zuordnung:** {skipped}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}",
+        "description": "Absenden legt die Rollläden an und speichert die globalen Einstellungen.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Neue Rollläden:** {covers}\n\n**Schon eingerichtet:** {existing}\n\n**FHEM-Rollläden ohne Zuordnung:** {skipped}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}",
         "data": {
-          "update_existing": "Schon eingerichtete Rollläden mit den FHEM-Werten aktualisieren"
+          "update_existing": "Schon eingerichtete Rollläden mit den FHEM-Werten aktualisieren",
+          "take": "Übernehmen"
         },
         "data_description": {
-          "update_existing": "Aus: diese Rollläden bleiben, wie sie sind."
+          "update_existing": "Aus: diese Rollläden bleiben, wie sie sind.",
+          "take": "Globale Werte, Schalter und die Werte je Rollladen (Rollladen → Einstellung)."
         }
       },
       "summary": {
@@ -801,9 +803,9 @@
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
-            "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}",
-            "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_low_sensor}"
+            "weather_entity": "Eine Entität `weather.…` mit Tagesvorhersage, z. B. von der Integration *Deutscher Wetterdienst (DWD)* aus HACS (z. B. `weather.brilon`), Met.no oder OpenWeatherMap. Daraus kommen Wetterlage, Höchst- und Tiefstwert von heute; die beiden Sensoren unten sind dann nicht nötig.\n↳ {inh_weather_entity}",
+            "forecast_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Höchsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Tiefsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "positions": {
@@ -1459,7 +1461,7 @@
             "pos_advent": "Position im Advent",
             "pos_emergency": "Notfall-Position",
             "pos_awning": "Markise ausgefahren",
-            "cover_type": "Art",
+            "cover_type": "Rollladentyp",
             "tolerance": "Toleranz",
             "invert": "Richtung umkehren",
             "position_entity": "Position aus anderer Entität"
@@ -1483,7 +1485,7 @@
             "pos_advent": "Mit Advent schließt der Rollladen abends nur bis hierher, statt zu warten. Leer = warten wie bisher.\n↳ {inh_pos_advent}",
             "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}",
             "pos_awning": "Nur für Markisen: so weit fährt sie bei Beschattung aus.\n↳ {inh_pos_awning}",
-            "cover_type": "Rollladen oder Markise. Eine Markise fährt bei Beschattung aus und sonst, nachts, bei Wind, Regen und Frost ein. Sie gehört zu keiner Gruppe.\n↳ {inh_cover_type}",
+            "cover_type": "Bringt passende Werte mit, solange du sie am Rollladen nicht selbst einträgst:\n- Fenster: wie eingestellt.\n- Fenster EG / Tür EG: Selbstschutz auch bei geschlossenem Fenster.\n- Dachfenster: Schutz bei Regen.\n- Tür / Tür EG: wie die Vorlage Terrassentür (Aussperrschutz, Lüften = ganz offen).\n- Jalousie: nur hier gibt es die Seite Lamellen.\n- Markise: fährt bei Beschattung aus und sonst, nachts, bei Wind, Regen und Frost ein; gehört zu keiner Gruppe.\n- Vorhang: kein Regen-, Wind-, Frost- und Selbstschutz.\n↳ {inh_cover_type}",
             "tolerance": "Liegt der Rollladen so nah an einer Position, gilt sie als erreicht.\n↳ {inh_tolerance}",
             "invert": "Für Rollläden, die 0 % als offen melden.\n↳ {inh_invert}",
             "position_entity": "Sensor oder Zahl mit der Position, falls der Rollladen sie nicht selbst meldet.\n↳ {inh_position_entity}"
@@ -1523,9 +1525,9 @@
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
-            "weather_entity": "Wetterlage und Tagesvorhersage für die Beschattung.\n↳ {inh_weather_entity}",
-            "forecast_sensor": "Höchsttemperatur von heute; wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_sensor}",
-            "forecast_low_sensor": "Tiefsttemperatur von heute (z. B. von DWD); wird statt der Vorhersage der Wetter-Entität genutzt.\n↳ {inh_forecast_low_sensor}"
+            "weather_entity": "Eine Entität `weather.…` mit Tagesvorhersage, z. B. von der Integration *Deutscher Wetterdienst (DWD)* aus HACS (z. B. `weather.brilon`), Met.no oder OpenWeatherMap. Daraus kommen Wetterlage, Höchst- und Tiefstwert von heute; die beiden Sensoren unten sind dann nicht nötig.\n↳ {inh_weather_entity}",
+            "forecast_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Höchsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.\n↳ {inh_forecast_sensor}",
+            "forecast_low_sensor": "Nur nötig ohne Wetter-Entität: ein Sensor mit der Tiefsttemperatur von heute in °C. Ist er gesetzt, geht er vor der Wetter-Entität.\n↳ {inh_forecast_low_sensor}"
           }
         },
         "drive": {
@@ -2020,12 +2022,14 @@
         },
         "fhem_done": {
           "title": "Übernehmen",
-          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\n{values}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. **Erst mit *Speichern und schließen* wird es übernommen.**",
+          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. **Erst mit *Speichern und schließen* wird es übernommen.**",
           "data": {
-            "replace": "Bisherige eigene Werte dieses Rollladens vorher löschen"
+            "replace": "Bisherige eigene Werte dieses Rollladens vorher löschen",
+            "take": "Übernehmen"
           },
           "data_description": {
-            "replace": "Aus: nur die Werte aus FHEM werden ersetzt, alles andere bleibt."
+            "replace": "Aus: nur die Werte aus FHEM werden ersetzt, alles andere bleibt.",
+            "take": "Nicht angehakte Werte bleiben, wie sie sind."
           }
         },
         "export": {
@@ -2062,7 +2066,7 @@
   "selector": {
     "tristate": {
       "options": {
-        "inherit": "Erben",
+        "inherit": "Global",
         "on": "An",
         "off": "Aus"
       }
@@ -2071,7 +2075,7 @@
       "options": {
         "time": "Zeit",
         "astro": "Sonne",
-        "inherit": "Erben",
+        "inherit": "Global",
         "brightness": "Helligkeit",
         "elevation": "Sonnenhöhe",
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
@@ -2083,7 +2087,7 @@
       "options": {
         "time": "Zeit",
         "astro": "Sonne",
-        "inherit": "Erben",
+        "inherit": "Global",
         "brightness": "Helligkeit",
         "elevation": "Sonnenhöhe",
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
@@ -2100,7 +2104,7 @@
         "horizon": "Eigene Sonnenhöhe",
         "golden": "Golden Hour (Sonne 6°)",
         "blue": "Blue Hour (Sonne −4°)",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "twilight_down": {
@@ -2112,7 +2116,7 @@
         "horizon": "Eigene Sonnenhöhe",
         "golden": "Golden Hour (Sonne 6°)",
         "blue": "Blue Hour (Sonne −4°)",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "override_blocks": {
@@ -2131,7 +2135,7 @@
         "time": "Zu einer festen Uhrzeit",
         "next_schedule": "Bei der nächsten geplanten Fahrt",
         "manual": "Nur von Hand",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "setting_key": {
@@ -2215,7 +2219,7 @@
         "pos_advent": "Position im Advent",
         "pos_emergency": "Notfall-Position",
         "pos_awning": "Markise ausgefahren",
-        "cover_type": "Art",
+        "cover_type": "Rollladentyp",
         "tolerance": "Toleranz",
         "invert": "Richtung umkehren",
         "position_entity": "Position aus anderer Entität",
@@ -2403,7 +2407,7 @@
       "options": {
         "and": "Beides (UND)",
         "or": "Eines davon (ODER)",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "elevation_source": {
@@ -2411,28 +2415,28 @@
         "fixed": "Fest",
         "sensor": "Sensor",
         "hybrid": "Sensor + Versatz",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "time_source": {
       "options": {
         "times": "Zeiten",
         "calendar": "Kalender",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "window_close_return": {
       "options": {
         "target": "Zielzustand",
         "previous": "Vorherige Position",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "rain_window_return": {
       "options": {
         "target": "Zielzustand",
         "previous": "Vorherige Position",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "lockout": {
@@ -2440,7 +2444,7 @@
         "off": "Aus",
         "soft": "Weich",
         "hard": "Hart",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "presence_up": {
@@ -2449,7 +2453,7 @@
         "home": "Nur wenn jemand zu Hause ist",
         "absent": "Nur wenn niemand zu Hause ist",
         "off": "Nie",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "presence_down": {
@@ -2458,7 +2462,7 @@
         "home": "Nur wenn jemand zu Hause ist",
         "absent": "Nur wenn niemand zu Hause ist",
         "off": "Nie",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "shading_mode": {
@@ -2467,7 +2471,7 @@
         "home": "Nur wenn jemand zu Hause ist",
         "absent": "Nur wenn niemand zu Hause ist",
         "off": "Aus",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "self_defense_mode": {
@@ -2475,7 +2479,7 @@
         "off": "Aus",
         "absent": "Wenn niemand zu Hause ist (nach der Verzögerung)",
         "gone": "Nur wenn die Bewohner verreist sind",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "shading_must": {
@@ -2526,7 +2530,7 @@
         "after": "Position, dann Lamellen nach der Wartezeit",
         "standstill": "Position, dann Lamellen bei Stillstand",
         "first": "Erst Lamellen, dann Position",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "frost_mode": {
@@ -2536,7 +2540,7 @@
         "am": "Vormittags nicht fahren (bis 12 Uhr)",
         "pm": "Nachmittags und abends nicht fahren",
         "hard": "Gar nicht fahren",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "advent_end": {
@@ -2544,7 +2548,7 @@
         "epiphany": "Heilige Drei Könige (6. Januar)",
         "candlemas": "Mariä Lichtmess (2. Februar)",
         "date": "Eigener Tag",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "advent_start": {
@@ -2552,7 +2556,7 @@
         "first_advent": "1. Advent",
         "date": "Eigener Tag",
         "dead_sunday": "Totensonntag (eine Woche vor dem 1. Advent)",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "rain_window_states": {
@@ -2566,7 +2570,7 @@
         "off": "Nie",
         "failure": "Nach einem Ausfall (Home Assistant war aus, Rollladen nicht verfügbar)",
         "always": "Immer nach einem Neustart",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "guest_mode": {
@@ -2574,7 +2578,7 @@
         "no_morning": "Keine Morgenfahrt",
         "no_morning_evening": "Keine Morgen- und Abendfahrt",
         "manual_only": "Nur manuelle Fahrten",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "wind_mode": {
@@ -2583,7 +2587,7 @@
         "nearest": "Näheres Ende (auf oder zu)",
         "open": "Immer auf",
         "closed": "Immer zu",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "lock": {
@@ -2616,21 +2620,27 @@
         "terrace_door": "Terrassentür",
         "vent_window": "Lüftungsfenster",
         "protection_only": "Nur Schutz",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     },
     "cover_type": {
       "options": {
-        "shutter": "Rollladen",
+        "shutter": "Fenster",
+        "window_ground": "Fenster EG",
+        "roof_window": "Dachfenster",
         "awning": "Markise",
-        "inherit": "Erben"
+        "blind": "Jalousie",
+        "door": "Tür",
+        "door_ground": "Tür EG",
+        "curtain": "Vorhang",
+        "inherit": "Global"
       }
     },
     "shading_strategy": {
       "options": {
         "conditions": "Nach den Bedingungen",
         "smart": "Intelligent (nach Temperatur des Tages)",
-        "inherit": "Erben"
+        "inherit": "Global"
       }
     }
   },
@@ -3039,7 +3049,7 @@
       "up_mode": {
         "name": "Öffnen nach",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "time": "Zeit",
           "astro": "Sonne",
           "brightness": "Helligkeit",
@@ -3052,7 +3062,7 @@
       "down_mode": {
         "name": "Schließen nach",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "time": "Zeit",
           "astro": "Sonne",
           "brightness": "Helligkeit",
@@ -3065,7 +3075,7 @@
       "shading_mode": {
         "name": "Beschattung",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "always": "Immer",
           "home": "Nur wenn jemand zu Hause ist",
           "absent": "Nur wenn niemand zu Hause ist",
@@ -3084,7 +3094,7 @@
       "shading_strategy": {
         "name": "Beschattung Art",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "conditions": "Nach den Bedingungen",
           "smart": "Intelligent (nach Temperatur des Tages)"
         }
@@ -3092,7 +3102,7 @@
       "twilight_up": {
         "name": "Sonnenereignis morgens",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "real": "Sonnenaufgang",
           "civil": "Bürgerliche Dämmerung",
           "nautical": "Nautische Dämmerung",
@@ -3105,7 +3115,7 @@
       "twilight_down": {
         "name": "Sonnenereignis abends",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "real": "Sonnenuntergang",
           "civil": "Bürgerliche Dämmerung",
           "nautical": "Nautische Dämmerung",
@@ -3118,7 +3128,7 @@
       "time_source": {
         "name": "Früheste und späteste Zeiten aus",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "times": "Zeiten",
           "calendar": "Kalender"
         }
@@ -3126,7 +3136,7 @@
       "light_logic": {
         "name": "Helligkeit und Sonnenhöhe verknüpft mit",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "and": "Beides (UND)",
           "or": "Eines davon (ODER)"
         }
@@ -3134,7 +3144,7 @@
       "elevation_source": {
         "name": "Schwelle der Sonnenhöhe aus",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "fixed": "Fest",
           "sensor": "Sensor",
           "hybrid": "Sensor + Versatz"
@@ -3143,7 +3153,7 @@
       "presence_up": {
         "name": "Morgenfahrt",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "always": "Immer",
           "home": "Nur wenn jemand zu Hause ist",
           "absent": "Nur wenn niemand zu Hause ist",
@@ -3153,7 +3163,7 @@
       "presence_down": {
         "name": "Abendfahrt",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "always": "Immer",
           "home": "Nur wenn jemand zu Hause ist",
           "absent": "Nur wenn niemand zu Hause ist",
@@ -3163,7 +3173,7 @@
       "self_defense_mode": {
         "name": "Selbstschutz",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "off": "Aus",
           "absent": "Wenn niemand zu Hause ist (nach der Verzögerung)",
           "gone": "Nur wenn die Bewohner verreist sind"
@@ -3172,24 +3182,30 @@
       "guest_mode": {
         "name": "Bei Gast",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "no_morning": "Keine Morgenfahrt",
           "no_morning_evening": "Keine Morgen- und Abendfahrt",
           "manual_only": "Nur manuelle Fahrten"
         }
       },
       "cover_type": {
-        "name": "Art",
+        "name": "Rollladentyp",
         "state": {
-          "inherit": "Erben",
-          "shutter": "Rollladen",
-          "awning": "Markise"
+          "inherit": "Global",
+          "shutter": "Fenster",
+          "window_ground": "Fenster EG",
+          "roof_window": "Dachfenster",
+          "awning": "Markise",
+          "blind": "Jalousie",
+          "door": "Tür",
+          "door_ground": "Tür EG",
+          "curtain": "Vorhang"
         }
       },
       "window_preset": {
         "name": "Vorlage",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "custom": "Eigene",
           "terrace_door": "Terrassentür",
           "vent_window": "Lüftungsfenster",
@@ -3199,7 +3215,7 @@
       "window_close_return": {
         "name": "Wenn das Fenster geschlossen wird",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "target": "Zielzustand",
           "previous": "Vorherige Position"
         }
@@ -3207,7 +3223,7 @@
       "lockout": {
         "name": "Aussperrschutz",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "off": "Aus",
           "soft": "Weich",
           "hard": "Hart"
@@ -3216,7 +3232,7 @@
       "tilt_mode": {
         "name": "Reihenfolge",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "after": "Position, dann Lamellen nach der Wartezeit",
           "standstill": "Position, dann Lamellen bei Stillstand",
           "first": "Erst Lamellen, dann Position"
@@ -3225,7 +3241,7 @@
       "rain_window_return": {
         "name": "Zurück nach dem Regen",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "target": "Zielzustand",
           "previous": "Vorherige Position"
         }
@@ -3233,7 +3249,7 @@
       "wind_mode": {
         "name": "Windschutz fährt auf",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "position": "Windschutz-Position",
           "nearest": "Näheres Ende (auf oder zu)",
           "open": "Immer auf",
@@ -3243,7 +3259,7 @@
       "frost_mode": {
         "name": "Frostschutz",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "off": "Aus",
           "soft": "Sanft: nicht ganz schließen (Position Frost)",
           "am": "Vormittags nicht fahren (bis 12 Uhr)",
@@ -3254,7 +3270,7 @@
       "advent_start": {
         "name": "Adventsmodus ab",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "first_advent": "1. Advent",
           "dead_sunday": "Totensonntag (eine Woche vor dem 1. Advent)",
           "date": "Eigener Tag"
@@ -3263,7 +3279,7 @@
       "advent_end": {
         "name": "Adventsmodus bis",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "epiphany": "Heilige Drei Könige (6. Januar)",
           "candlemas": "Mariä Lichtmess (2. Februar)",
           "date": "Eigener Tag"
@@ -3272,7 +3288,7 @@
       "recovery": {
         "name": "Verpasste Fahrten nachholen",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "off": "Nie",
           "failure": "Nach einem Ausfall (Home Assistant war aus, Rollladen nicht verfügbar)",
           "always": "Immer nach einem Neustart"
@@ -3281,7 +3297,7 @@
       "override_reset": {
         "name": "Die Übersteuerung endet",
         "state": {
-          "inherit": "Erben",
+          "inherit": "Global",
           "minutes": "Nach einer Dauer",
           "time": "Zu einer festen Uhrzeit",
           "next_schedule": "Bei der nächsten geplanten Fahrt",

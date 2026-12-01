@@ -299,10 +299,40 @@ PRESET_VALUES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Type of the cover
+# Type of the cover ("shutter" = window, the stored key of older versions)
 TYPE_SHUTTER = "shutter"
+TYPE_WINDOW_GROUND = "window_ground"
+TYPE_ROOF_WINDOW = "roof_window"
 TYPE_AWNING = "awning"
-COVER_TYPES = (TYPE_SHUTTER, TYPE_AWNING)
+TYPE_BLIND = "blind"
+TYPE_DOOR = "door"
+TYPE_DOOR_GROUND = "door_ground"
+TYPE_CURTAIN = "curtain"
+COVER_TYPES = (
+    TYPE_SHUTTER,
+    TYPE_WINDOW_GROUND,
+    TYPE_ROOF_WINDOW,
+    TYPE_AWNING,
+    TYPE_BLIND,
+    TYPE_DOOR,
+    TYPE_DOOR_GROUND,
+    TYPE_CURTAIN,
+)
+# Values a type brings along, unless set on the cover itself (like a window preset)
+_GROUND = {"self_defense_all": True}
+TYPE_VALUES: dict[str, dict[str, Any]] = {
+    TYPE_WINDOW_GROUND: _GROUND,
+    TYPE_ROOF_WINDOW: {"rain_protection": True, "rain_window": True},
+    TYPE_DOOR: PRESET_VALUES[PRESET_TERRACE],
+    TYPE_DOOR_GROUND: {**PRESET_VALUES[PRESET_TERRACE], **_GROUND},
+    TYPE_CURTAIN: {
+        "rain_protection": False,
+        "rain_window": False,
+        "wind_protection": False,
+        "frost_mode": FROST_OFF,
+        "self_defense_mode": SELF_DEFENSE_OFF,
+    },
+}
 
 PROFILE_AND_COVER = frozenset({LEVEL_PROFILE, LEVEL_COVER})
 
@@ -1411,3 +1441,148 @@ def parse_time(value: str) -> time:
     while len(parts) < 3:
         parts.append(0)
     return time(parts[0], parts[1], parts[2])
+
+
+# --- fields that are only shown when they are needed -----------------------
+
+
+@dataclass(frozen=True)
+class _Rule:
+    """A field is shown while ``test(values)`` is true.
+
+    ``everywhere``: also on the global and profile level (choices on the same
+    level); otherwise only on the cover level, where the values are final.
+    """
+
+    deps: tuple[str, ...]
+    test: Any
+    everywhere: bool = True
+
+
+def _rules() -> dict[str, _Rule]:
+    rules: dict[str, _Rule] = {}
+
+    def add(keys: tuple[str, ...], deps: tuple[str, ...], test: Any, everywhere: bool = True):
+        for key in keys:
+            rules[key] = _Rule(deps, test, everywhere)
+
+    # Alternatives: a weather entity, an entity for the quiet hours, a 3-state sensor
+    add(
+        ("forecast_sensor", "forecast_low_sensor"),
+        ("weather_entity",),
+        lambda v: not v["weather_entity"],
+    )
+    add(("quiet_start",), ("quiet_start_entity",), lambda v: not v["quiet_start_entity"])
+    add(("quiet_end",), ("quiet_end_entity",), lambda v: not v["quiet_end_entity"])
+    add(
+        ("window_open_sensor", "window_tilted_sensor"),
+        ("window_state_sensor",),
+        lambda v: not v["window_state_sensor"],
+    )
+    add(
+        ("window_state_sensor",),
+        ("window_open_sensor", "window_tilted_sensor"),
+        lambda v: not (v["window_open_sensor"] or v["window_tilted_sensor"]),
+    )
+    add(
+        ("window_value_open", "window_value_tilted"),
+        ("window_state_sensor",),
+        lambda v: bool(v["window_state_sensor"]),
+    )
+    # Fields of one choice
+    add(("up_time_entity",), ("up_mode",), lambda v: v["up_mode"] == MODE_ENTITY)
+    add(("down_time_entity",), ("down_mode",), lambda v: v["down_mode"] == MODE_ENTITY)
+    add(
+        ("calendar", "calendar_open_title", "calendar_close_title"),
+        ("time_source",),
+        lambda v: v["time_source"] == WINDOWS_CALENDAR,
+    )
+    add(
+        ("elevation_sensor",),
+        ("elevation_source",),
+        lambda v: v["elevation_source"] != ELEVATION_FIXED,
+    )
+    add(
+        ("shading_smart_temp", "shading_smart_low"),
+        ("shading_strategy",),
+        lambda v: v["shading_strategy"] == STRATEGY_SMART,
+    )
+    add(("advent_start_date",), ("advent_start",), lambda v: v["advent_start"] == ADVENT_DATE)
+    add(("advent_end_date",), ("advent_end",), lambda v: v["advent_end"] == ADVENT_DATE)
+    add(("override_minutes",), ("override_reset",), lambda v: v["override_reset"] == RESET_MINUTES)
+    add(("override_reset_time",), ("override_reset",), lambda v: v["override_reset"] == RESET_TIME)
+    add(
+        ("travel_time_up", "travel_time_down"),
+        ("timed_position",),
+        lambda v: bool(v["timed_position"]),
+    )
+    # Switched off on the cover: the details of the function are not needed
+    on = False
+    add(
+        ("rain_threshold", "rain_hysteresis", "rain_delay_start", "rain_delay_end", "pos_rain"),
+        ("rain_protection",),
+        lambda v: bool(v["rain_protection"]),
+        on,
+    )
+    add(
+        (
+            "rain_window_states",
+            "rain_window_threshold",
+            "rain_window_over_lockout",
+            "rain_window_return",
+            "pos_rain_window",
+        ),
+        ("rain_window",),
+        lambda v: bool(v["rain_window"]),
+        on,
+    )
+    add(
+        (
+            "wind_threshold",
+            "wind_hysteresis",
+            "wind_delay_start",
+            "wind_mode",
+            "wind_delay_end",
+            "pos_wind",
+        ),
+        ("wind_protection",),
+        lambda v: bool(v["wind_protection"]),
+        on,
+    )
+    add(
+        ("frost_temp", "frost_hysteresis", "pos_frost"),
+        ("frost_mode",),
+        lambda v: v["frost_mode"] != FROST_OFF,
+        on,
+    )
+    add(
+        ("self_defense_delay", "self_defense_all"),
+        ("self_defense_mode",),
+        lambda v: v["self_defense_mode"] != SELF_DEFENSE_OFF,
+        on,
+    )
+    add(("pos_awning",), ("cover_type",), lambda v: v["cover_type"] == TYPE_AWNING, on)
+    add(
+        ("glare_brightness_start", "glare_brightness_end", "glare_delay_start", "glare_delay_end"),
+        ("glare",),
+        lambda v: bool(v["glare"]),
+        on,
+    )
+    add(("hot_day_temp", "hot_day_sunny"), ("hot_day",), lambda v: bool(v["hot_day"]), on)
+    return rules
+
+
+VISIBILITY: dict[str, _Rule] = _rules()
+
+
+def hidden(setting: Setting, level: str, own: Any, values: Any) -> bool:
+    """The field is not needed: shown again as soon as it has an own value."""
+    rule = VISIBILITY.get(setting.key)
+    if rule is None or values is None or own.get(setting.key) not in (None, "", [], ()):
+        return False
+    if not rule.everywhere and level != LEVEL_COVER:
+        return False
+    if any(level not in BY_KEY[dep].levels for dep in rule.deps):
+        # Set on another level (e.g. the sensor of a cover): always shown
+        return False
+    return not rule.test(values)

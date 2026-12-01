@@ -1,4 +1,4 @@
-# AutoShuttersControl for HA
+# AutoShuttersControl for HA (ASC)
 
 ## Installation
 
@@ -6,8 +6,8 @@
    repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*. Or press the
    button in the [README](../../README.md#installation).
 2. Versions 0.x are pre-releases: switch on *Show beta versions* for the repository.
-3. Install *AutoShuttersControl for HA* and restart Home Assistant.
-4. *Settings → Devices & services → Add integration → AutoShuttersControl for HA*.
+3. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
+4. *Settings → Devices & services → Add integration → AutoShuttersControl for HA (ASC)*.
 
 Home Assistant 2026.10 or newer is needed.
 
@@ -31,7 +31,15 @@ There is **one** entry for the whole house.
 ### Inheritance
 
 Every value is resolved as **cover → profile → global → default**. On profile and cover pages
-an empty field inherits; the line `↳` below a field shows the inherited value. *Back to the
+an empty field inherits; the line `↳` below a field shows the inherited value. In selects this entry is
+called *Global*.
+
+**Only what is needed**: the dialog leaves out fields that do nothing. With a weather entity, for example, the
+two forecast sensors are not shown; with a window sensor with three states, the two contacts; the fields of a
+choice (e.g. *Calendar*, *Own date*, *minutes* of the override) only with that choice. On a cover the details of
+a function that is switched off (rain, wind, frost protection, self defense, glare protection, hot day) are
+left out as well. A field with an own value is always shown. When the choice changes, the fields appear the
+next time the page is opened. *Back to the
 inherited value* empties fields. The sensor *Target* of each cover shows all effective values and
 where they come from in the attribute `effective_config`.
 
@@ -312,7 +320,7 @@ brightness, temperatures, forecast, weather condition).
 
 ## Slats
 
-Page *Slats*, for covers with a tilt position (or an own slat entity per cover). One slat position per drive
+Page *Slats*, only with *Cover type* = Blind, for covers with a tilt position (or an own slat entity per cover). One slat position per drive
 (open, closed, sleep, ventilate, comfort, shading, privacy); empty = the slats stay. *Shading steps by sun
 elevation*: up to 4 steps `elevation:slats`, e.g. `20:70, 35:50, 50:30`; when the step changes during
 shading only the slats are adjusted.
@@ -431,9 +439,29 @@ Page *Special functions*; fields with entities exist only on the cover.
   hardware lock* (page *Extra conditions and actions*) can lock, with the variable `locked` (true/false), e.g.
   for the lock command of a Homematic actuator like ASC_LockOut_Cmd (inhibit, blocked, protection).
 
+## Cover type
+
+Page *Positions*, *Cover type* (cover only). The type brings matching values, as long as you do not set them on
+the cover yourself (source `type`); a preset on the page *Window contacts* goes first.
+
+| Type | Brings |
+|---|---|
+| Window (default) | nothing, as set |
+| Window ground floor | self defense also with the window closed |
+| Roof window | rain protection on |
+| Awning | see below |
+| Blind | the page *Slats* (only for blinds) |
+| Door | like the preset *Terrace door*: lockout protection, ventilate = fully open |
+| Door ground floor | like Door, plus self defense also with the door closed |
+| Curtain | no rain, wind, frost protection and self defense |
+
+Covers of older versions with own slat settings become a blind on the update. From FHEM `ASC_ShuttersPlace` is
+imported (`EG_window` → Window ground floor, `terrace` → Door, `awning` → Awning), a shutter with
+`ASC_SlatPosCmd_SlatDevice` becomes a blind.
+
 ## Awnings
 
-Page *Positions*, *Type* = **Awning** (cover only). For an awning 0 % means retracted and 100 % fully extended.
+Page *Positions*, *Cover type* = **Awning** (cover only). For an awning 0 % means retracted and 100 % fully extended.
 
 - Shading by day: the awning goes to *Awning extended* (default 100 %). The same conditions apply as for the
   shading of shutters (sun, brightness, temperature, direction).
@@ -524,7 +552,7 @@ the top: **Overview** and **Edit covers**. The second shows all covers as a tabl
 of own values.
 
 - **Edit**: all pages as in the dialog, every field with the inherited value and where it comes from.
-  *Inherit* deletes the own value, *Undo* takes back a change. Conditions and actions stay in the dialog.
+  *Global* deletes the own value, *Undo* takes back a change. Conditions and actions stay in the dialog.
 - **Several at once**: tick covers → *Edit selected*. Only the fields you change are saved, for every selected
   cover. Fields in which the covers have different values say so.
 - **Add**: choose covers from Home Assistant, optionally with a profile.
@@ -585,7 +613,8 @@ the commands: [setup guide](setup.md#10-moving-from-fhem).
 3. Choose entities for the FHEM devices in the attributes (sensors, window contacts, residents).
 4. The summary shows what is imported and what cannot be transferred (Perl code, unknown attributes).
    Covers that are already set up stay unchanged unless *Update covers that are already set up* is on.
-   Submit creates the covers and saves the global settings.
+   Submit creates the covers and saves the global settings. Every value has a check box (all checked at
+   first); an unchecked value is not imported. The same applies to the import of a single cover.
 
 The attributes of the ASC device become global settings, those of the shutters cover settings.
 `ASC_autoShuttersControlMorning`, `…Evening` and `…Comfort` set the switches *Morning drive*, *Night drive*
@@ -683,7 +712,7 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
   Drive to target, End manual override, Wiggle and Sun has left the window.
 - Configuration (all enabled), the most used values: switches Pause (catch up afterwards), Simulation (log
   only), Guest present, Respect Partymode and Respect Adventmode; selects Lock, Shading kind, Morning by and
-  Night by (with *Inherit*); times Morning from / until and Night from / until, each for workday and day off;
+  Night by (with *Global*); times Morning from / until and Night from / until, each for workday and day off;
   numbers Open, Closed, Ventilate, Sleep, Comfort and Shading position, Morning from brightness, Night below
   brightness, Shading azimuth from / to, elevation from / to, brightness start / end, outdoor temperature from
   and Pause ends after.
@@ -757,7 +786,7 @@ into the profile and cover pages. Pull requests with new languages are welcome; 
 
 ## Thanks
 
-AutoShuttersControl for HA rebuilds the functions of the FHEM module AutoShuttersControl. Many thanks to its author **CoolTux**:
+AutoShuttersControl for HA (ASC) rebuilds the functions of the FHEM module AutoShuttersControl. Many thanks to its author **CoolTux**:
 
 > AutoShuttersControl for FHEM
 >

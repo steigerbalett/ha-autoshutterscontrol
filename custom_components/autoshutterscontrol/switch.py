@@ -33,7 +33,7 @@ async def async_setup_entry(
             config_subentry_id=controller.subentry_id,
         )
         async_add_entities(
-            (SettingSwitch(controller, s) for s in settings),
+            (SettingSwitch(controller, s) for s in settings if controller.shows(s.section)),
             config_subentry_id=controller.subentry_id,
         )
 

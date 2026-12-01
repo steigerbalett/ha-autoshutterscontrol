@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.12.1
+
+- Name: *AutoShuttersControl for HA (ASC)*.
+- *Cover type* (page *Positions*): Window (default), Window ground floor, Roof window, Awning, Blind, Door,
+  Door ground floor, Curtain. Each type brings matching values unless set on the cover (e.g. ground floor: self
+  defense also with closed windows, roof window: rain protection, door: like the preset Terrace door, curtain:
+  no rain, wind, frost protection and self defense). Slats only for blinds (page, entities, driving); covers
+  with own slat settings become a blind on the update. From FHEM: `ASC_ShuttersPlace` EG_window / terrace and
+  `ASC_SlatPosCmd_SlatDevice`.
+- The dialog leaves out fields that are not needed (e.g. the forecast sensors with a weather entity, fields of
+  another choice, on the cover the details of a function that is off). Fields with an own value stay.
+- Import from FHEM: a check box per value; unchecked values are not imported.
+- "Inherit" in selects is now called "Global".
+- Clearer descriptions of the weather entity and the forecast sensors.
+
 ## 0.12.0
 
 - All cover settings as entities: the most used values on the cover device (now also ventilate, sleep and

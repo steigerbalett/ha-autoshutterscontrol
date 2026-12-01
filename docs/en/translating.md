@@ -1,4 +1,4 @@
-# Translating AutoShuttersControl for HA
+# Translating AutoShuttersControl for HA (ASC)
 
 Every language is one file. A new language needs no code change.
 

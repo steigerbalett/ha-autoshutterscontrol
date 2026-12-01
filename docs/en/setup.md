@@ -49,13 +49,13 @@ AutoShuttersControl knows in the evening whether you sleep in tomorrow.
 2. The three dots at the top right → *Custom repositories*.
 3. Enter `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*.
 4. Versions 0.x are pre-releases: switch on *Show beta versions* for the repository.
-5. Install *AutoShuttersControl for HA* and restart Home Assistant.
+5. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 
 The button in the [README](../../README.md#english) is quicker.
 
 ## 3. Add the integration
 
-1. *Settings → Devices & services → Add integration* → **AutoShuttersControl for HA**.
+1. *Settings → Devices & services → Add integration* → **AutoShuttersControl for HA (ASC)**.
 2. A form with the **sensors for the whole house** appears. Choose what you have. Leaving fields empty is
    fine:
    - *Workday sensor (today)* and *(tomorrow)*: the Workday binary sensors.

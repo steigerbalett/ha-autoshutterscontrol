@@ -20,7 +20,7 @@ const TEXTS = {
     no_profile: "–",
     keep: "unchanged",
     mixed: "different values",
-    inherit: "Inherit",
+    inherit: "Global",
     undo: "Undo",
     inherited: "inherited",
     from: { global: "global", profile: "profile", default: "default", preset: "preset" },
@@ -71,7 +71,7 @@ const TEXTS = {
     no_profile: "–",
     keep: "unverändert",
     mixed: "verschiedene Werte",
-    inherit: "Erben",
+    inherit: "Global",
     undo: "Zurück",
     inherited: "geerbt",
     from: { global: "global", profile: "Profil", default: "Standard", preset: "Vorlage" },
@@ -748,7 +748,11 @@ class AscEditor extends HTMLElement {
       <option value="__none" ${current === null || current === undefined ? "selected" : ""}>${t.no_profile}</option>
       ${profiles.map((p) => `<option value="${esc(p.id)}" ${current === p.id ? "selected" : ""}>${esc(p.title)}</option>`).join("")}
     </select>`;
+    // Slats only when one of the covers is (or becomes) a blind
+    const type = "cover_type" in e.changes ? e.changes.cover_type : null;
+    const blind = type === "blind" || (type === null && this._editCovers().some((c) => c.settings.cover_type === "blind"));
     const tabs = this._data.sections
+      .filter((sec) => sec !== "tilt" || blind)
       .map(
         (sec) =>
           `<button class="sec ${sec === e.section ? "active" : ""}" data-act="section" data-section="${sec}">${esc(this._section(sec))}${

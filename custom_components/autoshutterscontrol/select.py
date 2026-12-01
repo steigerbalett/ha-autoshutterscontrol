@@ -23,7 +23,10 @@ async def async_setup_entry(
     settings = device_settings("select")
     for controller in entry.runtime_data.controllers.values():
         async_add_entities(
-            [*(SettingSelect(controller, s) for s in settings), LockSelect(controller)],
+            [
+                *(SettingSelect(controller, s) for s in settings if controller.shows(s.section)),
+                LockSelect(controller),
+            ],
             config_subentry_id=controller.subentry_id,
         )
 

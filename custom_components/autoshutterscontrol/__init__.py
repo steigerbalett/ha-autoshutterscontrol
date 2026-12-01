@@ -12,8 +12,9 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .const import CONF_SETTINGS, DOMAIN
 from .editor import async_setup_editor
+from .engine.settings import LEVEL_COVER, SEC_TILT, TYPE_BLIND, entity_platform, settings_for
 from .entity import PANEL_URL, cover_device, edit_url
 from .panel import async_remove_panel, async_setup_card, async_setup_websocket, async_update_panel
 from .runtime import AscManager
@@ -46,6 +47,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     """Set up from a config entry."""
+    _migrate_blinds(hass, entry)
     manager = AscManager(hass, entry)
     await manager.async_start()
     entry.runtime_data = manager
@@ -66,6 +68,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_updated))
     _enable_config_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _remove_unused_pages(hass, manager)
     _remove_empty_cover_devices(hass, manager)
     _link_cover_devices(hass, manager, devices)
     await async_setup_card(hass)
@@ -81,6 +84,36 @@ def _cover_devices(hass: HomeAssistant, manager: AscManager) -> dict[str, str | 
             device = cover_device(hass, sub.data["cover_entity"])
             out[sub_id] = device.id if device else None
     return out
+
+
+@callback
+def _migrate_blinds(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    """Since 0.12.1 slats are only used for blinds.
+
+    Covers without a type whose own or profile settings use the slats become a blind.
+    """
+    profiles = {
+        sub_id: sub.data.get(CONF_SETTINGS, {})
+        for sub_id, sub in entry.subentries.items()
+        if sub.subentry_type == "profile"
+    }
+
+    def uses_tilt(values: dict) -> bool:
+        return any(k.startswith("tilt_") and v not in (None, "", [], ()) for k, v in values.items())
+
+    for sub in list(entry.subentries.values()):
+        if sub.subentry_type != "cover":
+            continue
+        values = sub.data.get(CONF_SETTINGS, {})
+        if values.get("cover_type"):
+            continue
+        profile_ids = (sub.data.get("profile"), sub.data.get("profile_alt"))
+        if uses_tilt(values) or any(uses_tilt(profiles.get(p) or {}) for p in profile_ids):
+            hass.config_entries.async_update_subentry(
+                entry,
+                sub,
+                data={**sub.data, CONF_SETTINGS: {**values, "cover_type": TYPE_BLIND}},
+            )
 
 
 @callback
@@ -147,6 +180,30 @@ async def async_remove_entry(hass: HomeAssistant, entry: AscConfigEntry) -> None
 
 
 @callback
+def _remove_unused_pages(hass: HomeAssistant, manager: AscManager) -> None:
+    """Entities and device of a settings page the cover does not use (slats)."""
+    dev_reg = dr.async_get(hass)
+    ent_reg = er.async_get(hass)
+    for sub_id, controller in manager.controllers.items():
+        for section in (SEC_TILT,):
+            if controller.shows(section):
+                continue
+            for platform, key in [
+                *((entity_platform(s), s.key) for s in settings_for(LEVEL_COVER, section)),
+                ("button", f"reset_{section}"),
+            ]:
+                if not platform:
+                    continue
+                entity_id = ent_reg.async_get_entity_id(platform, DOMAIN, f"{sub_id}_{key}")
+                if entity_id:
+                    ent_reg.async_remove(entity_id)
+            device = dev_reg.async_get_device_by_identifier(
+                (DOMAIN, f"{sub_id}_{section}"), manager.entry.entry_id
+            )
+            if device is not None:
+                dev_reg.async_remove_device(device.id)
+
+
 def _remove_empty_cover_devices(hass: HomeAssistant, manager: AscManager) -> None:
     """Own ASC devices of covers whose entities moved to the device of the cover."""
     dev_reg = dr.async_get(hass)

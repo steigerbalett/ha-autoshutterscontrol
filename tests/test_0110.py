@@ -164,6 +164,7 @@ async def test_look_through(hass: HomeAssistant, noon, freezer) -> None:
             "tilt_delay": 0,
             "tilt_look_through": 5,
         },
+        [cover_subentry(settings={"cover_type": "blind"})],
     )
     await tick(hass, freezer, local(2026, 6, 17, 13, 0, 1))
     assert calls[-1].data["position"] == 30

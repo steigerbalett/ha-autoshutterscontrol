@@ -51,13 +51,13 @@ Dann weiß AutoShuttersControl abends schon, ob morgen ausgeschlafen wird.
 2. Oben rechts die drei Punkte → *Benutzerdefinierte Repositories*.
 3. Trage `https://github.com/steigerbalett/ha-autoshutterscontrol` ein, Typ *Integration*.
 4. Versionen 0.x sind Vorabversionen: schalte beim Repository *Beta-Versionen anzeigen* ein.
-5. *AutoShuttersControl for HA* installieren und Home Assistant neu starten.
+5. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 
 Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch).
 
 ## 3. Integration hinzufügen
 
-1. *Einstellungen → Geräte & Dienste → Integration hinzufügen* → **AutoShuttersControl for HA**.
+1. *Einstellungen → Geräte & Dienste → Integration hinzufügen* → **AutoShuttersControl for HA (ASC)**.
 2. Es erscheint ein Formular mit den **Sensoren für das ganze Haus**. Wähle, was du hast. Leer lassen ist in
    Ordnung:
    - *Arbeitstag-Sensor (heute)* und *(morgen)*: die Workday-Binärsensoren.

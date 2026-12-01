@@ -79,7 +79,9 @@ async def test_cover_import_one_shutter(hass: HomeAssistant) -> None:
     assert placeholders["shutter"] == "EG_Wohnzimmer"
     # pos_open 100 is the default and stays inherited
     assert placeholders["count"] == "2"
-    assert "15" in placeholders["values"]
+    take = next(k for k in result["data_schema"].schema if str(k) == "take")
+    labels = [o["label"] for o in result["data_schema"].schema[take].config["options"]]
+    assert any("15" in label for label in labels)
     assert placeholders["not_transferred"] == "ASC_Down (Perl)"
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.MENU

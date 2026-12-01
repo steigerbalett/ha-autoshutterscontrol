@@ -329,6 +329,7 @@ async def test_slats_after_standstill(hass: HomeAssistant, noon, freezer) -> Non
     await setup_entry(
         hass,
         {**SHADING, "shading_delay_start": 0, "tilt_shading": 40, "tilt_delay": 2},
+        [cover_subentry(settings={"cover_type": "blind"})],
     )
     await tick(hass, freezer, local(2026, 6, 17, 13, 0, 1))
     assert calls[-1].data["position"] == 30
@@ -372,6 +373,7 @@ async def test_slat_steps_by_elevation(hass: HomeAssistant, noon, freezer) -> No
             "tilt_delay": 0,
             "tilt_shading_steps": "20:70, 55:20",
         },
+        [cover_subentry(settings={"cover_type": "blind"})],
     )
     await tick(hass, freezer, local(2026, 6, 17, 12, 1, 1))
     # Already at the shading position: only the slats (elevation about 58° -> 20)

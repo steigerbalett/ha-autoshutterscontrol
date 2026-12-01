@@ -39,7 +39,11 @@ async def async_setup_entry(
                 CoverButton(controller, "clear_override"),
                 CoverButton(controller, "wiggle"),
                 CoverButton(controller, "sun_left"),
-                *(ResetSectionButton(controller, section) for section in _sections()),
+                *(
+                    ResetSectionButton(controller, section)
+                    for section in _sections()
+                    if controller.shows(section)
+                ),
             ],
             config_subentry_id=controller.subentry_id,
         )

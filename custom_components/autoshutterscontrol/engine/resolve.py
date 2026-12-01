@@ -15,12 +15,15 @@ from .settings import (
     LEVEL_PROFILE,
     PRESET_VALUES,
     SETTINGS,
+    TYPE_VALUES,
     from_storage,
 )
 
 SOURCE_DEFAULT = "default"
 SOURCE_PRESET = "preset"
-_RANK = {LEVEL_COVER: 0, LEVEL_PROFILE: 1, LEVEL_GLOBAL: 2, SOURCE_DEFAULT: 3}
+SOURCE_TYPE = "type"
+# A window preset goes before the values of the cover type
+_RANK = {LEVEL_COVER: 0, LEVEL_PROFILE: 1, SOURCE_TYPE: 1.5, LEVEL_GLOBAL: 2, SOURCE_DEFAULT: 3}
 
 
 class ResolvedConfig(Mapping[str, Any]):
@@ -90,23 +93,37 @@ def resolve(
         else:
             values[setting.key] = setting.default
             sources[setting.key] = SOURCE_DEFAULT
-    _apply_preset(values, sources)
+    _apply(
+        TYPE_VALUES.get(values.get("cover_type") or ""), "cover_type", SOURCE_TYPE, values, sources
+    )
+    _apply(
+        PRESET_VALUES.get(values.get("window_preset") or ""),
+        "window_preset",
+        SOURCE_PRESET,
+        values,
+        sources,
+    )
     return ResolvedConfig(values, sources)
 
 
-def _apply_preset(values: dict[str, Any], sources: dict[str, str]) -> None:
-    """A window preset sets its fields, unless they are set on its level or below."""
-    preset = PRESET_VALUES.get(values.get("window_preset") or "")
-    if not preset:
+def _apply(
+    preset: Mapping[str, Any] | None,
+    key_of: str,
+    source: str,
+    values: dict[str, Any],
+    sources: dict[str, str],
+) -> None:
+    """A preset sets its fields, unless they are set on its level or below."""
+    if not preset or sources[key_of] == SOURCE_DEFAULT:
         return
-    rank = _RANK[sources["window_preset"]]
+    rank = _RANK[sources[key_of]]
     for key, value in preset.items():
         if _RANK.get(sources[key], 3) <= rank:
             continue
         if isinstance(value, str) and value.startswith("="):
             value = values[value[1:]]
         values[key] = value
-        sources[key] = SOURCE_PRESET
+        sources[key] = source
 
 
 def inherited_value(

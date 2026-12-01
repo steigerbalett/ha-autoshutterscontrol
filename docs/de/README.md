@@ -1,4 +1,4 @@
-# AutoShuttersControl for HA
+# AutoShuttersControl for HA (ASC)
 
 ## Installation
 
@@ -6,8 +6,8 @@
    Repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, Typ *Integration*. Oder den Button
    in der [README](../../README.md#installation-1) drücken.
 2. Versionen 0.x sind Pre-Releases: beim Repository *Beta-Versionen anzeigen* einschalten.
-3. *AutoShuttersControl for HA* installieren und Home Assistant neu starten.
-4. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA*.
+3. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
+4. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
 Nötig ist Home Assistant 2026.10 oder neuer.
 
@@ -32,7 +32,15 @@ Es gibt **einen** Eintrag für das ganze Haus.
 ### Erben
 
 Jeder Wert wird so aufgelöst: **Rollladen → Profil → global → Standard**. Auf den Seiten von Profil und
-Rollladen erbt ein leeres Feld; die Zeile `↳` unter dem Feld zeigt den geerbten Wert. *Auf geerbten Wert
+Rollladen erbt ein leeres Feld; die Zeile `↳` unter dem Feld zeigt den geerbten Wert. In Auswahlfeldern heißt
+dieser Eintrag *Global*.
+
+**Nur was gebraucht wird**: Felder, die nichts bewirken, blendet der Dialog aus. Ist z. B. eine Wetter-Entität
+gewählt, fehlen die beiden Vorhersage-Sensoren; bei einem Fenstersensor mit drei Zuständen die beiden
+Kontakte; die Felder einer Auswahl (z. B. *Kalender*, *Eigenes Datum*, *Minuten* der Übersteuerung) nur bei
+dieser Auswahl. Am Rollladen fehlen außerdem die Einzelheiten einer ausgeschalteten Funktion (Regen-, Wind-,
+Frost-, Selbstschutz, Blendschutz, Heißer Tag). Ein Feld mit eigenem Wert bleibt immer sichtbar. Ändert sich
+die Wahl, erscheinen die Felder beim nächsten Öffnen der Seite. *Auf geerbten Wert
 zurücksetzen* leert Felder. Der Sensor *Zielzustand* jedes Rollladens zeigt im Attribut `effective_config`
 alle wirksamen Werte und ihre Herkunft.
 
@@ -318,7 +326,7 @@ Der Sensor *Beschattung* je Rollladen zeigt den Zustand und in den Attributen al
 
 ## Lamellen
 
-Seite *Lamellen*, für Rollläden mit Lamellenposition (oder eine eigene Lamellen-Entität je Rollladen).
+Seite *Lamellen*, nur bei *Rollladentyp* = Jalousie, für Rollläden mit Lamellenposition (oder eine eigene Lamellen-Entität je Rollladen).
 Je Fahrt eine Lamellenstellung (offen, geschlossen, Schlafen, Lüften, Komfort, Beschattung, Sichtschutz);
 leer = Lamellen bleiben. *Beschattungsstufen nach Sonnenhöhe*: bis zu 4 Stufen `Sonnenhöhe:Lamelle`, z. B.
 `20:70, 35:50, 50:30`; ändert sich die Stufe während der Beschattung, werden nur die Lamellen nachgestellt.
@@ -439,9 +447,29 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   `locked` (true/false), z. B. für den Sperrbefehl eines Homematic-Aktors wie ASC_LockOut_Cmd
   (inhibit, blocked, protection).
 
+## Rollladentyp
+
+Seite *Positionen*, *Rollladentyp* (nur am Rollladen). Der Typ bringt passende Werte mit, solange du sie am
+Rollladen nicht selbst einträgst (Herkunft `type`); eine Vorlage auf der Seite *Fensterkontakte* geht vor.
+
+| Typ | Bringt mit |
+|---|---|
+| Fenster (Standard) | nichts, wie eingestellt |
+| Fenster EG | Selbstschutz auch bei geschlossenem Fenster |
+| Dachfenster | Regenschutz an |
+| Markise | siehe unten |
+| Jalousie | die Seite *Lamellen* (nur bei Jalousien) |
+| Tür | wie die Vorlage *Terrassentür*: Aussperrschutz, Lüften = ganz offen |
+| Tür EG | wie Tür, dazu Selbstschutz auch bei geschlossener Tür |
+| Vorhang | kein Regen-, Wind-, Frost- und Selbstschutz |
+
+Rollläden aus älteren Versionen mit eigenen Lamellen-Einstellungen werden beim Update zur Jalousie. Aus FHEM
+wird `ASC_ShuttersPlace` übernommen (`EG_window` → Fenster EG, `terrace` → Tür, `awning` → Markise), ein
+Rollladen mit `ASC_SlatPosCmd_SlatDevice` wird zur Jalousie.
+
 ## Markisen
 
-Seite *Positionen*, *Art* = **Markise** (nur am Rollladen). Bei einer Markise heißt 0 % eingefahren und
+Seite *Positionen*, *Rollladentyp* = **Markise** (nur am Rollladen). Bei einer Markise heißt 0 % eingefahren und
 100 % ganz ausgefahren.
 
 - Beschattung bei Tag: Die Markise fährt auf *Markise ausgefahren* (Standard 100 %). Es gelten dieselben
@@ -535,7 +563,7 @@ Die Seite in der Seitenleiste (einschalten mit *Übersicht in der Seitenleiste* 
 oben zwei Reiter: **Übersicht** und **Rollläden bearbeiten**. Der zweite zeigt
 alle Rollläden als Tabelle mit Profil und der Zahl eigener Werte.
 
-- **Bearbeiten**: alle Seiten wie im Dialog, je Feld mit dem geerbten Wert und woher er kommt. *Erben* löscht den
+- **Bearbeiten**: alle Seiten wie im Dialog, je Feld mit dem geerbten Wert und woher er kommt. *Global* löscht den
   eigenen Wert, *Zurück* nimmt eine Änderung zurück. Bedingungen und Aktionen bleiben im Dialog.
 - **Mehrere auf einmal**: Rollläden ankreuzen → *Auswahl bearbeiten*. Gespeichert werden nur die Felder, die du
   änderst, bei jedem ausgewählten Rollladen. Felder, in denen die Rollläden verschiedene Werte haben, zeigen das.
@@ -596,6 +624,8 @@ Schritt mit den Befehlen: [Einrichtungsanleitung](einrichtung.md#10-umstieg-von-
 2. Jedem FHEM-Rollladen einen Rollladen in Home Assistant zuordnen. Vorschläge kommen aus ähnlichen Namen.
 3. Den FHEM-Geräten in den Attributen (Sensoren, Fensterkontakte, Bewohner) Entitäten zuordnen.
 4. Die Übersicht zeigt, was übernommen wird und was nicht übertragbar ist (Perl-Code, unbekannte Attribute).
+   Jeder Wert hat ein Häkchen (am Anfang alle an); ohne Häkchen wird er nicht übernommen. Das gilt auch beim
+   Import für einen einzelnen Rollladen.
    Schon eingerichtete Rollläden bleiben unverändert, außer *Schon eingerichtete Rollläden mit den FHEM-Werten
    aktualisieren* ist an. Absenden legt die Rollläden an und speichert die globalen Einstellungen.
 
@@ -698,7 +728,7 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
   Knöpfe Zielzustand anfahren, Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen.
 - Konfiguration (alle aktiv), die meistgenutzten Werte: Schalter Pause (danach nachfahren), Simulation (nur
   protokollieren), Gast anwesend, Respect Partymode und Respect Adventmode; Auswahl Sperre, Beschattung Art,
-  Öffnen nach und Schließen nach (mit *Erben*); Zeiten Öffnen ab / bis und Schließen ab / bis, je für Arbeitstag
+  Öffnen nach und Schließen nach (mit *Global*); Zeiten Öffnen ab / bis und Schließen ab / bis, je für Arbeitstag
   und frei (Wochenende, Feiertag); Zahlen Position offen, geschlossen, Lüften, Schlafen, Komfort und Beschattung,
   Öffnen ab Helligkeit, Schließen unter Helligkeit, Beschattung Richtung von / bis, Sonnenhöhe ab / bis,
   Helligkeit Beginn / Ende, Außentemperatur ab sowie Pause endet nach.
@@ -773,7 +803,7 @@ Rollladen. Pull Requests mit neuen Sprachen sind willkommen; Anleitung: [transla
 
 ## Dank
 
-AutoShuttersControl for HA baut die Funktionen des FHEM-Moduls AutoShuttersControl nach. Großer Dank an seinen Autor **CoolTux**:
+AutoShuttersControl for HA (ASC) baut die Funktionen des FHEM-Moduls AutoShuttersControl nach. Großer Dank an seinen Autor **CoolTux**:
 
 > AutoShuttersControl für FHEM
 >

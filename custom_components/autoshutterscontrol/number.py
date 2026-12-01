@@ -22,7 +22,7 @@ async def async_setup_entry(
     settings = device_settings("number")
     for controller in entry.runtime_data.controllers.values():
         async_add_entities(
-            (SettingNumber(controller, s) for s in settings),
+            (SettingNumber(controller, s) for s in settings if controller.shows(s.section)),
             config_subentry_id=controller.subentry_id,
         )
 

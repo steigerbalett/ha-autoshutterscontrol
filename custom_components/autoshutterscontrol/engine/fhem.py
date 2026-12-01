@@ -170,7 +170,11 @@ _SWITCHES = {
     "ASC_autoShuttersControlComfort": "comfort",
 }
 # Place of the shutter: only these change something
-_PLACE = {"terrace": ("window_preset", "terrace_door"), "awning": ("cover_type", "awning")}
+_PLACE = {
+    "eg_window": ("cover_type", "window_ground"),
+    "terrace": ("cover_type", "door"),
+    "awning": ("cover_type", "awning"),
+}
 
 # Simple attributes: ASC attribute -> (setting, converter)
 _SIMPLE: dict[str, tuple[str, Any]] = {
@@ -294,7 +298,7 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         out["advent_end"] = _ADVENT_END[lower]
         return True
     if key == "ASC_ShuttersPlace":
-        if lower in ("window", "eg_window"):
+        if lower == "window":
             # Ordinary window: nothing to change
             return True
         if lower not in _PLACE:
@@ -490,6 +494,9 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
         settings: dict[str, Any] = {}
         _convert(values, settings, result.not_transferred, name)
         _sun_range(settings)
+        if "cover_type" not in settings and values.get("ASC_SlatPosCmd_SlatDevice"):
+            # Slats: a blind (slats are only used for blinds)
+            settings["cover_type"] = "blind"
         result.shutters[name] = settings
     return result
 

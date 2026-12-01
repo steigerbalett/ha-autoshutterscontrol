@@ -84,7 +84,7 @@ def test_raw_shutter() -> None:
     assert values["brightness_sensor"] == fhem.Ref("Lux_S_JPLIO00001")
     assert values["window_state_sensor"] == fhem.Ref("Fenster")
     assert values["up_mode"] == "brightness"
-    assert "window_preset" not in values  # EG_window: an ordinary window
+    assert values["cover_type"] == "window_ground"  # EG_window
     # Only ASC attributes count (all of these have a counterpart since 0.11.4)
     assert imp.not_transferred == []
     assert values["block_before_up"] == 120
@@ -103,7 +103,7 @@ def test_place_and_aliases() -> None:
         "defmod ASC AutoShuttersControl\nattr ASC ASC_advStartDate DeadSunday\n"
         "attr ASC ASC_advEndDate CandlemasDay\nattr ASC ASC_rainSensor Regen:rain 2:1 30\n"
     )
-    assert imp.shutters["R1"] == {"window_preset": "terrace_door", "twilight_down": "civil"}
+    assert imp.shutters["R1"] == {"cover_type": "door", "twilight_down": "civil"}
     assert imp.shutters["R2"] == {"cover_type": "awning"}
     assert imp.global_settings["advent_start"] == "dead_sunday"
     assert imp.global_settings["advent_end"] == "candlemas"

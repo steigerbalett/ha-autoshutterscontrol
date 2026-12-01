@@ -198,7 +198,11 @@ async def test_add_profile(hass: HomeAssistant) -> None:
 async def test_stage3_pages(hass: HomeAssistant) -> None:
     await setup_hass(hass)
     set_cover(hass)
-    entry = await setup_entry(hass, {"residents_house": ["person.anna"]})
+    entry = await setup_entry(
+        hass,
+        {"residents_house": ["person.anna"]},
+        [cover_subentry(settings={"cover_type": "blind"})],
+    )
     # Global residents and shading pages
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert {"residents", "shading", "tilt"} <= set(result["menu_options"])
@@ -245,6 +249,7 @@ async def test_stage3_pages(hass: HomeAssistant) -> None:
         result["flow_id"], {"next_step_id": "save"}
     )
     assert entry.subentries["sub_cover"].data["settings"] == {
+        "cover_type": "blind",
         "residents_room": ["binary_sensor.bed"],
         "tilt_entity": "cover.slats",
         "tilt_shading": 40,
