@@ -39,6 +39,22 @@ def window_state(
     return WINDOW_CLOSED
 
 
+def window_state_all(
+    cfg: Mapping[str, Any],
+    open_contacts: list[str],
+    tilted_contacts: list[str],
+    three_states: list[str],
+) -> str | None:
+    """Several contacts (several windows of one cover): the most open one counts."""
+    states = [window_state(cfg, v, None, None) for v in open_contacts]
+    states += [window_state(cfg, None, v, None) for v in tilted_contacts]
+    states += [window_state(cfg, None, None, v) for v in three_states]
+    for state in (WINDOW_OPEN, WINDOW_TILTED, WINDOW_CLOSED):
+        if state in states:
+            return state
+    return None
+
+
 def window_position(
     cfg: Mapping[str, Any], state: str | None, comfort: bool
 ) -> tuple[int, str] | None:

@@ -137,6 +137,9 @@ def _value(key: str, value: Any, level: str) -> Any:
         if not isinstance(value, list) or any(v not in setting.options for v in value):
             raise ValueError(key)
     elif kind == ENTITIES:
+        if isinstance(value, str):
+            # Export of an older version: one entity
+            value = [value]
         if not isinstance(value, list) or not all(isinstance(v, str) and "." in v for v in value):
             raise ValueError(key)
     elif kind == ENTITY:

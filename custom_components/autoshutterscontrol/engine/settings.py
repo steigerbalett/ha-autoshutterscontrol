@@ -299,6 +299,24 @@ PRESET_VALUES: dict[str, dict[str, Any]] = {
     },
 }
 
+# Several brightness sensors: which value counts
+COMBINE_MAX = "max"
+COMBINE_MIN = "min"
+COMBINE_AVERAGE = "average"
+COMBINE_MODES = (COMBINE_MAX, COMBINE_MIN, COMBINE_AVERAGE)
+
+
+def combine(values: list[float], mode: str) -> float | None:
+    """Highest, lowest or average value of several sensors (None: no value)."""
+    if not values:
+        return None
+    if mode == COMBINE_MIN:
+        return min(values)
+    if mode == COMBINE_AVERAGE:
+        return sum(values) / len(values)
+    return max(values)
+
+
 # Type of the cover ("shutter" = window, the stored key of older versions)
 TYPE_SHUTTER = "shutter"
 TYPE_WINDOW_GROUND = "window_ground"
@@ -454,7 +472,17 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("workday_sensor", ENTITY, None, SEC_SENSORS, domains=("binary_sensor",)),
     Setting("workday_tomorrow_sensor", ENTITY, None, SEC_SENSORS, domains=("binary_sensor",)),
     Setting("calendar", ENTITY, None, SEC_SENSORS, stage=2, domains=("calendar",)),
-    Setting("brightness_sensor", ENTITY, None, SEC_SENSORS, stage=2, domains=("sensor",)),
+    Setting(
+        "brightness_sensor", ENTITIES, (), SEC_SENSORS, stage=2, domains=("sensor", "input_number")
+    ),
+    Setting(
+        "brightness_combine",
+        SELECT,
+        COMBINE_MAX,
+        SEC_SENSORS,
+        stage=2,
+        options=COMBINE_MODES,
+    ),
     Setting(
         "rain_sensor",
         ENTITY,
@@ -584,8 +612,8 @@ SETTINGS: tuple[Setting, ...] = (
     # --- window contacts ------------------------------------------------
     Setting(
         "window_open_sensor",
-        ENTITY,
-        None,
+        ENTITIES,
+        (),
         SEC_WINDOW,
         stage=2,
         levels=COVER_ONLY,
@@ -593,8 +621,8 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     Setting(
         "window_tilted_sensor",
-        ENTITY,
-        None,
+        ENTITIES,
+        (),
         SEC_WINDOW,
         stage=2,
         levels=COVER_ONLY,
@@ -602,8 +630,8 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     Setting(
         "window_state_sensor",
-        ENTITY,
-        None,
+        ENTITIES,
+        (),
         SEC_WINDOW,
         stage=2,
         levels=COVER_ONLY,
@@ -700,8 +728,8 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     Setting(
         "shading_brightness_sensor",
-        ENTITY,
-        None,
+        ENTITIES,
+        (),
         SEC_SHADING,
         stage=3,
         domains=("sensor", "input_number", "number"),
@@ -1409,6 +1437,9 @@ def to_storage(setting: Setting, value: Any) -> Any:
         if isinstance(value, time):
             return value.strftime("%H:%M:%S")
         return parse_time(value).strftime("%H:%M:%S")
+    if setting.kind == ENTITIES and isinstance(value, str):
+        # One entity (older versions, FHEM import)
+        return [value] if value else []
     if setting.kind in (MULTI, ENTITIES, CONDITION, ACTION):
         return list(value)
     if setting.kind == INT:
@@ -1426,6 +1457,9 @@ def from_storage(setting: Setting, value: Any) -> Any:
         return None
     if setting.kind == TIME:
         return value if isinstance(value, time) else parse_time(value)
+    if setting.kind == ENTITIES and isinstance(value, str):
+        # One entity, stored by an older version
+        return (value,) if value else ()
     if setting.kind in (MULTI, ENTITIES):
         return tuple(value)
     if setting.kind == INT:
@@ -1475,14 +1509,9 @@ def _rules() -> dict[str, _Rule]:
     add(("quiet_start",), ("quiet_start_entity",), lambda v: not v["quiet_start_entity"])
     add(("quiet_end",), ("quiet_end_entity",), lambda v: not v["quiet_end_entity"])
     add(
-        ("window_open_sensor", "window_tilted_sensor"),
-        ("window_state_sensor",),
-        lambda v: not v["window_state_sensor"],
-    )
-    add(
-        ("window_state_sensor",),
-        ("window_open_sensor", "window_tilted_sensor"),
-        lambda v: not (v["window_open_sensor"] or v["window_tilted_sensor"]),
+        ("brightness_combine",),
+        ("brightness_sensor",),
+        lambda v: len(v["brightness_sensor"]) > 1 or len(v["shading_brightness_sensor"]) > 1,
     )
     add(
         ("window_value_open", "window_value_tilted"),

@@ -47,6 +47,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     """Set up from a config entry."""
+    _migrate_single_entities(hass, entry)
     _migrate_blinds(hass, entry)
     manager = AscManager(hass, entry)
     await manager.async_start()
@@ -84,6 +85,41 @@ def _cover_devices(hass: HomeAssistant, manager: AscManager) -> dict[str, str | 
             device = cover_device(hass, sub.data["cover_entity"])
             out[sub_id] = device.id if device else None
     return out
+
+
+# Settings that took one entity up to 0.12.1 and take several since 0.12.2
+_NOW_SEVERAL = (
+    "brightness_sensor",
+    "shading_brightness_sensor",
+    "window_open_sensor",
+    "window_tilted_sensor",
+    "window_state_sensor",
+)
+
+
+@callback
+def _migrate_single_entities(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    """One stored entity -> a list of entities."""
+
+    def fixed(values: dict) -> dict | None:
+        if not any(isinstance(values.get(k), str) for k in _NOW_SEVERAL):
+            return None
+        out = dict(values)
+        for key in _NOW_SEVERAL:
+            if isinstance(out.get(key), str):
+                if out[key]:
+                    out[key] = [out[key]]
+                else:
+                    out.pop(key)
+        return out
+
+    if (new := fixed(entry.options.get(CONF_SETTINGS, {}))) is not None:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SETTINGS: new})
+    for sub in list(entry.subentries.values()):
+        if (new := fixed(sub.data.get(CONF_SETTINGS, {}))) is not None:
+            hass.config_entries.async_update_subentry(
+                entry, sub, data={**sub.data, CONF_SETTINGS: new}
+            )
 
 
 @callback

@@ -85,7 +85,7 @@ end of shading). The scheduled drives themselves, privacy, protections, force an
 
 | Setting | Meaning |
 |---|---|
-| Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensor (page *Sensors*). |
+| Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensors (page *Sensors*). With several sensors *Several brightness sensors* picks the highest (default), the lowest value or the average; this also applies to shading. |
 | Open from / Close below sun elevation | Degrees above the horizon (default 3 / 1). |
 | Sun elevation threshold from | *Fixed*, *Sensor* (threshold from a sensor) or *Sensor + offset*. |
 | Brightness and sun elevation combined with | *One of them (OR)* or *Both (AND)*. |
@@ -110,8 +110,9 @@ without a matching event and an unreadable calendar use the configured times.
 
 ## Window
 
-Per cover on the page *Window*: an *open* contact, a *tilted* contact and/or a sensor with three states
-(texts for open and tilted can be set). Open wins over tilted. The sensor *Window* shows closed, tilted or
+Per cover on the page *Window*: *open* contacts, *tilted* contacts and/or sensors with three states (texts
+for open and tilted can be set). Each field takes several entities, e.g. for two windows behind one cover; the
+most open window counts. Open wins over tilted. The sensor *Window* shows closed, tilted or
 open.
 
 - **Ventilation**: when a window is opened or tilted and the cover is below *Ventilation position* (default 50 %), it
@@ -647,7 +648,9 @@ used. Then **💾 Save and close**.
 
 A drive that did not come from AutoShuttersControl (app, button, wall switch, other automation)
 starts a manual override. AutoShuttersControl recognises its own drives by the Home Assistant
-context; position reports during the *drive time* after its own command also count as its own.
+context; position reports during the *drive time* after its own command also count as its own, and up to
+three drive times (at least 3 minutes) also a report with which the cover arrives exactly at its target (slow
+covers, delayed reports of Shelly or Homematic).
 
 - *Blocked during the override*: which drives wait (default: ventilation and shading, as in ASC).
 - *The override ends*: after a duration (default 20 min), at a fixed time, at the next scheduled

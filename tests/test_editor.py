@@ -94,7 +94,7 @@ async def test_bulk_update_only_changed_fields(
         assert "pos_open" not in data["settings"]
         assert data["profile"] == "sub_profile"
     # Untouched fields stay
-    assert living["settings"]["window_open_sensor"] == "binary_sensor.door"
+    assert living["settings"]["window_open_sensor"] == ["binary_sensor.door"]
     manager = entry.runtime_data
     assert manager.controllers["sub_cover2"].cfg["pos_sleep"] == 25
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.2
+
+- Several window contacts per cover (open, tilted and 3-state sensors): the most open window counts.
+- Several brightness sensors (page *Sensors* and for shading) with *Several brightness sensors*: highest
+  (default), lowest value or average. Stored single entities are converted on the update.
+- Manual override: a late position report with which the cover arrives at the target of its own drive (up to
+  three drive times, at least 3 minutes) no longer counts as a manual drive.
+
 ## 0.12.1
 
 - Name: *AutoShuttersControl for HA (ASC)*.

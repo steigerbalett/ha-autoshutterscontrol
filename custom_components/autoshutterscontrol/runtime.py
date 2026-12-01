@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import ChainMap, deque
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import date, datetime, time as dt_time, timedelta
 from functools import partial
@@ -243,6 +243,7 @@ from .engine.settings import (
     WINDOW_OPEN,
     WINDOW_TILTED,
     WINDOWS_CALENDAR,
+    combine,
 )
 from .engine.shading import (
     OUT as SHADING_OUT,
@@ -266,7 +267,7 @@ from .engine.shading import (
 from .engine.special import advent_active, trigger_position, wiggle_target
 from .engine.sun import Location, SunCalculator
 from .engine.tilt import shading_tilt, tilt_for, window_azimuth
-from .engine.window import lockout_active, window_position, window_state
+from .engine.window import lockout_active, window_position, window_state_all
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -348,6 +349,10 @@ def _state_value(hass: HomeAssistant, entity_id: str | None) -> str | None:
     if state is None or state.state in _UNUSABLE:
         return None
     return state.state
+
+
+# Reports up to this many drive times after our command still count as our drive
+LATE_REPORT_FACTOR = 3
 
 
 def _number(hass: HomeAssistant, entity_id: str | None) -> float | None:
@@ -1447,19 +1452,17 @@ class CoverController:
                 )
             )
         windows = [
-            e
-            for e in (
-                self.cfg["window_open_sensor"],
-                self.cfg["window_tilted_sensor"],
-                self.cfg["window_state_sensor"],
-            )
-            if e
+            *self.cfg["window_open_sensor"],
+            *self.cfg["window_tilted_sensor"],
+            *self.cfg["window_state_sensor"],
         ]
         if windows:
             self._unsub_listeners.append(
                 async_track_state_change_event(self.hass, windows, self._on_window_change)
             )
-        light = [e for e in (self.cfg["brightness_sensor"], self.cfg["elevation_sensor"]) if e]
+        light = [*self.cfg["brightness_sensor"]]
+        if self.cfg["elevation_sensor"]:
+            light.append(self.cfg["elevation_sensor"])
         if light:
             self._unsub_listeners.append(
                 async_track_state_change_event(self.hass, light, self._on_light_change)
@@ -2081,6 +2084,11 @@ class CoverController:
 
     # --- brightness, sun elevation, privacy by brightness ---------------------
 
+    def brightness(self, entities: Sequence[str]) -> float | None:
+        """Brightness of several sensors: highest, lowest or average (setting)."""
+        values = [v for v in (self._number(e) for e in entities) if v is not None]
+        return combine(values, self.cfg["brightness_combine"])
+
     def _number(self, entity_id: str | None) -> float | None:
         if not entity_id:
             return None
@@ -2110,7 +2118,7 @@ class CoverController:
         today = now.astimezone(self.tz).date()
         sched = self.schedule_for(today)
         marks = self.marks_for(today)
-        brightness = self._number(self.cfg["brightness_sensor"])
+        brightness = self.brightness(self.cfg["brightness_sensor"])
         for direction, mark, trigger in (
             (UP, marks.up, TRIGGER_SCHEDULE_UP),
             (DOWN, marks.down, TRIGGER_SCHEDULE_DOWN),
@@ -2719,7 +2727,7 @@ class CoverController:
         """Measured values of the shading conditions."""
         cfg = self.cfg
         bright_entity = cfg["shading_brightness_sensor"] or cfg["brightness_sensor"]
-        brightness = self._number(bright_entity)
+        brightness = self.brightness(bright_entity)
         if brightness is not None:
             if sample:
                 self._brightness.append((now, brightness))
@@ -3471,6 +3479,19 @@ class CoverController:
             return False
         return monotonic_time.monotonic() - self._active_drive[1] < self.cfg["drive_time"]
 
+    def _own_target_reached(self) -> bool:
+        """The cover stands at the target of our last drive, reported a bit late."""
+        if self._active_drive is None:
+            return False
+        if monotonic_time.monotonic() - self._active_drive[1] > LATE_REPORT_FACTOR * max(
+            self.cfg["drive_time"], 60
+        ):
+            return False
+        current = self.current_position()
+        return current is not None and abs(current - self._active_drive[0]) <= max(
+            self.cfg["tolerance"], 2
+        )
+
     @callback
     def _drive(
         self, position: int, reason: str, trigger: str | None, source: str | None = None
@@ -3902,6 +3923,9 @@ class CoverController:
         if self._own_drive_running() and context.user_id is None:
             # Position reports of our own drive after the context expired
             return
+        if context.user_id is None and self._own_target_reached():
+            # Late report of a slow cover or actuator: it stands where we sent it
+            return
         if self.state.pop("assumed", None) is not None:
             # Moved by hand: the position by the travel time is no longer known
             self._save()
@@ -3916,21 +3940,22 @@ class CoverController:
     def _read_window(self) -> str | None:
         missing: list[str] = []
 
-        def value(key: str) -> str | None:
-            entity = self.cfg[key]
-            if not entity:
-                return None
-            state = self.hass.states.get(entity)
-            if state is None or state.state in _UNUSABLE:
-                missing.append(entity)
-                return None
-            return state.state
+        def values(key: str) -> list[str]:
+            out = []
+            for entity in self.cfg[key]:
+                state = self.hass.states.get(entity)
+                if state is None or state.state in _UNUSABLE:
+                    missing.append(entity)
+                else:
+                    out.append(state.state)
+            return out
 
-        result = window_state(
+        # Several windows or doors: the most open one counts
+        result = window_state_all(
             self.cfg,
-            value("window_open_sensor"),
-            value("window_tilted_sensor"),
-            value("window_state_sensor"),
+            values("window_open_sensor"),
+            values("window_tilted_sensor"),
+            values("window_state_sensor"),
         )
         self._contacts_changed(missing)
         return result

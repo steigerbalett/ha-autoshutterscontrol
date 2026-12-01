@@ -85,7 +85,7 @@ fahren trotzdem. *Nicht gefahren wegen* zeigt dann *Gleich kommt die geplante Fa
 
 | Einstellung | Bedeutung |
 |---|---|
-| Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für den Helligkeitssensor (Seite *Sensoren*). |
+| Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für die Helligkeitssensoren (Seite *Sensoren*). Bei mehreren Sensoren zählt nach *Mehrere Helligkeitssensoren* der höchste (Standard), der niedrigste Wert oder der Durchschnitt; das gilt auch für die Beschattung. |
 | Öffnen ab / Schließen unter Sonnenhöhe | Grad über dem Horizont (Standard 3 / 1). |
 | Schwelle der Sonnenhöhe aus | *Fest*, *Sensor* (Schwelle aus einem Sensor) oder *Sensor + Versatz*. |
 | Helligkeit und Sonnenhöhe verknüpft mit | *Eines davon (ODER)* oder *Beides (UND)*. |
@@ -110,8 +110,9 @@ ignoriert. Tage ohne passenden Termin und ein nicht lesbarer Kalender nutzen die
 
 ## Fenster
 
-Je Rollladen auf der Seite *Fenster*: Kontakt *offen*, Kontakt *gekippt* und/oder ein Sensor mit drei
-Zuständen (Texte für offen und gekippt einstellbar). Offen gewinnt vor gekippt. Der Sensor *Fenster* zeigt
+Je Rollladen auf der Seite *Fenster*: Kontakte *offen*, Kontakte *gekippt* und/oder Sensoren mit drei
+Zuständen (Texte für offen und gekippt einstellbar). Jedes Feld nimmt mehrere Entitäten, z. B. für zwei
+Fenster hinter einem Rollladen; das am weitesten offene Fenster zählt. Offen gewinnt vor gekippt. Der Sensor *Fenster* zeigt
 geschlossen, gekippt oder offen.
 
 - **Lüften**: Wird ein Fenster geöffnet oder gekippt und steht der Rollladen tiefer als *Position Lüften*
@@ -662,7 +663,9 @@ hier auch, genommen wird der Eintrag mit dieser Entität oder diesem Namen. Dana
 
 Eine Fahrt, die nicht von AutoShuttersControl kommt (App, Taster, Wandschalter, andere Automation), startet
 eine manuelle Übersteuerung. Eigene Fahrten erkennt AutoShuttersControl am Context von Home Assistant;
-Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenfalls als eigene Fahrt.
+Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenfalls als eigene Fahrt, und bis
+zur dreifachen Fahrzeit (mindestens 3 Minuten) auch eine Meldung, mit der der Rollladen genau an seinem Ziel
+ankommt (langsame Rollläden, verzögerte Meldungen von Shelly oder Homematic).
 
 - *Gesperrt während der Übersteuerung*: welche Fahrten warten (Standard: Lüften und Beschattung, wie ASC).
 - *Die Übersteuerung endet*: nach einer Dauer (Standard 20 min), zu einer festen Uhrzeit, bei der nächsten
