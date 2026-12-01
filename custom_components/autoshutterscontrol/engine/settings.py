@@ -10,7 +10,7 @@ This module has no Home Assistant imports.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import time
 from typing import Any
 
@@ -1305,7 +1305,49 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("manual_known", BOOL, False, SEC_OVERRIDE, stage=5),
 )
 
+# Settings that are also config entities on the cover device (besides those
+# marked in the list above): the values changed most often
+DEVICE_ENTITIES = {
+    "brightness_up": "number",
+    "brightness_down": "number",
+    "pos_ventilate": "number",
+    "pos_sleep": "number",
+    "pos_comfort": "number",
+    "shading_azimuth_start": "number",
+    "shading_azimuth_end": "number",
+    "shading_elevation_min": "number",
+    "shading_elevation_max": "number",
+    "shading_brightness_start": "number",
+    "shading_brightness_end": "number",
+    "shading_temp_out_min": "number",
+    "party": "switch",
+    "advent": "switch",
+}
+SETTINGS = tuple(
+    replace(s, entity=DEVICE_ENTITIES[s.key]) if s.key in DEVICE_ENTITIES else s for s in SETTINGS
+)
 BY_KEY: dict[str, Setting] = {s.key: s for s in SETTINGS}
+
+# Platform of the config entity of a cover setting by its kind (entity
+# pickers, lists, conditions and actions stay in the dialog)
+_PLATFORMS = {
+    BOOL: "switch",
+    INT: "number",
+    FLOAT: "number",
+    SELECT: "select",
+    TIME: "time",
+    TEXT: "text",
+}
+
+
+def entity_platform(setting: Setting) -> str | None:
+    """Platform of the config entity of a cover setting (None: dialog only)."""
+    return setting.entity or _PLATFORMS.get(setting.kind)
+
+
+def device_settings(platform: str) -> list[Setting]:
+    """Cover settings shown as config entities of one platform."""
+    return [s for s in settings_for(LEVEL_COVER) if entity_platform(s) == platform]
 
 
 def settings_for(

@@ -81,6 +81,7 @@ from .const import (
     EVENT_RAIN_WINDOW,
     FORECAST_SECONDS,
     GLOBAL_SWITCHES,
+    SIGNAL_CONFIG_UPDATE,
     SIGNAL_COVER_UPDATE,
     SIGNAL_GLOBAL_UPDATE,
     STORAGE_KEY,
@@ -1419,6 +1420,7 @@ class CoverController:
         self.apply_hardware_lock()
         if self._detect_from is not None:
             self.check_config()
+        async_dispatcher_send(self.hass, SIGNAL_CONFIG_UPDATE.format(self.subentry_id))
 
     def _subscribe(self) -> None:
         self._unsub_listeners.append(

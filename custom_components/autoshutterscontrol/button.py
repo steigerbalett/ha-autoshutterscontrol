@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import AscConfigEntry
 from .engine.arbiter import TRIGGER_APPLY_TARGET
 from .engine.horizon import fmt as horizon_fmt
+from .engine.settings import LEVEL_COVER, entity_platform, settings_for
 from .entity import AscCoverEntity, AscGlobalEntity
 from .runtime import AscManager, CoverController
-from .services import write_cover_setting
+from .services import reset_cover_settings, write_cover_setting
 
 
 async def async_setup_entry(
@@ -37,9 +39,19 @@ async def async_setup_entry(
                 CoverButton(controller, "clear_override"),
                 CoverButton(controller, "wiggle"),
                 CoverButton(controller, "sun_left"),
+                *(ResetSectionButton(controller, section) for section in _sections()),
             ],
             config_subentry_id=controller.subentry_id,
         )
+
+
+def _sections() -> dict[str, list[str]]:
+    """Settings per page that sit on the device of that page."""
+    out: dict[str, list[str]] = {}
+    for s in settings_for(LEVEL_COVER):
+        if entity_platform(s) and not s.entity:
+            out.setdefault(s.section, []).append(s.key)
+    return out
 
 
 class GlobalButton(AscGlobalEntity, ButtonEntity):
@@ -92,3 +104,22 @@ class CoverButton(AscCoverEntity, ButtonEntity):
             controller.tick_later()
         else:
             self.controller.clear_override()
+
+
+class ResetSectionButton(AscCoverEntity, ButtonEntity):
+    """Button on the device of a settings page: all its values inherited again."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, controller: CoverController, section: str) -> None:
+        super().__init__(controller, "reset_section", section)
+        self._attr_unique_id = f"{controller.subentry_id}_reset_{section}"
+        self._keys = _sections()[section]
+
+    async def async_added_to_hass(self) -> None:
+        """Nothing to follow."""
+
+    async def async_press(self) -> None:
+        reset_cover_settings(
+            self.hass, self.controller.manager, self.controller.subentry_id, self._keys
+        )

@@ -546,8 +546,8 @@
         "data": {
           "force_return": "Go back after a force function",
           "pause_duration": "Pause ends after",
-          "party": "Takes part in the party mode",
-          "advent": "Takes part in the advent mode",
+          "party": "Respect Partymode",
+          "advent": "Respect Adventmode",
           "advent_start": "Advent mode from",
           "advent_start_date": "Own start (DD.MM.)",
           "advent_end": "Advent mode until",
@@ -564,7 +564,7 @@
         "data_description": {
           "force_return": "When the force entity turns off, the cover goes to its target.",
           "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.",
-          "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).",
+          "party": "On: while the switch *Party* of the central device is on, this cover does not drive automatically (protections still do). Off: the cover also drives during a party.",
           "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.",
           "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.",
           "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.",
@@ -1228,8 +1228,8 @@
           "data": {
             "force_return": "Go back after a force function",
             "pause_duration": "Pause ends after",
-            "party": "Takes part in the party mode",
-            "advent": "Takes part in the advent mode",
+            "party": "Respect Partymode",
+            "advent": "Respect Adventmode",
             "advent_start": "Advent mode from",
             "advent_start_date": "Own start (DD.MM.)",
             "advent_end": "Advent mode until",
@@ -1242,7 +1242,7 @@
           "data_description": {
             "force_return": "When the force entity turns off, the cover goes to its target.\n↳ {inh_force_return}",
             "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.\n↳ {inh_pause_duration}",
-            "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).\n↳ {inh_party}",
+            "party": "On: while the switch *Party* of the central device is on, this cover does not drive automatically (protections still do). Off: the cover also drives during a party.\n↳ {inh_party}",
             "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.\n↳ {inh_advent}",
             "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
             "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.\n↳ {inh_advent_start_date}",
@@ -1875,8 +1875,8 @@
             "force_return": "Go back after a force function",
             "pause_entity": "Pause entity",
             "pause_duration": "Pause ends after",
-            "party": "Takes part in the party mode",
-            "advent": "Takes part in the advent mode",
+            "party": "Respect Partymode",
+            "advent": "Respect Adventmode",
             "advent_start": "Advent mode from",
             "advent_start_date": "Own start (DD.MM.)",
             "advent_end": "Advent mode until",
@@ -1901,7 +1901,7 @@
             "force_return": "When the force entity turns off, the cover goes to its target.\n↳ {inh_force_return}",
             "pause_entity": "While on, this cover does not move automatically.\n↳ {inh_pause_entity}",
             "pause_duration": "The *Pause* switch turns itself off after this time; then the cover goes to its target. Empty = until switched off.\n↳ {inh_pause_duration}",
-            "party": "While the switch Party of the central device is on, the cover does not move automatically (except protections).\n↳ {inh_party}",
+            "party": "On: while the switch *Party* of the central device is on, this cover does not drive automatically (protections still do). Off: the cover also drives during a party.\n↳ {inh_party}",
             "advent": "While the switch Advent of the central device is on, the evening closing waits from the 1st Sunday of Advent until the end date, until the button Release deferred drives is pressed.\n↳ {inh_advent}",
             "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
             "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.\n↳ {inh_advent_start_date}",
@@ -2333,8 +2333,8 @@
         "force_return": "Go back after a force function",
         "pause_entity": "Pause entity",
         "pause_duration": "Pause ends after",
-        "party": "Takes part in the party mode",
-        "advent": "Takes part in the advent mode",
+        "party": "Respect Partymode",
+        "advent": "Respect Adventmode",
         "advent_start": "Advent mode from",
         "advent_start_date": "Own start (DD.MM.)",
         "advent_end": "Advent mode until",
@@ -2686,6 +2686,126 @@
       },
       "global_holiday": {
         "name": "Holiday"
+      },
+      "party": {
+        "name": "Respect Partymode"
+      },
+      "advent": {
+        "name": "Respect Adventmode"
+      },
+      "down_tomorrow_workday": {
+        "name": "Evening by tomorrow's day type"
+      },
+      "sleep_close": {
+        "name": "Close when the residents go to sleep"
+      },
+      "wake_open": {
+        "name": "Open when the residents wake up"
+      },
+      "sleep_allow_open": {
+        "name": "Morning drive while asleep"
+      },
+      "sleep_allow_ventilate": {
+        "name": "Ventilation while asleep"
+      },
+      "sleep_allow_shading": {
+        "name": "Shading while asleep"
+      },
+      "self_defense_all": {
+        "name": "Self defense closes every cover"
+      },
+      "invert": {
+        "name": "Invert direction"
+      },
+      "ventilate_enabled": {
+        "name": "Ventilate"
+      },
+      "ventilate_only_up": {
+        "name": "Ventilation only drives up"
+      },
+      "lockout_tilted": {
+        "name": "Lock-out protection also when tilted"
+      },
+      "shading_brightness_adaptive": {
+        "name": "Brightness threshold by season"
+      },
+      "shading_end_sun_leaves": {
+        "name": "End at once when the sun leaves the area"
+      },
+      "shading_end_open": {
+        "name": "Open again after shading"
+      },
+      "shading_only_down": {
+        "name": "Shading only drives down"
+      },
+      "hot_day": {
+        "name": "Hot day: shading position in the morning"
+      },
+      "hot_day_sunny": {
+        "name": "Hot day only with sunny forecast"
+      },
+      "glare": {
+        "name": "Glare protection"
+      },
+      "solar_gain": {
+        "name": "Use the winter sun"
+      },
+      "tilt_auto": {
+        "name": "Slat angle from the sun"
+      },
+      "tilt_close_first": {
+        "name": "Close the slats before a new setting"
+      },
+      "rain_protection": {
+        "name": "Rain protection"
+      },
+      "rain_window": {
+        "name": "Water protection with an open window"
+      },
+      "rain_window_over_lockout": {
+        "name": "Water protection closes completely despite the lock-out"
+      },
+      "wind_protection": {
+        "name": "Wind protection"
+      },
+      "force_return": {
+        "name": "Go back after a force function"
+      },
+      "trigger_return": {
+        "name": "Go back after the trigger"
+      },
+      "summer_no_close": {
+        "name": "Do not close in summer"
+      },
+      "timed_position": {
+        "name": "Intermediate positions by travel time"
+      },
+      "open_never_down": {
+        "name": "Opening never drives down"
+      },
+      "close_never_up": {
+        "name": "Closing never drives up"
+      },
+      "logbook": {
+        "name": "Logbook entries"
+      },
+      "drive_check": {
+        "name": "Check every drive"
+      },
+      "quiet_window": {
+        "name": "Ventilate in the quiet hours"
+      },
+      "override_return": {
+        "name": "Drive to the target afterwards"
+      },
+      "manual_counts_open": {
+        "name": "Opening by hand counts as morning drive"
+      },
+      "manual_counts_close": {
+        "name": "Closing by hand counts as evening drive"
+      },
+      "manual_known": {
+        "name": "Manual drive to a known position keeps the automatic"
       }
     },
     "binary_sensor": {
@@ -2910,6 +3030,9 @@
       },
       "global_clear_emergency": {
         "name": "Reset emergency"
+      },
+      "reset_section": {
+        "name": "Reset to inherited values"
       }
     },
     "select": {
@@ -2965,6 +3088,205 @@
           "conditions": "By the conditions",
           "smart": "Smart (by the temperature of the day)"
         }
+      },
+      "twilight_up": {
+        "name": "Sun event in the morning",
+        "state": {
+          "inherit": "Inherit",
+          "real": "Sunrise",
+          "civil": "Civil twilight",
+          "nautical": "Nautical twilight",
+          "astronomical": "Astronomical twilight",
+          "horizon": "Own sun elevation",
+          "golden": "Golden hour (sun 6°)",
+          "blue": "Blue hour (sun −4°)"
+        }
+      },
+      "twilight_down": {
+        "name": "Sun event in the evening",
+        "state": {
+          "inherit": "Inherit",
+          "real": "Sunset",
+          "civil": "Civil twilight",
+          "nautical": "Nautical twilight",
+          "astronomical": "Astronomical twilight",
+          "horizon": "Own sun elevation",
+          "golden": "Golden hour (sun 6°)",
+          "blue": "Blue hour (sun −4°)"
+        }
+      },
+      "time_source": {
+        "name": "Earliest and latest times from",
+        "state": {
+          "inherit": "Inherit",
+          "times": "Times",
+          "calendar": "Calendar"
+        }
+      },
+      "light_logic": {
+        "name": "Brightness and sun elevation combined with",
+        "state": {
+          "inherit": "Inherit",
+          "and": "Both (AND)",
+          "or": "One of them (OR)"
+        }
+      },
+      "elevation_source": {
+        "name": "Sun elevation threshold from",
+        "state": {
+          "inherit": "Inherit",
+          "fixed": "Fixed",
+          "sensor": "Sensor",
+          "hybrid": "Sensor + offset"
+        }
+      },
+      "presence_up": {
+        "name": "Morning drive",
+        "state": {
+          "inherit": "Inherit",
+          "always": "Always",
+          "home": "Only when someone is at home",
+          "absent": "Only when nobody is at home",
+          "off": "Never"
+        }
+      },
+      "presence_down": {
+        "name": "Evening drive",
+        "state": {
+          "inherit": "Inherit",
+          "always": "Always",
+          "home": "Only when someone is at home",
+          "absent": "Only when nobody is at home",
+          "off": "Never"
+        }
+      },
+      "self_defense_mode": {
+        "name": "Self defense",
+        "state": {
+          "inherit": "Inherit",
+          "off": "Off",
+          "absent": "When nobody is at home (after the delay)",
+          "gone": "Only when the residents are gone"
+        }
+      },
+      "guest_mode": {
+        "name": "If a guest is present",
+        "state": {
+          "inherit": "Inherit",
+          "no_morning": "No morning drive",
+          "no_morning_evening": "No morning and evening drive",
+          "manual_only": "Only manual drives"
+        }
+      },
+      "cover_type": {
+        "name": "Type",
+        "state": {
+          "inherit": "Inherit",
+          "shutter": "Shutter",
+          "awning": "Awning"
+        }
+      },
+      "window_preset": {
+        "name": "Preset",
+        "state": {
+          "inherit": "Inherit",
+          "custom": "Custom",
+          "terrace_door": "Patio door",
+          "vent_window": "Vent window",
+          "protection_only": "Protection only"
+        }
+      },
+      "window_close_return": {
+        "name": "When the window is closed",
+        "state": {
+          "inherit": "Inherit",
+          "target": "Target state",
+          "previous": "Previous position"
+        }
+      },
+      "lockout": {
+        "name": "Lock-out protection",
+        "state": {
+          "inherit": "Inherit",
+          "off": "Off",
+          "soft": "Soft",
+          "hard": "Hard"
+        }
+      },
+      "tilt_mode": {
+        "name": "Order",
+        "state": {
+          "inherit": "Inherit",
+          "after": "Position, then slats after the delay",
+          "standstill": "Position, then slats when the cover stands still",
+          "first": "Slats first, then position"
+        }
+      },
+      "rain_window_return": {
+        "name": "Back after the rain",
+        "state": {
+          "inherit": "Inherit",
+          "target": "Target state",
+          "previous": "Previous position"
+        }
+      },
+      "wind_mode": {
+        "name": "Wind protection drives to",
+        "state": {
+          "inherit": "Inherit",
+          "position": "Wind position",
+          "nearest": "Nearest end (open or closed)",
+          "open": "Always open",
+          "closed": "Always closed"
+        }
+      },
+      "frost_mode": {
+        "name": "Frost protection",
+        "state": {
+          "inherit": "Inherit",
+          "off": "Off",
+          "soft": "Soft: do not close completely (frost position)",
+          "am": "No drives in the morning (until noon)",
+          "pm": "No drives in the afternoon and evening",
+          "hard": "No drives at all"
+        }
+      },
+      "advent_start": {
+        "name": "Advent mode from",
+        "state": {
+          "inherit": "Inherit",
+          "first_advent": "First Sunday of Advent",
+          "dead_sunday": "Sunday before Advent (one week before the first Sunday of Advent)",
+          "date": "Own day"
+        }
+      },
+      "advent_end": {
+        "name": "Advent mode until",
+        "state": {
+          "inherit": "Inherit",
+          "epiphany": "Epiphany (6 January)",
+          "candlemas": "Candlemas (2 February)",
+          "date": "Own day"
+        }
+      },
+      "recovery": {
+        "name": "Catch up missed drives",
+        "state": {
+          "inherit": "Inherit",
+          "off": "Never",
+          "failure": "After a failure (Home Assistant was off, cover unavailable)",
+          "always": "Always after a restart"
+        }
+      },
+      "override_reset": {
+        "name": "The override ends",
+        "state": {
+          "inherit": "Inherit",
+          "minutes": "After a duration",
+          "time": "At a fixed time",
+          "next_schedule": "At the next scheduled drive",
+          "manual": "Only by hand"
+        }
       }
     },
     "time": {
@@ -2991,6 +3313,27 @@
       },
       "time_down_late_free": {
         "name": "Night until day off"
+      },
+      "close_entity_from": {
+        "name": "Close by entity not before"
+      },
+      "night_time": {
+        "name": "Night position from"
+      },
+      "shading_time_start": {
+        "name": "Shading from"
+      },
+      "shading_time_end": {
+        "name": "Shading until"
+      },
+      "quiet_start": {
+        "name": "Quiet hours from"
+      },
+      "quiet_end": {
+        "name": "Quiet hours until"
+      },
+      "override_reset_time": {
+        "name": "End time"
       }
     },
     "number": {
@@ -3005,6 +3348,321 @@
       },
       "pause_duration": {
         "name": "Pause ends after"
+      },
+      "brightness_up": {
+        "name": "Morning from brightness"
+      },
+      "brightness_down": {
+        "name": "Night below brightness"
+      },
+      "pos_sleep": {
+        "name": "Sleep position"
+      },
+      "pos_ventilate": {
+        "name": "Ventilation position"
+      },
+      "pos_comfort": {
+        "name": "Comfort position"
+      },
+      "shading_azimuth_start": {
+        "name": "Shading azimuth from"
+      },
+      "shading_azimuth_end": {
+        "name": "Shading azimuth to"
+      },
+      "shading_elevation_min": {
+        "name": "Shading elevation from"
+      },
+      "shading_elevation_max": {
+        "name": "Shading elevation to"
+      },
+      "shading_brightness_start": {
+        "name": "Shading brightness start"
+      },
+      "shading_brightness_end": {
+        "name": "Shading brightness end"
+      },
+      "shading_temp_out_min": {
+        "name": "Shading outdoor temp. from"
+      },
+      "horizon_up": {
+        "name": "Own sun elevation in the morning"
+      },
+      "horizon_down": {
+        "name": "Own sun elevation in the evening"
+      },
+      "offset_up": {
+        "name": "Offset in the morning"
+      },
+      "offset_down": {
+        "name": "Offset in the evening"
+      },
+      "brightness_duration": {
+        "name": "Condition must hold for"
+      },
+      "elevation_up": {
+        "name": "Open from sun elevation"
+      },
+      "elevation_down": {
+        "name": "Close below sun elevation"
+      },
+      "residents_gone_hours": {
+        "name": "Away longer than (gone)"
+      },
+      "self_defense_delay": {
+        "name": "Self defense delay when absent"
+      },
+      "pos_shading_alt": {
+        "name": "Alternative shading position"
+      },
+      "pos_glare": {
+        "name": "Glare position"
+      },
+      "pos_privacy": {
+        "name": "Privacy position (evening)"
+      },
+      "pos_privacy_up": {
+        "name": "Privacy position (morning)"
+      },
+      "pos_frost": {
+        "name": "Frost position"
+      },
+      "pos_wind": {
+        "name": "Wind position"
+      },
+      "pos_rain": {
+        "name": "Rain position"
+      },
+      "pos_rain_window": {
+        "name": "Water protection position"
+      },
+      "pos_night": {
+        "name": "Night position (2nd stage)"
+      },
+      "pos_advent": {
+        "name": "Advent position"
+      },
+      "pos_emergency": {
+        "name": "Emergency position"
+      },
+      "pos_awning": {
+        "name": "Awning extended"
+      },
+      "tolerance": {
+        "name": "Tolerance"
+      },
+      "window_open_delay": {
+        "name": "Delay when opening"
+      },
+      "window_close_delay": {
+        "name": "Delay when closing"
+      },
+      "shading_smart_temp": {
+        "name": "Smart: from temperature"
+      },
+      "shading_smart_low": {
+        "name": "Smart: lowest at least"
+      },
+      "shading_brightness_average": {
+        "name": "Average of the brightness over"
+      },
+      "shading_brightness_summer": {
+        "name": "Summer threshold"
+      },
+      "shading_brightness_min": {
+        "name": "Minimum threshold"
+      },
+      "shading_low_sun_elevation": {
+        "name": "Low sun below"
+      },
+      "shading_low_sun_brightness": {
+        "name": "Low sun threshold"
+      },
+      "shading_temp_in_min": {
+        "name": "Indoor temperature from"
+      },
+      "shading_forecast_min": {
+        "name": "Forecast temperature from"
+      },
+      "shading_temp_hysteresis": {
+        "name": "Hysteresis of the temperatures"
+      },
+      "shading_delay_start": {
+        "name": "Wait before shading"
+      },
+      "shading_delay_end": {
+        "name": "Wait before ending"
+      },
+      "heat_protection_temp": {
+        "name": "Heat protection from"
+      },
+      "hot_day_temp": {
+        "name": "Hot day from (forecast maximum)"
+      },
+      "window_azimuth": {
+        "name": "Window direction"
+      },
+      "window_sill": {
+        "name": "Window sill above the floor"
+      },
+      "window_height": {
+        "name": "Window height"
+      },
+      "sun_depth": {
+        "name": "Sun may reach into the room"
+      },
+      "glare_brightness_start": {
+        "name": "Glare from brightness"
+      },
+      "glare_brightness_end": {
+        "name": "Glare ends below brightness"
+      },
+      "glare_delay_start": {
+        "name": "Glare protection after"
+      },
+      "glare_delay_end": {
+        "name": "Glare protection ends after"
+      },
+      "shading_min_open": {
+        "name": "Heat build-up protection: at least open"
+      },
+      "solar_gain_temp_in": {
+        "name": "Winter sun up to room temperature"
+      },
+      "away_heat_offset": {
+        "name": "Nobody at home: heat limits lower by"
+      },
+      "tilt_open": {
+        "name": "Slats when open"
+      },
+      "tilt_closed": {
+        "name": "Slats when closed"
+      },
+      "tilt_sleep": {
+        "name": "Slats in the sleep position"
+      },
+      "tilt_ventilate": {
+        "name": "Slats when ventilating"
+      },
+      "tilt_comfort": {
+        "name": "Slats in the comfort position"
+      },
+      "tilt_shading": {
+        "name": "Slats when shading"
+      },
+      "tilt_privacy": {
+        "name": "Slats for privacy"
+      },
+      "tilt_slat_ratio": {
+        "name": "Slat distance / slat width"
+      },
+      "tilt_horizontal": {
+        "name": "Slats horizontal at"
+      },
+      "tilt_vertical": {
+        "name": "Slats vertical at"
+      },
+      "tilt_delay": {
+        "name": "Wait between position and slats"
+      },
+      "tilt_timeout": {
+        "name": "Time limit for standstill"
+      },
+      "tilt_tolerance": {
+        "name": "Tolerance of the slats"
+      },
+      "tilt_look_through": {
+        "name": "Look through after"
+      },
+      "rain_threshold": {
+        "name": "Rain from"
+      },
+      "rain_hysteresis": {
+        "name": "Hysteresis of the rain"
+      },
+      "rain_delay_start": {
+        "name": "Wait before rain protection"
+      },
+      "rain_delay_end": {
+        "name": "Wait after the rain"
+      },
+      "rain_window_threshold": {
+        "name": "Water protection from"
+      },
+      "wind_threshold": {
+        "name": "Wind from"
+      },
+      "wind_hysteresis": {
+        "name": "Hysteresis of the wind"
+      },
+      "wind_delay_start": {
+        "name": "Wait before wind protection"
+      },
+      "wind_delay_end": {
+        "name": "Wait after the wind"
+      },
+      "frost_temp": {
+        "name": "Frost below"
+      },
+      "frost_hysteresis": {
+        "name": "Hysteresis of the frost"
+      },
+      "close_above_temp": {
+        "name": "Close above outdoor temperature"
+      },
+      "close_below_temp": {
+        "name": "Close below outdoor temperature"
+      },
+      "trigger_position": {
+        "name": "Trigger position"
+      },
+      "trigger_position2": {
+        "name": "Second trigger position"
+      },
+      "holiday_shift": {
+        "name": "Holiday: shift the times up to"
+      },
+      "wiggle_value": {
+        "name": "Wiggle by"
+      },
+      "wiggle_wait": {
+        "name": "Wiggle wait"
+      },
+      "privacy_up_minutes": {
+        "name": "Morning: minutes before opening"
+      },
+      "privacy_up_brightness": {
+        "name": "Morning: when brighter than"
+      },
+      "privacy_down_minutes": {
+        "name": "Evening: minutes before closing"
+      },
+      "privacy_brightness": {
+        "name": "Evening: when darker than"
+      },
+      "delay_fixed": {
+        "name": "Fixed delay"
+      },
+      "delay_random": {
+        "name": "Random delay (maximum)"
+      },
+      "drive_time": {
+        "name": "Drive time"
+      },
+      "travel_time_up": {
+        "name": "Travel time all the way up"
+      },
+      "travel_time_down": {
+        "name": "Travel time all the way down"
+      },
+      "block_before_up": {
+        "name": "Do not close before opening (minutes)"
+      },
+      "block_before_down": {
+        "name": "Do not open before closing (minutes)"
+      },
+      "override_minutes": {
+        "name": "Duration"
       }
     },
     "cover": {
@@ -3013,6 +3671,47 @@
       },
       "group_profile": {
         "name": "{name}"
+      }
+    },
+    "text": {
+      "calendar_open_title": {
+        "name": "Calendar: title for opening"
+      },
+      "calendar_close_title": {
+        "name": "Calendar: title for closing"
+      },
+      "residents_map": {
+        "name": "Own mapping of source values"
+      },
+      "window_value_open": {
+        "name": "State text \"open\""
+      },
+      "window_value_tilted": {
+        "name": "State text \"tilted\""
+      },
+      "shading_time_slots": {
+        "name": "Shading only in these time windows"
+      },
+      "horizon": {
+        "name": "Horizon of the window"
+      },
+      "shading_group": {
+        "name": "Facade group"
+      },
+      "tilt_shading_steps": {
+        "name": "Shading steps by sun elevation"
+      },
+      "advent_start_date": {
+        "name": "Own start (DD.MM.)"
+      },
+      "advent_end_date": {
+        "name": "Own end (DD.MM.)"
+      },
+      "trigger_value": {
+        "name": "Trigger value"
+      },
+      "trigger_value2": {
+        "name": "Second trigger value"
       }
     }
   },
@@ -3309,6 +4008,50 @@
     "contact_unavailable": {
       "title": "{name}: window contact reports nothing",
       "description": "The contact {entities} is not available. Meanwhile the window does not count as closed, and with lock-out protection the cover does not go down. Check the battery and the connection. The notice disappears as soon as the contact reports a state again."
+    }
+  },
+  "device": {
+    "section_schedule": {
+      "name": "{cover} · Schedule"
+    },
+    "section_light": {
+      "name": "{cover} · Brightness and sun elevation"
+    },
+    "section_sensors": {
+      "name": "{cover} · Sensors"
+    },
+    "section_residents": {
+      "name": "{cover} · Residents and self defense"
+    },
+    "section_positions": {
+      "name": "{cover} · Positions"
+    },
+    "section_window": {
+      "name": "{cover} · Window contacts"
+    },
+    "section_shading": {
+      "name": "{cover} · Shading"
+    },
+    "section_tilt": {
+      "name": "{cover} · Slats"
+    },
+    "section_privacy": {
+      "name": "{cover} · Privacy"
+    },
+    "section_protection": {
+      "name": "{cover} · Rain, wind and frost"
+    },
+    "section_special": {
+      "name": "{cover} · Special functions"
+    },
+    "section_drive": {
+      "name": "{cover} · Drive behaviour"
+    },
+    "section_override": {
+      "name": "{cover} · Manual override"
+    },
+    "section_extra": {
+      "name": "{cover} · Extra conditions and actions"
     }
   }
 }

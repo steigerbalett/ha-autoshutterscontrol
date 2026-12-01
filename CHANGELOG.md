@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0
+
+- All cover settings as entities: the most used values on the cover device (now also ventilate, sleep and
+  comfort position, brightness for opening and closing, shading azimuth, elevation, brightness and outdoor
+  temperature, Respect Partymode / Adventmode), all others on one sub-device per settings page below the cover,
+  e.g. "Living room · Shading", with a button *Reset to inherited values*. New text entities for text fields
+  (empty = inherited).
+- The per-cover options *Party* and *Advent* are now called *Respect Partymode* and *Respect Adventmode*.
+
 ## 0.11.4
 
 - *Do not close before opening* / *Do not open before closing* (page *Schedule*, minutes): no drive in the

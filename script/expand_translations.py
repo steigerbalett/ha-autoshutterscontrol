@@ -45,6 +45,15 @@ ENTITY_NAMES = {
         "time_down_late_free": "Schließen bis frei",
         "pause_duration": "Pause endet nach",
         "shading_strategy": "Beschattung Art",
+        "brightness_up": "Öffnen ab Helligkeit",
+        "brightness_down": "Schließen unter Helligkeit",
+        "shading_azimuth_start": "Beschattung Richtung von",
+        "shading_azimuth_end": "Beschattung Richtung bis",
+        "shading_elevation_min": "Beschattung Sonnenhöhe ab",
+        "shading_elevation_max": "Beschattung Sonnenhöhe bis",
+        "shading_brightness_start": "Beschattung Helligkeit Beginn",
+        "shading_brightness_end": "Beschattung Helligkeit Ende",
+        "shading_temp_out_min": "Beschattung Außentemp. ab",
     },
     "en": {
         "up_mode": "Morning by",
@@ -59,6 +68,15 @@ ENTITY_NAMES = {
         "time_down_late_free": "Night until day off",
         "pause_duration": "Pause ends after",
         "shading_strategy": "Shading kind",
+        "brightness_up": "Morning from brightness",
+        "brightness_down": "Night below brightness",
+        "shading_azimuth_start": "Shading azimuth from",
+        "shading_azimuth_end": "Shading azimuth to",
+        "shading_elevation_min": "Shading elevation from",
+        "shading_elevation_max": "Shading elevation to",
+        "shading_brightness_start": "Shading brightness start",
+        "shading_brightness_end": "Shading brightness end",
+        "shading_temp_out_min": "Shading outdoor temp. from",
     },
 }
 
@@ -139,16 +157,26 @@ def expand(lang: dict, code: str = "en") -> dict:
 
     entity = out["entity"]
     for s in settings.SETTINGS:
-        if not s.active or not s.entity:
+        kind = settings.entity_platform(s)
+        if not s.active or not kind or settings.LEVEL_COVER not in s.levels:
             continue
-        platform = entity.setdefault(s.entity, {})
+        platform = entity.setdefault(kind, {})
         item: dict = {"name": ENTITY_NAMES.get(code, {}).get(s.key, labels[s.key])}
-        if s.entity == "select":
+        if kind == "select":
             item["state"] = {
                 "inherit": inherit_label,
                 **{o: selectors[s.key]["options"][o] for o in s.options},
             }
         platform[s.key] = item
+
+    # One sub-device per settings page of a cover: "Wohnzimmer · Beschattung"
+    menu = cover_steps["menu"]["menu_options"]
+    out["device"] = {
+        f"section_{section}": {
+            "name": "{cover} · " + menu.get(section, options_steps[section]["title"])
+        }
+        for section in settings.sections_for(settings.LEVEL_COVER)
+    }
     return out
 
 

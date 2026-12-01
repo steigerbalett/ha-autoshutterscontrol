@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device import async_entity_id_to_device
@@ -9,7 +12,8 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN, SIGNAL_COVER_UPDATE, SIGNAL_GLOBAL_UPDATE
+from .const import DOMAIN, SIGNAL_CONFIG_UPDATE, SIGNAL_COVER_UPDATE, SIGNAL_GLOBAL_UPDATE
+from .engine.settings import Setting
 from .runtime import AscManager, CoverController
 
 PANEL_URL = f"homeassistant://{DOMAIN}"
@@ -61,31 +65,55 @@ def cover_device(hass: HomeAssistant, cover_entity: str) -> dr.DeviceEntry | Non
     return device if isinstance(device, dr.DeviceEntry) else None
 
 
+def _own_device(controller: CoverController) -> DeviceInfo:
+    """Own ASC device of a cover that has no device of its own."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, controller.subentry_id)},
+        name=f"ASC {controller.name}",
+        manufacturer="AutoShuttersControl for HA",
+        model="Cover",
+        entry_type=DeviceEntryType.SERVICE,
+        via_device_id=controller.manager.central_device_id,
+        configuration_url=edit_url(controller.subentry_id),
+    )
+
+
 class AscCoverEntity(Entity):
     """Entity of one cover: on the device of the real cover, else on an own device."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, controller: CoverController, key: str) -> None:
+    def __init__(self, controller: CoverController, key: str, section: str | None = None) -> None:
         self.controller = controller
         self._attr_translation_key = key
         self._attr_unique_id = f"{controller.subentry_id}_{key}"
         device = cover_device(controller.hass, controller.cover_entity)
+        if section is not None:
+            # One device per settings page below the cover, so the device page
+            # of the cover stays short
+            info = DeviceInfo(
+                identifiers={(DOMAIN, f"{controller.subentry_id}_{section}")},
+                translation_key=f"section_{section}",
+                translation_placeholders={"cover": controller.name},
+                manufacturer="AutoShuttersControl for HA",
+                model="Settings",
+                entry_type=DeviceEntryType.SERVICE,
+                configuration_url=edit_url(controller.subentry_id),
+            )
+            parent = device or dr.async_get(controller.hass).async_get_or_create(
+                config_entry_id=controller.manager.entry.entry_id,
+                config_subentry_id=controller.subentry_id,
+                **_own_device(controller),
+            )
+            info["via_device_id"] = parent.id  # type: ignore[typeddict-unknown-key]
+            self._attr_device_info = info
+            return
         if device is not None:
             # Like the helpers of Home Assistant: link to the device of the cover
             self.device_entry = device
             return
-        info = DeviceInfo(
-            identifiers={(DOMAIN, controller.subentry_id)},
-            name=f"ASC {controller.name}",
-            manufacturer="AutoShuttersControl for HA",
-            model="Cover",
-            entry_type=DeviceEntryType.SERVICE,
-            via_device_id=controller.manager.central_device_id,
-            configuration_url=edit_url(controller.subentry_id),
-        )
-        self._attr_device_info = info
+        self._attr_device_info = _own_device(controller)
 
     async def async_added_to_hass(self) -> None:
         """Follow cover changes."""
@@ -101,3 +129,29 @@ class AscCoverEntity(Entity):
     @callback
     def _updated(self) -> None:
         self.async_write_ha_state()
+
+
+class AscSettingEntity(AscCoverEntity):
+    """Config entity of one cover setting; shows the effective value.
+
+    The most used settings sit on the device of the cover, all others on the
+    device of their settings page.
+    """
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, controller: CoverController, setting: Setting) -> None:
+        super().__init__(controller, setting.key, None if setting.entity else setting.section)
+        self._setting = setting
+
+    async def async_added_to_hass(self) -> None:
+        """Follow changes of the settings only (not every state of the cover)."""
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, SIGNAL_CONFIG_UPDATE.format(self.controller.subentry_id), self._updated
+            )
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"source": self.controller.cfg.source(self._setting.key)}

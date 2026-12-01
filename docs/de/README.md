@@ -395,8 +395,10 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
 - **Pause-Entität**: solange an, fährt dieser Rollladen nicht automatisch; aus: Zielzustand.
 - **Pause endet nach** (Minuten, leer = bis zum Ausschalten): der Schalter *Pause* schaltet sich nach dieser Zeit
   selbst aus, danach fährt der Rollladen in seinen Zielzustand.
-- **Party**: Schalter *Party* am zentralen Gerät (Standard aus). Solange an, fahren alle teilnehmenden
-  Rollläden nicht automatisch (Schutzfunktionen schon); aus: Zielzustand.
+- **Party**: Schalter *Party* am zentralen Gerät (Standard aus). Solange an, fahren alle Rollläden mit
+  *Respect Partymode* nicht automatisch (Schutzfunktionen schon); aus: Zielzustand. *Respect Partymode* ist
+  eine Einstellung je Rollladen (Seite *Sonderfunktionen* und Schalter am Rollladen-Gerät); aus = der Rollladen
+  fährt auch während der Party. Genauso wirkt *Respect Adventmode* für den Schalter *Advent*.
 - **Advent**: Schalter *Advent* am zentralen Gerät (Standard aus). Vom 1. Advent bis 6. Januar (oder 2. Februar)
   wartet das abendliche Schließen, bis die Taste *Aufgeschobene Fahrten freigeben* oder die Aktion
   `autoshutterscontrol.release_deferred` es freigibt; die Freigabe gilt bis zum Ende des Tages.
@@ -694,12 +696,20 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
 **Je Rollladen**:
 - Steuerelemente: Schalter *Steuerung per ASC* (aus = ASC fährt diesen Rollladen nicht, nur Zwang und Notfall);
   Knöpfe Zielzustand anfahren, Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen.
-- Konfiguration (alle aktiv): Schalter Pause (danach nachfahren), Simulation (nur protokollieren) und Gast
-  anwesend; Auswahl Sperre, Beschattung, Öffnen nach und Schließen nach (mit *Erben*); Zeiten Öffnen ab / bis
-  und Schließen ab / bis, je für Arbeitstag und frei (Wochenende, Feiertag); Zahlen Position offen, geschlossen
-  und Beschattung sowie Pause endet nach. Zahlen und Zeiten zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem
-  Profil oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
-  Rollladen; zurück zum geerbten Wert mit *Felder auf Standard zurücksetzen* im Rollladen-Menü.
+- Konfiguration (alle aktiv), die meistgenutzten Werte: Schalter Pause (danach nachfahren), Simulation (nur
+  protokollieren), Gast anwesend, Respect Partymode und Respect Adventmode; Auswahl Sperre, Beschattung Art,
+  Öffnen nach und Schließen nach (mit *Erben*); Zeiten Öffnen ab / bis und Schließen ab / bis, je für Arbeitstag
+  und frei (Wochenende, Feiertag); Zahlen Position offen, geschlossen, Lüften, Schlafen, Komfort und Beschattung,
+  Öffnen ab Helligkeit, Schließen unter Helligkeit, Beschattung Richtung von / bis, Sonnenhöhe ab / bis,
+  Helligkeit Beginn / Ende, Außentemperatur ab sowie Pause endet nach.
+- **Alle anderen Einstellungen** stehen auf je einem Untergerät pro Seite des Rollladen-Dialogs, z. B.
+  „Wohnzimmer · Beschattung“ oder „Wohnzimmer · Fensterkontakte“. Du findest sie auf der Geräteseite des
+  Rollladens unter *Verbundene Geräte*. Jedes Untergerät hat den Knopf *Auf geerbte Werte zurücksetzen* für die
+  Werte dieser Seite. Nur Felder, die Entitäten, Bedingungen oder Aktionen auswählen, gibt es weiterhin nur im
+  Dialog *Rollläden bearbeiten*.
+- Zahlen, Zeiten und Texte zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem Profil
+  oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
+  Rollladen. Ein leeres Textfeld nimmt wieder den geerbten Wert.
 - Sensoren: Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz, Schutz: Regen, Schutz: Wasser am Fenster,
   Schutz: Wind, Schutz: Frost, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und (Diagnose) Hängt.
   Sensoren Nächstes Öffnen, Nächstes Schließen, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,

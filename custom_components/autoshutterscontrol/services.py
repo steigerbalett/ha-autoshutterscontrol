@@ -222,11 +222,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
 
 def _write(hass: HomeAssistant, entry, subentry, key: str, value: Any) -> None:
+    _write_many(hass, entry, subentry, {key: value})
+
+
+def _write_many(hass: HomeAssistant, entry, subentry, values: dict[str, Any]) -> None:
     settings = dict(subentry.data.get(CONF_SETTINGS, {}))
-    if value is None:
-        settings.pop(key, None)
-    else:
-        settings[key] = value
+    for key, value in values.items():
+        if value is None:
+            settings.pop(key, None)
+        else:
+            settings[key] = value
+    if settings == subentry.data.get(CONF_SETTINGS, {}):
+        return
     hass.config_entries.async_update_subentry(
         entry, subentry, data={**subentry.data, CONF_SETTINGS: settings}
     )
@@ -238,3 +245,11 @@ def write_cover_setting(
     """Write one cover setting (used by the config entities)."""
     entry = manager.entry
     _write(hass, entry, entry.subentries[subentry_id], key, value)
+
+
+def reset_cover_settings(
+    hass: HomeAssistant, manager: AscManager, subentry_id: str, keys: list[str]
+) -> None:
+    """Take the inherited values again for these cover settings."""
+    entry = manager.entry
+    _write_many(hass, entry, entry.subentries[subentry_id], dict.fromkeys(keys))

@@ -546,8 +546,8 @@
         "data": {
           "force_return": "Nach einer Zwangsfunktion zurückfahren",
           "pause_duration": "Pause endet nach",
-          "party": "Nimmt am Partymodus teil",
-          "advent": "Nimmt am Adventsmodus teil",
+          "party": "Respect Partymode",
+          "advent": "Respect Adventmode",
           "advent_start": "Adventsmodus ab",
           "advent_start_date": "Eigener Beginn (TT.MM.)",
           "advent_end": "Adventsmodus bis",
@@ -564,7 +564,7 @@
         "data_description": {
           "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.",
           "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.",
-          "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).",
+          "party": "An: Solange der Schalter *Party* am zentralen Gerät an ist, fährt dieser Rollladen nicht automatisch (Schutzfunktionen schon). Aus: der Rollladen fährt auch bei Party.",
           "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.",
           "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.",
           "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.",
@@ -1228,8 +1228,8 @@
           "data": {
             "force_return": "Nach einer Zwangsfunktion zurückfahren",
             "pause_duration": "Pause endet nach",
-            "party": "Nimmt am Partymodus teil",
-            "advent": "Nimmt am Adventsmodus teil",
+            "party": "Respect Partymode",
+            "advent": "Respect Adventmode",
             "advent_start": "Adventsmodus ab",
             "advent_start_date": "Eigener Beginn (TT.MM.)",
             "advent_end": "Adventsmodus bis",
@@ -1242,7 +1242,7 @@
           "data_description": {
             "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.\n↳ {inh_force_return}",
             "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.\n↳ {inh_pause_duration}",
-            "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).\n↳ {inh_party}",
+            "party": "An: Solange der Schalter *Party* am zentralen Gerät an ist, fährt dieser Rollladen nicht automatisch (Schutzfunktionen schon). Aus: der Rollladen fährt auch bei Party.\n↳ {inh_party}",
             "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.\n↳ {inh_advent}",
             "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
             "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.\n↳ {inh_advent_start_date}",
@@ -1875,8 +1875,8 @@
             "force_return": "Nach einer Zwangsfunktion zurückfahren",
             "pause_entity": "Pause-Entität",
             "pause_duration": "Pause endet nach",
-            "party": "Nimmt am Partymodus teil",
-            "advent": "Nimmt am Adventsmodus teil",
+            "party": "Respect Partymode",
+            "advent": "Respect Adventmode",
             "advent_start": "Adventsmodus ab",
             "advent_start_date": "Eigener Beginn (TT.MM.)",
             "advent_end": "Adventsmodus bis",
@@ -1901,7 +1901,7 @@
             "force_return": "Geht die Zwangs-Entität aus, fährt der Rollladen in den Zielzustand.\n↳ {inh_force_return}",
             "pause_entity": "Solange an, fährt dieser Rollladen nicht automatisch.\n↳ {inh_pause_entity}",
             "pause_duration": "Schaltet sich der Schalter *Pause* nach dieser Zeit selbst aus; danach fährt der Rollladen in seinen Zielzustand. Leer = bis zum Ausschalten.\n↳ {inh_pause_duration}",
-            "party": "Solange der Schalter Party am zentralen Gerät an ist, fährt der Rollladen nicht automatisch (außer Schutzfunktionen).\n↳ {inh_party}",
+            "party": "An: Solange der Schalter *Party* am zentralen Gerät an ist, fährt dieser Rollladen nicht automatisch (Schutzfunktionen schon). Aus: der Rollladen fährt auch bei Party.\n↳ {inh_party}",
             "advent": "Solange der Schalter Advent am zentralen Gerät an ist, wartet das abendliche Schließen vom 1. Advent bis zum Enddatum, bis die Taste Aufgeschobene Fahrten freigeben gedrückt wird.\n↳ {inh_advent}",
             "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
             "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.\n↳ {inh_advent_start_date}",
@@ -2333,8 +2333,8 @@
         "force_return": "Nach einer Zwangsfunktion zurückfahren",
         "pause_entity": "Pause-Entität",
         "pause_duration": "Pause endet nach",
-        "party": "Nimmt am Partymodus teil",
-        "advent": "Nimmt am Adventsmodus teil",
+        "party": "Respect Partymode",
+        "advent": "Respect Adventmode",
         "advent_start": "Adventsmodus ab",
         "advent_start_date": "Eigener Beginn (TT.MM.)",
         "advent_end": "Adventsmodus bis",
@@ -2686,6 +2686,126 @@
       },
       "global_holiday": {
         "name": "Urlaub"
+      },
+      "party": {
+        "name": "Respect Partymode"
+      },
+      "advent": {
+        "name": "Respect Adventmode"
+      },
+      "down_tomorrow_workday": {
+        "name": "Abends nach dem morgigen Tag richten"
+      },
+      "sleep_close": {
+        "name": "Schließen, wenn die Bewohner schlafen gehen"
+      },
+      "wake_open": {
+        "name": "Öffnen, wenn die Bewohner aufwachen"
+      },
+      "sleep_allow_open": {
+        "name": "Morgenfahrt trotz Schlaf"
+      },
+      "sleep_allow_ventilate": {
+        "name": "Lüften trotz Schlaf"
+      },
+      "sleep_allow_shading": {
+        "name": "Beschattung trotz Schlaf"
+      },
+      "self_defense_all": {
+        "name": "Selbstschutz schließt jeden Rollladen"
+      },
+      "invert": {
+        "name": "Richtung umkehren"
+      },
+      "ventilate_enabled": {
+        "name": "Lüften"
+      },
+      "ventilate_only_up": {
+        "name": "Lüften fährt nur nach oben"
+      },
+      "lockout_tilted": {
+        "name": "Aussperrschutz auch bei gekippt"
+      },
+      "shading_brightness_adaptive": {
+        "name": "Helligkeitsschwelle je Jahreszeit"
+      },
+      "shading_end_sun_leaves": {
+        "name": "Sofort beenden, wenn die Sonne den Bereich verlässt"
+      },
+      "shading_end_open": {
+        "name": "Nach der Beschattung wieder öffnen"
+      },
+      "shading_only_down": {
+        "name": "Beschattung fährt nur nach unten"
+      },
+      "hot_day": {
+        "name": "Heißer Tag: morgens Beschattungsposition"
+      },
+      "hot_day_sunny": {
+        "name": "Heißer Tag nur bei sonniger Vorhersage"
+      },
+      "glare": {
+        "name": "Blendschutz"
+      },
+      "solar_gain": {
+        "name": "Wintersonne nutzen"
+      },
+      "tilt_auto": {
+        "name": "Lamellenwinkel nach der Sonne"
+      },
+      "tilt_close_first": {
+        "name": "Lamellen vor neuer Einstellung erst schließen"
+      },
+      "rain_protection": {
+        "name": "Regenschutz"
+      },
+      "rain_window": {
+        "name": "Wasserschutz bei offenem Fenster"
+      },
+      "rain_window_over_lockout": {
+        "name": "Wasserschutz schließt trotz Aussperrschutz ganz"
+      },
+      "wind_protection": {
+        "name": "Windschutz"
+      },
+      "force_return": {
+        "name": "Nach einer Zwangsfunktion zurückfahren"
+      },
+      "trigger_return": {
+        "name": "Nach dem Trigger zurückfahren"
+      },
+      "summer_no_close": {
+        "name": "Im Sommer nicht schließen"
+      },
+      "timed_position": {
+        "name": "Zwischenpositionen über die Fahrzeit"
+      },
+      "open_never_down": {
+        "name": "Öffnen fährt nie nach unten"
+      },
+      "close_never_up": {
+        "name": "Schließen fährt nie nach oben"
+      },
+      "logbook": {
+        "name": "Logbuch-Einträge"
+      },
+      "drive_check": {
+        "name": "Jede Fahrt prüfen"
+      },
+      "quiet_window": {
+        "name": "Lüften in der Ruhezeit"
+      },
+      "override_return": {
+        "name": "Danach den Zielzustand anfahren"
+      },
+      "manual_counts_open": {
+        "name": "Öffnen von Hand zählt als Morgenfahrt"
+      },
+      "manual_counts_close": {
+        "name": "Schließen von Hand zählt als Abendfahrt"
+      },
+      "manual_known": {
+        "name": "Handfahrt auf bekannte Position lässt Automatik an"
       }
     },
     "binary_sensor": {
@@ -2910,6 +3030,9 @@
       },
       "global_clear_emergency": {
         "name": "Notfall zurücksetzen"
+      },
+      "reset_section": {
+        "name": "Auf geerbte Werte zurücksetzen"
       }
     },
     "select": {
@@ -2965,6 +3088,205 @@
           "conditions": "Nach den Bedingungen",
           "smart": "Intelligent (nach Temperatur des Tages)"
         }
+      },
+      "twilight_up": {
+        "name": "Sonnenereignis morgens",
+        "state": {
+          "inherit": "Erben",
+          "real": "Sonnenaufgang",
+          "civil": "Bürgerliche Dämmerung",
+          "nautical": "Nautische Dämmerung",
+          "astronomical": "Astronomische Dämmerung",
+          "horizon": "Eigene Sonnenhöhe",
+          "golden": "Golden Hour (Sonne 6°)",
+          "blue": "Blue Hour (Sonne −4°)"
+        }
+      },
+      "twilight_down": {
+        "name": "Sonnenereignis abends",
+        "state": {
+          "inherit": "Erben",
+          "real": "Sonnenuntergang",
+          "civil": "Bürgerliche Dämmerung",
+          "nautical": "Nautische Dämmerung",
+          "astronomical": "Astronomische Dämmerung",
+          "horizon": "Eigene Sonnenhöhe",
+          "golden": "Golden Hour (Sonne 6°)",
+          "blue": "Blue Hour (Sonne −4°)"
+        }
+      },
+      "time_source": {
+        "name": "Früheste und späteste Zeiten aus",
+        "state": {
+          "inherit": "Erben",
+          "times": "Zeiten",
+          "calendar": "Kalender"
+        }
+      },
+      "light_logic": {
+        "name": "Helligkeit und Sonnenhöhe verknüpft mit",
+        "state": {
+          "inherit": "Erben",
+          "and": "Beides (UND)",
+          "or": "Eines davon (ODER)"
+        }
+      },
+      "elevation_source": {
+        "name": "Schwelle der Sonnenhöhe aus",
+        "state": {
+          "inherit": "Erben",
+          "fixed": "Fest",
+          "sensor": "Sensor",
+          "hybrid": "Sensor + Versatz"
+        }
+      },
+      "presence_up": {
+        "name": "Morgenfahrt",
+        "state": {
+          "inherit": "Erben",
+          "always": "Immer",
+          "home": "Nur wenn jemand zu Hause ist",
+          "absent": "Nur wenn niemand zu Hause ist",
+          "off": "Nie"
+        }
+      },
+      "presence_down": {
+        "name": "Abendfahrt",
+        "state": {
+          "inherit": "Erben",
+          "always": "Immer",
+          "home": "Nur wenn jemand zu Hause ist",
+          "absent": "Nur wenn niemand zu Hause ist",
+          "off": "Nie"
+        }
+      },
+      "self_defense_mode": {
+        "name": "Selbstschutz",
+        "state": {
+          "inherit": "Erben",
+          "off": "Aus",
+          "absent": "Wenn niemand zu Hause ist (nach der Verzögerung)",
+          "gone": "Nur wenn die Bewohner verreist sind"
+        }
+      },
+      "guest_mode": {
+        "name": "Bei Gast",
+        "state": {
+          "inherit": "Erben",
+          "no_morning": "Keine Morgenfahrt",
+          "no_morning_evening": "Keine Morgen- und Abendfahrt",
+          "manual_only": "Nur manuelle Fahrten"
+        }
+      },
+      "cover_type": {
+        "name": "Art",
+        "state": {
+          "inherit": "Erben",
+          "shutter": "Rollladen",
+          "awning": "Markise"
+        }
+      },
+      "window_preset": {
+        "name": "Vorlage",
+        "state": {
+          "inherit": "Erben",
+          "custom": "Eigene",
+          "terrace_door": "Terrassentür",
+          "vent_window": "Lüftungsfenster",
+          "protection_only": "Nur Schutz"
+        }
+      },
+      "window_close_return": {
+        "name": "Wenn das Fenster geschlossen wird",
+        "state": {
+          "inherit": "Erben",
+          "target": "Zielzustand",
+          "previous": "Vorherige Position"
+        }
+      },
+      "lockout": {
+        "name": "Aussperrschutz",
+        "state": {
+          "inherit": "Erben",
+          "off": "Aus",
+          "soft": "Weich",
+          "hard": "Hart"
+        }
+      },
+      "tilt_mode": {
+        "name": "Reihenfolge",
+        "state": {
+          "inherit": "Erben",
+          "after": "Position, dann Lamellen nach der Wartezeit",
+          "standstill": "Position, dann Lamellen bei Stillstand",
+          "first": "Erst Lamellen, dann Position"
+        }
+      },
+      "rain_window_return": {
+        "name": "Zurück nach dem Regen",
+        "state": {
+          "inherit": "Erben",
+          "target": "Zielzustand",
+          "previous": "Vorherige Position"
+        }
+      },
+      "wind_mode": {
+        "name": "Windschutz fährt auf",
+        "state": {
+          "inherit": "Erben",
+          "position": "Windschutz-Position",
+          "nearest": "Näheres Ende (auf oder zu)",
+          "open": "Immer auf",
+          "closed": "Immer zu"
+        }
+      },
+      "frost_mode": {
+        "name": "Frostschutz",
+        "state": {
+          "inherit": "Erben",
+          "off": "Aus",
+          "soft": "Sanft: nicht ganz schließen (Position Frost)",
+          "am": "Vormittags nicht fahren (bis 12 Uhr)",
+          "pm": "Nachmittags und abends nicht fahren",
+          "hard": "Gar nicht fahren"
+        }
+      },
+      "advent_start": {
+        "name": "Adventsmodus ab",
+        "state": {
+          "inherit": "Erben",
+          "first_advent": "1. Advent",
+          "dead_sunday": "Totensonntag (eine Woche vor dem 1. Advent)",
+          "date": "Eigener Tag"
+        }
+      },
+      "advent_end": {
+        "name": "Adventsmodus bis",
+        "state": {
+          "inherit": "Erben",
+          "epiphany": "Heilige Drei Könige (6. Januar)",
+          "candlemas": "Mariä Lichtmess (2. Februar)",
+          "date": "Eigener Tag"
+        }
+      },
+      "recovery": {
+        "name": "Verpasste Fahrten nachholen",
+        "state": {
+          "inherit": "Erben",
+          "off": "Nie",
+          "failure": "Nach einem Ausfall (Home Assistant war aus, Rollladen nicht verfügbar)",
+          "always": "Immer nach einem Neustart"
+        }
+      },
+      "override_reset": {
+        "name": "Die Übersteuerung endet",
+        "state": {
+          "inherit": "Erben",
+          "minutes": "Nach einer Dauer",
+          "time": "Zu einer festen Uhrzeit",
+          "next_schedule": "Bei der nächsten geplanten Fahrt",
+          "manual": "Nur von Hand"
+        }
       }
     },
     "time": {
@@ -2991,6 +3313,27 @@
       },
       "time_down_late_free": {
         "name": "Schließen bis frei"
+      },
+      "close_entity_from": {
+        "name": "Schließen per Entität frühestens ab"
+      },
+      "night_time": {
+        "name": "Nachtposition ab"
+      },
+      "shading_time_start": {
+        "name": "Beschattung ab"
+      },
+      "shading_time_end": {
+        "name": "Beschattung bis"
+      },
+      "quiet_start": {
+        "name": "Ruhezeit von"
+      },
+      "quiet_end": {
+        "name": "Ruhezeit bis"
+      },
+      "override_reset_time": {
+        "name": "Uhrzeit"
       }
     },
     "number": {
@@ -3005,6 +3348,321 @@
       },
       "pause_duration": {
         "name": "Pause endet nach"
+      },
+      "brightness_up": {
+        "name": "Öffnen ab Helligkeit"
+      },
+      "brightness_down": {
+        "name": "Schließen unter Helligkeit"
+      },
+      "pos_sleep": {
+        "name": "Position Schlafen"
+      },
+      "pos_ventilate": {
+        "name": "Position Lüften"
+      },
+      "pos_comfort": {
+        "name": "Position Komfort"
+      },
+      "shading_azimuth_start": {
+        "name": "Beschattung Richtung von"
+      },
+      "shading_azimuth_end": {
+        "name": "Beschattung Richtung bis"
+      },
+      "shading_elevation_min": {
+        "name": "Beschattung Sonnenhöhe ab"
+      },
+      "shading_elevation_max": {
+        "name": "Beschattung Sonnenhöhe bis"
+      },
+      "shading_brightness_start": {
+        "name": "Beschattung Helligkeit Beginn"
+      },
+      "shading_brightness_end": {
+        "name": "Beschattung Helligkeit Ende"
+      },
+      "shading_temp_out_min": {
+        "name": "Beschattung Außentemp. ab"
+      },
+      "horizon_up": {
+        "name": "Eigene Sonnenhöhe morgens"
+      },
+      "horizon_down": {
+        "name": "Eigene Sonnenhöhe abends"
+      },
+      "offset_up": {
+        "name": "Versatz morgens"
+      },
+      "offset_down": {
+        "name": "Versatz abends"
+      },
+      "brightness_duration": {
+        "name": "Bedingung muss gelten für"
+      },
+      "elevation_up": {
+        "name": "Öffnen ab Sonnenhöhe"
+      },
+      "elevation_down": {
+        "name": "Schließen unter Sonnenhöhe"
+      },
+      "residents_gone_hours": {
+        "name": "Länger weg als (verreist)"
+      },
+      "self_defense_delay": {
+        "name": "Verzögerung des Selbstschutzes bei Abwesenheit"
+      },
+      "pos_shading_alt": {
+        "name": "Alternative Position Beschattung"
+      },
+      "pos_glare": {
+        "name": "Blendschutz-Position"
+      },
+      "pos_privacy": {
+        "name": "Position Sichtschutz (abends)"
+      },
+      "pos_privacy_up": {
+        "name": "Position Sichtschutz (morgens)"
+      },
+      "pos_frost": {
+        "name": "Position Frost"
+      },
+      "pos_wind": {
+        "name": "Position Wind"
+      },
+      "pos_rain": {
+        "name": "Position Regen"
+      },
+      "pos_rain_window": {
+        "name": "Position Wasserschutz"
+      },
+      "pos_night": {
+        "name": "Nachtposition (2. Stufe)"
+      },
+      "pos_advent": {
+        "name": "Position im Advent"
+      },
+      "pos_emergency": {
+        "name": "Notfall-Position"
+      },
+      "pos_awning": {
+        "name": "Markise ausgefahren"
+      },
+      "tolerance": {
+        "name": "Toleranz"
+      },
+      "window_open_delay": {
+        "name": "Verzögerung beim Öffnen"
+      },
+      "window_close_delay": {
+        "name": "Verzögerung beim Schließen"
+      },
+      "shading_smart_temp": {
+        "name": "Intelligent: ab Temperatur"
+      },
+      "shading_smart_low": {
+        "name": "Intelligent: Tiefstwert mindestens"
+      },
+      "shading_brightness_average": {
+        "name": "Mittelwert der Helligkeit über"
+      },
+      "shading_brightness_summer": {
+        "name": "Sommerschwelle"
+      },
+      "shading_brightness_min": {
+        "name": "Mindestschwelle"
+      },
+      "shading_low_sun_elevation": {
+        "name": "Tiefe Sonne unter"
+      },
+      "shading_low_sun_brightness": {
+        "name": "Schwelle bei tiefer Sonne"
+      },
+      "shading_temp_in_min": {
+        "name": "Innentemperatur ab"
+      },
+      "shading_forecast_min": {
+        "name": "Vorhersage-Temperatur ab"
+      },
+      "shading_temp_hysteresis": {
+        "name": "Hysterese der Temperaturen"
+      },
+      "shading_delay_start": {
+        "name": "Wartezeit vor der Beschattung"
+      },
+      "shading_delay_end": {
+        "name": "Wartezeit vor dem Ende"
+      },
+      "heat_protection_temp": {
+        "name": "Hitzeschutz ab"
+      },
+      "hot_day_temp": {
+        "name": "Heißer Tag ab (Höchstwert Vorhersage)"
+      },
+      "window_azimuth": {
+        "name": "Fensterrichtung"
+      },
+      "window_sill": {
+        "name": "Brüstung über dem Boden"
+      },
+      "window_height": {
+        "name": "Fensterhöhe"
+      },
+      "sun_depth": {
+        "name": "Sonne darf in den Raum bis"
+      },
+      "glare_brightness_start": {
+        "name": "Blendschutz ab Helligkeit"
+      },
+      "glare_brightness_end": {
+        "name": "Blendschutz endet unter Helligkeit"
+      },
+      "glare_delay_start": {
+        "name": "Blendschutz nach"
+      },
+      "glare_delay_end": {
+        "name": "Blendschutz endet nach"
+      },
+      "shading_min_open": {
+        "name": "Hitzestau-Schutz: mindestens offen"
+      },
+      "solar_gain_temp_in": {
+        "name": "Wintersonne bis Raumtemperatur"
+      },
+      "away_heat_offset": {
+        "name": "Niemand zu Hause: Hitzegrenzen niedriger um"
+      },
+      "tilt_open": {
+        "name": "Lamellen offen"
+      },
+      "tilt_closed": {
+        "name": "Lamellen geschlossen"
+      },
+      "tilt_sleep": {
+        "name": "Lamellen Schlafen"
+      },
+      "tilt_ventilate": {
+        "name": "Lamellen Lüften"
+      },
+      "tilt_comfort": {
+        "name": "Lamellen Komfort"
+      },
+      "tilt_shading": {
+        "name": "Lamellen Beschattung"
+      },
+      "tilt_privacy": {
+        "name": "Lamellen Sichtschutz"
+      },
+      "tilt_slat_ratio": {
+        "name": "Lamellenabstand / Lamellenbreite"
+      },
+      "tilt_horizontal": {
+        "name": "Lamellen waagerecht bei"
+      },
+      "tilt_vertical": {
+        "name": "Lamellen senkrecht bei"
+      },
+      "tilt_delay": {
+        "name": "Wartezeit zwischen Position und Lamellen"
+      },
+      "tilt_timeout": {
+        "name": "Zeitlimit für den Stillstand"
+      },
+      "tilt_tolerance": {
+        "name": "Toleranz der Lamellen"
+      },
+      "tilt_look_through": {
+        "name": "Durchsicht nach"
+      },
+      "rain_threshold": {
+        "name": "Regen ab"
+      },
+      "rain_hysteresis": {
+        "name": "Hysterese des Regens"
+      },
+      "rain_delay_start": {
+        "name": "Wartezeit vor dem Regenschutz"
+      },
+      "rain_delay_end": {
+        "name": "Wartezeit nach dem Regen"
+      },
+      "rain_window_threshold": {
+        "name": "Wasserschutz ab"
+      },
+      "wind_threshold": {
+        "name": "Wind ab"
+      },
+      "wind_hysteresis": {
+        "name": "Hysterese des Winds"
+      },
+      "wind_delay_start": {
+        "name": "Wartezeit vor dem Windschutz"
+      },
+      "wind_delay_end": {
+        "name": "Wartezeit nach dem Wind"
+      },
+      "frost_temp": {
+        "name": "Frost unter"
+      },
+      "frost_hysteresis": {
+        "name": "Hysterese des Frosts"
+      },
+      "close_above_temp": {
+        "name": "Schließen über Außentemperatur"
+      },
+      "close_below_temp": {
+        "name": "Schließen unter Außentemperatur"
+      },
+      "trigger_position": {
+        "name": "Trigger-Position"
+      },
+      "trigger_position2": {
+        "name": "Zweite Trigger-Position"
+      },
+      "holiday_shift": {
+        "name": "Urlaub: Zeiten verschieben bis"
+      },
+      "wiggle_value": {
+        "name": "Wackeln um"
+      },
+      "wiggle_wait": {
+        "name": "Wartezeit beim Wackeln"
+      },
+      "privacy_up_minutes": {
+        "name": "Morgens: Minuten vor dem Öffnen"
+      },
+      "privacy_up_brightness": {
+        "name": "Morgens: wenn heller als"
+      },
+      "privacy_down_minutes": {
+        "name": "Abends: Minuten vor dem Schließen"
+      },
+      "privacy_brightness": {
+        "name": "Abends: wenn dunkler als"
+      },
+      "delay_fixed": {
+        "name": "Feste Verzögerung"
+      },
+      "delay_random": {
+        "name": "Zufällige Verzögerung (höchstens)"
+      },
+      "drive_time": {
+        "name": "Fahrzeit"
+      },
+      "travel_time_up": {
+        "name": "Fahrzeit ganz hoch"
+      },
+      "travel_time_down": {
+        "name": "Fahrzeit ganz runter"
+      },
+      "block_before_up": {
+        "name": "Vor dem Öffnen nicht schließen (Minuten)"
+      },
+      "block_before_down": {
+        "name": "Vor dem Schließen nicht öffnen (Minuten)"
+      },
+      "override_minutes": {
+        "name": "Dauer"
       }
     },
     "cover": {
@@ -3013,6 +3671,47 @@
       },
       "group_profile": {
         "name": "{name}"
+      }
+    },
+    "text": {
+      "calendar_open_title": {
+        "name": "Kalender: Titel für Öffnen"
+      },
+      "calendar_close_title": {
+        "name": "Kalender: Titel für Schließen"
+      },
+      "residents_map": {
+        "name": "Eigene Zuordnung von Quellwerten"
+      },
+      "window_value_open": {
+        "name": "Zustandstext „offen“"
+      },
+      "window_value_tilted": {
+        "name": "Zustandstext „gekippt“"
+      },
+      "shading_time_slots": {
+        "name": "Beschattung nur in diesen Zeitfenstern"
+      },
+      "horizon": {
+        "name": "Horizont des Fensters"
+      },
+      "shading_group": {
+        "name": "Fassadengruppe"
+      },
+      "tilt_shading_steps": {
+        "name": "Beschattungsstufen nach Sonnenhöhe"
+      },
+      "advent_start_date": {
+        "name": "Eigener Beginn (TT.MM.)"
+      },
+      "advent_end_date": {
+        "name": "Eigenes Ende (TT.MM.)"
+      },
+      "trigger_value": {
+        "name": "Trigger-Wert"
+      },
+      "trigger_value2": {
+        "name": "Zweiter Trigger-Wert"
       }
     }
   },
@@ -3309,6 +4008,50 @@
     "contact_unavailable": {
       "title": "{name}: Fensterkontakt meldet nichts",
       "description": "Der Kontakt {entities} ist nicht erreichbar. Solange zählt das Fenster nicht als geschlossen, und mit Aussperrschutz fährt der Rollladen nicht herunter. Prüfe Batterie und Verbindung. Der Hinweis verschwindet, sobald der Kontakt wieder einen Zustand meldet."
+    }
+  },
+  "device": {
+    "section_schedule": {
+      "name": "{cover} · Zeitplan"
+    },
+    "section_light": {
+      "name": "{cover} · Helligkeit und Sonnenhöhe"
+    },
+    "section_sensors": {
+      "name": "{cover} · Sensoren"
+    },
+    "section_residents": {
+      "name": "{cover} · Bewohner und Selbstschutz"
+    },
+    "section_positions": {
+      "name": "{cover} · Positionen"
+    },
+    "section_window": {
+      "name": "{cover} · Fensterkontakte"
+    },
+    "section_shading": {
+      "name": "{cover} · Beschattung"
+    },
+    "section_tilt": {
+      "name": "{cover} · Lamellen"
+    },
+    "section_privacy": {
+      "name": "{cover} · Sichtschutz"
+    },
+    "section_protection": {
+      "name": "{cover} · Regen, Wind und Frost"
+    },
+    "section_special": {
+      "name": "{cover} · Sonderfunktionen"
+    },
+    "section_drive": {
+      "name": "{cover} · Fahrverhalten"
+    },
+    "section_override": {
+      "name": "{cover} · Manuelle Übersteuerung"
+    },
+    "section_extra": {
+      "name": "{cover} · Zusatzbedingungen und -aktionen"
     }
   }
 }

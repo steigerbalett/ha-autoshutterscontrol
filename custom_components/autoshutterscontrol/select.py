@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
-from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import AscConfigEntry
 from .const import CONF_SETTINGS, INHERIT
-from .engine.settings import LEVEL_COVER, LOCK_MODES, LOCK_NONE, Setting, settings_for
-from .entity import AscCoverEntity
+from .engine.settings import LOCK_MODES, LOCK_NONE, Setting, device_settings
+from .entity import AscCoverEntity, AscSettingEntity
 from .runtime import CoverController
 from .services import write_cover_setting
 
@@ -21,7 +20,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up selects."""
-    settings = [s for s in settings_for(LEVEL_COVER) if s.entity == "select"]
+    settings = device_settings("select")
     for controller in entry.runtime_data.controllers.values():
         async_add_entities(
             [*(SettingSelect(controller, s) for s in settings), LockSelect(controller)],
@@ -50,13 +49,11 @@ class LockSelect(AscCoverEntity, SelectEntity):
         self.controller.set_lock(option)
 
 
-class SettingSelect(AscCoverEntity, SelectEntity):
+class SettingSelect(AscSettingEntity, SelectEntity):
     """Select for one cover setting; "inherit" removes the cover value."""
 
-    _attr_entity_category = EntityCategory.CONFIG
-
     def __init__(self, controller: CoverController, setting: Setting) -> None:
-        super().__init__(controller, setting.key)
+        super().__init__(controller, setting)
         self._setting = setting
         self._attr_options = [INHERIT, *setting.options]
 

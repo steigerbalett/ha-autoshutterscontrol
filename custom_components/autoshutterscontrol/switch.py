@@ -12,8 +12,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import AscConfigEntry
 from .const import COVER_SWITCHES, GLOBAL_SWITCHES, SWITCH_AUTOMATIC, SWITCH_GUEST, SWITCH_PAUSE
 from .engine.arbiter import TRIGGER_RESUME
-from .entity import AscCoverEntity, AscGlobalEntity
+from .engine.settings import device_settings
+from .entity import AscCoverEntity, AscGlobalEntity, AscSettingEntity
 from .runtime import AscManager, CoverController
+from .services import write_cover_setting
 
 
 async def async_setup_entry(
@@ -24,9 +26,14 @@ async def async_setup_entry(
     """Set up switches."""
     manager = entry.runtime_data
     async_add_entities(GlobalSwitch(manager, key) for key in GLOBAL_SWITCHES)
+    settings = device_settings("switch")
     for controller in manager.controllers.values():
         async_add_entities(
             (CoverSwitch(controller, key) for key in COVER_SWITCHES),
+            config_subentry_id=controller.subentry_id,
+        )
+        async_add_entities(
+            (SettingSwitch(controller, s) for s in settings),
             config_subentry_id=controller.subentry_id,
         )
 
@@ -98,3 +105,26 @@ class CoverSwitch(AscCoverEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self._set(False)
+
+
+class SettingSwitch(AscSettingEntity, SwitchEntity):
+    """Switch for one cover setting (yes/no); shows the effective value."""
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.controller.cfg[self._setting.key])
+
+    def _write(self, value: bool) -> None:
+        write_cover_setting(
+            self.hass,
+            self.controller.manager,
+            self.controller.subentry_id,
+            self._setting.key,
+            value,
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._write(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._write(False)

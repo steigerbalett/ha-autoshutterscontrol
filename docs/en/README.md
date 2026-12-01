@@ -388,8 +388,10 @@ Page *Special functions*; fields with entities exist only on the cover.
 - **Pause entity**: while on, this cover does not move automatically; off: target.
 - **Pause ends after** (minutes, empty = until switched off): the *Pause* switch turns itself off after this
   time, then the cover drives to its target.
-- **Party**: switch *Party* of the central device (off by default). While on, all covers taking part do not
-  move automatically (protections still do); off: target.
+- **Party**: switch *Party* of the central device (off by default). While on, all covers with *Respect
+  Partymode* do not move automatically (protections still do); off: target. *Respect Partymode* is a setting per
+  cover (page *Special functions* and a switch on the cover device); off = the cover also drives during the
+  party. *Respect Adventmode* works the same way for the switch *Advent*.
 - **Advent**: switch *Advent* of the central device (off by default). From the 1st Sunday of Advent until
   6 January (or 2 February) the evening closing waits until the button *Release deferred drives* or the action
   `autoshutterscontrol.release_deferred` releases it; the release lasts until the end of the day.
@@ -679,12 +681,19 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
 **Per cover**:
 - Controls: switch *Control by ASC* (off = ASC does not drive this cover, only force and emergency); buttons
   Drive to target, End manual override, Wiggle and Sun has left the window.
-- Configuration (all enabled): switches Pause (catch up afterwards), Simulation (log only) and Guest present;
-  selects Lock, Shading, Morning by and Night by (with *Inherit*); times Morning from / until and Night from /
-  until, each for workday and day off; numbers Open, Closed and Shading position and Pause ends after. Numbers and
-  times show the effective value: with nothing set on the cover, the one from the profile or the global
-  settings (attribute `source`). A value you set here applies to this cover only; back to the inherited value
-  with *Reset fields to the default* in the cover menu.
+- Configuration (all enabled), the most used values: switches Pause (catch up afterwards), Simulation (log
+  only), Guest present, Respect Partymode and Respect Adventmode; selects Lock, Shading kind, Morning by and
+  Night by (with *Inherit*); times Morning from / until and Night from / until, each for workday and day off;
+  numbers Open, Closed, Ventilate, Sleep, Comfort and Shading position, Morning from brightness, Night below
+  brightness, Shading azimuth from / to, elevation from / to, brightness start / end, outdoor temperature from
+  and Pause ends after.
+- **All other settings** are on one sub-device per page of the cover dialog, e.g. "Living room · Shading" or
+  "Living room · Window contacts". They are listed on the device page of the cover under *Connected devices*.
+  Each sub-device has the button *Reset to inherited values* for the values of this page. Only fields that pick
+  entities, conditions or actions stay in the dialog *Edit covers*.
+- Numbers, times and texts show the effective value: with nothing set on the cover, the one from the profile or
+  the global settings (attribute `source`). A value you set here applies to this cover only. An empty text
+  field takes the inherited value again.
 - Sensors: binary sensors Day, Manual override, Self defense, Protection: rain, Protection: water at the window,
   Protection: wind, Protection: frost, Force function, Hot day, Quiet hours, Guest, Glare protection and
   (diagnostic) Stuck. Sensors Next morning drive, Next night drive, Next privacy, Last drive
