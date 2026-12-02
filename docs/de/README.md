@@ -663,9 +663,13 @@ hier auch, genommen wird der Eintrag mit dieser Entität oder diesem Namen. Dana
 
 Eine Fahrt, die nicht von AutoShuttersControl kommt (App, Taster, Wandschalter, andere Automation), startet
 eine manuelle Übersteuerung. Eigene Fahrten erkennt AutoShuttersControl am Context von Home Assistant;
-Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenfalls als eigene Fahrt, und bis
-zur dreifachen Fahrzeit (mindestens 3 Minuten) auch eine Meldung, mit der der Rollladen genau an seinem Ziel
-ankommt (langsame Rollläden, verzögerte Meldungen von Shelly oder Homematic).
+Positionsmeldungen während der *Fahrzeit* nach dem eigenen Befehl zählen ebenfalls als eigene Fahrt. Bis zur
+dreifachen Fahrzeit (mindestens 3 Minuten) gilt das auch für Meldungen, solange der Rollladen noch auf dem Weg
+zum Ziel fährt, und für die Meldung, mit der er am Ziel ankommt (bis 5 % daneben). So werden langsame
+Rollläden und verzögerte Meldungen von Shelly oder Homematic nicht zur Handfahrt. Bleibt er unterwegs stehen
+oder fährt zurück, ist es eine Handfahrt. Warum eine Handfahrt erkannt wurde, zeigt das Attribut `detail`
+des Sensors *Letzter Fahrgrund*: Position, vorherige Position, Ziel und Start der letzten eigenen Fahrt,
+Sekunden seit dieser Fahrt und ob ein Benutzer sie ausgelöst hat.
 
 - *Gesperrt während der Übersteuerung*: welche Fahrten warten (Standard: Lüften und Beschattung, wie ASC).
 - *Die Übersteuerung endet*: nach einer Dauer (Standard 20 min), zu einer festen Uhrzeit, bei der nächsten

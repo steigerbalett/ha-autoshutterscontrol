@@ -156,6 +156,8 @@ class LastReasonSensor(AscCoverEntity, SensorEntity):
             "position": last.get("position"),
             "time": last.get("time"),
             "trigger": last.get("trigger"),
+            # Manual drive: why it was not taken as an own drive
+            "detail": last.get("detail"),
         }
 
 

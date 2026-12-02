@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.3
+
+- Manual override: up to three drive times after an own drive, reports while the cover is still moving towards
+  the target and the arrival (up to 5 % off) count as the own drive (slow covers, delayed Shelly/Homematic
+  reports). Stopping on the way or going back is a manual drive.
+- Attribute `detail` of the sensor *Last drive reason*: why a manual drive was detected.
+
 ## 0.12.2
 
 - Several window contacts per cover (open, tilted and 3-state sensors): the most open window counts.

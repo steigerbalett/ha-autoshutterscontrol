@@ -353,6 +353,7 @@ def _state_value(hass: HomeAssistant, entity_id: str | None) -> str | None:
 
 # Reports up to this many drive times after our command still count as our drive
 LATE_REPORT_FACTOR = 3
+LATE_REPORT_TOLERANCE = 5
 
 
 def _number(hass: HomeAssistant, entity_id: str | None) -> float | None:
@@ -1287,6 +1288,9 @@ class CoverController:
         self.decisions: deque[dict[str, Any]] = deque(maxlen=DECISION_HISTORY)
         self._own_contexts: deque[str] = deque(maxlen=20)
         self._active_drive: tuple[int, float] | None = None
+        # Position when our last drive started, and the last position seen
+        self._drive_start: float | None = None
+        self._seen_position: float | None = None
         self._unsub_listeners: list[CALLBACK_TYPE] = []
         self._unsub_up: CALLBACK_TYPE | None = None
         self._unsub_down: CALLBACK_TYPE | None = None
@@ -1933,8 +1937,8 @@ class CoverController:
         self.clear_override()
 
     @callback
-    def set_override(self, now: datetime) -> None:
-        """A manual drive was detected."""
+    def set_override(self, now: datetime, detail: dict[str, Any] | None = None) -> None:
+        """A manual drive was detected (``detail``: why, for the diagnosis)."""
         self._cancel_drive_check()
         if self.state.pop("lock", None) is not None:
             # A manual drive ends a lock
@@ -1953,6 +1957,7 @@ class CoverController:
             "trigger": None,
             "position": position,
             "time": _iso(now),
+            "detail": detail,
         }
         self._save()
         self.hass.bus.async_fire(
@@ -3479,18 +3484,32 @@ class CoverController:
             return False
         return monotonic_time.monotonic() - self._active_drive[1] < self.cfg["drive_time"]
 
-    def _own_target_reached(self) -> bool:
-        """The cover stands at the target of our last drive, reported a bit late."""
-        if self._active_drive is None:
+    def _own_late_report(self, current: float | None, previous: float | None) -> bool:
+        """A late report of our last drive (slow cover or actuator).
+
+        Within three drive times: the cover stands at our target, or it is still
+        moving on the way from where it started to the target, closer than before.
+        """
+        if self._active_drive is None or current is None:
             return False
         if monotonic_time.monotonic() - self._active_drive[1] > LATE_REPORT_FACTOR * max(
             self.cfg["drive_time"], 60
         ):
             return False
-        current = self.current_position()
-        return current is not None and abs(current - self._active_drive[0]) <= max(
-            self.cfg["tolerance"], 2
-        )
+        target = self._active_drive[0]
+        tol = max(self.cfg["tolerance"], 2)
+        if abs(current - target) <= max(tol, LATE_REPORT_TOLERANCE):
+            # Arrived (actuators often end a few percent short)
+            return True
+        start = self._drive_start
+        state = self.cover_state
+        if start is None or previous is None or state is None:
+            return False
+        if state.state not in (CoverState.OPENING, CoverState.CLOSING):
+            # Stopped on the way (e.g. wall switch): not our drive
+            return False
+        low, high = sorted((start, target))
+        return low - tol <= current <= high + tol and abs(target - current) < abs(target - previous)
 
     @callback
     def _drive(
@@ -3522,6 +3541,8 @@ class CoverController:
             self.state.pop("window_drive", None)
         context = Context()
         self._own_contexts.append(context.id)
+        self._drive_start = self.current_position()
+        self._seen_position = self._drive_start
         self._active_drive = (position, monotonic_time.monotonic())
         features = state.attributes.get(ATTR_SUPPORTED_FEATURES, 0)
         raw = 100 - position if self.cfg["invert"] else position
@@ -3913,6 +3934,8 @@ class CoverController:
 
     def _check_manual(self, context: Context) -> None:
         """Decide if a change came from us or from someone else."""
+        current = self.current_position()
+        previous, self._seen_position = self._seen_position, current
         if self._detect_from is None or monotonic_time.monotonic() < self._detect_from:
             if context.user_id is None:
                 return
@@ -3923,13 +3946,26 @@ class CoverController:
         if self._own_drive_running() and context.user_id is None:
             # Position reports of our own drive after the context expired
             return
-        if context.user_id is None and self._own_target_reached():
-            # Late report of a slow cover or actuator: it stands where we sent it
+        if context.user_id is None and self._own_late_report(current, previous):
+            # Late report of a slow cover or actuator on the way to our target
             return
+        detail = {
+            "by_user": context.user_id is not None,
+            "position": current,
+            "previous": previous,
+            "own_target": self._active_drive[0] if self._active_drive else None,
+            "own_start": self._drive_start,
+            "seconds_since_own_drive": (
+                round(monotonic_time.monotonic() - self._active_drive[1])
+                if self._active_drive
+                else None
+            ),
+        }
+        _LOGGER.debug("%s: manual drive detected: %s", self.cover_entity, detail)
         if self.state.pop("assumed", None) is not None:
             # Moved by hand: the position by the travel time is no longer known
             self._save()
-        self.set_override(dt_util.now(self.tz))
+        self.set_override(dt_util.now(self.tz), detail)
 
     @callback
     def _on_workday_change(self, _event: Event) -> None:

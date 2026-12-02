@@ -648,9 +648,13 @@ used. Then **💾 Save and close**.
 
 A drive that did not come from AutoShuttersControl (app, button, wall switch, other automation)
 starts a manual override. AutoShuttersControl recognises its own drives by the Home Assistant
-context; position reports during the *drive time* after its own command also count as its own, and up to
-three drive times (at least 3 minutes) also a report with which the cover arrives exactly at its target (slow
-covers, delayed reports of Shelly or Homematic).
+context; position reports during the *drive time* after its own command also count as its own. Up to three
+drive times (at least 3 minutes) this also applies to reports while the cover is still moving towards the
+target, and to the report with which it arrives (up to 5 % off). So slow covers and delayed reports of Shelly
+or Homematic do not become manual drives. If it stops on the way or goes back, it is a manual drive. Why a
+manual drive was detected is shown in the attribute `detail` of the sensor *Last drive reason*: position,
+previous position, target and start of the last own drive, seconds since that drive and whether a user
+started it.
 
 - *Blocked during the override*: which drives wait (default: ventilation and shading, as in ASC).
 - *The override ends*: after a duration (default 20 min), at a fixed time, at the next scheduled
