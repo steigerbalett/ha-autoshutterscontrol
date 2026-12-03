@@ -513,15 +513,108 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]", "", text)
 
 
-def suggest(device: str, candidates: Mapping[str, str], minimum: float = 0.6) -> str | None:
-    """Entity whose id or name is most similar to the FHEM device name."""
+@dataclass(frozen=True)
+class Candidate:
+    """A Home Assistant entity that a FHEM device can be mapped to."""
+
+    name: str
+    device_class: str | None = None
+    # Diagnostic or configuration entity (battery, signal, firmware ...)
+    category: str | None = None
+    # Name of the device the entity belongs to
+    device: str | None = None
+
+
+# Fields fed by one FHEM device -> device classes that fit them
+_WINDOW_KEYS = frozenset({"window_open_sensor", "window_tilted_sensor", "window_state_sensor"})
+_WINDOW_CLASSES = frozenset({"window", "door", "opening", "garage_door"})
+_FITTING: dict[str, frozenset[str]] = {
+    **dict.fromkeys(_WINDOW_KEYS, _WINDOW_CLASSES),
+    "brightness_sensor": frozenset({"illuminance"}),
+    "rain_sensor": frozenset({"moisture", "precipitation", "precipitation_intensity"}),
+    "wind_sensor": frozenset({"wind_speed"}),
+    "indoor_temperature_sensor": frozenset({"temperature"}),
+    "outdoor_temperature_sensor": frozenset({"temperature"}),
+}
+# Never what an ASC attribute means: battery, radio, firmware ...
+_SIDE_CLASSES = frozenset(
+    {
+        "battery",
+        "battery_charging",
+        "signal_strength",
+        "voltage",
+        "update",
+        "problem",
+        "connectivity",
+        "tamper",
+        "safety",
+    }
+)
+_SIDE_WORDS = re.compile(r"batter|akku|linkquality|rssi|signal|voltage|spannung|tamper|sabotage")
+
+
+def reference_keys(values: Mapping[str, Any]) -> dict[str, set[str]]:
+    """FHEM device -> the setting keys it is used for (in the converted values)."""
+    found: dict[str, set[str]] = {}
+    for key, value in values.items():
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, Ref):
+                found.setdefault(item.device, set()).add(key)
+    return found
+
+
+def allowed_domains(keys: Iterable[str]) -> set[str]:
+    domains: set[str] = set()
+    for key in keys:
+        setting = BY_KEY.get(key)
+        if setting is not None:
+            domains.update(setting.domains)
+        if key in _WINDOW_KEYS:
+            # A FHEM window device can become a contact or a sensor with states
+            for other in _WINDOW_KEYS:
+                domains.update(BY_KEY[other].domains)
+    return domains
+
+
+def suggest(
+    device: str,
+    candidates: Mapping[str, str | Candidate],
+    minimum: float = 0.6,
+    keys: Iterable[str] = (),
+) -> str | None:
+    """Entity whose id or name is most similar to the FHEM device name.
+
+    With ``keys`` (the fields the device is used for) only entities of a fitting
+    domain count; diagnostic entities and batteries are left out, and an entity
+    with a fitting device class (a window contact for a window field) wins over
+    its neighbours on the same device.
+    """
+    keys = set(keys)
+    domains = allowed_domains(keys)
+    fitting: set[str] = set().union(*(_FITTING.get(k, frozenset()) for k in keys))
     target = _norm(device)
     best, best_score = None, minimum
-    for entity_id, name in candidates.items():
-        for text in (entity_id.split(".", 1)[-1], name):
-            score = difflib.SequenceMatcher(None, target, _norm(text)).ratio()
-            if score > best_score:
-                best, best_score = entity_id, score
+    for entity_id, info in candidates.items():
+        cand = info if isinstance(info, Candidate) else Candidate(str(info))
+        domain, object_id = entity_id.split(".", 1) if "." in entity_id else ("", entity_id)
+        if keys:
+            if domains and domain not in domains:
+                continue
+            if cand.category or cand.device_class in _SIDE_CLASSES:
+                continue
+            if cand.device_class not in fitting and _SIDE_WORDS.search(
+                _norm(f"{object_id} {cand.name}")
+            ):
+                continue
+        texts = [object_id, cand.name] + ([cand.device] if cand.device else [])
+        score = max(difflib.SequenceMatcher(None, target, _norm(t)).ratio() for t in texts)
+        if keys and score > minimum:
+            if cand.device_class in fitting:
+                score += 0.2
+            elif fitting and keys <= _WINDOW_KEYS and domain == "binary_sensor":
+                score += 0.05
+        if score > best_score:
+            best, best_score = entity_id, score
     return best
 
 

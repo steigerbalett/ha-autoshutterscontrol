@@ -56,6 +56,21 @@ const TEXTS = {
     loading: "Loading …",
     on: "on",
     off: "off",
+    fhem: "Import from FHEM",
+    fhem_title: "Import “{name}” from FHEM",
+    fhem_hint:
+      "In FHEM enter list -r followed by the name of the shutter, copy the output and paste it here. The define and attr lines from fhem.cfg work too, also with several shutters.",
+    fhem_read: "Read",
+    fhem_shutter: "FHEM shutter",
+    fhem_devices: "FHEM devices and their entities in Home Assistant",
+    fhem_used: "used for",
+    fhem_take: "Enter values",
+    fhem_none: "No shutter with ASC 1 or 2 found in the text.",
+    fhem_entered: "{n} values from FHEM entered and marked. Check them, then save.",
+    fhem_entered1: "1 value from FHEM entered and marked. Check it, then save.",
+    fhem_nothing: "The values from FHEM already match the settings of this cover.",
+    fhem_unmapped: "Without entity: {list}.",
+    fhem_not: "Not transferred: {list}.",
   },
   de: {
     add: "Rollläden hinzufügen",
@@ -109,6 +124,21 @@ const TEXTS = {
     loading: "Lade …",
     on: "an",
     off: "aus",
+    fhem: "Aus FHEM importieren",
+    fhem_title: "„{name}“ aus FHEM importieren",
+    fhem_hint:
+      "Gib in FHEM list -r und den Namen des Rollladens ein, kopiere die Ausgabe und füge sie hier ein. Die define- und attr-Zeilen aus der fhem.cfg gehen auch, auch mit mehreren Rollläden.",
+    fhem_read: "Einlesen",
+    fhem_shutter: "Rollladen in FHEM",
+    fhem_devices: "FHEM-Geräte und ihre Entitäten in Home Assistant",
+    fhem_used: "für",
+    fhem_take: "Werte eintragen",
+    fhem_none: "Im Text wurde kein Rollladen mit ASC 1 oder 2 gefunden.",
+    fhem_entered: "{n} Werte aus FHEM eingetragen und markiert. Prüfe sie und speichere dann.",
+    fhem_entered1: "1 Wert aus FHEM eingetragen und markiert. Prüfe ihn und speichere dann.",
+    fhem_nothing: "Die Werte aus FHEM stimmen schon mit den Einstellungen dieses Rollladens überein.",
+    fhem_unmapped: "Ohne Entität: {list}.",
+    fhem_not: "Nicht übernommen: {list}.",
   },
 };
 
@@ -397,6 +427,21 @@ class AscEditor extends HTMLElement {
       case "dismiss":
         this._render();
         break;
+      case "fhem":
+        this._fhem = { text: "", info: null, entities: {} };
+        this._view = "fhem";
+        this._render();
+        break;
+      case "fhem_read":
+        this._fhemRead();
+        break;
+      case "fhem_take":
+        this._fhemTake();
+        break;
+      case "fhem_back":
+        this._view = "edit";
+        this._render();
+        break;
       default:
         break;
     }
@@ -417,6 +462,14 @@ class AscEditor extends HTMLElement {
       if (el.checked) this._pick.add(el.dataset.pick);
       else this._pick.delete(el.dataset.pick);
       this._updateButtons();
+      return;
+    }
+    if (el.id === "fhem_shutter") {
+      this._fhemRead(el.value);
+      return;
+    }
+    if (el.dataset.fhemDev !== undefined) {
+      this._fhem.entities[el.dataset.fhemDev] = el.value.trim() || null;
       return;
     }
     if (el.id === "add_profile") {
@@ -470,6 +523,10 @@ class AscEditor extends HTMLElement {
   }
 
   _input(ev) {
+    if (ev.target.id === "fhem_text") {
+      this._fhem.text = ev.target.value;
+      return;
+    }
     if (ev.target.id === "filter") {
       this._filter = ev.target.value.toLowerCase();
       this.shadowRoot.querySelectorAll("[data-row]").forEach((row) => {
@@ -488,6 +545,109 @@ class AscEditor extends HTMLElement {
     }
     this._render();
     window.setTimeout(() => this.reload(), 1200);
+  }
+
+  // --- import from FHEM (one cover) ------------------------------------------
+
+  async _fhemRead(shutter) {
+    const f = this._fhem;
+    if (!f.text.trim()) return;
+    try {
+      f.info = await this._hass.callWS({
+        type: `${DOMAIN}/editor/fhem_read`,
+        subentry_id: this._edit.ids[0],
+        text: f.text,
+        ...(shutter ? { shutter } : {}),
+      });
+      f.entities = Object.fromEntries(f.info.references.map((r) => [r.device, r.suggestion]));
+      this._message = f.info.shutter ? null : { ok: false, text: this._t.fhem_none };
+    } catch (err) {
+      this._message = { ok: false, text: `${this._t.error}: ${err?.message || err}` };
+    }
+    this._render();
+  }
+
+  async _fhemTake() {
+    const t = this._t;
+    const f = this._fhem;
+    let res;
+    try {
+      res = await this._hass.callWS({
+        type: `${DOMAIN}/editor/fhem_values`,
+        subentry_id: this._edit.ids[0],
+        text: f.text,
+        shutter: f.info.shutter,
+        entities: f.entities,
+      });
+    } catch (err) {
+      this._message = { ok: false, text: `${t.error}: ${err?.message || err}` };
+      this._render();
+      return;
+    }
+    const changes = this._edit.changes;
+    let n = 0;
+    for (const [key, value] of Object.entries(res.values)) {
+      if (!same(this._own(key), value)) {
+        changes[key] = value;
+        n += 1;
+      }
+    }
+    // FHEM has the inherited value: an own value of the cover goes
+    for (const key of res.inherit) {
+      if (this._own(key) !== undefined) {
+        changes[key] = null;
+        n += 1;
+      }
+    }
+    const notes = [n === 1 ? t.fhem_entered1 : n ? fmt(t.fhem_entered, { n }) : t.fhem_nothing];
+    if (res.unmapped.length) notes.push(fmt(t.fhem_unmapped, { list: res.unmapped.join(", ") }));
+    if (f.info.not_transferred.length) notes.push(fmt(t.fhem_not, { list: f.info.not_transferred.join(", ") }));
+    this._message = { ok: true, text: notes.join(" ") };
+    // Show the first section with a value from FHEM
+    const first = this._data.fields.find((fl) => fl.key in changes);
+    if (first) this._edit.section = first.section;
+    this._view = "edit";
+    this._render();
+  }
+
+  _fhemHtml() {
+    const t = this._t;
+    const f = this._fhem;
+    const cover = this._cover(this._edit.ids[0]);
+    const info = f.info;
+    let found = "";
+    if (info?.shutter) {
+      const shutters =
+        info.shutters.length > 1
+          ? `<div class="field"><div class="label">${t.fhem_shutter}</div><div class="input">
+              <select id="fhem_shutter">${info.shutters
+                .map((s) => `<option value="${esc(s)}" ${s === info.shutter ? "selected" : ""}>${esc(s)}</option>`)
+                .join("")}</select></div><div></div></div>`
+          : `<p class="dim">${t.fhem_shutter}: ${esc(info.shutter)}</p>`;
+      const devices = info.references
+        .map((r) => {
+          const used = r.keys.map((k) => (this._field(k) ? this._label(this._field(k)) : k)).join(", ");
+          const list = `fdl_${r.device.replace(/[^\w-]/g, "_")}`;
+          return `<div class="field"><div class="label">${esc(r.device)}</div>
+            <div class="input"><input type="text" data-fhem-dev="${esc(r.device)}" list="${list}"
+              value="${esc(f.entities[r.device] || "")}">${this._datalist({ key: list, domains: r.domains }, list)}</div>
+            <div></div><div class="help">${t.fhem_used}: ${esc(used)}</div></div>`;
+        })
+        .join("");
+      found = `${shutters}
+        ${devices ? `<h3>${t.fhem_devices}</h3><div class="fields">${devices}</div>` : ""}
+        <div class="bar"><button class="primary" data-act="fhem_take">${t.fhem_take}</button></div>`;
+    }
+    return `
+      <div class="card">
+        <div class="bar"><button data-act="fhem_back">← ${t.back}</button>
+          <h2>${esc(fmt(t.fhem_title, { name: cover?.title || "" }))}</h2></div>
+        <p class="hint">${esc(t.fhem_hint)}</p>
+        <textarea id="fhem_text" rows="10" spellcheck="false">${esc(f.text)}</textarea>
+        <div class="bar"><button data-act="fhem_read">${t.fhem_read}</button>
+          <button data-act="fhem_back">${t.cancel}</button></div>
+        ${found}
+      </div>`;
   }
 
   _startEdit(ids) {
@@ -655,12 +815,12 @@ class AscEditor extends HTMLElement {
       </div>`;
   }
 
-  _datalist(field) {
+  _datalist(field, id = `dl_${field.key}`) {
     const domains = field.domains || [];
     const ids = Object.keys(this._hass.states)
       .filter((id) => !domains.length || domains.includes(id.split(".")[0]))
       .sort();
-    return `<datalist id="dl_${field.key}">${ids
+    return `<datalist id="${id}">${ids
       .map((id) => `<option value="${esc(id)}">${esc(this._name(id))}</option>`)
       .join("")}</datalist>`;
   }
@@ -763,7 +923,8 @@ class AscEditor extends HTMLElement {
     const fields = this._data.fields.filter((f) => f.section === e.section).map((f) => this._fieldHtml(f));
     return `
       <div class="card">
-        <div class="bar"><button data-act="back">← ${t.back}</button><h2>${head}</h2></div>
+        <div class="bar"><button data-act="back">← ${t.back}</button><h2>${head}</h2>
+          ${single && this._data.admin ? `<button class="right" data-act="fhem">${t.fhem}</button>` : ""}</div>
         ${single ? "" : `<p class="dim">${esc(covers.map((c) => c.title).join(", "))}</p><p class="hint">${t.bulk_hint}</p>`}
         ${single ? `<div class="field"><div class="label">${t.name}</div><div class="input"><input type="text" id="edit_title" ${ro} value="${esc(e.title ?? covers[0].title)}"></div><div></div></div>` : ""}
         <div class="field"><div class="label">${t.profile}</div><div class="input">${profileSelect}</div><div></div></div>
@@ -818,6 +979,7 @@ class AscEditor extends HTMLElement {
     if (this._error) body = `<div class="card"><p class="err">${t.error}: ${esc(this._error)}</p></div>`;
     else if (!this._data) body = `<div class="card"><p class="dim">${t.loading}</p></div>`;
     else if (this._view === "edit" && this._edit) body = this._editHtml();
+    else if (this._view === "fhem" && this._edit) body = this._fhemHtml();
     else if (this._view === "add") body = this._pickHtml(t.add_title, t.add_hint, "add_yes");
     else if (this._view === "duplicate") {
       const source = this._cover(this._source);
@@ -832,6 +994,11 @@ class AscEditor extends HTMLElement {
         .card { background: var(--card-background-color, #fff); border-radius: var(--ha-card-border-radius, 12px);
           border: 1px solid var(--divider-color); padding: 16px; display: grid; gap: 12px; }
         h2 { margin: 0; font-size: 18px; font-weight: 500; }
+        h3 { margin: 4px 0 0; font-size: 15px; font-weight: 500; }
+        .bar .right { margin-left: auto; }
+        textarea { font: 13px/1.4 var(--code-font-family, monospace); width: 100%; box-sizing: border-box;
+          background: var(--secondary-background-color, #f5f5f5); color: var(--primary-text-color);
+          border: 1px solid var(--divider-color); border-radius: 6px; padding: 8px; resize: vertical; }
         .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .sticky { position: sticky; bottom: 0; background: var(--card-background-color, #fff); padding: 8px 0; }
         button, select, input { font: inherit; font-size: 14px; color: var(--primary-text-color); }

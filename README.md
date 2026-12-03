@@ -61,7 +61,8 @@ Assistant. Only settings (`attr` lines) are imported, no Perl code.
 4. Check the list: every value has a check box, untick what you do not want. *Submit* creates the covers and
    saves the global settings, then *💾 Save and close*.
 
-For one shutter only: on the page of the integration, at the cover *⋮ → Reconfigure → Import from FHEM*, with the output of
+For one shutter only: on the page of the integration, at the cover *⋮ → Reconfigure → Import from FHEM*, or on
+the page *AutoShuttersControl* → *Edit covers* → cover → *Import from FHEM*, with the output of
 `list -r <name in FHEM>`. Do not let FHEM and Home Assistant drive the same shutter: set the attribute `ASC` of
 the shutter in FHEM to 0 once it runs in Home Assistant. Step by step:
 [setup guide](docs/en/setup.md#10-moving-from-fhem).
@@ -134,7 +135,8 @@ anders heißen. Übernommen werden nur Einstellungen (`attr`-Zeilen), kein Perl-
 4. Die Liste prüfen: Jeder Wert hat ein Häkchen, ohne Häkchen wird er nicht übernommen. *Absenden* legt die
    Rollläden an und speichert die globalen Einstellungen, danach *💾 Speichern und schließen*.
 
-Nur für einen Rollladen: auf der Seite der Integration beim Rollladen *⋮ → Neu konfigurieren → Aus FHEM übernehmen*, mit der
+Nur für einen Rollladen: auf der Seite der Integration beim Rollladen *⋮ → Neu konfigurieren → Aus FHEM übernehmen*
+oder auf der Seite *AutoShuttersControl* → *Rollläden bearbeiten* → Rollladen → *Aus FHEM importieren*, mit der
 Ausgabe von `list -r <Name in FHEM>`. Lass FHEM und Home Assistant nicht denselben Rollladen fahren: Setze in
 FHEM das Attribut `ASC` des Rollladens auf 0, sobald er in Home Assistant läuft. Schritt für Schritt:
 [Einrichtungsanleitung](docs/de/einrichtung.md#10-umstieg-von-fhem).

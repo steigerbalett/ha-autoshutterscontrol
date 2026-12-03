@@ -247,6 +247,13 @@ This is how you take over the settings of one FHEM shutter for a cover that alre
 5. The list shows every setting that is taken over. Optionally *Delete the own values of this cover first*.
 6. *Submit* and then **💾 Save and close**.
 
+The same works on the page *AutoShuttersControl* in the tab **Edit covers**: open the cover → **Import from
+FHEM**, paste the text, *Read*, check the entities, *Enter values*. The values appear as marked changes in the
+form; nothing is saved until you click *Save*.
+
+For window contacts the suggestion takes the contact (device class window, door or opening), not the battery or
+other diagnostic entities of the same device.
+
 Tip: do not let FHEM and Home Assistant both control the same cover. Otherwise each side takes the drives of
 the other for a manual drive. Set the attribute `ASC` of the shutter to 0 in FHEM as soon as it runs in Home
 Assistant.

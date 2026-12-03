@@ -258,6 +258,13 @@ gibt:
    vorher löschen*.
 6. *Absenden* und danach **💾 Speichern und schließen**.
 
+Dasselbe geht auf der Seite *AutoShuttersControl* im Reiter **Rollläden bearbeiten**: Rollladen öffnen →
+**Aus FHEM importieren**, Text einfügen, *Einlesen*, Entitäten prüfen, *Werte eintragen*. Die Werte erscheinen
+als markierte Änderungen im Formular. Gespeichert wird erst mit *Speichern*.
+
+Bei Fensterkontakten schlägt der Import den Kontakt vor (Geräteklasse Fenster, Tür oder Öffnung), nicht die
+Batterie oder andere Diagnose-Entitäten desselben Geräts.
+
 Tipp: Lass FHEM und Home Assistant nicht beide denselben Rollladen steuern. Sonst hält jede Seite die Fahrten
 der anderen für eine Handfahrt. Schalte in FHEM das Attribut `ASC` des Rollladens auf 0, sobald er in Home
 Assistant läuft.

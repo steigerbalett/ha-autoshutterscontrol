@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0b3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- FHEM import: for window contacts the suggestion is the contact (binary sensor with device class window, door
+  or opening), no longer the battery of the same device. Diagnostic entities and batteries are never suggested
+  for a sensor field; the entity has to fit the field (domain, device class), the name of the device counts too.
+- *Edit covers* on the page *AutoShuttersControl*: **Import from FHEM** for one cover. Paste the output of
+  `list -r`, check the suggested entities, *Enter values*: the values appear as marked changes in the form and
+  are saved with *Save*.
+
 ## 1.1.0b2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

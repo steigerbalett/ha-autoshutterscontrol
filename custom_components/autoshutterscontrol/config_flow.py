@@ -66,6 +66,7 @@ from .engine.settings import (
     settings_for,
     to_storage,
 )
+from .fhem_entities import fhem_candidates
 
 TITLE = "AutoShuttersControl"
 NO_PROFILE = "none"
@@ -776,10 +777,14 @@ class AscOptionsFlow(OptionsFlow):
                 lambda values: _effective(values),
             )
             return await self.async_step_fhem_done()
-        entities = self._candidates()
+        entities = fhem_candidates(self.hass)
+        used: dict[str, set[str]] = {}
+        for values in (self._fhem.global_settings, *self._fhem.shutters.values()):
+            for device, keys in fhem.reference_keys(values).items():
+                used.setdefault(device, set()).update(keys)
         fields: dict[Any, Any] = {}
         for name in references:
-            guess = fhem.suggest(name, entities)
+            guess = fhem.suggest(name, entities, keys=used.get(name, ()))
             key = (
                 vol.Optional(name, description={"suggested_value": guess})
                 if guess
@@ -1380,12 +1385,6 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
             description_placeholders={"name": self._title or "", "count": str(len(names))},
         )
 
-    def _candidates(self) -> dict[str, str]:
-        return {
-            state.entity_id: str(state.attributes.get("friendly_name", state.entity_id))
-            for state in self.hass.states.async_all()
-        }
-
     async def async_step_fhem_entities(self, user_input=None) -> SubentryFlowResult:
         """FHEM sensors and contacts of this shutter -> Home Assistant entities."""
         assert self._fhem is not None and self._fhem_name is not None
@@ -1401,10 +1400,11 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
             self._fhem_resolved = set(resolved)
             self._fhem_values = fhem.without_defaults(resolved, inherited)
             return await self.async_step_fhem_done()
-        entities = self._candidates()
+        entities = fhem_candidates(self.hass)
+        used = fhem.reference_keys(values)
         fields: dict[Any, Any] = {}
         for name in references:
-            guess = fhem.suggest(name, entities)
+            guess = fhem.suggest(name, entities, keys=used.get(name, ()))
             key = (
                 vol.Optional(name, description={"suggested_value": guess})
                 if guess

@@ -23,7 +23,8 @@ from .const import (
     SUBENTRY_COVER,
     SUBENTRY_PROFILE,
 )
-from .engine.resolve import inherited_value
+from .engine import fhem
+from .engine.resolve import inherited_value, resolve
 from .engine.settings import (
     ACTION,
     BOOL,
@@ -45,12 +46,15 @@ from .engine.settings import (
     settings_for,
     to_storage,
 )
+from .fhem_entities import fhem_candidates
 
 WS_DATA = f"{DOMAIN}/editor/data"
 WS_UPDATE = f"{DOMAIN}/editor/update"
 WS_ADD = f"{DOMAIN}/editor/add"
 WS_DUPLICATE = f"{DOMAIN}/editor/duplicate"
 WS_DELETE = f"{DOMAIN}/editor/delete"
+WS_FHEM_READ = f"{DOMAIN}/editor/fhem_read"
+WS_FHEM_VALUES = f"{DOMAIN}/editor/fhem_values"
 
 # Conditions and actions are edited in the dialog only
 _SKIP = (CONDITION, ACTION)
@@ -59,7 +63,15 @@ _SKIP = (CONDITION, ACTION)
 @callback
 def async_setup_editor(hass: HomeAssistant) -> None:
     """Register the websocket commands of the editor."""
-    for command in (ws_data, ws_update, ws_add, ws_duplicate, ws_delete):
+    for command in (
+        ws_data,
+        ws_update,
+        ws_add,
+        ws_duplicate,
+        ws_delete,
+        ws_fhem_read,
+        ws_fhem_values,
+    ):
         websocket_api.async_register_command(hass, command)
 
 
@@ -422,3 +434,130 @@ def ws_delete(
     for sub_id in ids:
         hass.config_entries.async_remove_subentry(entry, sub_id)
     connection.send_result(msg["id"], {"removed": len(ids)})
+
+
+# --- import of one cover from FHEM ------------------------------------------------
+
+
+def _fhem_shutter(imp: fhem.FhemImport, sub: ConfigSubentry, wanted: str | None) -> str | None:
+    """The FHEM shutter for this cover: the wanted one, else the most similar name."""
+    names = list(imp.shutters)
+    if not names:
+        return None
+    if wanted in imp.shutters:
+        return wanted
+    options = {n: n for n in names}
+    guess = fhem.suggest(sub.title, options, minimum=0.0) or names[0]
+    return fhem.suggest(sub.data.get(CONF_COVER_ENTITY) or "", options) or guess
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_FHEM_READ,
+        vol.Required("subentry_id"): str,
+        vol.Required("text"): str,
+        vol.Optional("shutter"): str,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_fhem_read(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Read the FHEM export: shutters, the FHEM devices used and a suggested entity each."""
+    entry = _entry(hass)
+    if entry is None:
+        _not_loaded(connection, msg)
+        return
+    sub = _covers(entry).get(msg["subentry_id"])
+    if sub is None:
+        connection.send_error(msg["id"], "not_found", "Unknown cover")
+        return
+    imp = fhem.convert(msg["text"], loose=True)
+    shutter = _fhem_shutter(imp, sub, msg.get("shutter"))
+    references: list[dict[str, Any]] = []
+    not_transferred: list[str] = []
+    if shutter is not None:
+        candidates = fhem_candidates(hass)
+        used = fhem.reference_keys(imp.shutters[shutter])
+        for device in sorted(used):
+            if device == shutter:
+                continue
+            keys = sorted(used[device])
+            references.append(
+                {
+                    "device": device,
+                    "keys": keys,
+                    "domains": sorted(fhem.allowed_domains(keys)),
+                    "suggestion": fhem.suggest(device, candidates, keys=keys),
+                }
+            )
+        prefix = f"{shutter}: "
+        not_transferred = [
+            item.removeprefix(prefix) for item in imp.not_transferred if item.startswith(prefix)
+        ]
+    connection.send_result(
+        msg["id"],
+        {
+            "shutters": list(imp.shutters),
+            "shutter": shutter,
+            "references": references,
+            "not_transferred": not_transferred,
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_FHEM_VALUES,
+        vol.Required("subentry_id"): str,
+        vol.Required("text"): str,
+        vol.Required("shutter"): str,
+        vol.Optional("entities", default={}): {str: vol.Any(None, str)},
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_fhem_values(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The values of the FHEM shutter for this cover, as the page stores them.
+
+    Nothing is saved: the page shows the values as changes, the user checks
+    them and saves. ``inherit``: FHEM has the inherited value, so an own value
+    of the cover is removed.
+    """
+    entry = _entry(hass)
+    if entry is None:
+        _not_loaded(connection, msg)
+        return
+    sub = _covers(entry).get(msg["subentry_id"])
+    if sub is None:
+        connection.send_error(msg["id"], "not_found", "Unknown cover")
+        return
+    imp = fhem.convert(msg["text"], loose=True)
+    if msg["shutter"] not in imp.shutters:
+        connection.send_error(msg["id"], "not_found", "Unknown FHEM device")
+        return
+    mapping = {k: v for k, v in msg["entities"].items() if v}
+    resolved, unmapped = fhem.resolve(imp.shutters[msg["shutter"]], mapping, LEVEL_COVER)
+    profile_id = sub.data.get(CONF_PROFILE)
+    profile = _profiles(entry).get(profile_id) if profile_id else None
+    inherited = dict(
+        resolve(
+            entry.options.get(CONF_SETTINGS, {}),
+            profile.data.get(CONF_SETTINGS, {}) if profile else None,
+        )
+    )
+    allowed = {s.key for s in editable()}
+    own = fhem.without_defaults(resolved, inherited)
+    values = {k: to_storage(BY_KEY[k], v) for k, v in own.items() if k in allowed}
+    connection.send_result(
+        msg["id"],
+        {
+            "values": values,
+            "inherit": sorted(k for k in set(resolved) - set(own) if k in allowed),
+            "skipped": sorted(k for k in own if k not in allowed),
+            "unmapped": sorted(set(unmapped)),
+        },
+    )
