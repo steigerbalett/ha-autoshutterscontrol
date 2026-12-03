@@ -144,3 +144,56 @@ async def test_summary_in_options(hass: HomeAssistant) -> None:
         result["flow_id"], {"next_step_id": "save"}
     )
     assert entry.options["settings"]["panel"] is True
+
+
+async def test_onboarding(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """Welcome checklist: steps from the configuration, card seen, hide."""
+    await setup_hass(hass)
+    set_cover(hass, position=100)
+    mock_cover_services(hass)
+    await setup_entry(hass, {}, [cover_subentry()])
+    client = await hass_ws_client(hass)
+
+    async def summary(**extra):
+        await client.send_json_auto_id({"type": "autoshutterscontrol/summary", **extra})
+        msg = await client.receive_json()
+        assert msg["success"], msg
+        return msg["result"]["onboarding"]
+
+    onboarding = await summary()
+    assert onboarding["dismissed"] is False
+    assert onboarding["steps"] == {
+        "covers": True,
+        "sensors": False,
+        "first_drive": False,
+        "card": False,
+        "windows": False,
+    }
+    assert onboarding["simulation_entity"].startswith("switch.")
+    # The dashboard card asks with card: true
+    assert (await summary(card=True))["steps"]["card"] is True
+    assert (await summary())["steps"]["card"] is True
+    # Hide and show again (administrators)
+    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "dismissed": True})
+    assert (await client.receive_json())["success"]
+    assert (await summary())["dismissed"] is True
+    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "dismissed": False})
+    assert (await client.receive_json())["success"]
+    assert (await summary())["dismissed"] is False
+
+
+async def test_onboarding_from_configuration(hass: HomeAssistant, hass_ws_client) -> None:
+    await setup_hass(hass)
+    set_cover(hass, position=100)
+    hass.states.async_set("sensor.brightness", "23000", {"unit_of_measurement": "lx"})
+    mock_cover_services(hass)
+    await setup_entry(
+        hass,
+        {"brightness_sensor": "sensor.brightness"},
+        [cover_subentry(settings={"window_open_sensor": "binary_sensor.window"})],
+    )
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "autoshutterscontrol/summary"})
+    steps = (await client.receive_json())["result"]["onboarding"]["steps"]
+    assert steps["sensors"] is True
+    assert steps["windows"] is True

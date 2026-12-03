@@ -3,6 +3,9 @@
 In zehn Minuten zum ersten Rollladen, der morgens von selbst öffnet und abends schließt. Mehr braucht es für
 den Anfang nicht. Alles andere kannst du später nach und nach einschalten.
 
+Nach dem Hinzufügen zeigt die Seite **AutoShuttersControl** (Adresse `/autoshutterscontrol`, ab 1.1) dieselben
+Schritte als Checkliste, die sich selbst abhakt.
+
 ## 1. Installieren
 
 1. *Einstellungen → Marketplace* (vor Home Assistant 2026.11: HACS) → *AutoShuttersControl for HA (ASC)*

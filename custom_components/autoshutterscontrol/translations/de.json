@@ -36,6 +36,9 @@
     },
     "abort": {
       "single_instance_allowed": "AutoShuttersControl ist schon eingerichtet. Füge Rollläden und Profile zum vorhandenen Eintrag hinzu."
+    },
+    "create_entry": {
+      "default": "AutoShuttersControl ist eingerichtet. Als Nächstes fügst du auf der Seite der Integration mit **Rollläden hinzufügen** deine Rollläden hinzu.\n\nDie Seite [AutoShuttersControl](/autoshutterscontrol) zeigt eine Checkliste für die ersten Schritte, die [Erste-Schritte-Anleitung]({docs}/de/erste-schritte.md) erklärt sie."
     }
   },
   "options": {

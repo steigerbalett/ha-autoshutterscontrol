@@ -36,6 +36,9 @@
     },
     "abort": {
       "single_instance_allowed": "AutoShuttersControl is already set up. Add covers and profiles to the existing entry."
+    },
+    "create_entry": {
+      "default": "AutoShuttersControl is set up. Next, add your covers with **Add covers** on the page of the integration.\n\nThe page [AutoShuttersControl](/autoshutterscontrol) shows a checklist for the first steps, the [getting started guide]({docs}/en/getting-started.md) explains them."
     }
   },
   "options": {

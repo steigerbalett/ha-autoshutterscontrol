@@ -29,6 +29,8 @@ async def test_user_flow_single_instance(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"] == {"settings": {"workday_sensor": "binary_sensor.workday"}}
+    # The message after the setup links to the getting started guide
+    assert result["description_placeholders"]["docs"].startswith("https://github.com/")
     await hass.async_block_till_done()
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.ABORT

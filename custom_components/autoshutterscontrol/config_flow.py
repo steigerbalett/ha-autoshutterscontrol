@@ -77,6 +77,8 @@ STEP_RESET = "reset"
 STEP_BASE = "base"
 STEP_FHEM = "fhem_import"
 STEP_SUMMARY = "summary"
+# The guides on GitHub (links in texts are placeholders, see hassfest)
+DOCS_URL = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs"
 CONF_FHEM_CFG = "fhem_cfg"
 STEP_EXPORT = "export"
 STEP_IMPORT = "import"
@@ -386,7 +388,12 @@ class AscConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
             settings = apply_section(LEVEL_GLOBAL, "sensors", {}, user_input)
-            return self.async_create_entry(title=TITLE, data={}, options={CONF_SETTINGS: settings})
+            return self.async_create_entry(
+                title=TITLE,
+                data={},
+                options={CONF_SETTINGS: settings},
+                description_placeholders={"docs": DOCS_URL},
+            )
         return self.async_show_form(
             step_id="user", data_schema=build_schema(LEVEL_GLOBAL, "sensors", {})
         )

@@ -3,6 +3,9 @@
 Ten minutes to your first cover that opens by itself in the morning and closes in the evening. That is all you
 need to begin. Everything else you can switch on later, step by step.
 
+After adding the integration, the page **AutoShuttersControl** (address `/autoshutterscontrol`, from 1.1) shows
+the same steps as a checklist that ticks itself off.
+
 ## 1. Install
 
 1. *Settings → Marketplace* (before Home Assistant 2026.11: HACS) → search for *AutoShuttersControl for HA (ASC)*

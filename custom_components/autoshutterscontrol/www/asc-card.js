@@ -188,7 +188,7 @@ async function fetchSummary(hass, force = false) {
   if (store.pending) return store.pending;
   if (!force && store.data && Date.now() - store.time < 2000) return store.data;
   store.pending = hass
-    .callWS({ type: "autoshutterscontrol/summary", language: userLang(hass) })
+    .callWS({ type: "autoshutterscontrol/summary", language: userLang(hass), card: true })
     .then((data) => {
       store.data = data;
       store.error = null;

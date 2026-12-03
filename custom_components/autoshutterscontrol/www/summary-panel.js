@@ -52,6 +52,25 @@ const TEXTS = {
     error: "AutoShuttersControl is not loaded.",
     tab_overview: "Overview",
     tab_edit: "Edit covers",
+    onb: {
+      title: "Getting started",
+      done_all: "All set: AutoShuttersControl runs.",
+      optional: "optional",
+      hide: "Hide",
+      show: "Show the getting started checklist",
+      more: "Next: profiles, shading, import from FHEM",
+      guide: "Getting started guide",
+      usage: "User guide",
+      docs_lang: "en/getting-started.md",
+      usage_lang: "en/usage.md",
+      steps: {
+        covers: ["Add covers", "Choose the covers AutoShuttersControl drives. From then on they open in the morning and close in the evening by the sun.", "Add covers"],
+        sensors: ["Sensors of the house", "Workday, brightness, weather: with them the covers know about weekends, light and heat. Without them they drive by the sun.", "Open the integration"],
+        first_drive: ["First drive", "Wait for the next drive, or switch on Simulation to see every decision in the logbook without anything moving.", "Simulation"],
+        card: ["Card on the dashboard", "Edit dashboard → Add card → Custom → AutoShuttersControl. Reload the page once if it is missing.", ""],
+        windows: ["Window contacts", "With contacts a cover ventilates when the window is open and does not lock you out at the patio door.", "Edit covers"],
+      },
+    },
     sw: {
       automatic: "Automatic",
       weekend_times: "Weekend times",
@@ -119,6 +138,25 @@ const TEXTS = {
     error: "AutoShuttersControl ist nicht geladen.",
     tab_overview: "Übersicht",
     tab_edit: "Rollläden bearbeiten",
+    onb: {
+      title: "Erste Schritte",
+      done_all: "Alles bereit: AutoShuttersControl läuft.",
+      optional: "optional",
+      hide: "Ausblenden",
+      show: "Checkliste „Erste Schritte“ zeigen",
+      more: "Weiter: Profile, Beschattung, Umstieg von FHEM",
+      guide: "Anleitung Erste Schritte",
+      usage: "Bedienungsanleitung",
+      docs_lang: "de/erste-schritte.md",
+      usage_lang: "de/bedienung.md",
+      steps: {
+        covers: ["Rollläden hinzufügen", "Wähle die Rollläden, die AutoShuttersControl fahren soll. Ab dann öffnen sie morgens und schließen abends nach der Sonne.", "Rollläden hinzufügen"],
+        sensors: ["Sensoren des Hauses", "Arbeitstag, Helligkeit, Wetter: Damit kennen die Rollläden Wochenende, Licht und Hitze. Ohne fahren sie nach der Sonne.", "Integration öffnen"],
+        first_drive: ["Erste Fahrt", "Warte auf die nächste Fahrt oder schalte die Simulation ein: Dann steht jede Entscheidung im Logbuch, ohne dass sich etwas bewegt.", "Simulation"],
+        card: ["Karte aufs Dashboard", "Dashboard bearbeiten → Karte hinzufügen → Benutzerdefiniert → AutoShuttersControl. Fehlt sie, die Seite einmal neu laden.", ""],
+        windows: ["Fensterkontakte", "Mit Kontakten lüftet ein Rollladen bei offenem Fenster und sperrt dich an der Terrassentür nicht aus.", "Rollläden bearbeiten"],
+      },
+    },
     sw: {
       automatic: "Automatik",
       weekend_times: "Wochenendzeiten",
@@ -317,6 +355,20 @@ class AscSummaryPanel extends HTMLElement {
       this._render();
       return;
     }
+    const nav = ev.target.closest("[data-nav]");
+    if (nav) {
+      window.history.pushState(null, "", nav.dataset.nav);
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      return;
+    }
+    const onb = ev.target.closest("[data-onboarding]");
+    if (onb) {
+      const dismissed = onb.dataset.onboarding === "hide";
+      if (this._data?.onboarding) this._data.onboarding.dismissed = dismissed;
+      this._render();
+      this._hass.callWS({ type: "autoshutterscontrol/onboarding", dismissed }).catch(() => this._load());
+      return;
+    }
     if (ev.target.closest("#refresh")) {
       if (this._tab === "edit" && this._editor) this._editor.reload();
       else this._load();
@@ -419,6 +471,49 @@ class AscSummaryPanel extends HTMLElement {
       .join("");
   }
 
+  _onboarding() {
+    const o = this._data.onboarding;
+    if (!o || this._hass?.user?.is_admin === false) return "";
+    const t = this._t.onb;
+    if (o.dismissed) {
+      return `<p class="updated"><button class="link" data-onboarding="show">${esc(t.show)}</button></p>`;
+    }
+    const optional = new Set(["sensors", "windows"]);
+    const required = Object.entries(o.steps).filter(([k]) => !optional.has(k));
+    const allDone = required.every(([, v]) => v);
+    const actions = {
+      covers: `data-tab="edit"`,
+      sensors: `data-nav="/config/integrations/integration/autoshutterscontrol"`,
+      first_drive: o.simulation_entity ? `data-entity="${esc(o.simulation_entity)}"` : "",
+      card: "",
+      windows: `data-tab="edit"`,
+    };
+    const steps = Object.entries(o.steps)
+      .map(([key, done]) => {
+        const [title, text, button] = t.steps[key] || [key, "", ""];
+        const action =
+          !done && button && actions[key] ? `<button class="action" ${actions[key]}>${esc(button)}</button>` : "";
+        return `<li class="${done ? "done" : ""}">
+          <span class="mark">${done ? "✓" : "○"}</span>
+          <div><b>${esc(title)}</b>${optional.has(key) ? ` <small>(${esc(t.optional)})</small>` : ""}
+            ${done ? "" : `<br><small>${esc(text)}</small>`}</div>
+          ${action}
+        </li>`;
+      })
+      .join("");
+    const base = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
+    return `<div class="card onboarding">
+        <h2>${esc(allDone ? t.done_all : t.title)}</h2>
+        <ol>${steps}</ol>
+        <div class="onb-foot">
+          <a href="${base}${t.docs_lang}" target="_blank" rel="noreferrer">${esc(t.guide)}</a>
+          <a href="${base}${t.usage_lang}" target="_blank" rel="noreferrer">${esc(t.usage)}</a>
+          <span class="grow">${esc(t.more)}</span>
+          <button class="link" data-onboarding="hide">${esc(t.hide)}</button>
+        </div>
+      </div>`;
+  }
+
   _globalInfo() {
     const t = this._t;
     const g = this._data.global;
@@ -457,6 +552,7 @@ class AscSummaryPanel extends HTMLElement {
       body = "";
     } else {
       body = `
+        ${this._onboarding()}
         <div class="card">
           <h2>${t.summary}</h2>
           ${this._globalInfo()}
@@ -521,6 +617,20 @@ class AscSummaryPanel extends HTMLElement {
         .chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--divider-color);
           color: var(--secondary-text-color); }
         .chip.on { color: var(--primary-text-color); border-color: var(--primary-color); }
+        .onboarding ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+        .onboarding li { display: flex; align-items: flex-start; gap: 10px; padding: 8px;
+          border: 1px solid var(--divider-color); border-radius: 8px; }
+        .onboarding li > div { flex: 1; }
+        .onboarding li.done { opacity: .7; }
+        .onboarding .mark { font-size: 18px; width: 20px; color: var(--primary-color); }
+        .onboarding .action { color: var(--primary-color); border: 1px solid var(--primary-color);
+          white-space: nowrap; }
+        .onboarding .action:hover, button.link:hover { background: rgba(127,127,127,.12); }
+        .onb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px;
+          font-size: 13px; }
+        .onb-foot a { color: var(--primary-color); }
+        .onb-foot .grow { flex: 1; color: var(--secondary-text-color); }
+        button.link { color: var(--primary-color); padding: 4px 8px; }
         .tab { opacity: .75; border-bottom: 2px solid transparent; border-radius: 0; }
         .tab.active { opacity: 1; border-bottom-color: currentColor; }
       </style>

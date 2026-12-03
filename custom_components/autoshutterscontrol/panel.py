@@ -23,15 +23,23 @@ _CARD_DONE = f"{DOMAIN}_card_done"
 CARD_FILE = "asc-card.js"
 WWW = Path(__file__).parent / "www"
 WS_SUMMARY = f"{DOMAIN}/summary"
+WS_ONBOARDING = f"{DOMAIN}/onboarding"
 
 
 @callback
 def async_setup_websocket(hass: HomeAssistant) -> None:
     """Register the websocket command of the page."""
     websocket_api.async_register_command(hass, ws_summary)
+    websocket_api.async_register_command(hass, ws_onboarding)
 
 
-@websocket_api.websocket_command({vol.Required("type"): WS_SUMMARY, vol.Optional("language"): str})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_SUMMARY,
+        vol.Optional("language"): str,
+        vol.Optional("card"): bool,
+    }
+)
 @websocket_api.async_response
 async def ws_summary(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -42,8 +50,28 @@ async def ws_summary(
         connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
         return
     manager = entries[0].runtime_data
+    if msg.get("card"):
+        # The dashboard card asks: one step of the welcome checklist is done
+        manager.onboarding_flag("card")
     texts = await manager.async_texts(msg.get("language"))
     connection.send_result(msg["id"], manager.summary(texts))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): WS_ONBOARDING, vol.Required("dismissed"): bool}
+)
+@websocket_api.require_admin
+@callback
+def ws_onboarding(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Hide or show the welcome checklist of the overview page."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
+        return
+    entries[0].runtime_data.onboarding_flag("dismissed", msg["dismissed"])
+    connection.send_result(msg["id"], {})
 
 
 def _digest() -> str:

@@ -544,6 +544,11 @@ Stellen:
   der Seite **Übersicht**, Standard aus), als große Tabelle mit allen Spalten, aktualisiert alle 10 Sekunden. Die
   Übersicht im Dialog verlinkt dorthin.
 
+Für Administratoren steht oben die Checkliste **Erste Schritte**: Rollläden hinzufügen, Sensoren des Hauses
+(optional), erste Fahrt oder Simulation, Karte aufs Dashboard und Fensterkontakte (optional). Jeder Schritt hakt
+sich selbst ab, sobald er erledigt ist, und hat einen Knopf an die richtige Stelle. *Ausblenden* nimmt sie weg,
+ein Link unten holt sie zurück.
+
 Gezeigt werden:
 
 - oben Sonnenrichtung und Sonnenhöhe, Vorhersage heute, Haus-Status, aktive Schutzfunktionen und alle

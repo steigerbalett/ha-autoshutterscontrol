@@ -533,6 +533,10 @@ The overview matches the *ASC Configuration and Information Summary* of FHEM. It
   **Overview**, default off), as a large table with all columns, refreshed every 10 seconds. The overview in
   the dialog links to it.
 
+For administrators the checklist **Getting started** is at the top: add covers, sensors of the house (optional),
+first drive or simulation, card on the dashboard and window contacts (optional). Every step ticks itself off once
+it is done and has a button to the right place. *Hide* removes it, a link at the bottom brings it back.
+
 It shows:
 
 - on top sun azimuth and elevation, forecast today, house status, active protection and all global

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0b1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Welcome checklist for new users at the top of the page *AutoShuttersControl* (administrators): add covers,
+  sensors of the house (optional), first drive or simulation, card on the dashboard, window contacts
+  (optional). Every step checks itself from the configuration; the card counts once it is shown on a dashboard.
+  Each open step has a button to the right place. *Hide* removes it, a link at the bottom brings it back.
+- After adding the integration the message points to *Add covers*, the checklist and the getting started guide.
+
 ## 1.0.1
 
 - New page *Getting started* (docs/en/getting-started.md, docs/de/erste-schritte.md): the first cover in ten

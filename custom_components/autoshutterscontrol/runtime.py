@@ -230,6 +230,7 @@ from .engine.settings import (
     RES_HOME,
     RESET_NEXT_SCHEDULE,
     RETURN_PREVIOUS,
+    SEC_SENSORS,
     SEC_TILT,
     SETTINGS,
     STRATEGY_SMART,
@@ -1129,6 +1130,49 @@ class AscManager:
             )
         return rows
 
+    # --- onboarding (welcome checklist on the overview page) -------------------
+
+    def onboarding(self) -> dict[str, Any]:
+        """Steps of the welcome checklist; each one is checked from the configuration."""
+        flags = self.data["global"].get("onboarding", {})
+        cfg = self.global_cfg
+        sensors = any(
+            _entities(cfg[s.key])
+            for s in SETTINGS
+            if s.active and s.section == SEC_SENSORS and s.kind in (ENTITY, ENTITIES)
+        )
+        windows = any(
+            _entities(c.cfg[key])
+            for c in self.controllers.values()
+            for key in ("window_open_sensor", "window_tilted_sensor", "window_state_sensor")
+        )
+        drove = any(
+            (c.state.get("last") or {}).get("reason") not in (None, REASON_MANUAL)
+            or c.state.get("simulated")
+            for c in self.controllers.values()
+        )
+        registry = er.async_get(self.hass)
+        return {
+            "dismissed": bool(flags.get("dismissed")),
+            "steps": {
+                "covers": bool(self.controllers),
+                "sensors": sensors,
+                "first_drive": drove,
+                "card": bool(flags.get("card")),
+                "windows": windows,
+            },
+            "simulation_entity": registry.async_get_entity_id(
+                "switch", DOMAIN, f"{self.entry.entry_id}_global_simulation"
+            ),
+        }
+
+    def onboarding_flag(self, key: str, value: bool = True) -> None:
+        """Remember a step the configuration does not show (card seen, dismissed)."""
+        flags = self.data["global"].setdefault("onboarding", {})
+        if flags.get(key) != value:
+            flags[key] = value
+            self.save()
+
     def summary(self, texts: Mapping[str, str] | None = None) -> dict[str, Any]:
         """Configuration and information summary of all covers (as ASC in FHEM).
 
@@ -1155,6 +1199,7 @@ class AscManager:
                 c.summary(texts) for c in sorted(self.controllers.values(), key=lambda c: c.name)
             ],
             "entities": self.linked_entities(texts),
+            "onboarding": self.onboarding(),
         }
 
     def summary_markdown(self) -> dict[str, str]:
