@@ -5,11 +5,11 @@
 1. *Einstellungen → Marketplace* (ab Home Assistant 2026.11, vorher HACS) → drei Punkte → *Benutzerdefinierte
    Repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, Typ *Integration*. Oder den Button
    in der [README](../../README.md#installation-1) drücken.
-2. Versionen 0.x sind Pre-Releases: beim Repository *Beta-Versionen anzeigen* einschalten.
-3. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
-4. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
+2. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
+3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
-Nötig ist Home Assistant 2026.10 oder neuer.
+Nötig ist Home Assistant 2026.10 oder neuer. Pre-Releases (Versionen wie `1.1.0b1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Repository *Beta-Versionen anzeigen* ein.
 
 ## Einrichtung
 

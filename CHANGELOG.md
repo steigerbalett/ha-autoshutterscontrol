@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.0
+
+First stable release. Everything from the pre-releases 0.1 to 0.12.5, in short:
+
+- One integration for all covers: morning and evening drives by time, sun, brightness or residents, with
+  weekend times, privacy positions and a delay of the scheduled drives.
+- Every setting inherits from global to profile to cover type to cover; all settings of a cover are entities on
+  its device (sub-device per settings page) and in the dialog *Edit covers*.
+- Shading by sun direction, elevation, brightness, temperature and weather, with hot day, glare and seasonal
+  values; facade groups.
+- Window contacts (several, open/tilted/3 states), lock-out protection, rain, wind, frost, water and self defense.
+- Manual drives are detected and respected; pause, simulation, quiet hours, party, advent, guests, holiday.
+- Overview page and dashboard card in the language and formats of the user; import of the settings from FHEM
+  AutoShuttersControl; export and import of the settings; diagnostics.
+- Cover types: window, window ground floor, roof window, awning, blind (slats), door, door ground floor, curtain.
+
+No changes since 0.12.5. Updating from a 0.x version keeps all settings. New functions keep coming as
+pre-releases first (e.g. `1.1.0b1`, shown with *Show beta versions*), the stable versions without a suffix.
+
 ## 0.12.5
 
 - Overview page and dashboard card follow the user profile: language (also the values from the integration, e.g.

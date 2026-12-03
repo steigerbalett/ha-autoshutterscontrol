@@ -48,10 +48,10 @@ AutoShuttersControl knows in the evening whether you sleep in tomorrow.
 1. Open *Settings → Marketplace* (Home Assistant 2026.11 and newer, before that it is called HACS).
 2. The three dots at the top right → *Custom repositories*.
 3. Enter `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*.
-4. Versions 0.x are pre-releases: switch on *Show beta versions* for the repository.
-5. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
+4. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 
-The button in the [README](../../README.md#english) is quicker.
+The button in the [README](../../README.md#english) is quicker. Pre-releases (versions like `1.1.0b1`) bring new functions early for testing: switch on *Show beta versions* for the
+repository to get them.
 
 ## 3. Add the integration
 
