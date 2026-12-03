@@ -151,7 +151,7 @@ def test_plan() -> None:
     assert plan.unmapped == ["Aussen_Temp", "Ben", "Bewohner"]
     cover, name, values = plan.covers[0]
     assert (cover, name) == ("cover.wohnzimmer", "Rollo_Wohnzimmer")
-    assert values["window_state_sensor"] == "sensor.fenster"
+    assert values["window_state_sensor"] == ["sensor.fenster"]  # not a binary sensor
     assert values["residents_room"] == ["person.anna"]
     assert values["pos_open"] == 0 and values["pos_closed"] == 100
     assert "up_mode" not in values  # astro is the default

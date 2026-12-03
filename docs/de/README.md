@@ -623,7 +623,9 @@ Schritt mit den Befehlen: [Einrichtungsanleitung](einrichtung.md#10-umstieg-von-
    `fhem.cfg`. Gelesen werden nur `define`-, `defmod`- und `attr`-Zeilen und davon nur die ASC-Attribute. Andere
    Attribute wie `room`, `icon`, `userattr` oder `webCmd` werden ohne Meldung übergangen.
 2. Jedem FHEM-Rollladen einen Rollladen in Home Assistant zuordnen. Vorschläge kommen aus ähnlichen Namen.
-3. Den FHEM-Geräten in den Attributen (Sensoren, Fensterkontakte, Bewohner) Entitäten zuordnen.
+3. Den FHEM-Geräten in den Attributen (Sensoren, Fensterkontakte, Bewohner) Entitäten zuordnen. Ein
+   Fensterkontakt (`ASC_WindowRec`, auch mehrere) wird mit einem Binärsensor zum Kontakt „offen“, mit einer
+   anderen Entität zum Sensor mit drei Zuständen.
 4. Die Übersicht zeigt, was übernommen wird und was nicht übertragbar ist (Perl-Code, unbekannte Attribute).
    Jeder Wert hat ein Häkchen (am Anfang alle an); ohne Häkchen wird er nicht übernommen. Das gilt auch beim
    Import für einen einzelnen Rollladen.
@@ -751,6 +753,13 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
   Schutz: Wind, Schutz: Frost, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und (Diagnose) Hängt.
   Sensoren Nächstes Öffnen, Nächstes Schließen, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,
   Nicht gefahren wegen, Fenster, Bewohner, Beschattung, Simulierte Fahrt.
+
+**Nur für die Fehlersuche** (standardmäßig aus, unter *Entitäten* des Geräts einschalten): je Rollladen
+*Zielzustand*, *Nicht gefahren wegen*, *Beschattung* und *Simulierte Fahrt*; am zentralen Gerät *Sonne: Richtung*,
+*Sonne: Höhe*, *Wetter: Höchstwert heute*, *Wetter: sonnig* und *Wetter: heißer Tag*. Sie ändern sich oft und
+füllen sonst Datenbank und Verlauf; AutoShuttersControl rechnet intern trotzdem mit allen Werten. Beim Update auf
+0.12.4 werden sie einmal ausgeschaltet. Schnell wechselnde Attribute (Sonnenstand, Messwerte, `effective_config`)
+werden nicht im Verlauf gespeichert.
 
 **Pause (danach nachfahren)**: es wird nicht gefahren, der Zielzustand läuft mit; endet die Pause, fährt der
 Rollladen ihn an. Mit *Pause endet nach* (Seite *Sonderfunktionen*, global, im Profil oder am Rollladen) schaltet

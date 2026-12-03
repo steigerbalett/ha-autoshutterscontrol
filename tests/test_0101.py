@@ -82,7 +82,7 @@ def test_raw_shutter() -> None:
     assert values["shading_azimuth_start"] == 15
     assert values["shading_azimuth_end"] == 192
     assert values["brightness_sensor"] == fhem.Ref("Lux_S_JPLIO00001")
-    assert values["window_state_sensor"] == fhem.Ref("Fenster")
+    assert values["window_open_sensor"] == [fhem.Ref("Fenster")]
     assert values["up_mode"] == "brightness"
     assert values["cover_type"] == "window_ground"  # EG_window
     # Only ASC attributes count (all of these have a counterpart since 0.11.4)

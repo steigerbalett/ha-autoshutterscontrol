@@ -93,7 +93,7 @@ async def test_cover_import_one_shutter(hass: HomeAssistant) -> None:
     assert entry.subentries["sub_cover"].data["settings"] == {
         "pos_sleep": 20,
         "pos_closed": 15,
-        "window_state_sensor": ["binary_sensor.fenster_wz"],
+        "window_open_sensor": ["binary_sensor.fenster_wz"],
     }
 
 

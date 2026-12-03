@@ -204,6 +204,8 @@ def _display(setting: Setting, value: Any) -> str:
     if setting.kind == TIME and isinstance(value, time):
         return value.strftime("%H:%M")
     if setting.kind in (MULTI, ENTITIES):
+        if isinstance(value, str):
+            return value or "–"
         return ", ".join(value) if value else "–"
     if setting.kind in (CONDITION, ACTION):
         return f"{len(value)} ×" if value else "–"

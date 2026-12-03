@@ -68,6 +68,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
 
     entry.async_on_unload(entry.add_update_listener(_updated))
     _enable_config_entities(hass, entry)
+    _disable_debug_entities(hass, manager)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _remove_unused_pages(hass, manager)
     _remove_empty_cover_devices(hass, manager)
@@ -150,6 +151,30 @@ def _migrate_blinds(hass: HomeAssistant, entry: AscConfigEntry) -> None:
                 sub,
                 data={**sub.data, CONF_SETTINGS: {**values, "cover_type": TYPE_BLIND}},
             )
+
+
+# Only for the diagnosis since 0.12.4 (off by default): switched off once in
+# installations of older versions; the user can turn them on again
+_DEBUG_COVER = ("target", "blocked_by", "simulated_drive", "shading_state")
+_DEBUG_GLOBAL = ("sun_azimuth", "sun_elevation", "forecast_max_temperature", "sunny", "hot")
+
+
+@callback
+def _disable_debug_entities(hass: HomeAssistant, manager: AscManager) -> None:
+    store = manager.data["global"]
+    if store.get("debug_entities_off"):
+        return
+    store["debug_entities_off"] = True
+    ent_reg = er.async_get(hass)
+    unique_ids = {f"{manager.entry.entry_id}_{key}" for key in _DEBUG_GLOBAL} | {
+        f"{sub_id}_{key}" for sub_id in manager.controllers for key in _DEBUG_COVER
+    }
+    for entity in er.async_entries_for_config_entry(ent_reg, manager.entry.entry_id):
+        if entity.unique_id in unique_ids and entity.disabled_by is None:
+            ent_reg.async_update_entity(
+                entity.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
+            )
+    manager.save()
 
 
 @callback

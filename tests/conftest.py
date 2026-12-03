@@ -35,3 +35,20 @@ async def cover_component(hass):
     from homeassistant.setup import async_setup_component
 
     assert await async_setup_component(hass, "cover", {})
+
+
+@pytest.fixture(autouse=True)
+def all_entities_enabled(request):
+    """The diagnosis entities are off by default; the tests read them (except the test
+    about the default)."""
+    if "debug_default" in request.node.name:
+        yield
+        return
+    from unittest.mock import PropertyMock, patch
+
+    from homeassistant.helpers.entity import Entity
+
+    with patch.object(
+        Entity, "entity_registry_enabled_default", new_callable=PropertyMock, return_value=True
+    ):
+        yield

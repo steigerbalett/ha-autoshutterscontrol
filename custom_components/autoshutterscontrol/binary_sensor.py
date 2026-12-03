@@ -175,6 +175,9 @@ class _Refreshed:
 class SunnyBinarySensor(_Refreshed, AscGlobalEntity, BinarySensorEntity):
     """Weather now is one of the shading weather conditions (global weather entity)."""
 
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
+
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _refresh_minutes = 1
 
@@ -188,6 +191,9 @@ class SunnyBinarySensor(_Refreshed, AscGlobalEntity, BinarySensorEntity):
 
 class GlobalHotBinarySensor(_Refreshed, AscGlobalEntity, BinarySensorEntity):
     """Hot day by the global forecast (forecast maximum at or above the limit)."""
+
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 

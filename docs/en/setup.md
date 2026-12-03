@@ -92,7 +92,7 @@ you close the dialog with the X before that, they are lost.
 
 1. Click **Add covers** on the entry.
 2. Choose one or several covers at once. You do not need a profile yet.
-3. *Submit*. Each cover gets its own entities, e.g. *Next opening*, *Next closing*, *Target*, the
+3. *Submit*. Each cover gets its own entities, e.g. *Next opening*, *Next closing*, the
    switches *Control by ASC* and *Pause* and the button *Drive to target*.
 
 If the cover has its own device in Home Assistant, these entities appear right on that device.
@@ -282,7 +282,8 @@ installing so that the card appears in the list.
 **The diagnostic sensor *Stuck* is on.** The cover did not reach its position after a drive. If it does not
 report its position reliably, switch off *Check every drive* for this cover on the page *Drive behaviour*.
 
-**Where does a value come from?** The sensor *Target* shows every effective value in the attribute
+**Where does a value come from?** The sensor *Target* (off by default, turn it on under *Entities* on the
+device page) shows every effective value in the attribute
 `effective_config` and whether it comes from the cover, the profile, global or the default.
 
 **I want to stop everything for a moment.** Switch *Pause* (afterwards the cover drives to its target state)

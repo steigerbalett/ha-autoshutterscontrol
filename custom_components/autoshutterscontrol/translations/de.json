@@ -204,7 +204,7 @@
         "title": "Fahrverhalten",
         "description": "Verzögerungen und Regeln für jede Fahrt.",
         "data": {
-          "delay_fixed": "Feste Verzögerung",
+          "delay_fixed": "Verzögerung der geplanten Fahrten",
           "delay_random": "Zufällige Verzögerung (höchstens)",
           "drive_time": "Fahrzeit",
           "timed_position": "Zwischenpositionen über die Fahrzeit",
@@ -224,7 +224,7 @@
           "command_gap": "Mindestabstand zwischen Fahrbefehlen"
         },
         "data_description": {
-          "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.",
+          "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.",
           "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.",
           "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.",
           "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.",
@@ -864,7 +864,7 @@
           "title": "Fahrverhalten",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
-            "delay_fixed": "Feste Verzögerung",
+            "delay_fixed": "Verzögerung der geplanten Fahrten",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
             "timed_position": "Zwischenpositionen über die Fahrzeit",
@@ -882,7 +882,7 @@
             "quiet_window": "Lüften in der Ruhezeit"
           },
           "data_description": {
-            "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.\n↳ {inh_delay_fixed}",
+            "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
             "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
@@ -1542,7 +1542,7 @@
           "title": "Fahrverhalten",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
-            "delay_fixed": "Feste Verzögerung",
+            "delay_fixed": "Verzögerung der geplanten Fahrten",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
             "timed_position": "Zwischenpositionen über die Fahrzeit",
@@ -1560,7 +1560,7 @@
             "quiet_window": "Lüften in der Ruhezeit"
           },
           "data_description": {
-            "delay_fixed": "Sekunden Wartezeit vor einer geplanten Fahrt.\n↳ {inh_delay_fixed}",
+            "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
             "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
@@ -2381,7 +2381,7 @@
         "privacy_up_brightness": "Morgens: wenn heller als",
         "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
         "privacy_brightness": "Abends: wenn dunkler als",
-        "delay_fixed": "Feste Verzögerung",
+        "delay_fixed": "Verzögerung der geplanten Fahrten",
         "delay_random": "Zufällige Verzögerung (höchstens)",
         "drive_time": "Fahrzeit",
         "timed_position": "Zwischenpositionen über die Fahrzeit",
@@ -3683,7 +3683,7 @@
         "name": "Abends: wenn dunkler als"
       },
       "delay_fixed": {
-        "name": "Feste Verzögerung"
+        "name": "Verzögerung der geplanten Fahrten"
       },
       "delay_random": {
         "name": "Zufällige Verzögerung (höchstens)"

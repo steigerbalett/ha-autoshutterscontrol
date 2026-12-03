@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.4
+
+- Entities only for the diagnosis are off by default and turned off once on the update: per cover *Target*,
+  *Not driven because*, *Shading*, *Simulated drive*; central *Sun: azimuth / elevation*, *Weather: maximum
+  today / sunny / hot day*. Fast changing attributes are not recorded (less CPU, database and history).
+- Import from FHEM: `ASC_WindowRec` with one or several devices; a binary sensor becomes a contact "open", other
+  entities a sensor with three states (was always three states). One brightness sensor is shown correctly in
+  the summary (was split into letters).
+- *Delay of the scheduled drives* (was *Fixed delay*) with a clearer description.
+
 ## 0.12.3
 
 - Manual override: up to three drive times after an own drive, reports while the cover is still moving towards

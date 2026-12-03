@@ -17,7 +17,7 @@ import difflib
 import re
 from typing import Any
 
-from .settings import BY_KEY, LEVEL_COVER, LEVEL_GLOBAL, Setting
+from .settings import BY_KEY, ENTITIES, LEVEL_COVER, LEVEL_GLOBAL, Setting
 from .shading import time_slots
 
 
@@ -434,7 +434,9 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
             out["pos_rain"] = _int(parts[2])
         return True
     if key == "ASC_WindowRec":
-        out["window_state_sensor"] = _device(value)
+        # One or more devices (comma separated). Which field they go to depends on
+        # the entity chosen for them (see resolve): a binary sensor is a contact
+        out["window_open_sensor"] = [Ref(d.split(":")[0]) for d in re.split(r"[,\s]+", value) if d]
         return True
     if key in ("ASC_Roommate_Device", "ASC_residentsDev"):
         devices = [Ref(d.split(":")[0]) for d in re.split(r"[,\s]+", value) if d]
@@ -533,6 +535,9 @@ def resolve(
         setting: Setting | None = BY_KEY.get(key)
         if setting is None or level not in setting.levels:
             continue
+        if setting.kind == ENTITIES and not isinstance(value, list):
+            # One FHEM device for a field that takes several entities
+            value = [value]
         if isinstance(value, list):
             entities = [mapping.get(v.device) if isinstance(v, Ref) else v for v in value]
             unmapped += [
@@ -548,7 +553,20 @@ def resolve(
                 continue
             value = entity
         out[key] = value
+    _sort_window_contacts(out)
     return out, unmapped
+
+
+def _sort_window_contacts(out: dict[str, Any]) -> None:
+    """FHEM window devices: binary sensors (2 states) are contacts "open", all others
+    (e.g. sensors with closed / tilted / open) sensors with three states."""
+    found = [*out.pop("window_open_sensor", []), *out.pop("window_state_sensor", [])]
+    contacts = [e for e in found if e.startswith("binary_sensor.")]
+    states = [e for e in found if not e.startswith("binary_sensor.")]
+    if contacts:
+        out["window_open_sensor"] = contacts
+    if states:
+        out["window_state_sensor"] = states
 
 
 def without_defaults(values: Mapping[str, Any], inherited: Mapping[str, Any]) -> dict[str, Any]:

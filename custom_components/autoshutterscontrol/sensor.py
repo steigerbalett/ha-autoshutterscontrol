@@ -164,6 +164,9 @@ class LastReasonSensor(AscCoverEntity, SensorEntity):
 class BlockedBySensor(AscCoverEntity, SensorEntity):
     """Why the last decision did not drive (empty after a drive)."""
 
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
+
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_options = list(BLOCKS)
@@ -187,10 +190,13 @@ class BlockedBySensor(AscCoverEntity, SensorEntity):
 class TargetSensor(AscCoverEntity, SensorEntity):
     """Target state of the cover (also when nothing is driven)."""
 
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
+
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(DRIVE_KINDS)
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _unrecorded_attributes = frozenset({"effective_config"})
+    _unrecorded_attributes = frozenset({"effective_config", "evaluated", "last_decision"})
 
     def __init__(self, controller: CoverController) -> None:
         super().__init__(controller, "target")
@@ -266,8 +272,15 @@ class ResidentsSensor(AscCoverEntity, SensorEntity):
 class ShadingSensor(AscCoverEntity, SensorEntity):
     """State of the shading state machine and the inputs."""
 
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
+
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(SHADING_STATES)
+    # Measured values change every minute: not stored in the history
+    _unrecorded_attributes = frozenset(
+        {"azimuth", "elevation", "brightness", "temp_out", "temp_in", "forecast", "weather"}
+    )
 
     def __init__(self, controller: CoverController) -> None:
         super().__init__(controller, "shading_state")
@@ -298,6 +311,9 @@ class ShadingSensor(AscCoverEntity, SensorEntity):
 
 class SunSensor(AscGlobalEntity, SensorEntity):
     """Sun azimuth or elevation (as used for shading and the slats)."""
+
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_native_unit_of_measurement = DEGREE
@@ -330,6 +346,9 @@ class SunSensor(AscGlobalEntity, SensorEntity):
 class ForecastSensor(AscGlobalEntity, SensorEntity):
     """Forecast maximum temperature of today (global forecast sensor or weather)."""
 
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
+
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
@@ -359,6 +378,9 @@ class ForecastSensor(AscGlobalEntity, SensorEntity):
 
 class SimulatedSensor(AscCoverEntity, SensorEntity):
     """Position of the last drive in simulation mode (nothing was driven)."""
+
+    # Only for the diagnosis: off by default (saves CPU and database)
+    _attr_entity_registry_enabled_default = False
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_native_unit_of_measurement = PERCENTAGE

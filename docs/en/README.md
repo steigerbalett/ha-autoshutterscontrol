@@ -612,6 +612,8 @@ the commands: [setup guide](setup.md#10-moving-from-fhem).
    attributes such as `room`, `icon`, `userattr` or `webCmd` are skipped without a message.
 2. Choose a Home Assistant cover for each FHEM shutter. Suggestions come from similar names.
 3. Choose entities for the FHEM devices in the attributes (sensors, window contacts, residents).
+   A window contact (`ASC_WindowRec`, also several) becomes a contact "open" with a binary sensor, and a sensor
+   with three states with any other entity.
 4. The summary shows what is imported and what cannot be transferred (Perl code, unknown attributes).
    Covers that are already set up stay unchanged unless *Update covers that are already set up* is on.
    Submit creates the covers and saves the global settings. Every value has a check box (all checked at
@@ -734,6 +736,12 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
   Protection: wind, Protection: frost, Force function, Hot day, Quiet hours, Guest, Glare protection and
   (diagnostic) Stuck. Sensors Next morning drive, Next night drive, Next privacy, Last drive
   reason, Target, Not driven because, Window, Residents, Shading, Simulated drive.
+
+**Only for the diagnosis** (off by default, turn on under *Entities* of the device): per cover *Target*,
+*Not driven because*, *Shading* and *Simulated drive*; on the central device *Sun: azimuth*, *Sun: elevation*,
+*Weather: maximum today*, *Weather: sunny* and *Weather: hot day*. They change often and would otherwise fill the
+database and history; AutoShuttersControl still uses all values internally. The update to 0.12.4 turns them off
+once. Fast changing attributes (sun position, measured values, `effective_config`) are not stored in the history.
 
 **Pause (catch up afterwards)**: nothing is driven, the target is still tracked; when the pause ends the cover
 drives to its target. With *Pause ends after* (page *Special functions*, global, in the profile or on the
