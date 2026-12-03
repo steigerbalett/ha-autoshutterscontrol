@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ _STATIC_DONE = f"{DOMAIN}_static_done"
 _PANEL_ON = f"{DOMAIN}_panel_on"
 _CARD_DONE = f"{DOMAIN}_card_done"
 CARD_FILE = "asc-card.js"
+WWW = Path(__file__).parent / "www"
 WS_SUMMARY = f"{DOMAIN}/summary"
 
 
@@ -44,22 +46,36 @@ async def ws_summary(
     connection.send_result(msg["id"], manager.summary(texts))
 
 
-async def _async_static(hass: HomeAssistant) -> None:
-    """Serve the files of the page and the card (once)."""
+def _digest() -> str:
+    """Short hash over the frontend files (blocking, run in the executor)."""
+    digest = hashlib.sha256()
+    for file in sorted(WWW.glob("*.js")):
+        digest.update(file.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+async def _async_static(hass: HomeAssistant) -> str:
+    """Serve the files of the page and the card (once); return the cache key.
+
+    The browser keeps the files (cache headers): every address carries the
+    version and a hash of the files, so a new version is loaded at once.
+    """
     if not hass.data.get(_STATIC_DONE):
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "www"), False)]
+            [StaticPathConfig(STATIC_URL, str(WWW), cache_headers=True)]
         )
-        hass.data[_STATIC_DONE] = True
+        version = (await async_get_integration(hass, DOMAIN)).version
+        digest = await hass.async_add_executor_job(_digest)
+        hass.data[_STATIC_DONE] = f"{version}-{digest}"
+    return hass.data[_STATIC_DONE]
 
 
 async def async_setup_card(hass: HomeAssistant) -> None:
     """Load the dashboard cards on every page of the frontend."""
     if "frontend" not in hass.config.components or hass.data.get(_CARD_DONE):
         return
-    await _async_static(hass)
-    version = (await async_get_integration(hass, DOMAIN)).version
-    frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={version}")
+    key = await _async_static(hass)
+    frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={key}")
     hass.data[_CARD_DONE] = True
 
 
@@ -74,15 +90,14 @@ async def async_update_panel(hass: HomeAssistant, enabled: bool) -> None:
     if hass.data.get(_PANEL_ON) is enabled:
         return
     async_remove_panel(hass)
-    await _async_static(hass)
-    version = (await async_get_integration(hass, DOMAIN)).version
+    key = await _async_static(hass)
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=URL_PATH,
         webcomponent_name=ELEMENT,
         sidebar_title="AutoShuttersControl" if enabled else None,
         sidebar_icon="mdi:window-shutter-auto" if enabled else None,
-        module_url=f"{STATIC_URL}/summary-panel.js?v={version}",
+        module_url=f"{STATIC_URL}/summary-panel.js?v={key}",
         require_admin=False,
     )
     hass.data[_PANEL_ON] = enabled

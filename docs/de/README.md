@@ -769,10 +769,11 @@ sich die Pause nach dieser Zeit selbst aus; das Attribut `until` des Schalters z
 Automatik bzw. *Steuerung per ASC* aus: es wird nicht gefahren, und beim Einschalten passiert nichts.
 
 **Link zu den Einstellungen**: In der Geräteinfo des zentralen Geräts öffnet der Link die Seite
-AutoShuttersControl. Am Gerät eines Rollladens öffnet er *Rollläden bearbeiten* direkt mit diesem Rollladen, auch
-wenn die Seite nicht in der Seitenleiste steht. Hat das Gerät schon eine eigene Adresse (z. B. die Weboberfläche
-eines Shelly), bleibt diese und es gibt dort keinen Link. In der Geräteinfo als zweite Integration erscheint
-AutoShuttersControl nicht, denn ein Gerät gehört in Home Assistant nur zu einer Integration.
+AutoShuttersControl. An den Einstellungs-Geräten eines Rollladens (z. B. „Wohnzimmer · Beschattung“) und an
+seinem eigenen ASC-Gerät öffnet er *Rollläden bearbeiten* direkt mit diesem Rollladen, auch wenn die Seite nicht in
+der Seitenleiste steht (nur für Administratoren). Das Gerät des echten Rollladens gehört zu seiner eigenen
+Integration (z. B. Shelly) und bleibt unverändert. Dort erscheint AutoShuttersControl nicht als zweite Integration,
+denn ein Gerät gehört in Home Assistant nur zu einer Integration.
 
 ## Aktionen
 

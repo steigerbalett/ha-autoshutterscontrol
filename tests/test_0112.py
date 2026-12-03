@@ -116,9 +116,11 @@ async def test_pause_without_duration(hass: HomeAssistant, freezer) -> None:
     assert hass.states.get(cover).state == "on"
 
 
-async def test_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
+async def test_no_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
     from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.autoshutterscontrol import _unlink_cover_devices
 
     from .helpers import setup_hass
 
@@ -127,17 +129,28 @@ async def test_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
     other = MockConfigEntry(domain="shelly")
     other.add_to_hass(hass)
     devices = dr.async_get(hass)
+    link = "homeassistant://autoshutterscontrol?edit=sub_cover"
     device = devices.async_get_or_create(
-        config_entry_id=other.entry_id, identifiers={("shelly", "abc")}, name="Rollladen WZ"
+        config_entry_id=other.entry_id,
+        identifiers={("shelly", "abc")},
+        name="Rollladen WZ",
+        configuration_url=link,  # set by 0.11.2 to 0.12.5
     )
     er.async_get(hass).async_get_or_create(
         "cover", "shelly", "abc-cover", suggested_object_id="living_room", device_id=device.id
     )
     set_cover(hass, position=100)
     entry = await setup_entry(hass, {})
+    manager = entry.runtime_data
+    # Since 1.0.0 ASC does not change the device of another integration;
+    # the link of an older version is removed once
+    assert devices.async_get(device.id).configuration_url == link  # unknown to ASC: kept
+    manager.data["global"]["device_links"] = {device.id: link}
+    _unlink_cover_devices(hass, manager)
     device = devices.async_get(device.id)
     assert device.config_entry_id == other.entry_id
-    assert device.configuration_url == "homeassistant://autoshutterscontrol?edit=sub_cover"
+    assert device.configuration_url is None
+    assert "device_links" not in manager.data["global"]
     # Config entities are enabled, also old ones disabled by the integration
     ent = er.async_get(hass)
     number = eid(hass, "number", "pos_open")
@@ -145,7 +158,7 @@ async def test_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert ent.async_get(number).disabled_by is None
-    # Removed: the link goes, the device stays with its own integration
+    # Removed: the device stays with its own integration
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     device = devices.async_get(device.id)

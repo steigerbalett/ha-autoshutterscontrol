@@ -224,8 +224,14 @@ async def test_card_loaded(hass: HomeAssistant) -> None:
     with patch.object(panel.frontend, "add_extra_js_url") as add:
         await setup_entry(hass, {})
     assert add.call_count == 1
-    assert add.call_args.args[1].startswith("/autoshutterscontrol_static/asc-card.js?v=")
+    url = add.call_args.args[1]
+    assert url.startswith("/autoshutterscontrol_static/asc-card.js?v=")
+    # Version and hash of the files: the browser may keep them (cache headers)
+    version, digest = url.split("?v=")[1].rsplit("-", 1)
+    assert version == panel_version() and len(digest) == 10
     hass.http.async_register_static_paths.assert_awaited_once()
+    config = hass.http.async_register_static_paths.await_args.args[0][0]
+    assert config.cache_headers is True
 
 
 async def test_summary_for_card(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
@@ -239,3 +245,11 @@ async def test_summary_for_card(hass: HomeAssistant, hass_ws_client: WebSocketGe
     assert living["entities"]["apply_target"].startswith("button.")
     assert living["awning"] is False
     assert living["lockout_now"] is False
+
+
+def panel_version() -> str:
+    import json
+    from pathlib import Path
+
+    manifest = Path(panel.__file__).parent / "manifest.json"
+    return json.loads(manifest.read_text(encoding="utf-8"))["version"]

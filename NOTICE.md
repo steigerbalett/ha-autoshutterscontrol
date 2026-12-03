@@ -14,6 +14,9 @@ comes from:
 - The badge shows the FHEM logo (`www/images/default/fhemicon.png` in the FHEM repository) on a white circle
   with a green ring. The logo belongs to the FHEM project and is used to name it as the origin of
   AutoShuttersControl.
+  - License: like all files of FHEM, [GPL-2.0](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+    (template `docs/fhem.odg` in the FHEM repository). The FHEM developers allow its use for software under the
+    same license that relates to FHEM and home automation
+    ([FHEM forum, "Fhem Logo nutzen?", 2016](https://forum.fhem.de/index.php?topic=53128.0)).
 
-The icon is under CC BY-SA 3.0 DE as far as it contains the shutter icon. It is not covered by the
-GPL-2.0-or-later license of the code.
+The shutter part of the icon is under CC BY-SA 3.0 DE, the FHEM logo under GPL-2.0.

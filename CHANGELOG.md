@@ -16,8 +16,18 @@ First stable release. Everything from the pre-releases 0.1 to 0.12.5, in short:
   AutoShuttersControl; export and import of the settings; diagnostics.
 - Cover types: window, window ground floor, roof window, awning, blind (slats), door, door ground floor, curtain.
 
-No changes since 0.12.5. Updating from a 0.x version keeps all settings. New functions keep coming as
-pre-releases first (e.g. `1.1.0b1`, shown with *Show beta versions*), the stable versions without a suffix.
+Changes since 0.12.5:
+
+- The device of a real cover (another integration, e.g. Shelly) is no longer changed: the link to the settings
+  stays on the settings devices of the cover; links set by 0.11.2 to 0.12.5 are removed once.
+- The tab *Edit covers* is shown to administrators only.
+- The release ZIP no longer contains `strings.json` (only the source of the English texts).
+- The browser keeps the files of the card and the page (cache headers); their address carries the version and a
+  hash of the files, so an update is loaded at once. Before, every start of the frontend asked for the card again.
+- NOTICE: license of the FHEM logo in the icon (GPL-2.0).
+
+Updating from a 0.x version keeps all settings. New functions keep coming as pre-releases first (e.g.
+`1.1.0b1`, shown with *Show beta versions*), the stable versions without a suffix.
 
 ## 0.12.5
 

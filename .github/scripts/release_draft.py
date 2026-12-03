@@ -52,7 +52,8 @@ def build_zip(path: Path) -> None:
     component = MANIFEST.parent
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         for file in sorted(component.rglob("*")):
-            if file.is_file() and "__pycache__" not in file.parts:
+            # strings.json is only the source of translations/en.json
+            if file.is_file() and "__pycache__" not in file.parts and file.name != "strings.json":
                 zf.write(file, file.relative_to(component).as_posix())
 
 

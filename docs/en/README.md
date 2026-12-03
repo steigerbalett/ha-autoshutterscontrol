@@ -750,10 +750,10 @@ cover) the pause turns itself off after this time; the attribute `until` of the 
 Automatic or *Control by ASC* off: nothing is driven, and nothing happens when it is turned on again.
 
 **Link to the settings**: in the device info of the central device the link opens the page
-AutoShuttersControl. On the device of a cover it opens *Edit covers* with this cover, also when the page is not
-in the sidebar. If the device already has its own address (e.g. the web interface of a Shelly), that stays and
-there is no link. AutoShuttersControl does not appear as a second integration in the device info, because a
-device belongs to one integration only in Home Assistant.
+AutoShuttersControl. On the settings devices of a cover (e.g. "Living room · Shading") and on its own ASC device
+it opens *Edit covers* with this cover, also when the page is not in the sidebar (administrators only). The device
+of the real cover belongs to its own integration (e.g. Shelly) and stays unchanged; AutoShuttersControl does not
+appear there as a second integration, because a device belongs to one integration only in Home Assistant.
 
 ## Actions
 

@@ -15,7 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CONF_SETTINGS, DOMAIN
 from .editor import async_setup_editor
 from .engine.settings import LEVEL_COVER, SEC_TILT, TYPE_BLIND, entity_platform, settings_for
-from .entity import PANEL_URL, cover_device, edit_url
+from .entity import PANEL_URL, cover_device
 from .panel import async_remove_panel, async_setup_card, async_setup_websocket, async_update_panel
 from .runtime import AscManager
 from .services import async_setup_services
@@ -72,7 +72,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _remove_unused_pages(hass, manager)
     _remove_empty_cover_devices(hass, manager)
-    _link_cover_devices(hass, manager, devices)
+    _unlink_cover_devices(hass, manager)
     await async_setup_card(hass)
     await async_update_panel(hass, manager.global_cfg["panel"])
     return True
@@ -193,32 +193,18 @@ def _enable_config_entities(hass: HomeAssistant, entry: AscConfigEntry) -> None:
 
 
 @callback
-def _link_cover_devices(
-    hass: HomeAssistant, manager: AscManager, devices: dict[str, str | None]
-) -> None:
-    """Link from the device info of the real covers to their ASC settings.
+def _unlink_cover_devices(hass: HomeAssistant, manager: AscManager) -> None:
+    """Remove the links to the ASC settings that 0.11.2 to 0.12.5 set on the real covers.
 
-    Only devices without an address of their own get it ("configuration_url");
-    it is removed again with the cover. Since Home Assistant 2026.10 a device
-    belongs to one config entry only, so ASC is not added as a second one.
+    The device of a cover belongs to another integration (e.g. Shelly); ASC no
+    longer changes it. The ASC devices keep their links.
     """
+    links: dict[str, str] = manager.data["global"].pop("device_links", None) or {}
+    if not links:
+        return
     dev_reg = dr.async_get(hass)
-    links: dict[str, str] = manager.data["global"].setdefault("device_links", {})
-    wanted: dict[str, str] = {}
-    for sub_id, device_id in devices.items():
-        device = dev_reg.async_get(device_id) if device_id else None
-        if device is None:
-            continue
-        url = edit_url(sub_id)
-        if device.configuration_url in (None, links.get(device.id)):
-            wanted[device.id] = url
-            if device.configuration_url != url:
-                dev_reg.async_update_device(device.id, configuration_url=url)
-    for device_id, url in list(links.items()):
-        if device_id not in wanted:
-            _clear_link(dev_reg, device_id, url)
-    links.clear()
-    links.update(wanted)
+    for device_id, url in links.items():
+        _clear_link(dev_reg, device_id, url)
     manager.save()
 
 

@@ -303,3 +303,22 @@ def test_workflows_run_all_checks() -> None:
 
 def test_python_version() -> None:
     assert sys.version_info >= (3, 13)
+
+
+def test_release_zip(tmp_path: Path) -> None:
+    """The release ZIP holds the integration at the top level, without strings.json."""
+    import importlib.util
+    import zipfile
+
+    spec = importlib.util.spec_from_file_location(
+        "release_draft", ROOT / ".github" / "scripts" / "release_draft.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    archive = tmp_path / "asc.zip"
+    module.build_zip(archive)
+    names = zipfile.ZipFile(archive).namelist()
+    assert "manifest.json" in names
+    assert "translations/de.json" in names
+    assert "strings.json" not in names
+    assert not any("__pycache__" in name for name in names)

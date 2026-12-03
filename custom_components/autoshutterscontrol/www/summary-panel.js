@@ -483,6 +483,9 @@ class AscSummaryPanel extends HTMLElement {
           <p class="updated">${t.updated}: ${this._time(this._data.time)}</p>
         </div>`;
     }
+    // Editing the covers is for administrators only
+    const admin = this._hass?.user?.is_admin !== false;
+    if (!admin) this._tab = "overview";
     const editing = this._tab === "edit";
     if (editing) body = "";
     this.shadowRoot.innerHTML = `
@@ -524,8 +527,12 @@ class AscSummaryPanel extends HTMLElement {
       <header>
         <button id="menu" title="Menu">☰</button>
         <span class="grow">${t.title}</span>
-        <button class="tab ${editing ? "" : "active"}" data-tab="overview">${t.tab_overview}</button>
-        <button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>
+        ${
+          admin
+            ? `<button class="tab ${editing ? "" : "active"}" data-tab="overview">${t.tab_overview}</button>
+        <button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>`
+            : ""
+        }
         <button id="refresh">${t.refresh}</button>
       </header>
       <main>${body}</main>`;
