@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- New page *Getting started* (docs/en/getting-started.md, docs/de/erste-schritte.md): the first cover in ten
+  minutes.
+- New user guide for everyday use (docs/en/usage.md, docs/de/bedienung.md): what the covers do by themselves,
+  driving by hand, the switches, typical situations and why a cover (does not) drive.
+- README: how to import the settings from FHEM. Setup guide: current sensor names. No code changes.
+
 ## 1.0.0
 
 First stable release. Everything from the pre-releases 0.1 to 0.12.5, in short:

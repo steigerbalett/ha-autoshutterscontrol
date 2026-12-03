@@ -95,7 +95,7 @@ Wichtig: Änderungen auf den Seiten werden erst übernommen, wenn du am Ende im 
 
 1. Am Eintrag auf **Rollläden hinzufügen** klicken.
 2. Wähle einen oder gleich mehrere Rollläden aus. Ein Profil brauchst du jetzt noch nicht.
-3. *Absenden*. Jeder Rollladen bekommt eigene Entitäten, z. B. *Nächste Öffnung*, *Nächstes Schließen*,
+3. *Absenden*. Jeder Rollladen bekommt eigene Entitäten, z. B. *Nächstes Öffnen*, *Nächstes Schließen*,
    die Schalter *Steuerung per ASC* und *Pause* und den Knopf *Zielzustand anfahren*.
 
 Hat der Rollladen in Home Assistant ein eigenes Gerät, erscheinen diese Entitäten direkt auf diesem Gerät.
@@ -108,10 +108,11 @@ Willst du erst sehen, was passieren würde, ohne dass sich etwas bewegt?
 
 1. Am zentralen Gerät den Schalter **Simulation** einschalten (oder am Rollladen für nur diesen einen).
 2. AutoShuttersControl entscheidet wie sonst, fährt aber nicht. Im Logbuch steht dann z. B. „würde auf 0 %
-   fahren (Abend), Simulation“, und der Sensor *Simulierte Fahrt* zeigt die letzte Entscheidung.
+   fahren (Abend), Simulation“, und der Sensor *Simulierte Fahrt* zeigt die letzte Entscheidung (Diagnose,
+   auf der Geräteseite unter *Entitäten* einschalten).
 3. Passt alles, Simulation wieder ausschalten.
 
-Den aktuellen Plan siehst du jederzeit an den Sensoren *Nächste Öffnung* und *Nächstes Schließen*.
+Den aktuellen Plan siehst du jederzeit an den Sensoren *Nächstes Öffnen* und *Nächstes Schließen*.
 
 ## 7. Profile für Gruppen von Rollläden
 
@@ -303,4 +304,5 @@ und ob er vom Rollladen, vom Profil, global oder vom Standard kommt.
 **Ich will kurz alles anhalten.** Schalter *Pause* (danach fährt der Rollladen in seinen Zielzustand) oder
 *Automatik* aus (es passiert gar nichts), global, bzw. *Steuerung per ASC* aus je Rollladen.
 
-Weitere Fragen beantwortet die [Dokumentation](README.md#häufige-fragen).
+Weitere Fragen beantwortet die [Dokumentation](README.md#häufige-fragen). Wie man die Rollläden im Alltag
+bedient, steht in der [Bedienungsanleitung](bedienung.md).

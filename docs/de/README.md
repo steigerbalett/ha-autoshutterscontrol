@@ -13,8 +13,9 @@ Repository *Beta-Versionen anzeigen* ein.
 
 ## Einrichtung
 
-Neu hier? Die [Einrichtungsanleitung](einrichtung.md) erklärt alles Schritt für Schritt, mit Rezepten für
-typische Räume.
+Neu hier? [Erste Schritte](erste-schritte.md) bringt dich in zehn Minuten zum ersten Rollladen. Die
+[Einrichtungsanleitung](einrichtung.md) erklärt alles Schritt für Schritt, mit Rezepten für
+typische Räume. Für den Alltag gibt es die [Bedienungsanleitung](bedienung.md).
 
 Es gibt **einen** Eintrag für das ganze Haus.
 

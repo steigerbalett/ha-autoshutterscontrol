@@ -92,7 +92,7 @@ you close the dialog with the X before that, they are lost.
 
 1. Click **Add covers** on the entry.
 2. Choose one or several covers at once. You do not need a profile yet.
-3. *Submit*. Each cover gets its own entities, e.g. *Next opening*, *Next closing*, the
+3. *Submit*. Each cover gets its own entities, e.g. *Next morning drive*, *Next night drive*, the
    switches *Control by ASC* and *Pause* and the button *Drive to target*.
 
 If the cover has its own device in Home Assistant, these entities appear right on that device.
@@ -105,10 +105,11 @@ Do you want to see what would happen first, without anything moving?
 
 1. Switch on **Simulation** on the central device (or on the cover for just that one).
 2. AutoShuttersControl decides as usual but does not drive. The logbook then says e.g. "would drive to 0 %
-   (evening), simulation", and the sensor *Simulated drive* shows the last decision.
+   (evening), simulation", and the sensor *Simulated drive* shows the last decision (diagnostic,
+   switch it on under *Entities* on the device page).
 3. When everything fits, switch the simulation off again.
 
-You can always see the current plan on the sensors *Next opening* and *Next closing*.
+You can always see the current plan on the sensors *Next morning drive* and *Next night drive*.
 
 ## 7. Profiles for groups of covers
 
@@ -289,4 +290,5 @@ device page) shows every effective value in the attribute
 **I want to stop everything for a moment.** Switch *Pause* (afterwards the cover drives to its target state)
 or *Automatic* off (nothing happens at all) globally, or *Control by ASC* off per cover.
 
-More questions are answered in the [documentation](README.md#faq).
+More questions are answered in the [documentation](README.md#faq). How to use the covers every day is in
+the [user guide](usage.md).

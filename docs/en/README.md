@@ -13,7 +13,9 @@ repository to get them.
 
 ## Setup
 
-New here? The [setup guide](setup.md) explains everything step by step, with recipes for typical rooms.
+New here? [Getting started](getting-started.md) takes you to your first cover in ten minutes. The
+[setup guide](setup.md) explains everything step by step, with recipes for typical rooms. For everyday use
+there is the [user guide](usage.md).
 
 There is **one** entry for the whole house.
 

@@ -18,7 +18,7 @@ detect manual drives, and inherit every setting from global to profile to cover.
 It rebuilds the functions of the FHEM module AutoShuttersControl (ASC) developed by CoolTux in Python and
 replaces per-cover blueprint automations.
 
-📖 [Setup guide](docs/en/setup.md) · [Documentation](docs/en/README.md)
+🚀 [Getting started](docs/en/getting-started.md) · 📖 [Setup guide](docs/en/setup.md) · [User guide](docs/en/usage.md) · [Documentation](docs/en/README.md)
 
 ### Installation
 
@@ -47,6 +47,25 @@ The same steps in HACS.
 Download `autoshutterscontrol.zip` from the [releases](https://github.com/steigerbalett/ha-autoshutterscontrol/releases), unpack it into
 `config/custom_components/autoshutterscontrol` and restart Home Assistant.
 
+### Coming from FHEM
+
+The settings of AutoShuttersControl in FHEM can be taken over, also when the devices have other names in Home
+Assistant. Only settings (`attr` lines) are imported, no Perl code.
+
+1. In FHEM, enter `list -r TYPE=AutoShuttersControl` and `list -r ASC=[12]` in the command line and copy both
+   outputs. The *Raw definition* of the devices or the whole `fhem.cfg` works too.
+2. In Home Assistant: *Settings → Devices & services → AutoShuttersControl for HA (ASC) → Configure →
+   Import from FHEM*, paste the text.
+3. Assign a cover in Home Assistant to every FHEM shutter and an entity to every FHEM device (sensors, window
+   contacts, residents). Suggestions come from similar names.
+4. Check the list: every value has a check box, untick what you do not want. *Submit* creates the covers and
+   saves the global settings, then *💾 Save and close*.
+
+For one shutter only: on the page of the integration, at the cover *⋮ → Reconfigure → Import from FHEM*, with the output of
+`list -r <name in FHEM>`. Do not let FHEM and Home Assistant drive the same shutter: set the attribute `ASC` of
+the shutter in FHEM to 0 once it runs in Home Assistant. Step by step:
+[setup guide](docs/en/setup.md#10-moving-from-fhem).
+
 ### Thanks
 
 Based on the FHEM module AutoShuttersControl by **CoolTux**.
@@ -72,7 +91,7 @@ Handfahrten erkennen und jede Einstellung von global über Profil bis zum Rollla
 Sie baut die Funktionen des von CoolTux entwickelten FHEM-Moduls AutoShuttersControl (ASC) in Python nach und
 ersetzt Blueprint-Automationen je Rollladen.
 
-📖 [Einrichtungsanleitung](docs/de/einrichtung.md) · [Dokumentation](docs/de/README.md)
+🚀 [Erste Schritte](docs/de/erste-schritte.md) · 📖 [Einrichtungsanleitung](docs/de/einrichtung.md) · [Bedienungsanleitung](docs/de/bedienung.md) · [Dokumentation](docs/de/README.md)
 
 ### Installation
 
@@ -100,6 +119,25 @@ Die gleichen Schritte in HACS.
 
 `autoshutterscontrol.zip` aus den [Releases](https://github.com/steigerbalett/ha-autoshutterscontrol/releases) laden, nach
 `config/custom_components/autoshutterscontrol` entpacken und Home Assistant neu starten.
+
+### Umstieg von FHEM
+
+Die Einstellungen von AutoShuttersControl in FHEM lassen sich übernehmen, auch wenn die Geräte in Home Assistant
+anders heißen. Übernommen werden nur Einstellungen (`attr`-Zeilen), kein Perl-Code.
+
+1. In FHEM in die Befehlszeile `list -r TYPE=AutoShuttersControl` und `list -r ASC=[12]` eingeben und beide
+   Ausgaben kopieren. Die *Raw definition* der Geräte oder die ganze `fhem.cfg` geht auch.
+2. In Home Assistant: *Einstellungen → Geräte & Dienste → AutoShuttersControl for HA (ASC) → Konfigurieren →
+   Aus FHEM übernehmen*, Text einfügen.
+3. Jedem FHEM-Rollladen einen Rollladen in Home Assistant zuordnen und jedem FHEM-Gerät eine Entität
+   (Sensoren, Fensterkontakte, Bewohner). Vorschläge kommen aus ähnlichen Namen.
+4. Die Liste prüfen: Jeder Wert hat ein Häkchen, ohne Häkchen wird er nicht übernommen. *Absenden* legt die
+   Rollläden an und speichert die globalen Einstellungen, danach *💾 Speichern und schließen*.
+
+Nur für einen Rollladen: auf der Seite der Integration beim Rollladen *⋮ → Neu konfigurieren → Aus FHEM übernehmen*, mit der
+Ausgabe von `list -r <Name in FHEM>`. Lass FHEM und Home Assistant nicht denselben Rollladen fahren: Setze in
+FHEM das Attribut `ASC` des Rollladens auf 0, sobald er in Home Assistant läuft. Schritt für Schritt:
+[Einrichtungsanleitung](docs/de/einrichtung.md#10-umstieg-von-fhem).
 
 ### Dank
 
