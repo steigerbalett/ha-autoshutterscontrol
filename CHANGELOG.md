@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0b2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Welcome checklist: *Later* folds it to the link *Show the getting started checklist*, *Hide* removes it for
+  good. Once every step is done, it disappears by itself, the link too.
+- Button *Show getting started* on the central device (configuration): brings the checklist back at any time,
+  also when every step is done, with a notification that links to the page.
+
 ## 1.1.0b1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

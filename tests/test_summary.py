@@ -161,7 +161,7 @@ async def test_onboarding(hass: HomeAssistant, hass_ws_client: WebSocketGenerato
         return msg["result"]["onboarding"]
 
     onboarding = await summary()
-    assert onboarding["dismissed"] is False
+    assert onboarding["view"] == "open"
     assert onboarding["steps"] == {
         "covers": True,
         "sensors": False,
@@ -173,13 +173,13 @@ async def test_onboarding(hass: HomeAssistant, hass_ws_client: WebSocketGenerato
     # The dashboard card asks with card: true
     assert (await summary(card=True))["steps"]["card"] is True
     assert (await summary())["steps"]["card"] is True
-    # Hide and show again (administrators)
-    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "dismissed": True})
-    assert (await client.receive_json())["success"]
-    assert (await summary())["dismissed"] is True
-    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "dismissed": False})
-    assert (await client.receive_json())["success"]
-    assert (await summary())["dismissed"] is False
+    # Later (folded to a link), open again, hide for good (administrators)
+    for view in ("later", "open", "hidden"):
+        await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "view": view})
+        assert (await client.receive_json())["success"]
+        assert (await summary())["view"] == view
+    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "view": "maybe"})
+    assert not (await client.receive_json())["success"]
 
 
 async def test_onboarding_from_configuration(hass: HomeAssistant, hass_ws_client) -> None:
@@ -194,6 +194,51 @@ async def test_onboarding_from_configuration(hass: HomeAssistant, hass_ws_client
     )
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "autoshutterscontrol/summary"})
-    steps = (await client.receive_json())["result"]["onboarding"]["steps"]
-    assert steps["sensors"] is True
-    assert steps["windows"] is True
+    onboarding = (await client.receive_json())["result"]["onboarding"]
+    assert onboarding["steps"]["sensors"] is True
+    assert onboarding["steps"]["windows"] is True
+    assert onboarding["view"] == "open"
+    # Every step done: the checklist is gone by itself
+    manager = hass.config_entries.async_loaded_entries("autoshutterscontrol")[0].runtime_data
+    manager.onboarding_flag("card")
+    next(iter(manager.controllers.values())).state["simulated"] = {"position": 0}
+    await client.send_json_auto_id({"type": "autoshutterscontrol/summary"})
+    onboarding = (await client.receive_json())["result"]["onboarding"]
+    assert all(onboarding["steps"].values())
+    assert onboarding["view"] == "hidden"
+
+
+async def test_onboarding_restart(hass: HomeAssistant, hass_ws_client) -> None:
+    """The button on the central device shows the checklist again, even when all is done."""
+    from homeassistant.helpers import entity_registry as er
+
+    await setup_hass(hass)
+    set_cover(hass, position=100)
+    hass.states.async_set("sensor.brightness", "23000", {"unit_of_measurement": "lx"})
+    mock_cover_services(hass)
+    entry = await setup_entry(
+        hass,
+        {"brightness_sensor": "sensor.brightness"},
+        [cover_subentry(settings={"window_open_sensor": "binary_sensor.window"})],
+    )
+    manager = entry.runtime_data
+    manager.onboarding_flag("card")
+    next(iter(manager.controllers.values())).state["simulated"] = {"position": 0}
+    client = await hass_ws_client(hass)
+
+    async def view() -> str:
+        await client.send_json_auto_id({"type": "autoshutterscontrol/summary"})
+        return (await client.receive_json())["result"]["onboarding"]["view"]
+
+    assert await view() == "hidden"
+    button = er.async_get(hass).async_get_entity_id(
+        "button", "autoshutterscontrol", f"{entry.entry_id}_global_onboarding"
+    )
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    assert await view() == "open"
+    notification = hass.states.get("persistent_notification.autoshutterscontrol_onboarding")
+    assert notification is None or "/autoshutterscontrol" in notification.attributes["message"]
+    # Later folds it, after that done steps hide it again
+    await client.send_json_auto_id({"type": "autoshutterscontrol/onboarding", "view": "later"})
+    assert (await client.receive_json())["success"]
+    assert await view() == "hidden"

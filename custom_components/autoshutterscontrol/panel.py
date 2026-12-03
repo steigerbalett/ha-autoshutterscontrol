@@ -13,6 +13,7 @@ from homeassistant.loader import async_get_integration
 import voluptuous as vol
 
 from .const import DOMAIN
+from .runtime import ONBOARDING_VIEWS
 
 URL_PATH = DOMAIN
 STATIC_URL = f"/{DOMAIN}_static"
@@ -58,19 +59,19 @@ async def ws_summary(
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): WS_ONBOARDING, vol.Required("dismissed"): bool}
+    {vol.Required("type"): WS_ONBOARDING, vol.Required("view"): vol.In(ONBOARDING_VIEWS)}
 )
 @websocket_api.require_admin
 @callback
 def ws_onboarding(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Hide or show the welcome checklist of the overview page."""
+    """Show the welcome checklist, fold it for later or hide it for good."""
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries:
         connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
         return
-    entries[0].runtime_data.onboarding_flag("dismissed", msg["dismissed"])
+    entries[0].runtime_data.onboarding_flag("view", msg["view"])
     connection.send_result(msg["id"], {})
 
 

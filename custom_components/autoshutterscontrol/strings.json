@@ -3063,6 +3063,9 @@
       },
       "reset_section": {
         "name": "Reset to inherited values"
+      },
+      "global_onboarding": {
+        "name": "Show getting started"
       }
     },
     "select": {
@@ -3947,6 +3950,12 @@
     },
     "logbook_group_lockout": {
       "message": "group command to {position} % not done: door open (lock-out protection)"
+    },
+    "onboarding_title": {
+      "message": "AutoShuttersControl: getting started"
+    },
+    "onboarding_restarted": {
+      "message": "The getting started checklist is back at the top of the page [AutoShuttersControl](/autoshutterscontrol)."
     }
   },
   "issues": {

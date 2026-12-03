@@ -4,7 +4,8 @@ Ten minutes to your first cover that opens by itself in the morning and closes i
 need to begin. Everything else you can switch on later, step by step.
 
 After adding the integration, the page **AutoShuttersControl** (address `/autoshutterscontrol`, from 1.1) shows
-the same steps as a checklist that ticks itself off.
+the same steps as a checklist that ticks itself off. The button *Show getting started* on the device
+AutoShuttersControl brings it back at any time.
 
 ## 1. Install
 

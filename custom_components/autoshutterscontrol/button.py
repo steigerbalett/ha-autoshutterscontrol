@@ -30,6 +30,7 @@ async def async_setup_entry(
             GlobalButton(manager, "global_wiggle"),
             GlobalButton(manager, "global_release_deferred"),
             GlobalButton(manager, "global_clear_emergency"),
+            GlobalButton(manager, "global_onboarding"),
         ]
     )
     for controller in manager.controllers.values():
@@ -64,8 +65,13 @@ class GlobalButton(AscGlobalEntity, ButtonEntity):
     def __init__(self, manager: AscManager, key: str) -> None:
         super().__init__(manager, key)
         self._key = key
+        if key == "global_onboarding":
+            self._attr_entity_category = EntityCategory.CONFIG
 
     async def async_press(self) -> None:
+        if self._key == "global_onboarding":
+            self.manager.restart_onboarding()
+            return
         if self._key == "global_recalculate":
             self.manager.recalculate()
             return

@@ -546,8 +546,9 @@ Stellen:
 
 Für Administratoren steht oben die Checkliste **Erste Schritte**: Rollläden hinzufügen, Sensoren des Hauses
 (optional), erste Fahrt oder Simulation, Karte aufs Dashboard und Fensterkontakte (optional). Jeder Schritt hakt
-sich selbst ab, sobald er erledigt ist, und hat einen Knopf an die richtige Stelle. *Ausblenden* nimmt sie weg,
-ein Link unten holt sie zurück.
+sich selbst ab, sobald er erledigt ist, und hat einen Knopf an die richtige Stelle. *Später* klappt sie zu einem
+Link zusammen, *Ausblenden* nimmt sie ganz weg. Sind alle Schritte erledigt, verschwindet sie von selbst.
+Der Knopf *Erste Schritte zeigen* am zentralen Gerät holt sie jederzeit zurück.
 
 Gezeigt werden:
 
@@ -732,7 +733,7 @@ Sonne: Höhe (aus dem Standort von Home Assistant berechnet), Wetter: Höchstwer
 Vorhersage-Sensor oder Tagesvorhersage der globalen Wetter-Entität), Binärsensoren Wetter: sonnig (Wetterlage
 jetzt in der Liste der Beschattung) und Wetter: heißer Tag (Vorhersage) (ab *Heißer Tag ab*); Knöpfe Zeiten neu
 berechnen, Alle Rollläden in den Zielzustand, Alle wackeln, Aufgeschobene Fahrten freigeben, Notfall
-zurücksetzen.
+zurücksetzen, Erste Schritte zeigen.
 
 Die Entitäten eines Rollladens stehen auf dem Gerät des echten Rollladens (z. B. dem Shelly- oder
 Homematic-Aktor), so wie bei den Helfern von Home Assistant. Hat der Rollladen kein Gerät (z. B. ein

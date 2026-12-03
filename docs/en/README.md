@@ -535,7 +535,9 @@ The overview matches the *ASC Configuration and Information Summary* of FHEM. It
 
 For administrators the checklist **Getting started** is at the top: add covers, sensors of the house (optional),
 first drive or simulation, card on the dashboard and window contacts (optional). Every step ticks itself off once
-it is done and has a button to the right place. *Hide* removes it, a link at the bottom brings it back.
+it is done and has a button to the right place. *Later* folds it to a link, *Hide* removes it for good.
+Once every step is done, it disappears by itself. The button
+*Show getting started* on the central device brings it back at any time.
 
 It shows:
 
@@ -716,7 +718,8 @@ Weather: winter, Emergency; cover *All covers* and one group per profile; diagno
 Sun: elevation (calculated from the location of Home Assistant), Weather: maximum today (forecast) (global
 forecast sensor or daily forecast of the global weather entity), binary sensors Weather: sunny (weather now in
 the list of the shading) and Weather: hot day (forecast) (from *Hot day from*); buttons Recalculate times, All
-covers to target, Wiggle all, Release deferred drives, Reset emergency.
+covers to target, Wiggle all, Release deferred drives, Reset emergency, Show
+getting started.
 
 The entities of a cover are on the device of the real cover (e.g. the Shelly or Homematic actuator), as
 with the helpers of Home Assistant. A cover without a device (e.g. a template cover) gets an own device

@@ -13,6 +13,7 @@ import random
 import time as monotonic_time
 from typing import Any
 
+from homeassistant.components import persistent_notification
 from homeassistant.components.cover import (
     ATTR_CURRENT_POSITION,
     ATTR_CURRENT_TILT_POSITION,
@@ -279,6 +280,11 @@ ATTR_MESSAGE = "message"
 RECOVERY_WAIT = 45  # seconds after start before missed drives are caught up
 # Triggers whose blocked decision is not worth a logbook entry
 _QUIET_TRIGGERS = frozenset({TRIGGER_APPLY_TARGET})
+# Welcome checklist of the overview page
+ONBOARDING_OPEN = "open"
+ONBOARDING_LATER = "later"
+ONBOARDING_HIDDEN = "hidden"
+ONBOARDING_VIEWS = (ONBOARDING_OPEN, ONBOARDING_LATER, ONBOARDING_HIDDEN)
 # Nothing was held back: the overview shows no reason
 _NOT_BLOCKED = frozenset({BLOCK_AT_TARGET, BLOCK_NO_WISH})
 # Drives that are never staggered (protection must be fast)
@@ -1152,26 +1158,47 @@ class AscManager:
             for c in self.controllers.values()
         )
         registry = er.async_get(self.hass)
+        steps = {
+            "covers": bool(self.controllers),
+            "sensors": sensors,
+            "first_drive": drove,
+            "card": bool(flags.get("card")),
+            "windows": windows,
+        }
+        # open: shown; later: folded to a link; hidden: gone (also when every step is done)
+        view = flags.get("view", ONBOARDING_OPEN)
+        if all(steps.values()) and not flags.get("restarted"):
+            view = ONBOARDING_HIDDEN
         return {
-            "dismissed": bool(flags.get("dismissed")),
-            "steps": {
-                "covers": bool(self.controllers),
-                "sensors": sensors,
-                "first_drive": drove,
-                "card": bool(flags.get("card")),
-                "windows": windows,
-            },
+            "view": view,
+            "steps": steps,
             "simulation_entity": registry.async_get_entity_id(
                 "switch", DOMAIN, f"{self.entry.entry_id}_global_simulation"
             ),
         }
 
-    def onboarding_flag(self, key: str, value: bool = True) -> None:
-        """Remember a step the configuration does not show (card seen, dismissed)."""
+    def onboarding_flag(self, key: str, value: Any = True) -> None:
+        """Remember what the configuration does not show (card seen, view of the list)."""
         flags = self.data["global"].setdefault("onboarding", {})
+        if key == "view" and value != ONBOARDING_OPEN:
+            # Folded or hidden by the user: done steps hide the list again
+            flags.pop("restarted", None)
         if flags.get(key) != value:
             flags[key] = value
             self.save()
+
+    def restart_onboarding(self) -> None:
+        """Show the welcome checklist again, also when every step is done (button)."""
+        flags = self.data["global"].setdefault("onboarding", {})
+        flags["view"] = ONBOARDING_OPEN
+        flags["restarted"] = True
+        self.save()
+        persistent_notification.async_create(
+            self.hass,
+            self.text("exceptions.onboarding_restarted.message"),
+            title=self.text("exceptions.onboarding_title.message"),
+            notification_id=f"{DOMAIN}_onboarding",
+        )
 
     def summary(self, texts: Mapping[str, str] | None = None) -> dict[str, Any]:
         """Configuration and information summary of all covers (as ASC in FHEM).

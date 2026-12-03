@@ -54,8 +54,8 @@ const TEXTS = {
     tab_edit: "Edit covers",
     onb: {
       title: "Getting started",
-      done_all: "All set: AutoShuttersControl runs.",
       optional: "optional",
+      later: "Later",
       hide: "Hide",
       show: "Show the getting started checklist",
       more: "Next: profiles, shading, import from FHEM",
@@ -140,8 +140,8 @@ const TEXTS = {
     tab_edit: "Rollläden bearbeiten",
     onb: {
       title: "Erste Schritte",
-      done_all: "Alles bereit: AutoShuttersControl läuft.",
       optional: "optional",
+      later: "Später",
       hide: "Ausblenden",
       show: "Checkliste „Erste Schritte“ zeigen",
       more: "Weiter: Profile, Beschattung, Umstieg von FHEM",
@@ -363,10 +363,10 @@ class AscSummaryPanel extends HTMLElement {
     }
     const onb = ev.target.closest("[data-onboarding]");
     if (onb) {
-      const dismissed = onb.dataset.onboarding === "hide";
-      if (this._data?.onboarding) this._data.onboarding.dismissed = dismissed;
+      const view = onb.dataset.onboarding;
+      if (this._data?.onboarding) this._data.onboarding.view = view;
       this._render();
-      this._hass.callWS({ type: "autoshutterscontrol/onboarding", dismissed }).catch(() => this._load());
+      this._hass.callWS({ type: "autoshutterscontrol/onboarding", view }).catch(() => this._load());
       return;
     }
     if (ev.target.closest("#refresh")) {
@@ -475,12 +475,11 @@ class AscSummaryPanel extends HTMLElement {
     const o = this._data.onboarding;
     if (!o || this._hass?.user?.is_admin === false) return "";
     const t = this._t.onb;
-    if (o.dismissed) {
-      return `<p class="updated"><button class="link" data-onboarding="show">${esc(t.show)}</button></p>`;
+    if (o.view === "hidden") return "";
+    if (o.view === "later") {
+      return `<p class="updated"><button class="link" data-onboarding="open">${esc(t.show)}</button></p>`;
     }
     const optional = new Set(["sensors", "windows"]);
-    const required = Object.entries(o.steps).filter(([k]) => !optional.has(k));
-    const allDone = required.every(([, v]) => v);
     const actions = {
       covers: `data-tab="edit"`,
       sensors: `data-nav="/config/integrations/integration/autoshutterscontrol"`,
@@ -503,13 +502,14 @@ class AscSummaryPanel extends HTMLElement {
       .join("");
     const base = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
     return `<div class="card onboarding">
-        <h2>${esc(allDone ? t.done_all : t.title)}</h2>
+        <h2>${esc(t.title)}</h2>
         <ol>${steps}</ol>
         <div class="onb-foot">
           <a href="${base}${t.docs_lang}" target="_blank" rel="noreferrer">${esc(t.guide)}</a>
           <a href="${base}${t.usage_lang}" target="_blank" rel="noreferrer">${esc(t.usage)}</a>
           <span class="grow">${esc(t.more)}</span>
-          <button class="link" data-onboarding="hide">${esc(t.hide)}</button>
+          <button class="link" data-onboarding="later">${esc(t.later)}</button>
+          <button class="link" data-onboarding="hidden">${esc(t.hide)}</button>
         </div>
       </div>`;
   }

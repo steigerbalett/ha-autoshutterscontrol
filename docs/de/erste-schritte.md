@@ -4,7 +4,8 @@ In zehn Minuten zum ersten Rollladen, der morgens von selbst öffnet und abends 
 den Anfang nicht. Alles andere kannst du später nach und nach einschalten.
 
 Nach dem Hinzufügen zeigt die Seite **AutoShuttersControl** (Adresse `/autoshutterscontrol`, ab 1.1) dieselben
-Schritte als Checkliste, die sich selbst abhakt.
+Schritte als Checkliste, die sich selbst abhakt. Der Knopf *Erste Schritte zeigen* am Gerät AutoShuttersControl
+holt sie jederzeit zurück.
 
 ## 1. Installieren
 

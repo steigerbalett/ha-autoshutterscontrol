@@ -3063,6 +3063,9 @@
       },
       "reset_section": {
         "name": "Auf geerbte Werte zurücksetzen"
+      },
+      "global_onboarding": {
+        "name": "Erste Schritte zeigen"
       }
     },
     "select": {
@@ -3947,6 +3950,12 @@
     },
     "logbook_group_lockout": {
       "message": "Gruppenbefehl auf {position} % nicht ausgeführt: Tür offen (Aussperrschutz)"
+    },
+    "onboarding_title": {
+      "message": "AutoShuttersControl: Erste Schritte"
+    },
+    "onboarding_restarted": {
+      "message": "Die Checkliste „Erste Schritte“ steht wieder oben auf der Seite [AutoShuttersControl](/autoshutterscontrol)."
     }
   },
   "issues": {
