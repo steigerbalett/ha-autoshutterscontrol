@@ -147,6 +147,73 @@ function loadEditor() {
   return editorLoaded;
 }
 
+// --- formats of the user profile (language, number, time and date format, time zone)
+
+function userLang(hass) {
+  return hass?.locale?.language || hass?.language || navigator.language || "en";
+}
+
+function numberLocale(hass) {
+  const format = hass?.locale?.number_format;
+  return (
+    {
+      system: undefined,
+      comma_decimal: "en-US",
+      decimal_comma: "de",
+      space_comma: "fr",
+      none: "en-US",
+    }[format] ?? userLang(hass)
+  );
+}
+
+function formatNumber(hass, value, digits = 1) {
+  if (value === null || value === undefined || value === "" || isNaN(Number(value))) return null;
+  const options = { maximumFractionDigits: digits };
+  if (hass?.locale?.number_format === "none") options.useGrouping = false;
+  return new Intl.NumberFormat(numberLocale(hass), options).format(Number(value));
+}
+
+function hour12(hass) {
+  const format = hass?.locale?.time_format;
+  if (format === "12") return true;
+  if (format === "24") return false;
+  const locale = format === "system" ? undefined : userLang(hass);
+  const cycle = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle;
+  return cycle === "h12" || cycle === "h11";
+}
+
+function timeZone(hass) {
+  return hass?.locale?.time_zone === "server" ? hass?.config?.time_zone : undefined;
+}
+
+// withDate: numeric date in the date format of the profile; weekday: short weekday instead
+function formatDateTime(hass, date, { withDate = true, weekday = false } = {}) {
+  const dateFormat = hass?.locale?.date_format;
+  const locale = dateFormat === "system" ? undefined : userLang(hass);
+  const options = { hour: "2-digit", minute: "2-digit", hour12: hour12(hass), timeZone: timeZone(hass) };
+  if (weekday) options.weekday = "short";
+  if (!withDate || weekday) return date.toLocaleString(locale, options);
+  const time = date.toLocaleTimeString(locale, options);
+  const dateOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: timeZone(hass) };
+  const order = { DMY: ["day", "month", "year"], MDY: ["month", "day", "year"], YMD: ["year", "month", "day"] }[
+    dateFormat
+  ];
+  let day;
+  if (order) {
+    const parts = new Intl.DateTimeFormat(locale, dateOptions).formatToParts(date);
+    const part = (type) => parts.find((p) => p.type === type)?.value;
+    const sep = order[0] === "year" ? "-" : part("literal") || ".";
+    day = order.map(part).join(sep.trim() || sep);
+  } else {
+    day = date.toLocaleDateString(locale, dateOptions);
+  }
+  return `${day}, ${time}`;
+}
+
+function temperatureUnit(hass) {
+  return hass?.config?.unit_system?.temperature || "°C";
+}
+
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
@@ -220,7 +287,10 @@ class AscSummaryPanel extends HTMLElement {
   async _load() {
     if (!this._hass) return;
     try {
-      this._data = await this._hass.callWS({ type: "autoshutterscontrol/summary" });
+      this._data = await this._hass.callWS({
+        type: "autoshutterscontrol/summary",
+        language: userLang(this._hass),
+      });
       this._error = null;
     } catch (err) {
       this._error = err?.message || String(err);
@@ -258,12 +328,7 @@ class AscSummaryPanel extends HTMLElement {
 
   _time(iso, withDate = true) {
     if (!iso) return this._t.none;
-    const date = new Date(iso);
-    const lang = this._hass?.locale?.language || this._hass?.language || "en";
-    const opts = withDate
-      ? { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }
-      : { hour: "2-digit", minute: "2-digit" };
-    return date.toLocaleString(lang, opts);
+    return formatDateTime(this._hass, new Date(iso), { withDate });
   }
 
   _bool(value) {
@@ -271,8 +336,14 @@ class AscSummaryPanel extends HTMLElement {
   }
 
   _num(value, unit = "") {
-    if (value === null || value === undefined) return this._t.none;
-    return `${Math.round(value * 10) / 10}${unit}`;
+    const text = formatNumber(this._hass, value);
+    return text === null ? this._t.none : `${text}${unit}`;
+  }
+
+  _state(value) {
+    // Numbers in the number format of the profile, other states as they are
+    if (value === "" || isNaN(Number(value))) return value;
+    return formatNumber(this._hass, value, 3);
   }
 
   _entity(id, name) {
@@ -335,7 +406,7 @@ class AscSummaryPanel extends HTMLElement {
         const value =
           e.state === null
             ? `<span class="missing">${t.missing}</span>`
-            : `${esc(e.state)}${e.unit ? " " + esc(e.unit) : ""}`;
+            : `${esc(this._state(e.state))}${e.unit ? " " + esc(e.unit) : ""}`;
         const users = e.used_by.map((u) => (u === "" ? t.global : u)).join(", ");
         return `<tr>
           <td>${this._entity(e.entity_id, e.name)}<br><small>${esc(e.entity_id)}</small></td>
@@ -365,7 +436,7 @@ class AscSummaryPanel extends HTMLElement {
       g.sun_elevation,
       "°"
     )}</span>
-        <span><b>${t.forecast}</b> ${this._num(g.forecast, " °C")}${
+        <span><b>${t.forecast}</b> ${this._num(g.forecast, ` ${temperatureUnit(this._hass)}`)}${
       g.forecast_condition ? " " + esc(g.forecast_condition) : ""
     }</span>
         <span><b>${t.house}</b> ${esc(g.house_status ?? t.none)}</span>

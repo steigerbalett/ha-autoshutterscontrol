@@ -9,6 +9,7 @@ from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.loader import async_get_integration
+import voluptuous as vol
 
 from .const import DOMAIN
 
@@ -28,17 +29,19 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_summary)
 
 
-@websocket_api.websocket_command({"type": WS_SUMMARY})
-@callback
-def ws_summary(
+@websocket_api.websocket_command({vol.Required("type"): WS_SUMMARY, vol.Optional("language"): str})
+@websocket_api.async_response
+async def ws_summary(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Everything the overview shows."""
+    """Everything the overview shows, in the language of the user."""
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     if not entries:
         connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
         return
-    connection.send_result(msg["id"], entries[0].runtime_data.summary())
+    manager = entries[0].runtime_data
+    texts = await manager.async_texts(msg.get("language"))
+    connection.send_result(msg["id"], manager.summary(texts))
 
 
 async def _async_static(hass: HomeAssistant) -> None:

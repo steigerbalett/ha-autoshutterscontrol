@@ -278,6 +278,8 @@ ATTR_MESSAGE = "message"
 RECOVERY_WAIT = 45  # seconds after start before missed drives are caught up
 # Triggers whose blocked decision is not worth a logbook entry
 _QUIET_TRIGGERS = frozenset({TRIGGER_APPLY_TARGET})
+# Nothing was held back: the overview shows no reason
+_NOT_BLOCKED = frozenset({BLOCK_AT_TARGET, BLOCK_NO_WISH})
 # Drives that are never staggered (protection must be fast)
 _URGENT_SOURCES = frozenset({"force", "rain_window", "wind", "rain", "emergency"})
 # A window contact that reports nothing this long gets a repair issue
@@ -991,14 +993,19 @@ class AscManager:
 
     async def async_load_texts(self) -> None:
         """Texts of the logbook entries in the language of Home Assistant."""
-        language = self.hass.config.language
+        self.texts = await self.async_texts(self.hass.config.language)
+
+    async def async_texts(self, language: str | None) -> dict[str, str]:
+        """Texts in one language (the overview uses the language of the user)."""
+        if not language or language == self.hass.config.language and self.texts:
+            return self.texts
         texts: dict[str, str] = {}
         for category in ("entity", "exceptions", "selector", "options", "config_subentries"):
             texts.update(
                 await translation.async_get_translations(self.hass, language, category, [DOMAIN])
             )
         prefix = f"component.{DOMAIN}."
-        self.texts = {k.removeprefix(prefix): v for k, v in texts.items()}
+        return {k.removeprefix(prefix): v for k, v in texts.items()}
 
     def text(self, key: str, **values: Any) -> str:
         """Translated text (falls back to the key)."""
@@ -1036,28 +1043,35 @@ class AscManager:
 
     # --- summary (overview page) -----------------------------------------------
 
-    def label(self, key: str) -> str:
+    def label(self, key: str, texts: Mapping[str, str] | None = None) -> str:
         """Translated label of a setting."""
+        texts = self.texts if texts is None else texts
         setting = BY_KEY.get(key)
         if setting is not None:
-            text = self.texts.get(f"options.step.{setting.section}.data.{key}") or self.texts.get(
+            text = texts.get(f"options.step.{setting.section}.data.{key}") or texts.get(
                 f"config_subentries.cover.step.{setting.section}.data.{key}"
             )
             if text:
                 return text
         return key
 
-    def option_text(self, key: str, value: Any) -> Any:
+    def option_text(self, key: str, value: Any, texts: Mapping[str, str] | None = None) -> Any:
         """Translated option of a select setting."""
         if value is None:
             return None
-        return self.texts.get(f"selector.{key}.options.{value}", value)
+        return (self.texts if texts is None else texts).get(
+            f"selector.{key}.options.{value}", value
+        )
 
-    def state_text(self, platform: str, key: str, value: Any) -> Any:
+    def state_text(
+        self, platform: str, key: str, value: Any, texts: Mapping[str, str] | None = None
+    ) -> Any:
         """Translated state of one of our entities (e.g. a drive reason)."""
         if value is None:
             return None
-        return self.texts.get(f"entity.{platform}.{key}.state.{value}", value)
+        return (self.texts if texts is None else texts).get(
+            f"entity.{platform}.{key}.state.{value}", value
+        )
 
     def entity_info(self, entity_id: str) -> dict[str, Any]:
         """Name, state and unit of an entity for the overview."""
@@ -1072,8 +1086,12 @@ class AscManager:
             "changed": _iso(state.last_changed),
         }
 
-    def linked_entities(self) -> list[dict[str, Any]]:
-        """Every entity a setting refers to, with its value and who uses it (ASC NOTIFYDEV)."""
+    def linked_entities(self, texts: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+        """Every entity a setting refers to, with its value and who uses it (ASC NOTIFYDEV).
+
+        Entities of the global settings come first.
+        """
+        texts = self.texts if texts is None else texts
         found: dict[tuple[str, str], list[str]] = {}
 
         def add(cfg: Mapping[str, Any], who: str) -> None:
@@ -1093,14 +1111,17 @@ class AscManager:
                 users = found.setdefault((switch, CONF_PROFILE_SWITCH), [])
                 users.append(controller.name)
         rows = []
-        for (entity_id, key), users in sorted(found.items()):
+        for (entity_id, key), users in sorted(
+            found.items(), key=lambda item: ("" not in item[1], item[0])
+        ):
+            users.sort(key=lambda who: (who != "", who))
             rows.append(
                 {
                     **self.entity_info(entity_id),
                     "setting": key,
-                    "setting_name": self.label(key)
+                    "setting_name": self.label(key, texts)
                     if key != CONF_PROFILE_SWITCH
-                    else self.texts.get(
+                    else texts.get(
                         "config_subentries.cover.step.base.data.profile_switch_entity", key
                     ),
                     "used_by": users,
@@ -1108,8 +1129,12 @@ class AscManager:
             )
         return rows
 
-    def summary(self) -> dict[str, Any]:
-        """Configuration and information summary of all covers (as ASC in FHEM)."""
+    def summary(self, texts: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """Configuration and information summary of all covers (as ASC in FHEM).
+
+        ``texts``: translations in the language of the user (default: of Home Assistant).
+        """
+        texts = self.texts if texts is None else texts
         now = dt_util.utcnow()
         cfg = self.global_cfg
         temp, condition = self.forecast_today(cfg)
@@ -1117,7 +1142,9 @@ class AscManager:
             "time": _iso(now),
             "global": {
                 "switches": dict(self.switches),
-                "house_status": self.state_text("sensor", "house_status", self.house_status(now)),
+                "house_status": self.state_text(
+                    "sensor", "house_status", self.house_status(now), texts
+                ),
                 "sun_azimuth": round(self.sun.azimuth(now), 1),
                 "sun_elevation": round(self.sun.elevation(now), 1),
                 "forecast": temp,
@@ -1125,9 +1152,9 @@ class AscManager:
                 "protections": {k: v.active for k, v in self.global_protect.items()},
             },
             "covers": [
-                c.summary() for c in sorted(self.controllers.values(), key=lambda c: c.name)
+                c.summary(texts) for c in sorted(self.controllers.values(), key=lambda c: c.name)
             ],
-            "entities": self.linked_entities(),
+            "entities": self.linked_entities(texts),
         }
 
     def summary_markdown(self) -> dict[str, str]:
@@ -4152,8 +4179,8 @@ class CoverController:
 
     # --- overview ---------------------------------------------------------
 
-    def summary(self) -> dict[str, Any]:
-        """One line of the overview page."""
+    def summary(self, texts: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """One line of the overview page (``texts``: language of the user)."""
         manager = self.manager
         cfg = self.cfg
         now = dt_util.utcnow()
@@ -4172,35 +4199,42 @@ class CoverController:
             "next_down": _iso(self.next_down),
             "up_today": _iso(effective_up(sched, marks)),
             "down_today": _iso(effective_down(sched, marks)),
-            "up_mode": manager.option_text("up_mode", cfg["up_mode"]),
-            "down_mode": manager.option_text("down_mode", cfg["down_mode"]),
-            "presence_up": manager.option_text("presence_up", cfg["presence_up"]),
-            "presence_down": manager.option_text("presence_down", cfg["presence_down"]),
-            "shading_mode": manager.option_text("shading_mode", cfg["shading_mode"]),
+            "up_mode": manager.option_text("up_mode", cfg["up_mode"], texts),
+            "down_mode": manager.option_text("down_mode", cfg["down_mode"], texts),
+            "presence_up": manager.option_text("presence_up", cfg["presence_up"], texts),
+            "presence_down": manager.option_text("presence_down", cfg["presence_down"], texts),
+            "shading_mode": manager.option_text("shading_mode", cfg["shading_mode"], texts),
             "party": cfg["party"],
-            "lockout": manager.option_text("lockout", cfg["lockout"]),
+            "lockout": manager.option_text("lockout", cfg["lockout"], texts),
             "automatic": self.switches[SWITCH_AUTOMATIC],
             "paused": self.switches[SWITCH_PAUSE] or self.pause_entity_on,
             "simulation": self.simulation,
             "position": self.current_position(),
             "tilt": self.current_tilt(),
-            "target": manager.state_text("sensor", "target", target.kind),
+            "target": manager.state_text("sensor", "target", target.kind, texts),
             "target_position": target.position,
-            "target_reason": manager.state_text("sensor", "last_reason", target.reason),
-            "blocked_by": manager.state_text("sensor", "blocked_by", target.blocked_by),
-            "last_reason": manager.state_text("sensor", "last_reason", last.get("reason")),
+            "target_reason": manager.state_text("sensor", "last_reason", target.reason, texts),
+            "blocked_by": manager.state_text(
+                "sensor",
+                "blocked_by",
+                None if target.blocked_by in _NOT_BLOCKED else target.blocked_by,
+                texts,
+            ),
+            "last_reason": manager.state_text("sensor", "last_reason", last.get("reason"), texts),
             "last_position": last.get("position"),
             "last_time": last.get("time"),
-            "shading": manager.state_text("sensor", "shading_state", self.shading_state),
+            "shading": manager.state_text("sensor", "shading_state", self.shading_state, texts),
             "shading_since": shading.get("since"),
-            "window": manager.state_text("sensor", "window_state", self.window_state),
-            "residents": manager.state_text("sensor", "residents", self.resident_status(now)),
+            "window": manager.state_text("sensor", "window_state", self.window_state, texts),
+            "residents": manager.state_text(
+                "sensor", "residents", self.resident_status(now), texts
+            ),
             "override_until": override.get("until") if self.override_active else None,
             "protections": [k for k, v in self.protections().items() if v],
             "hot_day": self._hot,
             "guest": self.guest_present(),
             "glare": self.glare_active,
-            "lock": manager.state_text("select", "lock", self.lock) if self.lock else None,
+            "lock": manager.state_text("select", "lock", self.lock, texts) if self.lock else None,
             "lock_until": _iso(self.lock_until),
             "stuck": self.stuck is not None,
             "temp_limit": self.temp_limit,

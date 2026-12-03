@@ -97,6 +97,73 @@ const TEXTS = {
   },
 };
 
+// --- formats of the user profile (language, number, time and date format, time zone)
+
+function userLang(hass) {
+  return hass?.locale?.language || hass?.language || navigator.language || "en";
+}
+
+function numberLocale(hass) {
+  const format = hass?.locale?.number_format;
+  return (
+    {
+      system: undefined,
+      comma_decimal: "en-US",
+      decimal_comma: "de",
+      space_comma: "fr",
+      none: "en-US",
+    }[format] ?? userLang(hass)
+  );
+}
+
+function formatNumber(hass, value, digits = 1) {
+  if (value === null || value === undefined || value === "" || isNaN(Number(value))) return null;
+  const options = { maximumFractionDigits: digits };
+  if (hass?.locale?.number_format === "none") options.useGrouping = false;
+  return new Intl.NumberFormat(numberLocale(hass), options).format(Number(value));
+}
+
+function hour12(hass) {
+  const format = hass?.locale?.time_format;
+  if (format === "12") return true;
+  if (format === "24") return false;
+  const locale = format === "system" ? undefined : userLang(hass);
+  const cycle = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle;
+  return cycle === "h12" || cycle === "h11";
+}
+
+function timeZone(hass) {
+  return hass?.locale?.time_zone === "server" ? hass?.config?.time_zone : undefined;
+}
+
+// withDate: numeric date in the date format of the profile; weekday: short weekday instead
+function formatDateTime(hass, date, { withDate = true, weekday = false } = {}) {
+  const dateFormat = hass?.locale?.date_format;
+  const locale = dateFormat === "system" ? undefined : userLang(hass);
+  const options = { hour: "2-digit", minute: "2-digit", hour12: hour12(hass), timeZone: timeZone(hass) };
+  if (weekday) options.weekday = "short";
+  if (!withDate || weekday) return date.toLocaleString(locale, options);
+  const time = date.toLocaleTimeString(locale, options);
+  const dateOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: timeZone(hass) };
+  const order = { DMY: ["day", "month", "year"], MDY: ["month", "day", "year"], YMD: ["year", "month", "day"] }[
+    dateFormat
+  ];
+  let day;
+  if (order) {
+    const parts = new Intl.DateTimeFormat(locale, dateOptions).formatToParts(date);
+    const part = (type) => parts.find((p) => p.type === type)?.value;
+    const sep = order[0] === "year" ? "-" : part("literal") || ".";
+    day = order.map(part).join(sep.trim() || sep);
+  } else {
+    day = date.toLocaleDateString(locale, dateOptions);
+  }
+  return `${day}, ${time}`;
+}
+
+function temperatureUnit(hass) {
+  return hass?.config?.unit_system?.temperature || "°C";
+}
+
 function lang(hass) {
   return (hass?.locale?.language || hass?.language || navigator.language || "en").slice(0, 2);
 }
@@ -121,7 +188,7 @@ async function fetchSummary(hass, force = false) {
   if (store.pending) return store.pending;
   if (!force && store.data && Date.now() - store.time < 2000) return store.data;
   store.pending = hass
-    .callWS({ type: "autoshutterscontrol/summary" })
+    .callWS({ type: "autoshutterscontrol/summary", language: userLang(hass) })
     .then((data) => {
       store.data = data;
       store.error = null;
@@ -316,12 +383,8 @@ class AscBaseCard extends HTMLElement {
   _time(iso) {
     if (!iso) return "–";
     const date = new Date(iso);
-    const today = new Date();
-    const sameDay = date.toDateString() === today.toDateString();
-    const opts = sameDay
-      ? { hour: "2-digit", minute: "2-digit" }
-      : { weekday: "short", hour: "2-digit", minute: "2-digit" };
-    return date.toLocaleString(this._hass?.locale?.language || "en", opts);
+    const sameDay = date.toDateString() === new Date().toDateString();
+    return formatDateTime(this._hass, date, { withDate: false, weekday: !sameDay });
   }
 
   _coverHtml(c) {
@@ -329,13 +392,13 @@ class AscBaseCard extends HTMLElement {
     const cfg = this._config;
     const pos = this._position(c);
     const moving = this._moving(c);
-    const pct = pos === null || pos === undefined ? "–" : `${Math.round(pos)} %`;
+    const pct = pos === null || pos === undefined ? "–" : `${formatNumber(this._hass, pos, 0)} %`;
     const lines = [];
     if (cfg.show_reason) {
       const target =
         c.target_position === null || c.target_position === undefined
           ? esc(c.target)
-          : `${esc(c.target)} ${Math.round(c.target_position)} %`;
+          : `${esc(c.target)} ${formatNumber(this._hass, c.target_position, 0)} %`;
       lines.push(`<span class="line">${t.target}: ${target}${c.target_reason ? ` · ${esc(c.target_reason)}` : ""}</span>`);
       if (c.blocked_by) lines.push(`<span class="block">${t.because}: ${esc(c.blocked_by)}</span>`);
     }

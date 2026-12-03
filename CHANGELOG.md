@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.5
+
+- Overview page and dashboard card follow the user profile: language (also the values from the integration, e.g.
+  modes and drive reasons, were in the language of the server), number format, time format (12/24 h), date
+  format and time zone; the forecast uses the temperature unit of Home Assistant.
+- Overview: entities of the global settings first; *Not driven because* stays empty when the cover is already at
+  the target or nothing is to do.
+
 ## 0.12.4
 
 - Entities only for the diagnosis are off by default and turned off once on the update: per cover *Target*,

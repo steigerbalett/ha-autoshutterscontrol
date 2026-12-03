@@ -68,6 +68,21 @@ async def test_summary(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) 
     assert window["used_by"] == ["living_room"]
     assert "sun_azimuth" in data["global"]
     assert data["global"]["switches"]["automatic"] is True
+    # Global entities first
+    users = [e["used_by"] for e in data["entities"]]
+    assert users == sorted(users, key=lambda u: "" not in u)
+    assert "" in users[0]
+    # Already at the target: nothing was held back
+    assert data["covers"][0]["blocked_by"] is None
+
+    # In the language of the user (Home Assistant itself is German)
+    await client.send_json_auto_id({"type": "autoshutterscontrol/summary", "language": "en"})
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    living = msg["result"]["covers"][1]
+    assert living["up_mode"] == "Time"
+    assert living["down_mode"] == "Sun"
+    assert hass.config_entries.async_loaded_entries("autoshutterscontrol")[0].runtime_data.texts
 
 
 async def test_panel_registered(hass: HomeAssistant, freezer) -> None:
