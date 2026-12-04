@@ -2615,6 +2615,10 @@ class CoverController:
             if mark is not None or not in_dynamic_window(sched, direction, now):
                 self._light_since[direction] = None
                 continue
+            if self._reverse_blocked(direction, sched, marks, now):
+                # Not straight back after the opposite drive (thresholds may overlap)
+                self._light_since[direction] = None
+                continue
             residents_mode = self.cfg[f"{direction}_mode"] == MODE_RESIDENTS
             if residents_mode:
                 resident = self.resident_status(now)
@@ -2647,6 +2651,20 @@ class CoverController:
             self._set_mark(now, PRIVACY_DOWN)
             self.evaluate(TRIGGER_PRIVACY, delayed=True)
             self.recalculate(fetch=False)
+
+    def _reverse_blocked(
+        self, direction: str, sched: DaySchedule, marks: DayMarks, now: datetime
+    ) -> bool:
+        """The opposite morning/evening drive ran less than the lock time ago."""
+        minutes = self.cfg["brightness_reverse_block"]
+        if not minutes:
+            return False
+        if direction == UP:
+            last = marks.down
+        else:
+            up = effective_up(sched, marks)
+            last = up if up <= now else None
+        return last is not None and now - last < timedelta(minutes=minutes)
 
     # --- rain, wind, frost ------------------------------------------------------
 

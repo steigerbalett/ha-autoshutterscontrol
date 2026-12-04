@@ -454,6 +454,9 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("brightness_down", INT, 300, SEC_LIGHT, stage=2, minimum=0, maximum=200000, unit="lx"),
     Setting("brightness_duration", INT, 2, SEC_LIGHT, stage=2, minimum=0, maximum=120, unit="min"),
     Setting(
+        "brightness_reverse_block", INT, 60, SEC_LIGHT, stage=2, minimum=0, maximum=720, unit="min"
+    ),
+    Setting(
         "elevation_source", SELECT, ELEVATION_FIXED, SEC_LIGHT, stage=2, options=ELEVATION_SOURCES
     ),
     Setting(

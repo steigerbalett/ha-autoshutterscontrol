@@ -133,8 +133,8 @@ was bei diesem einen Rollladen anders ist, und klicke dann auf **💾 Speichern 
 
 Felder, die es nur am Rollladen gibt:
 
-- Seite *Fensterkontakte*: *Kontakt „offen“*, *Kontakt „gekippt“* oder ein *Fenstersensor mit drei
-  Zuständen*.
+- Seite *Fensterkontakte*: *Kontakte offen (Binärsensor, an = offen)*, *Kontakte gekippt* oder ein
+  *Fenstersensor mit Zustandstext* (offen / gekippt / geschlossen).
 - Seite *Bewohner und Selbstschutz*: *Quellen des Raum-Status* (z. B. die Personen, die hier schlafen) und *Gäste in diesem
   Raum*.
 - Seite *Beschattung*: *Horizont des Fensters*, *Brüstung über dem Boden* und *Fensterhöhe*.

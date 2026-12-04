@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.1-beta.5
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Brightness: the closing threshold may now be above the opening threshold (e.g. close at 55 lx in the
+  evening, open from 25 lx in the morning). New setting *Lock the opposite drive* (page Brightness and sun
+  elevation, default 60 minutes): after a morning or evening drive by brightness the opposite drive by
+  brightness waits at least this long. The repair issue *brightness thresholds swapped* only appears when the
+  windows for opening and closing overlap and the lock is off.
+- Thanks: the documentation now thanks the testers and threads of the FHEM forum and lists every project that
+  gave ideas, with license and version. The README keeps the thanks to CoolTux and links there.
+- Window fields with clearer names: *Contacts open (binary sensor, on = open)*, *Contacts tilted (binary
+  sensor, on = tilted)* and *Window sensors with a state text (open / tilted / closed)*. The last one also fits
+  a sensor that only knows open / closed.
+- FHEM import reads `ASC_WindowRec_subType`. If a window is `threestate` in FHEM but its contact in Home
+  Assistant is only a binary sensor, the import report says that tilted cannot be recognised that way.
+
 ## 1.1.1-beta.4
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

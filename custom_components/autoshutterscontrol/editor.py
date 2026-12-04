@@ -625,6 +625,8 @@ def ws_fhem_values(
             "inherit": sorted(k for k in set(resolved) - set(own) if k in allowed),
             "skipped": sorted(k for k in own if k not in allowed),
             "unmapped": sorted(set(unmapped)),
+            # FHEM: window handle with tilted, Home Assistant: only an open/closed contact
+            "tilted_lost": fhem.tilted_lost(imp.shutters[msg["shutter"]], resolved),
             # Every value taken from FHEM (also those that stay inherited), for the report
             "all": {k: to_storage(BY_KEY[k], v) for k, v in resolved.items() if k in allowed},
         },

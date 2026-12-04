@@ -33,9 +33,12 @@ def test_time_checks() -> None:
 
 
 def test_threshold_checks() -> None:
-    assert codes(up_mode="brightness", brightness_sensor="sensor.lux", brightness_down=900) == [
-        "brightness_order"
-    ]
+    swapped = {"up_mode": "brightness", "brightness_sensor": "sensor.lux", "brightness_down": 900}
+    # Since 1.1.1: allowed while the windows do not overlap or the opposite drive is locked
+    assert codes(**swapped) == []
+    overlap = {"time_down_early_workday": time(8), "brightness_reverse_block": 0}
+    assert codes(**swapped, **overlap) == ["brightness_order"]
+    assert codes(**swapped, **{**overlap, "brightness_reverse_block": 30}) == []
     assert codes(shading_brightness_end=40000) == ["shading_brightness_order"]
     assert codes(shading_elevation_min=50, shading_elevation_max=40) == ["elevation_order"]
     assert codes(wind_hysteresis=60) == ["wind_hysteresis"]

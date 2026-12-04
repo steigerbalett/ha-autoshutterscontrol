@@ -305,6 +305,7 @@
           "brightness_up": "Open from",
           "brightness_down": "Close below",
           "brightness_duration": "Condition must hold for",
+          "brightness_reverse_block": "Lock the opposite drive",
           "elevation_source": "Sun elevation threshold from",
           "elevation_up": "Open from sun elevation",
           "elevation_down": "Close below sun elevation",
@@ -313,6 +314,7 @@
         "data_description": {
           "light_logic": "Only for the mode \"Brightness and sun elevation\".",
           "brightness_duration": "Against short changes, e.g. clouds or headlights.",
+          "brightness_reverse_block": "After opening by brightness the cover closes by brightness at the earliest after this many minutes, and the other way round. So the closing threshold may be above the opening threshold (e.g. close at 55 lx in the evening, open from 25 lx in the morning) without the cover moving up and down. 0 = off.",
           "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.",
           "elevation_sensor": "Sensor, number or input_number with a sun elevation in degrees."
         }
@@ -332,8 +334,8 @@
           "lockout_tilted": "Lock-out protection also when tilted"
         },
         "data_description": {
-          "window_value_open": "For a window sensor with three states.",
-          "window_value_tilted": "For a window sensor with three states.",
+          "window_value_open": "For a window sensor with a state text.",
+          "window_value_tilted": "For a window sensor with a state text.",
           "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.",
           "ventilate_only_up": "Opening the window never lowers the cover.",
           "window_open_delay": "Seconds the contact must stay open (against fluttering).",
@@ -969,6 +971,7 @@
             "brightness_up": "Open from",
             "brightness_down": "Close below",
             "brightness_duration": "Condition must hold for",
+            "brightness_reverse_block": "Lock the opposite drive",
             "elevation_source": "Sun elevation threshold from",
             "elevation_up": "Open from sun elevation",
             "elevation_down": "Close below sun elevation",
@@ -979,6 +982,7 @@
             "brightness_up": "↳ {inh_brightness_up}",
             "brightness_down": "↳ {inh_brightness_down}",
             "brightness_duration": "Against short changes, e.g. clouds or headlights.\n↳ {inh_brightness_duration}",
+            "brightness_reverse_block": "After opening by brightness the cover closes by brightness at the earliest after this many minutes, and the other way round. So the closing threshold may be above the opening threshold (e.g. close at 55 lx in the evening, open from 25 lx in the morning) without the cover moving up and down. 0 = off.\n↳ {inh_brightness_reverse_block}",
             "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.\n↳ {inh_elevation_source}",
             "elevation_up": "↳ {inh_elevation_up}",
             "elevation_down": "↳ {inh_elevation_down}",
@@ -1001,8 +1005,8 @@
             "lockout_tilted": "Lock-out protection also when tilted"
           },
           "data_description": {
-            "window_value_open": "For a window sensor with three states.\n↳ {inh_window_value_open}",
-            "window_value_tilted": "For a window sensor with three states.\n↳ {inh_window_value_tilted}",
+            "window_value_open": "For a window sensor with a state text.\n↳ {inh_window_value_open}",
+            "window_value_tilted": "For a window sensor with a state text.\n↳ {inh_window_value_tilted}",
             "window_preset": "Sets matching fields of this page: patio door (opens fully, does not go down while the door is open), vent window (ventilation position, no lock-out), protection only (no drive, only not down). Fields you set yourself win.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.\n↳ {inh_ventilate_enabled}",
             "ventilate_only_up": "Opening the window never lowers the cover.\n↳ {inh_ventilate_only_up}",
@@ -1655,9 +1659,9 @@
         },
         "window": {
           "data": {
-            "window_open_sensor": "Contacts \"open\"",
-            "window_tilted_sensor": "Contacts \"tilted\"",
-            "window_state_sensor": "Window sensors with three states",
+            "window_open_sensor": "Contacts open (binary sensor, on = open)",
+            "window_tilted_sensor": "Contacts tilted (binary sensor, on = tilted)",
+            "window_state_sensor": "Window sensors with a state text (open / tilted / closed)",
             "window_value_open": "State text \"open\"",
             "window_value_tilted": "State text \"tilted\"",
             "window_preset": "Preset",
@@ -1672,9 +1676,9 @@
           "data_description": {
             "window_open_sensor": "Binary sensors, on = open. Several possible (e.g. two windows behind one cover); the most open window counts.\n↳ {inh_window_open_sensor}",
             "window_tilted_sensor": "Binary sensors, on = tilted. Several possible.\n↳ {inh_window_tilted_sensor}",
-            "window_state_sensor": "Sensors with the states closed / tilted / open (texts below). Several possible, also together with contacts.\n↳ {inh_window_state_sensor}",
-            "window_value_open": "For a window sensor with three states.\n↳ {inh_window_value_open}",
-            "window_value_tilted": "For a window sensor with three states.\n↳ {inh_window_value_tilted}",
+            "window_state_sensor": "Sensors or selects whose state is a text: closed / tilted / open (texts below). Also fits a sensor that only knows open / closed. Several possible, also together with contacts.\n↳ {inh_window_state_sensor}",
+            "window_value_open": "For a window sensor with a state text.\n↳ {inh_window_value_open}",
+            "window_value_tilted": "For a window sensor with a state text.\n↳ {inh_window_value_tilted}",
             "window_preset": "Sets matching fields of this page: patio door (opens fully, does not go down while the door is open), vent window (ventilation position, no lock-out), protection only (no drive, only not down). Fields you set yourself win.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.\n↳ {inh_ventilate_enabled}",
             "ventilate_only_up": "Opening the window never lowers the cover.\n↳ {inh_ventilate_only_up}",
@@ -1695,6 +1699,7 @@
             "brightness_up": "Open from",
             "brightness_down": "Close below",
             "brightness_duration": "Condition must hold for",
+            "brightness_reverse_block": "Lock the opposite drive",
             "elevation_source": "Sun elevation threshold from",
             "elevation_up": "Open from sun elevation",
             "elevation_down": "Close below sun elevation",
@@ -1705,6 +1710,7 @@
             "brightness_up": "↳ {inh_brightness_up}",
             "brightness_down": "↳ {inh_brightness_down}",
             "brightness_duration": "Against short changes, e.g. clouds or headlights.\n↳ {inh_brightness_duration}",
+            "brightness_reverse_block": "After opening by brightness the cover closes by brightness at the earliest after this many minutes, and the other way round. So the closing threshold may be above the opening threshold (e.g. close at 55 lx in the evening, open from 25 lx in the morning) without the cover moving up and down. 0 = off.\n↳ {inh_brightness_reverse_block}",
             "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.\n↳ {inh_elevation_source}",
             "elevation_up": "↳ {inh_elevation_up}",
             "elevation_down": "↳ {inh_elevation_down}",
@@ -2234,6 +2240,7 @@
         "brightness_up": "Open from",
         "brightness_down": "Close below",
         "brightness_duration": "Condition must hold for",
+        "brightness_reverse_block": "Lock the opposite drive",
         "elevation_source": "Sun elevation threshold from",
         "elevation_up": "Open from sun elevation",
         "elevation_down": "Close below sun elevation",
@@ -2291,9 +2298,9 @@
         "tolerance": "Tolerance",
         "invert": "Invert direction",
         "position_entity": "Position from another entity",
-        "window_open_sensor": "Contacts \"open\"",
-        "window_tilted_sensor": "Contacts \"tilted\"",
-        "window_state_sensor": "Window sensors with three states",
+        "window_open_sensor": "Contacts open (binary sensor, on = open)",
+        "window_tilted_sensor": "Contacts tilted (binary sensor, on = tilted)",
+        "window_state_sensor": "Window sensors with a state text (open / tilted / closed)",
         "window_value_open": "State text \"open\"",
         "window_value_tilted": "State text \"tilted\"",
         "window_preset": "Preset",
@@ -3810,6 +3817,9 @@
       },
       "drive_min_interval": {
         "name": "Minimum interval between automatic drives"
+      },
+      "brightness_reverse_block": {
+        "name": "Lock the opposite drive"
       }
     },
     "cover": {
@@ -4079,7 +4089,7 @@
     },
     "check_brightness_order": {
       "title": "{name}: brightness thresholds swapped",
-      "description": "Closing below {down} lx is above opening from {up} lx; the cover could move up and down. Closing should be lower."
+      "description": "Closing below {down} lx is above opening from {up} lx, and the windows for opening and closing overlap. Without *Lock the opposite drive* the cover could move up and down. Set *Lock the opposite drive* (page Brightness and sun elevation) or separate the windows."
     },
     "check_shading_brightness_order": {
       "title": "{name}: shading thresholds swapped",

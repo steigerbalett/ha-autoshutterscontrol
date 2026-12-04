@@ -37,7 +37,7 @@ an empty field inherits; the line `↳` below a field shows the inherited value.
 called *Global*.
 
 **Only what is needed**: the dialog leaves out fields that do nothing. With a weather entity, for example, the
-two forecast sensors are not shown; with a window sensor with three states, the two contacts; the fields of a
+two forecast sensors are not shown; with a window sensor with a state text, the two contacts; the fields of a
 choice (e.g. *Calendar*, *Own date*, *minutes* of the override) only with that choice. On a cover the details of
 a function that is switched off (rain, wind, frost protection, self defense, glare protection, hot day) are
 left out as well. A field with an own value is always shown. When the choice changes, the fields appear the
@@ -91,6 +91,7 @@ end of shading). The scheduled drives themselves, privacy, protections, force an
 | Setting | Meaning |
 |---|---|
 | Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensors (page *Sensors*). A sensor in W/m² (solar irradiance, e.g. of a weather station) works instead of lux: it is converted with *Conversion W/m² to lx* (default 120), the thresholds stay in lx. With several sensors *Several brightness sensors* picks the highest (default), the lowest value or the average; this also applies to shading. |
+| Lock the opposite drive | After opening by brightness the cover closes by brightness at the earliest after this many minutes, and the other way round (default 60, 0 = off). So the closing threshold may be above the opening threshold, e.g. close at 55 lx in the evening and open from 25 lx in the morning. Each direction drives only once a day anyway; up and down can only follow each other when the windows for opening and closing overlap. |
 | Open from / Close below sun elevation | Degrees above the horizon (default 3 / 1). |
 | Sun elevation threshold from | *Fixed*, *Sensor* (threshold from a sensor) or *Sensor + offset*. |
 | Brightness and sun elevation combined with | *One of them (OR)* or *Both (AND)*. |
@@ -115,7 +116,7 @@ without a matching event and an unreadable calendar use the configured times.
 
 ## Window
 
-Per cover on the page *Window*: *open* contacts, *tilted* contacts and/or sensors with three states (texts
+Per cover on the page *Window*: *open* contacts, *tilted* contacts and/or window sensors with a state text (texts
 for open and tilted can be set). Each field takes several entities, e.g. for two windows behind one cover; the
 most open window counts. Open wins over tilted. The sensor *Window* shows closed, tilted or
 open.
@@ -627,8 +628,10 @@ the commands: [setup guide](setup.md#10-moving-from-fhem).
    attributes such as `room`, `icon`, `userattr` or `webCmd` are skipped without a message.
 2. Choose a Home Assistant cover for each FHEM shutter. Suggestions come from similar names.
 3. Choose entities for the FHEM devices in the attributes (sensors, window contacts, residents).
-   A window contact (`ASC_WindowRec`, also several) becomes a contact "open" with a binary sensor, and a sensor
-   with three states with any other entity.
+   A window contact (`ASC_WindowRec`, also several) becomes a contact "open" with a binary sensor, and a window
+   sensor with a state text with any other entity. If FHEM has `ASC_WindowRec_subType threestate` but the
+   contact in Home Assistant is only a binary sensor, the import says so: a binary sensor knows no "tilted".
+   Many integrations also offer a sensor with a state text for it.
 4. The summary shows what is imported and what cannot be transferred (Perl code, unknown attributes).
    Covers that are already set up stay unchanged unless *Update covers that are already set up* is on.
    Submit creates the covers and saves the global settings. Every value has a check box (all checked at
@@ -829,3 +832,34 @@ From the FHEM module, special thanks goes to:
 - Christoph (christoph.kaiser.in) Patch that expand RegEx for Window Events
 - Julian (Loredo) expand Residents Events for new Residents functions
 - Christoph (Christoph Morrison) for fix Commandref, many suggestions and good discussions
+
+The FHEM module grew in the FHEM forum. Thanks to everybody who tested, reported bugs and contributed ideas there,
+among them Karflyer (daily maximum temperature from the forecast), enno (temperature for shading), hexenmeister
+(position by the sun), Papaloewe, dk3572, moonsorrox and eurofinder, and Beta-User for the CommandTemplate
+([forum](https://forum.fhem.de/index.php/topic,123659.0.html)). The threads:
+
+- [Betatester für neues Modul AutoShuttersControl gesucht!](https://forum.fhem.de/index.php?msg=845404) (from September 2018)
+- [Neues Modul zum automatisierten steuern von Rolläden](https://forum.fhem.de/index.php?msg=858357) (from October 2018)
+- [Rolllos automatisiert steuern – Version 0.8.x](https://forum.fhem.de/index.php/topic,105390.msg1030321.html)
+- [Rolllos automatisiert steuern – Version 0.10](https://forum.fhem.de/index.php/topic,112325.msg1067845.html)
+
+### Ideas from other projects
+
+These projects gave ideas for further functions. No code was taken from any of them.
+
+| Project | License | Ideas for |
+|---|---|---|
+| Blueprint [Cover Control Automation (CCA)](https://community.home-assistant.io/t/cover-control-automation-cca-a-comprehensive-and-highly-configurable-roller-blind-blueprint/680539) | – | list of functions for the rebuild (e.g. alternative profile, force functions) |
+| [helgeklein/ha-smart-cover-automation](https://github.com/helgeklein/ha-smart-cover-automation) | MIT | simulation, staggered drives, automatic slat angle, quiet hours, hot day, time from an entity, diagnostic sensors (0.7.3) |
+| [abroeders/smart-shutter-control](https://github.com/abroeders/smart-shutter-control) | Apache-2.0 | drive check, horizon points, shading depth from the window geometry, glare protection, temperature limits, winter, holiday shift, lock with duration, storm end positions (0.9.0) |
+| [Fab29-690/ha-shutter-captain](https://github.com/Fab29-690/ha-shutter-captain), modelled on [ioBroker shuttercontrol](https://github.com/simatec/ioBroker.shuttercontrol) | GPL-3.0 | command gap, group covers, emergency input, door and window presets, night position, golden hour, dashboard card, awnings (0.10.0) |
+| [Mikasmarthome/SmartShading](https://github.com/Mikasmarthome/SmartShading) | MIT | seasonal lux threshold, low sun, export/import, heat build-up protection, facade groups (0.11.0) |
+| [starwarsfan/shadow-control](https://github.com/starwarsfan/shadow-control) | MIT | look-through stage at the end of shading, winter sun, intermediate positions by drive time (0.11.0) |
+| [basbruss/adaptive-cover](https://github.com/basbruss/adaptive-cover) | MIT | minimum interval between automatic drives, irradiance sensor in W/m² (1.1.1) |
+
+### Foundations
+
+- The icon uses a shutter from the OpenAutomation icon set (CC BY-SA 3.0 DE) and the FHEM logo, details in
+  [NOTICE.md](../../NOTICE.md).
+- [Home Assistant](https://www.home-assistant.io/) and the library [astral](https://github.com/sffjunkie/astral)
+  (Simon Kennedy) for the sun positions.

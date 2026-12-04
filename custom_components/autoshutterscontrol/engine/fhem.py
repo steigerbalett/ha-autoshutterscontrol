@@ -47,6 +47,20 @@ class FhemImport:
         return sorted(found - set(self.shutters))
 
 
+# Not a setting: FHEM's kind of window contact, for a hint in the import report
+WINDOW_SUBTYPE = "_window_subtype"
+
+
+def tilted_lost(values: Mapping[str, Any], resolved: Mapping[str, Any]) -> bool:
+    """FHEM knows tilted (threestate), but Home Assistant only gives open/closed contacts."""
+    return (
+        values.get(WINDOW_SUBTYPE) == "threestate"
+        and bool(resolved.get("window_open_sensor"))
+        and not resolved.get("window_state_sensor")
+        and not resolved.get("window_tilted_sensor")
+    )
+
+
 def references_in(values: Mapping[str, Any]) -> list[str]:
     """FHEM devices used in the converted values of one device, sorted."""
     found: set[str] = set()
@@ -220,7 +234,6 @@ _IGNORED = frozenset(
         "ASC_Shutter_IdleDetection",
         "ASC_Shutter_IdleDetectionValue",
         "ASC_twilightDevice",
-        "ASC_WindowRec_subType",
         "ASC_Up_safe",
         "ASC_Down_safe",
         "ASC_slatDriveCmdInverse",
@@ -432,6 +445,13 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
                 out["rain_hysteresis"] = numbers[1]
         if len(parts) > 2:
             out["pos_rain"] = _int(parts[2])
+        return True
+    if key == "ASC_WindowRec_subType":
+        # twostate (default) or threestate (window handle with tilted): only a hint,
+        # where the entity goes depends on its kind (binary sensor or sensor)
+        if value.strip().lower() not in ("twostate", "threestate"):
+            return False
+        out[WINDOW_SUBTYPE] = value.strip().lower()
         return True
     if key == "ASC_WindowRec":
         # One or more devices (comma separated). Which field they go to depends on
@@ -673,7 +693,7 @@ def resolve(
 
 def _sort_window_contacts(out: dict[str, Any]) -> None:
     """FHEM window devices: binary sensors (2 states) are contacts "open", all others
-    (e.g. sensors with closed / tilted / open) sensors with three states."""
+    (e.g. sensors with closed / tilted / open) window sensors with a state text."""
     found = [*out.pop("window_open_sensor", []), *out.pop("window_state_sensor", [])]
     contacts = [e for e in found if e.startswith("binary_sensor.")]
     states = [e for e in found if not e.startswith("binary_sensor.")]

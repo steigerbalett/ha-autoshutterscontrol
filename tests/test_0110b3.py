@@ -190,6 +190,7 @@ async def test_editor_fhem_import(hass: HomeAssistant, hass_ws_client: WebSocket
     assert set(values["values"]) | set(values["inherit"]) <= set(values["all"])
     assert values["values"]["window_open_sensor"] == ["binary_sensor.fenster_wz_contact"]
     assert values["unmapped"] == []
+    assert values["tilted_lost"] is False
     # Without entity: listed, not taken over
     msg = await _ws(
         client,

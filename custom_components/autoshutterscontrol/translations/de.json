@@ -305,6 +305,7 @@
           "brightness_up": "Öffnen ab",
           "brightness_down": "Schließen unter",
           "brightness_duration": "Bedingung muss gelten für",
+          "brightness_reverse_block": "Gegenfahrt sperren",
           "elevation_source": "Schwelle der Sonnenhöhe aus",
           "elevation_up": "Öffnen ab Sonnenhöhe",
           "elevation_down": "Schließen unter Sonnenhöhe",
@@ -313,6 +314,7 @@
         "data_description": {
           "light_logic": "Nur beim Modus „Helligkeit und Sonnenhöhe“.",
           "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.",
+          "brightness_reverse_block": "Nach dem Öffnen nach Helligkeit schließt der Rollladen frühestens nach so vielen Minuten nach Helligkeit, und umgekehrt. Damit darf die Schließ-Schwelle auch über der Öffnungs-Schwelle liegen (z. B. abends schon bei 55 lx schließen, morgens ab 25 lx öffnen), ohne dass der Rollladen hin und her fährt. 0 = aus.",
           "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.",
           "elevation_sensor": "Sensor, Zahl oder input_number mit einer Sonnenhöhe in Grad."
         }
@@ -332,8 +334,8 @@
           "lockout_tilted": "Aussperrschutz auch bei gekippt"
         },
         "data_description": {
-          "window_value_open": "Für einen Fenstersensor mit drei Zuständen.",
-          "window_value_tilted": "Für einen Fenstersensor mit drei Zuständen.",
+          "window_value_open": "Für einen Fenstersensor mit Zustandstext.",
+          "window_value_tilted": "Für einen Fenstersensor mit Zustandstext.",
           "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.",
           "ventilate_only_up": "Das Öffnen des Fensters senkt den Rollladen nie ab.",
           "window_open_delay": "Sekunden, die der Kontakt offen bleiben muss (gegen Flattern).",
@@ -969,6 +971,7 @@
             "brightness_up": "Öffnen ab",
             "brightness_down": "Schließen unter",
             "brightness_duration": "Bedingung muss gelten für",
+            "brightness_reverse_block": "Gegenfahrt sperren",
             "elevation_source": "Schwelle der Sonnenhöhe aus",
             "elevation_up": "Öffnen ab Sonnenhöhe",
             "elevation_down": "Schließen unter Sonnenhöhe",
@@ -979,6 +982,7 @@
             "brightness_up": "↳ {inh_brightness_up}",
             "brightness_down": "↳ {inh_brightness_down}",
             "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.\n↳ {inh_brightness_duration}",
+            "brightness_reverse_block": "Nach dem Öffnen nach Helligkeit schließt der Rollladen frühestens nach so vielen Minuten nach Helligkeit, und umgekehrt. Damit darf die Schließ-Schwelle auch über der Öffnungs-Schwelle liegen (z. B. abends schon bei 55 lx schließen, morgens ab 25 lx öffnen), ohne dass der Rollladen hin und her fährt. 0 = aus.\n↳ {inh_brightness_reverse_block}",
             "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.\n↳ {inh_elevation_source}",
             "elevation_up": "↳ {inh_elevation_up}",
             "elevation_down": "↳ {inh_elevation_down}",
@@ -1001,8 +1005,8 @@
             "lockout_tilted": "Aussperrschutz auch bei gekippt"
           },
           "data_description": {
-            "window_value_open": "Für einen Fenstersensor mit drei Zuständen.\n↳ {inh_window_value_open}",
-            "window_value_tilted": "Für einen Fenstersensor mit drei Zuständen.\n↳ {inh_window_value_tilted}",
+            "window_value_open": "Für einen Fenstersensor mit Zustandstext.\n↳ {inh_window_value_open}",
+            "window_value_tilted": "Für einen Fenstersensor mit Zustandstext.\n↳ {inh_window_value_tilted}",
             "window_preset": "Setzt passende Felder dieser Seite: Terrassentür (öffnet ganz, fährt bei offener Tür nicht herunter), Lüftungsfenster (Lüftungsposition, kein Aussperrschutz), Nur Schutz (keine Fahrt, nur nicht herunter). Selbst eingetragene Felder gehen vor.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.\n↳ {inh_ventilate_enabled}",
             "ventilate_only_up": "Das Öffnen des Fensters senkt den Rollladen nie ab.\n↳ {inh_ventilate_only_up}",
@@ -1655,9 +1659,9 @@
         },
         "window": {
           "data": {
-            "window_open_sensor": "Kontakte „offen“",
-            "window_tilted_sensor": "Kontakte „gekippt“",
-            "window_state_sensor": "Fenstersensoren mit drei Zuständen",
+            "window_open_sensor": "Kontakte offen (Binärsensor, an = offen)",
+            "window_tilted_sensor": "Kontakte gekippt (Binärsensor, an = gekippt)",
+            "window_state_sensor": "Fenstersensoren mit Zustandstext (offen / gekippt / geschlossen)",
             "window_value_open": "Zustandstext „offen“",
             "window_value_tilted": "Zustandstext „gekippt“",
             "window_preset": "Vorlage",
@@ -1672,9 +1676,9 @@
           "data_description": {
             "window_open_sensor": "Binärsensoren, an = offen. Mehrere möglich (z. B. zwei Fenster hinter einem Rollladen); das am weitesten offene Fenster zählt.\n↳ {inh_window_open_sensor}",
             "window_tilted_sensor": "Binärsensoren, an = gekippt. Mehrere möglich.\n↳ {inh_window_tilted_sensor}",
-            "window_state_sensor": "Sensoren mit den Zuständen geschlossen / gekippt / offen (Texte unten). Mehrere möglich, auch zusammen mit Kontakten.\n↳ {inh_window_state_sensor}",
-            "window_value_open": "Für einen Fenstersensor mit drei Zuständen.\n↳ {inh_window_value_open}",
-            "window_value_tilted": "Für einen Fenstersensor mit drei Zuständen.\n↳ {inh_window_value_tilted}",
+            "window_state_sensor": "Sensoren oder Auswahlen, deren Zustand ein Text ist: geschlossen / gekippt / offen (Texte unten). Passt auch für einen Sensor, der nur offen / geschlossen kennt. Mehrere möglich, auch zusammen mit Kontakten.\n↳ {inh_window_state_sensor}",
+            "window_value_open": "Für einen Fenstersensor mit Zustandstext.\n↳ {inh_window_value_open}",
+            "window_value_tilted": "Für einen Fenstersensor mit Zustandstext.\n↳ {inh_window_value_tilted}",
             "window_preset": "Setzt passende Felder dieser Seite: Terrassentür (öffnet ganz, fährt bei offener Tür nicht herunter), Lüftungsfenster (Lüftungsposition, kein Aussperrschutz), Nur Schutz (keine Fahrt, nur nicht herunter). Selbst eingetragene Felder gehen vor.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.\n↳ {inh_ventilate_enabled}",
             "ventilate_only_up": "Das Öffnen des Fensters senkt den Rollladen nie ab.\n↳ {inh_ventilate_only_up}",
@@ -1695,6 +1699,7 @@
             "brightness_up": "Öffnen ab",
             "brightness_down": "Schließen unter",
             "brightness_duration": "Bedingung muss gelten für",
+            "brightness_reverse_block": "Gegenfahrt sperren",
             "elevation_source": "Schwelle der Sonnenhöhe aus",
             "elevation_up": "Öffnen ab Sonnenhöhe",
             "elevation_down": "Schließen unter Sonnenhöhe",
@@ -1705,6 +1710,7 @@
             "brightness_up": "↳ {inh_brightness_up}",
             "brightness_down": "↳ {inh_brightness_down}",
             "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.\n↳ {inh_brightness_duration}",
+            "brightness_reverse_block": "Nach dem Öffnen nach Helligkeit schließt der Rollladen frühestens nach so vielen Minuten nach Helligkeit, und umgekehrt. Damit darf die Schließ-Schwelle auch über der Öffnungs-Schwelle liegen (z. B. abends schon bei 55 lx schließen, morgens ab 25 lx öffnen), ohne dass der Rollladen hin und her fährt. 0 = aus.\n↳ {inh_brightness_reverse_block}",
             "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.\n↳ {inh_elevation_source}",
             "elevation_up": "↳ {inh_elevation_up}",
             "elevation_down": "↳ {inh_elevation_down}",
@@ -2234,6 +2240,7 @@
         "brightness_up": "Öffnen ab",
         "brightness_down": "Schließen unter",
         "brightness_duration": "Bedingung muss gelten für",
+        "brightness_reverse_block": "Gegenfahrt sperren",
         "elevation_source": "Schwelle der Sonnenhöhe aus",
         "elevation_up": "Öffnen ab Sonnenhöhe",
         "elevation_down": "Schließen unter Sonnenhöhe",
@@ -2291,9 +2298,9 @@
         "tolerance": "Toleranz",
         "invert": "Richtung umkehren",
         "position_entity": "Position aus anderer Entität",
-        "window_open_sensor": "Kontakte „offen“",
-        "window_tilted_sensor": "Kontakte „gekippt“",
-        "window_state_sensor": "Fenstersensoren mit drei Zuständen",
+        "window_open_sensor": "Kontakte offen (Binärsensor, an = offen)",
+        "window_tilted_sensor": "Kontakte gekippt (Binärsensor, an = gekippt)",
+        "window_state_sensor": "Fenstersensoren mit Zustandstext (offen / gekippt / geschlossen)",
         "window_value_open": "Zustandstext „offen“",
         "window_value_tilted": "Zustandstext „gekippt“",
         "window_preset": "Vorlage",
@@ -3810,6 +3817,9 @@
       },
       "drive_min_interval": {
         "name": "Mindestabstand zwischen Automatikfahrten"
+      },
+      "brightness_reverse_block": {
+        "name": "Gegenfahrt sperren"
       }
     },
     "cover": {
@@ -4079,7 +4089,7 @@
     },
     "check_brightness_order": {
       "title": "{name}: Helligkeitsschwellen vertauscht",
-      "description": "Schließen unter {down} lx liegt über Öffnen ab {up} lx; der Rollladen könnte hin und her fahren. Schließen sollte niedriger sein."
+      "description": "Schließen unter {down} lx liegt über Öffnen ab {up} lx, und die Zeitfenster für Öffnen und Schließen überschneiden sich. Ohne *Gegenfahrt sperren* könnte der Rollladen hin und her fahren. Setze *Gegenfahrt sperren* (Seite Helligkeit und Sonnenhöhe) oder trenne die Zeitfenster."
     },
     "check_shading_brightness_order": {
       "title": "{name}: Beschattungsschwellen vertauscht",

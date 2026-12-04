@@ -57,7 +57,14 @@ def check(cfg: Mapping[str, Any]) -> list[tuple[str, dict[str, str]]]:
     # Thresholds in the right order
     modes = (cfg["up_mode"], cfg["down_mode"])
     uses_light = any(m in (MODE_BRIGHTNESS, MODE_BRIGHTNESS_ELEVATION) for m in modes)
-    if uses_light and cfg["brightness_down"] > cfg["brightness_up"]:
+    if (
+        uses_light
+        and cfg["brightness_down"] > cfg["brightness_up"]
+        and not cfg["brightness_reverse_block"]
+        and _windows_overlap(cfg)
+    ):
+        # Each direction drives once a day; up and down can only follow each other
+        # when the morning and evening windows overlap, and only without the lock
         add("brightness_order", up=cfg["brightness_up"], down=cfg["brightness_down"])
     if cfg["shading_brightness_end"] > cfg["shading_brightness_start"]:
         add(
@@ -154,3 +161,13 @@ def check(cfg: Mapping[str, Any]) -> list[tuple[str, dict[str, str]]]:
         "trigger_position2",
     )
     return sorted(found.items())
+
+
+def _windows_overlap(cfg: Mapping[str, Any]) -> bool:
+    """Evening window starts before the morning window ends (workday or day off)."""
+    for day in ("workday", "free"):
+        late_up = cfg[f"time_up_late_{day}"]
+        early_down = cfg[f"time_down_early_{day}"]
+        if late_up is not None and early_down is not None and early_down < late_up:
+            return True
+    return False

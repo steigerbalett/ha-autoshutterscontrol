@@ -75,7 +75,7 @@ Based on the FHEM module AutoShuttersControl by **CoolTux**.
 >
 > (c) 2018-2026 Copyright: Marko Oldenburg (fhemdevelopment at cooltux dot net)
 
-More thanks at the end of the [documentation](docs/en/README.md#thanks).
+All thanks, including the projects that gave ideas: [Thanks](docs/en/README.md#thanks).
 
 ### License
 
@@ -149,7 +149,7 @@ Nach dem FHEM-Modul AutoShuttersControl von **CoolTux**.
 >
 > (c) 2018-2026 Copyright: Marko Oldenburg (fhemdevelopment at cooltux dot net)
 
-Weiterer Dank am Ende der [Dokumentation](docs/de/README.md#dank).
+Alle Danksagungen, auch an die Projekte mit Ideen: [Dank](docs/de/README.md#dank).
 
 ### Lizenz
 

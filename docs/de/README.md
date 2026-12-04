@@ -37,7 +37,7 @@ Rollladen erbt ein leeres Feld; die Zeile `↳` unter dem Feld zeigt den geerbte
 dieser Eintrag *Global*.
 
 **Nur was gebraucht wird**: Felder, die nichts bewirken, blendet der Dialog aus. Ist z. B. eine Wetter-Entität
-gewählt, fehlen die beiden Vorhersage-Sensoren; bei einem Fenstersensor mit drei Zuständen die beiden
+gewählt, fehlen die beiden Vorhersage-Sensoren; bei einem Fenstersensor mit Zustandstext die beiden
 Kontakte; die Felder einer Auswahl (z. B. *Kalender*, *Eigenes Datum*, *Minuten* der Übersteuerung) nur bei
 dieser Auswahl. Am Rollladen fehlen außerdem die Einzelheiten einer ausgeschalteten Funktion (Regen-, Wind-,
 Frost-, Selbstschutz, Blendschutz, Heißer Tag). Ein Feld mit eigenem Wert bleibt immer sichtbar. Ändert sich
@@ -90,6 +90,7 @@ fahren trotzdem. *Nicht gefahren wegen* zeigt dann *Gleich kommt die geplante Fa
 | Einstellung | Bedeutung |
 |---|---|
 | Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für die Helligkeitssensoren (Seite *Sensoren*). Ein Sensor in W/m² (Globalstrahlung, z. B. einer Wetterstation) geht statt Lux: Er wird mit *Umrechnung W/m² in lx* (Standard 120) umgerechnet, die Schwellen bleiben in lx. Bei mehreren Sensoren zählt nach *Mehrere Helligkeitssensoren* der höchste (Standard), der niedrigste Wert oder der Durchschnitt; das gilt auch für die Beschattung. |
+| Gegenfahrt sperren | Nach dem Öffnen nach Helligkeit wird frühestens nach so vielen Minuten nach Helligkeit geschlossen und umgekehrt (Standard 60, 0 = aus). Damit darf die Schließ-Schwelle über der Öffnungs-Schwelle liegen, z. B. abends schon bei 55 lx schließen und morgens ab 25 lx öffnen. Jede Richtung fährt ohnehin nur einmal am Tag; hin und her geht es nur, wenn sich die Zeitfenster für Öffnen und Schließen überschneiden. |
 | Öffnen ab / Schließen unter Sonnenhöhe | Grad über dem Horizont (Standard 3 / 1). |
 | Schwelle der Sonnenhöhe aus | *Fest*, *Sensor* (Schwelle aus einem Sensor) oder *Sensor + Versatz*. |
 | Helligkeit und Sonnenhöhe verknüpft mit | *Eines davon (ODER)* oder *Beides (UND)*. |
@@ -114,8 +115,8 @@ ignoriert. Tage ohne passenden Termin und ein nicht lesbarer Kalender nutzen die
 
 ## Fenster
 
-Je Rollladen auf der Seite *Fenster*: Kontakte *offen*, Kontakte *gekippt* und/oder Sensoren mit drei
-Zuständen (Texte für offen und gekippt einstellbar). Jedes Feld nimmt mehrere Entitäten, z. B. für zwei
+Je Rollladen auf der Seite *Fenster*: Kontakte *offen*, Kontakte *gekippt* und/oder Fenstersensoren mit
+Zustandstext (Texte für offen und gekippt einstellbar). Jedes Feld nimmt mehrere Entitäten, z. B. für zwei
 Fenster hinter einem Rollladen; das am weitesten offene Fenster zählt. Offen gewinnt vor gekippt. Der Sensor *Fenster* zeigt
 geschlossen, gekippt oder offen.
 
@@ -639,7 +640,9 @@ Schritt mit den Befehlen: [Einrichtungsanleitung](einrichtung.md#10-umstieg-von-
 2. Jedem FHEM-Rollladen einen Rollladen in Home Assistant zuordnen. Vorschläge kommen aus ähnlichen Namen.
 3. Den FHEM-Geräten in den Attributen (Sensoren, Fensterkontakte, Bewohner) Entitäten zuordnen. Ein
    Fensterkontakt (`ASC_WindowRec`, auch mehrere) wird mit einem Binärsensor zum Kontakt „offen“, mit einer
-   anderen Entität zum Sensor mit drei Zuständen.
+   anderen Entität zum Fenstersensor mit Zustandstext. Steht in FHEM `ASC_WindowRec_subType threestate`,
+   der Kontakt in Home Assistant ist aber nur ein Binärsensor, weist der Import darauf hin: Ein Binärsensor
+   kennt kein „gekippt“. Viele Integrationen bieten dafür zusätzlich einen Sensor mit Zustandstext an.
 4. Die Übersicht zeigt, was übernommen wird und was nicht übertragbar ist (Perl-Code, unbekannte Attribute).
    Jeder Wert hat ein Häkchen (am Anfang alle an); ohne Häkchen wird er nicht übernommen. Das gilt auch beim
    Import für einen einzelnen Rollladen.
@@ -847,3 +850,34 @@ Aus dem FHEM-Modul übernommen, besonderer Dank geht an:
 - Christoph (christoph.kaiser.in) Patch that expand RegEx for Window Events
 - Julian (Loredo) expand Residents Events for new Residents functions
 - Christoph (Christoph Morrison) for fix Commandref, many suggestions and good discussions
+
+Das FHEM-Modul entstand im FHEM-Forum. Dank an alle, die dort getestet, Fehler gemeldet und Ideen beigetragen haben,
+u. a. Karflyer (Tageshöchsttemperatur aus der Vorhersage), enno (Temperatur für die Beschattung), hexenmeister
+(Position nach Sonnenstand), Papaloewe, dk3572, moonsorrox und eurofinder, sowie Beta-User für das CommandTemplate
+([Forum](https://forum.fhem.de/index.php/topic,123659.0.html)). Die Threads:
+
+- [Betatester für neues Modul AutoShuttersControl gesucht!](https://forum.fhem.de/index.php?msg=845404) (ab September 2018)
+- [Neues Modul zum automatisierten steuern von Rolläden](https://forum.fhem.de/index.php?msg=858357) (ab Oktober 2018)
+- [Rolllos automatisiert steuern – Version 0.8.x](https://forum.fhem.de/index.php/topic,105390.msg1030321.html)
+- [Rolllos automatisiert steuern – Version 0.10](https://forum.fhem.de/index.php/topic,112325.msg1067845.html)
+
+### Ideengeber
+
+Aus diesen Projekten stammen Ideen für weitere Funktionen. Code wurde aus keinem davon übernommen.
+
+| Projekt | Lizenz | Ideen für |
+|---|---|---|
+| Blueprint [Cover Control Automation (CCA)](https://community.home-assistant.io/t/cover-control-automation-cca-a-comprehensive-and-highly-configurable-roller-blind-blueprint/680539) | – | Liste der Funktionen beim Neuaufbau (z. B. alternatives Profil, Zwangsfunktionen) |
+| [helgeklein/ha-smart-cover-automation](https://github.com/helgeklein/ha-smart-cover-automation) | MIT | Simulation, versetzte Fahrten, automatischer Lamellenwinkel, Ruhezeiten, heißer Tag, Zeit aus Entität, Diagnose-Sensoren (0.7.3) |
+| [abroeders/smart-shutter-control](https://github.com/abroeders/smart-shutter-control) | Apache-2.0 | Fahrt prüfen, Horizont-Punkte, Beschattungstiefe aus der Fenstergeometrie, Blendschutz, Temperaturgrenzen, Winter, Urlaubsversatz, Sperre mit Dauer, Sturm-Endlagen (0.9.0) |
+| [Fab29-690/ha-shutter-captain](https://github.com/Fab29-690/ha-shutter-captain), nach dem Vorbild von [ioBroker shuttercontrol](https://github.com/simatec/ioBroker.shuttercontrol) | GPL-3.0 | Befehlsabstand, Gruppen-Rollläden, Notfall-Eingang, Tür- und Fenster-Vorlagen, Nachtposition, Golden Hour, Dashboard-Karte, Markisen (0.10.0) |
+| [Mikasmarthome/SmartShading](https://github.com/Mikasmarthome/SmartShading) | MIT | jahreszeitliche Lux-Schwelle, tiefe Sonne, Export/Import, Hitzestau-Schutz, Fassadengruppen (0.11.0) |
+| [starwarsfan/shadow-control](https://github.com/starwarsfan/shadow-control) | MIT | Durchsicht-Stufe am Beschattungsende, Wintersonne, Zwischenpositionen über die Fahrzeit (0.11.0) |
+| [basbruss/adaptive-cover](https://github.com/basbruss/adaptive-cover) | MIT | Mindestabstand zwischen Automatikfahrten, Strahlungssensor in W/m² (1.1.1) |
+
+### Grundlagen
+
+- Das Icon nutzt einen Rollladen aus dem OpenAutomation-Iconset (CC BY-SA 3.0 DE) und das FHEM-Logo, Details in
+  [NOTICE.md](../../NOTICE.md).
+- [Home Assistant](https://www.home-assistant.io/) und die Bibliothek [astral](https://github.com/sffjunkie/astral)
+  (Simon Kennedy) für die Sonnenstände.

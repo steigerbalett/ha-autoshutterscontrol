@@ -129,7 +129,7 @@ different for this one cover, then click **💾 Save and close**.
 
 Fields that exist only on the cover:
 
-- Page *Window contacts*: *Contact "open"*, *Contact "tilted"* or a *window sensor with three states*.
+- Page *Window contacts*: *Contacts open (binary sensor, on = open)*, *Contacts tilted* or a *window sensor with a state text* (open / tilted / closed).
 - Page *Residents and self defense*: *Sources of the room status* (e.g. the persons sleeping here) and *Guests in this room*.
 - Page *Shading*: *Horizon of the window*, *Window sill above the floor* and *Window height*.
 - Menu item *Import from FHEM*: the settings of one FHEM shutter, see

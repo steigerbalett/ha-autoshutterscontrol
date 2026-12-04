@@ -83,6 +83,8 @@ const TEXTS = {
     fhem_entered1: "1 value from FHEM entered and marked. Check it, then save.",
     fhem_nothing: "The values from FHEM already match the settings of this cover.",
     fhem_unmapped: "Without entity: {list}.",
+    fhem_tilted_lost:
+      "In FHEM the window contact knows tilted (ASC_WindowRec_subType threestate), the chosen entity is only an open/closed contact. For tilted choose the sensor of the window handle with the states open / tilted / closed.",
     fhem_not: "Not transferred: {list}.",
     fhem_report: "Taken from FHEM ({n})",
     fhem_preview: "These values come from FHEM ({n})",
@@ -179,6 +181,8 @@ const TEXTS = {
     fhem_entered1: "1 Wert aus FHEM eingetragen und markiert. Prüfe ihn und speichere dann.",
     fhem_nothing: "Die Werte aus FHEM stimmen schon mit den Einstellungen dieses Rollladens überein.",
     fhem_unmapped: "Ohne Entität: {list}.",
+    fhem_tilted_lost:
+      "In FHEM kennt der Fensterkontakt gekippt (ASC_WindowRec_subType threestate), die gewählte Entität ist nur ein Kontakt offen/zu. Für gekippt den Sensor des Fenstergriffs mit den Zuständen offen / gekippt / geschlossen wählen.",
     fhem_not: "Nicht übernommen: {list}.",
     fhem_report: "Aus FHEM übernommen ({n})",
     fhem_preview: "Diese Werte kommen aus FHEM ({n})",
@@ -790,6 +794,7 @@ class AscEditor extends HTMLElement {
     this._fhemReport = { cover: this._edit.ids[0], rows: f.preview.rows };
     const notes = [n === 1 ? t.fhem_entered1 : n ? fmt(t.fhem_entered, { n }) : t.fhem_nothing];
     if (res.unmapped.length) notes.push(fmt(t.fhem_unmapped, { list: res.unmapped.join(", ") }));
+    if (res.tilted_lost) notes.push(t.fhem_tilted_lost);
     if (f.info.not_transferred.length) notes.push(fmt(t.fhem_not, { list: f.info.not_transferred.join(", ") }));
     this._message = { ok: true, text: notes.join(" ") };
     // Show the first section with a value from FHEM
@@ -837,6 +842,7 @@ class AscEditor extends HTMLElement {
       const notes = p
         ? [
             p.res.unmapped.length ? fmt(t.fhem_unmapped, { list: p.res.unmapped.join(", ") }) : "",
+            p.res.tilted_lost ? t.fhem_tilted_lost : "",
             info.not_transferred.length ? fmt(t.fhem_not, { list: info.not_transferred.join(", ") }) : "",
           ].filter(Boolean)
         : [];
