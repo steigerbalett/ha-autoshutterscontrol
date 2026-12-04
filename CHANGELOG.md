@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1-beta.7
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Linked sensors and values: with *Show control* an administrator can move an entity to another fitting field
+  of the same page or remove the link, for every cover, profile and the global settings at once.
+- Window fields repaired: up to 0.12.3 the FHEM import put binary sensors into *Window sensors with a state
+  text*, where their on/off never counted as open. At start they move to *Contacts open*, other entities from
+  the contacts to the window sensors with a state text.
+- Linked sensors no longer list a field that only takes over the general field (e.g. shading brightness
+  sensors from the brightness sensors).
+
 ## 1.1.1-beta.6
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

@@ -574,7 +574,10 @@ It shows:
 - **Linked sensors and values** (as the monitored devices, NOTIFYDEV, in FHEM): every entity of the
   settings with its current value and unit (e.g. brightness sensor 23000 lx, rain, wind, temperatures,
   window contacts, residents), the setting, who uses it (global and/or covers) and when it last changed. A
-  missing entity shows *missing*.
+  missing entity shows *missing*. With *Show control* (administrators only) the setting becomes a select:
+  the entity can be moved to another fitting field of the same page (e.g. from *Contacts open* to *Contacts
+  tilted*) or the link can be removed. This applies to every cover, profile and the global settings that
+  have it in this field.
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 

@@ -6,6 +6,8 @@ const TEXTS = {
     title: "AutoShuttersControl",
     summary: "Configuration and information summary",
     linked: "Linked sensors and values",
+    link_remove: "Remove link",
+    link_hint: "Moves the entity for every cover, profile and the global settings that use it in this field.",
     refresh: "Refresh",
     updated: "Updated",
     covers: "Cover",
@@ -127,6 +129,8 @@ const TEXTS = {
     title: "AutoShuttersControl",
     summary: "Übersicht der Einstellungen und Zustände",
     linked: "Verknüpfte Sensoren und Werte",
+    link_remove: "Verknüpfung entfernen",
+    link_hint: "Verschiebt die Entität bei allen Rollläden, Profilen und den globalen Einstellungen, die sie in diesem Feld nutzen.",
     refresh: "Aktualisieren",
     updated: "Stand",
     covers: "Rollladen",
@@ -349,6 +353,17 @@ class AscSummaryPanel extends HTMLElement {
       this._hass
         .callService("switch", el.checked ? "turn_on" : "turn_off", { entity_id: el.dataset.switch })
         .then(() => this._load());
+    } else if (el.dataset.linkEntity) {
+      el.disabled = true;
+      this._hass
+        .callWS({
+          type: "autoshutterscontrol/editor/link_move",
+          entity_id: el.dataset.linkEntity,
+          setting: el.dataset.linkFrom,
+          to: el.value || null,
+        })
+        .catch((err) => console.error("AutoShuttersControl:", err))
+        .finally(() => window.setTimeout(() => this._load(), 500));
     } else if (el.dataset.lock) {
       this._hass
         .callService("select", "select_option", { entity_id: el.dataset.lock, option: el.value })
@@ -703,7 +718,10 @@ class AscSummaryPanel extends HTMLElement {
         const settings = e.settings || [{ setting_name: e.setting_name, used_by: e.used_by }];
         // Same users for every setting: once; else one line per setting
         const shared = settings.every((x) => names(x.used_by) === names(settings[0].used_by));
-        const settingCell = settings.map((x) => esc(x.setting_name)).join("<br>");
+        const editable = this._showQuick && this._hass?.user?.is_admin !== false;
+        const settingCell = settings
+          .map((x) => (editable && x.targets ? this._linkSelect(e.entity_id, x) : esc(x.setting_name)))
+          .join("<br>");
         const usersCell = shared
           ? esc(names(e.used_by))
           : settings.map((x) => esc(names(x.used_by))).join("<br>");
@@ -716,6 +734,17 @@ class AscSummaryPanel extends HTMLElement {
         </tr>`;
       })
       .join("");
+  }
+
+  // Field of a linked entity: move it to another field of the page or remove the link
+  _linkSelect(entityId, item) {
+    const t = this._t;
+    const options = [
+      `<option value="${esc(item.setting)}" selected>${esc(item.setting_name)}</option>`,
+      ...item.targets.map((o) => `<option value="${esc(o.setting)}">${esc(o.setting_name)}</option>`),
+      `<option value="">${esc(t.link_remove)}</option>`,
+    ];
+    return `<select class="link-field" title="${esc(t.link_hint)}" data-link-entity="${esc(entityId)}" data-link-from="${esc(item.setting)}">${options.join("")}</select>`;
   }
 
   _onboarding() {
@@ -905,6 +934,9 @@ class AscSummaryPanel extends HTMLElement {
         button.link { color: var(--primary-color); padding: 4px 8px; }
         .quick { display: grid; gap: 2px; font-size: 12px; }
         .q { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+        select.link-field { font: inherit; font-size: 13px; padding: 1px 2px; max-width: 100%;
+          background: var(--card-background-color); color: var(--primary-text-color);
+          border: 1px solid var(--divider-color); border-radius: 4px; }
         .q select { font: inherit; font-size: 12px; padding: 1px 2px; background: var(--card-background-color);
           color: var(--primary-text-color); border: 1px solid var(--divider-color); border-radius: 4px; }
         .gsecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }

@@ -42,9 +42,19 @@ _RANK = {LEVEL_COVER: 0, LEVEL_PROFILE: 1, SOURCE_TYPE: 1.5, LEVEL_GLOBAL: 2, SO
 class ResolvedConfig(Mapping[str, Any]):
     """Effective settings of one cover with the source of each value."""
 
-    def __init__(self, values: dict[str, Any], sources: dict[str, str]) -> None:
+    def __init__(
+        self,
+        values: dict[str, Any],
+        sources: dict[str, str],
+        derived: frozenset[str] = frozenset(),
+    ) -> None:
         self._values = values
         self._sources = sources
+        self._derived = derived
+
+    def derived(self, key: str) -> bool:
+        """The value was taken from the general field of the same level (FALLBACK)."""
+        return key in self._derived
 
     def __getitem__(self, key: str) -> Any:
         return self._values[key]
@@ -98,6 +108,7 @@ def resolve(
     """Resolve all settings for one cover."""
     values: dict[str, Any] = {}
     sources: dict[str, str] = {}
+    derived: set[str] = set()
     layers = (
         (LEVEL_COVER, cover_settings),
         (LEVEL_PROFILE, profile_settings),
@@ -115,6 +126,7 @@ def resolve(
             if fallback and level in BY_KEY[fallback].levels and _is_set(layer, fallback):
                 values[setting.key] = from_storage(setting, layer[fallback])  # type: ignore[index]
                 sources[setting.key] = level
+                derived.add(setting.key)
                 break
         else:
             values[setting.key] = setting.default
@@ -129,7 +141,7 @@ def resolve(
         values,
         sources,
     )
-    return ResolvedConfig(values, sources)
+    return ResolvedConfig(values, sources, frozenset(derived))
 
 
 def _apply(

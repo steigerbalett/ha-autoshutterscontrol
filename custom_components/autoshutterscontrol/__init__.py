@@ -50,6 +50,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     """Set up from a config entry."""
     _migrate_single_entities(hass, entry)
+    _migrate_window_fields(hass, entry)
     _migrate_blinds(hass, entry)
     manager = AscManager(hass, entry)
     await manager.async_start()
@@ -160,6 +161,41 @@ def _migrate_single_entities(hass: HomeAssistant, entry: AscConfigEntry) -> None
             hass.config_entries.async_update_subentry(
                 entry, sub, data={**sub.data, CONF_SETTINGS: new}
             )
+
+
+@callback
+def _migrate_window_fields(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    """Window entities in the field of their kind.
+
+    Up to 0.12.3 the FHEM import put every window device (ASC_WindowRec) into the
+    window sensors with a state text, also binary sensors: their on/off never
+    matched the state texts, so an open window was not seen. A binary sensor is a
+    contact "open", any other entity a window sensor with a state text.
+    """
+    for sub in list(entry.subentries.values()):
+        if sub.subentry_type != "cover":
+            continue
+        values = sub.data.get(CONF_SETTINGS, {})
+        states = list(values.get("window_state_sensor") or [])
+        contacts = list(values.get("window_open_sensor") or [])
+        wrong_states = [e for e in states if e.startswith("binary_sensor.")]
+        wrong_contacts = [e for e in contacts if not e.startswith("binary_sensor.")]
+        if not wrong_states and not wrong_contacts:
+            continue
+        new_contacts = [e for e in contacts if e not in wrong_contacts]
+        new_contacts += [e for e in wrong_states if e not in new_contacts]
+        new_states = [e for e in states if e not in wrong_states]
+        new_states += [e for e in wrong_contacts if e not in new_states]
+        out = dict(values)
+        for key, items in (
+            ("window_open_sensor", new_contacts),
+            ("window_state_sensor", new_states),
+        ):
+            if items:
+                out[key] = items
+            else:
+                out.pop(key, None)
+        hass.config_entries.async_update_subentry(entry, sub, data={**sub.data, CONF_SETTINGS: out})
 
 
 @callback

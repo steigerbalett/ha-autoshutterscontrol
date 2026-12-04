@@ -60,6 +60,7 @@ WS_LEVEL_DATA = f"{DOMAIN}/editor/level_data"
 WS_LEVEL_UPDATE = f"{DOMAIN}/editor/level_update"
 WS_FHEM_READ = f"{DOMAIN}/editor/fhem_read"
 WS_FHEM_VALUES = f"{DOMAIN}/editor/fhem_values"
+WS_LINK_MOVE = f"{DOMAIN}/editor/link_move"
 
 # Conditions and actions are edited in the dialog only
 _SKIP = (CONDITION, ACTION)
@@ -78,6 +79,7 @@ def async_setup_editor(hass: HomeAssistant) -> None:
         ws_fhem_values,
         ws_level_data,
         ws_level_update,
+        ws_link_move,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -717,3 +719,87 @@ def ws_level_update(
             kwargs["title"] = msg["title"].strip()
         changed = hass.config_entries.async_update_subentry(entry, profile, **kwargs)
     connection.send_result(msg["id"], {"changed": int(bool(changed))})
+
+
+def move_link(
+    values: Mapping[str, Any], entity_id: str, key: str, to: str | None, level: str
+) -> dict[str, Any] | None:
+    """Own settings of one level with the entity moved from ``key`` to ``to``.
+
+    ``to`` None removes the link. None: the entity is not an own value of
+    ``key`` on this level (nothing to change).
+    """
+    old = values.get(key)
+    items = [old] if isinstance(old, str) else list(old or [])
+    if entity_id not in items:
+        return None
+    out = dict(values)
+    items.remove(entity_id)
+    if BY_KEY[key].kind == ENTITY or not items:
+        out.pop(key, None)
+    else:
+        out[key] = items
+    if to is not None and level in BY_KEY[to].levels:
+        target = BY_KEY[to]
+        if target.kind == ENTITY:
+            out[to] = entity_id
+        else:
+            current = out.get(to)
+            listed = [current] if isinstance(current, str) else list(current or [])
+            if entity_id not in listed:
+                listed.append(entity_id)
+            out[to] = listed
+    return out
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_LINK_MOVE,
+        vol.Required("entity_id"): str,
+        vol.Required("setting"): str,
+        vol.Optional("to"): vol.Any(None, str),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_link_move(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Move a linked entity to another field of its page, or remove the link.
+
+    Changes every level where the entity is an own value of the field: the
+    global settings, the profiles and the covers.
+    """
+    entry = _entry(hass)
+    if entry is None:
+        _not_loaded(connection, msg)
+        return
+    entity_id, key, to = msg["entity_id"], msg["setting"], msg.get("to")
+    setting = BY_KEY.get(key)
+    if setting is None or setting.kind not in (ENTITY, ENTITIES):
+        connection.send_error(msg["id"], "invalid_format", f"{key}: not an entity field")
+        return
+    if to is not None:
+        target = BY_KEY.get(to)
+        if target is None or target.kind not in (ENTITY, ENTITIES):
+            connection.send_error(msg["id"], "invalid_format", f"{to}: not an entity field")
+            return
+        try:
+            _check_entity(target, entity_id)
+        except vol.Invalid as err:
+            connection.send_error(msg["id"], "invalid_format", str(err))
+            return
+    changed = 0
+    new = move_link(entry.options.get(CONF_SETTINGS, {}), entity_id, key, to, LEVEL_GLOBAL)
+    if new is not None:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SETTINGS: new})
+        changed += 1
+    for sub in list(entry.subentries.values()):
+        level = LEVEL_PROFILE if sub.subentry_type == "profile" else LEVEL_COVER
+        new = move_link(sub.data.get(CONF_SETTINGS, {}), entity_id, key, to, level)
+        if new is not None:
+            hass.config_entries.async_update_subentry(
+                entry, sub, data={**sub.data, CONF_SETTINGS: new}
+            )
+            changed += 1
+    connection.send_result(msg["id"], {"changed": changed})

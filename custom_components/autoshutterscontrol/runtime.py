@@ -512,6 +512,23 @@ RAIN_RETURN_BLOCKS = frozenset(
 )
 
 
+def link_targets(key: str, entity_id: str) -> list[str]:
+    """Other fields of the same page that take this entity (to move a link there)."""
+    setting = BY_KEY.get(key)
+    if setting is None or setting.kind not in (ENTITY, ENTITIES):
+        return []
+    domain = entity_id.split(".", 1)[0]
+    return [
+        s.key
+        for s in SETTINGS
+        if s.key != key
+        and s.active
+        and s.section == setting.section
+        and s.kind in (ENTITY, ENTITIES)
+        and (not s.domains or domain in s.domains)
+    ]
+
+
 class AscManager:
     """Everything that belongs to the one config entry."""
 
@@ -1302,6 +1319,9 @@ class AscManager:
             for setting in SETTINGS:
                 if not setting.active or setting.kind not in (ENTITY, ENTITIES):
                     continue
+                if isinstance(cfg, ResolvedConfig) and cfg.derived(setting.key):
+                    # Only taken over from the general field: listed there
+                    continue
                 for entity_id in _entities(cfg[setting.key]):
                     users = found.setdefault((entity_id, setting.key), [])
                     if who not in users:
@@ -1320,6 +1340,10 @@ class AscManager:
             users.sort(key=lambda who: (who != "", who))
             by_entity.setdefault(entity_id, []).append(
                 {
+                    "targets": [
+                        {"setting": other, "setting_name": self.label(other, texts)}
+                        for other in link_targets(key, entity_id)
+                    ],
                     "setting": key,
                     "setting_name": self.label(key, texts)
                     if key != CONF_PROFILE_SWITCH

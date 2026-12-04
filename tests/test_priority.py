@@ -107,3 +107,25 @@ def test_special_values_take_the_general_value_of_the_same_level() -> None:
         25,
         "pos_shading",
     )
+
+
+async def test_window_fields_migrated(hass: HomeAssistant) -> None:
+    await setup_hass(hass)
+    set_cover(hass, COVER, position=100)
+    mock_cover_services(hass)
+    entry = await setup_entry(
+        hass,
+        {},
+        [
+            cover_subentry(
+                settings={
+                    "window_state_sensor": ["binary_sensor.fenster", "sensor.griff"],
+                    "window_open_sensor": ["binary_sensor.tuer", "sensor.falsch"],
+                }
+            )
+        ],
+    )
+    sub = next(s for s in entry.subentries.values() if s.subentry_type == "cover")
+    settings = sub.data["settings"]
+    assert settings["window_open_sensor"] == ["binary_sensor.tuer", "binary_sensor.fenster"]
+    assert settings["window_state_sensor"] == ["sensor.griff", "sensor.falsch"]
