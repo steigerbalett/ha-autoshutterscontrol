@@ -22,10 +22,12 @@ async def test_sub_devices_per_page(hass: HomeAssistant) -> None:
     assert main is not None and shading is not None
     assert shading.via_device_id == main.id
     assert shading.name == "living_room · Shading"
-    # The most used values stay on the cover, the rest is on the page devices
-    assert ent_reg.async_get(eid(hass, "number", "shading_azimuth_start")).device_id == main.id
-    assert ent_reg.async_get(eid(hass, "number", "shading_azimuth_end")).device_id == main.id
-    assert ent_reg.async_get(eid(hass, "switch", "party")).device_id == main.id
+    # Every setting is on the device of its page (1.1.0b4)
+    assert ent_reg.async_get(eid(hass, "number", "shading_azimuth_start")).device_id == shading.id
+    assert ent_reg.async_get(eid(hass, "number", "shading_azimuth_end")).device_id == shading.id
+    light = dev_reg.async_get_device_by_identifier((DOMAIN, "sub_cover_light"), entry.entry_id)
+    assert ent_reg.async_get(eid(hass, "number", "brightness_up")).device_id == light.id
+    assert ent_reg.async_get(eid(hass, "switch", "party")).device_id != main.id
     slots = ent_reg.async_get(eid(hass, "text", "shading_time_slots"))
     assert slots.device_id == shading.id
     assert float(hass.states.get(eid(hass, "number", "shading_azimuth_start")).state) == 120

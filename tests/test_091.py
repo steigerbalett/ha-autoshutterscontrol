@@ -195,7 +195,7 @@ async def test_global_import_keeps_existing_cover(hass: HomeAssistant) -> None:
     mock_cover_services(hass)
     entry = await setup_entry(hass, {}, [cover_subentry(settings={"pos_sleep": 20})])
     result = await _global_import(hass, entry)
-    await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.config_entries.options.async_configure(result["flow_id"], {"update_existing": False})
     await hass.async_block_till_done()
     assert entry.subentries["sub_cover"].data["settings"] == {"pos_sleep": 20}
 

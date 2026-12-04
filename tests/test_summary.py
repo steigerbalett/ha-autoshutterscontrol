@@ -56,7 +56,10 @@ async def test_summary(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) 
     assert living["position"] == 100
     assert living["target"]
     assert living["next_up"] is not None
-    entities = {(e["entity_id"], e["setting"]): e for e in data["entities"]}
+    entities = {(e["entity_id"], s["setting"]): e for e in data["entities"] for s in e["settings"]}
+    # One row per entity
+    ids = [e["entity_id"] for e in data["entities"]]
+    assert len(ids) == len(set(ids))
     bright = entities[("sensor.brightness", "brightness_sensor")]
     assert bright["state"] == "23000"
     assert bright["unit"] == "lx"

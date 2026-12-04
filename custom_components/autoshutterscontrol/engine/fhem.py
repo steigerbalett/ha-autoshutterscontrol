@@ -683,6 +683,9 @@ class Plan:
     covers: list[tuple[str, str, dict[str, Any]]] = field(default_factory=list)
     skipped_shutters: list[str] = field(default_factory=list)
     unmapped: list[str] = field(default_factory=list)
+    # cover entity -> settings FHEM has for it that are inherited (moved to the
+    # global settings or equal to them): an own value of an existing cover goes
+    inherited: dict[str, list[str]] = field(default_factory=dict)
 
 
 def plan(
@@ -709,6 +712,7 @@ def plan(
         cover_values, missing = resolve(values, entities, LEVEL_COVER)
         unmapped += missing
         per_cover.append((cover, name, cover_values))
+        result.inherited[cover] = list(cover_values)
     # Values that every shutter has with the same value -> global
     if len(per_cover) > 1:
         shared = set.intersection(*(set(v) for _c, _n, v in per_cover))
@@ -724,6 +728,8 @@ def plan(
     result.global_settings = without_defaults(global_values, effective_defaults)
     inherited = defaults_of({**current_global, **result.global_settings})
     for cover, name, values in per_cover:
-        result.covers.append((cover, name, without_defaults(values, inherited)))
+        own = without_defaults(values, inherited)
+        result.covers.append((cover, name, own))
+        result.inherited[cover] = sorted(set(result.inherited[cover]) - set(own))
     result.unmapped = sorted(set(unmapped))
     return result

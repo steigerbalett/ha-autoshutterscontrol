@@ -25,6 +25,8 @@ CARD_FILE = "asc-card.js"
 WWW = Path(__file__).parent / "www"
 WS_SUMMARY = f"{DOMAIN}/summary"
 WS_ONBOARDING = f"{DOMAIN}/onboarding"
+WS_GLOBALS = f"{DOMAIN}/globals"
+CARD_TYPES = (f"custom:{DOMAIN}-card", f"custom:{DOMAIN}-cover-card")
 
 
 @callback
@@ -32,6 +34,37 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     """Register the websocket command of the page."""
     websocket_api.async_register_command(hass, ws_summary)
     websocket_api.async_register_command(hass, ws_onboarding)
+    websocket_api.async_register_command(hass, ws_globals)
+
+
+def _has_card(config: Any) -> bool:
+    """A card of this integration somewhere in a dashboard configuration."""
+    if isinstance(config, dict):
+        if config.get("type") in CARD_TYPES:
+            return True
+        return any(_has_card(v) for v in config.values())
+    if isinstance(config, list):
+        return any(_has_card(v) for v in config)
+    return False
+
+
+async def async_card_on_dashboard(hass: HomeAssistant) -> bool:
+    """True if one of the dashboards contains the card (also before it was shown)."""
+    try:
+        from homeassistant.components.lovelace.const import LOVELACE_DATA  # noqa: PLC0415
+    except ImportError:
+        return False
+    data = hass.data.get(LOVELACE_DATA)
+    if data is None:
+        return False
+    for dashboard in list(data.dashboards.values()):
+        try:
+            config = await dashboard.async_load(False)
+        except Exception:  # noqa: BLE001 - empty or auto-generated dashboard
+            continue
+        if _has_card(config):
+            return True
+    return False
 
 
 @websocket_api.websocket_command(
@@ -54,6 +87,9 @@ async def ws_summary(
     if msg.get("card"):
         # The dashboard card asks: one step of the welcome checklist is done
         manager.onboarding_flag("card")
+    elif not manager.onboarding()["steps"]["card"] and await async_card_on_dashboard(hass):
+        # The card is on a dashboard that was not opened since
+        manager.onboarding_flag("card")
     texts = await manager.async_texts(msg.get("language"))
     connection.send_result(msg["id"], manager.summary(texts))
 
@@ -73,6 +109,21 @@ def ws_onboarding(
         return
     entries[0].runtime_data.onboarding_flag("view", msg["view"])
     connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command({vol.Required("type"): WS_GLOBALS, vol.Optional("language"): str})
+@websocket_api.async_response
+async def ws_globals(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """The global settings by page (tab *Global* of the overview page)."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
+        return
+    manager = entries[0].runtime_data
+    texts = await manager.async_texts(msg.get("language"))
+    connection.send_result(msg["id"], {"sections": manager.globals_summary(texts)})
 
 
 def _digest() -> str:

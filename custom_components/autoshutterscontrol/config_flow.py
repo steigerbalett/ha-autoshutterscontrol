@@ -830,6 +830,9 @@ class AscOptionsFlow(OptionsFlow):
                     if (sub := by_cover.get(cover)) is None:
                         continue
                     merged = dict(sub.data.get(CONF_SETTINGS, {}))
+                    # FHEM has the global (or default) value here: inherit it again
+                    for key in plan.inherited.get(cover, []):
+                        merged.pop(key, None)
                     merged.update(
                         {
                             k: to_storage(BY_KEY[k], v)
@@ -901,7 +904,7 @@ class AscOptionsFlow(OptionsFlow):
         if options:
             fields[vol.Optional("take", default=[o["value"] for o in options])] = _choice(options)
         if any(c in existing for c, _n, _v in plan.covers):
-            fields[vol.Optional("update_existing", default=False)] = bool
+            fields[vol.Optional("update_existing", default=True)] = bool
         schema = vol.Schema(fields)
         global_items = [
             o["label"] for o in options if o["value"].startswith(("global:", "switch:"))

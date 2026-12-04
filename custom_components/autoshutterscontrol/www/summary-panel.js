@@ -52,6 +52,21 @@ const TEXTS = {
     error: "AutoShuttersControl is not loaded.",
     tab_overview: "Overview",
     tab_edit: "Edit covers",
+    tab_globals: "Globals",
+    quick: "Control",
+    q_automatic: "Automatic",
+    q_pause: "Pause",
+    q_lock: "Lock",
+    sun_in: "sun on the window",
+    sun_out: "sun not on the window",
+    since: "since",
+    until: "until",
+    changed_at: "changed",
+    globals: "Global settings",
+    globals_hint: "Values without the mark “default” are set in the global settings. Covers and profiles can have their own values.",
+    globals_change: "Change: integration → Configure",
+    globals_edit: "Edit",
+    default_value: "default",
     onb: {
       title: "Getting started",
       optional: "optional",
@@ -138,6 +153,21 @@ const TEXTS = {
     error: "AutoShuttersControl ist nicht geladen.",
     tab_overview: "Übersicht",
     tab_edit: "Rollläden bearbeiten",
+    tab_globals: "Global",
+    quick: "Steuern",
+    q_automatic: "Automatik",
+    q_pause: "Pause",
+    q_lock: "Sperre",
+    sun_in: "Sonne im Fensterbereich",
+    sun_out: "Sonne nicht im Fensterbereich",
+    since: "seit",
+    until: "bis",
+    changed_at: "geändert",
+    globals: "Globale Einstellungen",
+    globals_hint: "Werte ohne den Zusatz „Standard“ sind in den globalen Einstellungen gesetzt. Rollläden und Profile können eigene Werte haben.",
+    globals_change: "Ändern: Integration → Konfigurieren",
+    globals_edit: "Bearbeiten",
+    default_value: "Standard",
     onb: {
       title: "Erste Schritte",
       optional: "optional",
@@ -265,6 +295,25 @@ class AscSummaryPanel extends HTMLElement {
     this._error = null;
     this._timer = null;
     this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
+    this.shadowRoot.addEventListener("change", (ev) => this._change(ev));
+    // The editor is done with the global settings: back to the tab Global
+    this.shadowRoot.addEventListener("asc-editor-done", () => {
+      this._globalsEditing = false;
+      this._loadGlobals();
+    });
+  }
+
+  _change(ev) {
+    const el = ev.target;
+    if (el.dataset.switch) {
+      this._hass
+        .callService("switch", el.checked ? "turn_on" : "turn_off", { entity_id: el.dataset.switch })
+        .then(() => this._load());
+    } else if (el.dataset.lock) {
+      this._hass
+        .callService("select", "select_option", { entity_id: el.dataset.lock, option: el.value })
+        .then(() => this._load());
+    }
   }
 
   set hass(hass) {
@@ -308,7 +357,7 @@ class AscSummaryPanel extends HTMLElement {
   }
 
   connectedCallback() {
-    this._timer = window.setInterval(() => this._tab !== "edit" && this._load(), 10000);
+    this._timer = window.setInterval(() => this._tab === "overview" && this._load(), 10000);
     if (this._hass) this._load();
   }
 
@@ -344,11 +393,23 @@ class AscSummaryPanel extends HTMLElement {
       this.dispatchEvent(event);
       return;
     }
+    if (ev.target.closest("#edit_globals")) {
+      loadEditor().then(() => {
+        this._globalsEditing = true;
+        this._render();
+        this._editor.openLevel("global");
+      });
+      return;
+    }
     const tab = ev.target.closest("[data-tab]");
     if (tab) {
       this._tab = tab.dataset.tab;
+      this._globalsEditing = false;
+      if (this._editor) this._editor.resetView();
       if (this._tab === "edit") {
         loadEditor().then(() => this._render());
+      } else if (this._tab === "globals") {
+        this._loadGlobals();
       } else {
         this._load();
       }
@@ -371,6 +432,7 @@ class AscSummaryPanel extends HTMLElement {
     }
     if (ev.target.closest("#refresh")) {
       if (this._tab === "edit" && this._editor) this._editor.reload();
+      else if (this._tab === "globals") this._loadGlobals();
       else this._load();
     }
     if (ev.target.closest("#menu")) {
@@ -398,6 +460,98 @@ class AscSummaryPanel extends HTMLElement {
     return formatNumber(this._hass, value, 3);
   }
 
+  // Quick switches of one cover: automatic, pause, lock
+  _quick(c) {
+    const t = this._t;
+    const ids = c.entities || {};
+    const st = (id) => (id ? this._hass.states[id]?.state : undefined);
+    const box = (id, label) =>
+      id && st(id) !== undefined
+        ? `<label class="q"><input type="checkbox" data-switch="${esc(id)}" ${st(id) === "on" ? "checked" : ""}> ${esc(label)}</label>`
+        : "";
+    const options = this._data.global.lock_options || [];
+    const lock =
+      ids.lock && st(ids.lock) !== undefined
+        ? `<label class="q">${esc(t.q_lock)} <select data-lock="${esc(ids.lock)}">${options
+            .map((o) => `<option value="${esc(o.value)}" ${st(ids.lock) === o.value ? "selected" : ""}>${esc(o.label)}</option>`)
+            .join("")}</select></label>`
+        : "";
+    return `<div class="quick">${box(ids.automatic, t.q_automatic)}${box(ids.pause, t.q_pause)}${lock}</div>`;
+  }
+
+  // Thresholds of a brightness / sun elevation mode, small below the mode
+  _light(limits, sign) {
+    if (!limits) return "";
+    const parts = [];
+    if (limits.lux !== undefined) parts.push(`${sign} ${this._num(limits.lux, " lx")}`);
+    if (limits.elevation !== undefined) parts.push(`${sign} ${this._num(limits.elevation, "°")}`);
+    return `<br><small>${esc(parts.join(" · "))}</small>`;
+  }
+
+  // Value of a global setting as text
+  _globalValue(row) {
+    const t = this._t;
+    const v = row.value;
+    switch (row.kind) {
+      case "bool":
+        return esc(v ? t.on : t.off);
+      case "int":
+      case "float":
+        return esc(this._num(v, row.unit ? ` ${row.unit}` : ""));
+      case "select":
+        return esc(row.text ?? t.none);
+      case "multi":
+        return esc(row.text?.length ? row.text.join(", ") : t.none);
+      case "entity":
+      case "entities":
+        return row.text?.length
+          ? row.text
+              .map((e) => (e.name ? this._entity(e.entity_id, e.name) : `<span class="missing">${esc(e.entity_id)}</span>`))
+              .join(", ")
+          : esc(t.none);
+      case "condition":
+      case "action":
+        return esc(v ? `${v} ×` : t.none);
+      default:
+        return esc(v === null || v === undefined || v === "" ? t.none : v);
+    }
+  }
+
+  _globalsHtml() {
+    const t = this._t;
+    if (!this._globals) return "";
+    const admin = this._hass?.user?.is_admin !== false;
+    const sections = this._globals
+      .map(
+        (sec) => `<div class="gsec"><h3>${esc(sec.title)}</h3><table><tbody>${sec.rows
+          .map(
+            (r) => `<tr class="${r.own ? "own" : ""}"><td>${esc(r.label)}</td><td>${this._globalValue(r)}${
+              r.own ? "" : ` <small>(${esc(t.default_value)})</small>`
+            }</td></tr>`
+          )
+          .join("")}</tbody></table></div>`
+      )
+      .join("");
+    return `<div class="card">
+        <h2>${t.globals}</h2>
+        <p class="hint"><small>${esc(t.globals_hint)}</small>${
+          admin ? ` <button class="link" id="edit_globals">${esc(t.globals_edit)}</button>` : ""
+        }</p>
+        <div class="gsecs">${sections}</div>
+      </div>`;
+  }
+
+  async _loadGlobals() {
+    try {
+      const res = await this._hass.callWS({ type: "autoshutterscontrol/globals", language: userLang(this._hass) });
+      this._globals = res.sections;
+      this._error = null;
+    } catch (err) {
+      this._error = err?.message || String(err);
+    }
+    this._render();
+  }
+
   _entity(id, name) {
     return `<a class="entity" data-entity="${esc(id)}">${esc(name || id)}</a>`;
   }
@@ -414,9 +568,23 @@ class AscSummaryPanel extends HTMLElement {
         if (c.hot_day) flags.push(t.hot_day);
         if (c.quiet) flags.push(t.quiet);
         for (const p of c.protections) flags.push(t.prot[p] || p);
-        const shading = c.shading_since
+        let shading = c.shading_since
           ? `${esc(c.shading)} – ${this._time(c.shading_since, false)}`
           : esc(c.shading);
+        const si = c.shading_info;
+        if (si) {
+          const lux =
+            si.brightness !== null && si.brightness !== undefined
+              ? `${this._num(si.brightness, "")}${si.limit !== null && si.limit !== undefined ? ` / ${this._num(si.limit, "")}` : ""} lx`
+              : null;
+          shading += `<br><small>${esc([lux, si.sun_on_window ? t.sun_in : t.sun_out].filter(Boolean).join(" · "))}</small>`;
+        }
+        const sub = (text) => (text ? `<br><small>${esc(text)}</small>` : "");
+        const window_ = `${esc(c.window ?? t.none)}${c.window_since ? sub(`${t.since} ${this._time(c.window_since)}`) : ""}`;
+        const blocked = `${esc(c.blocked_by ?? t.none)}${c.blocked_by && c.blocked_until ? sub(`${t.until} ${this._time(c.blocked_until)}`) : ""}`;
+        const residents = `${esc(c.residents ?? t.none)}${
+          c.residents_sources?.length ? sub(c.residents_sources.map((e) => e.name || e.entity_id).join(", ")) : ""
+        }`;
         const last = c.last_reason
           ? `${esc(c.last_reason)} → ${this._num(c.last_position, " %")}<br><small>${this._time(
               c.last_time
@@ -429,10 +597,11 @@ class AscSummaryPanel extends HTMLElement {
           <td class="name">${this._entity(c.entity_id, c.name)}${
           c.profile ? `<br><small>${esc(c.profile)}</small>` : ""
         }${flags.length ? `<br><span class="flags">${esc(flags.join(", "))}</span>` : ""}</td>
+          <td>${this._quick(c)}</td>
           <td>${this._time(c.next_up)}</td>
           <td>${this._time(c.next_down)}</td>
-          <td>${esc(c.up_mode)}</td>
-          <td>${esc(c.down_mode)}</td>
+          <td>${esc(c.up_mode)}${this._light(c.up_light, "≥")}</td>
+          <td>${esc(c.down_mode)}${this._light(c.down_light, "≤")}</td>
           <td>${esc(c.presence_up)} / ${esc(c.presence_down)}</td>
           <td>${esc(c.shading_mode)}</td>
           <td>${this._bool(c.party)}</td>
@@ -440,12 +609,12 @@ class AscSummaryPanel extends HTMLElement {
           <td>${last}</td>
           <td>${this._num(c.position, " %")}${
           c.tilt !== null && c.tilt !== undefined ? `<br><small>${this._num(c.tilt, " %")}</small>` : ""
-        }</td>
+        }${c.position_changed ? sub(`${t.changed_at} ${this._time(c.position_changed)}`) : ""}</td>
           <td>${target}</td>
-          <td>${esc(c.blocked_by ?? t.none)}</td>
+          <td>${blocked}</td>
           <td>${shading}</td>
-          <td>${esc(c.window ?? t.none)}</td>
-          <td>${esc(c.residents ?? t.none)}</td>
+          <td>${window_}</td>
+          <td>${residents}</td>
         </tr>`;
       })
       .join("");
@@ -459,12 +628,19 @@ class AscSummaryPanel extends HTMLElement {
           e.state === null
             ? `<span class="missing">${t.missing}</span>`
             : `${esc(this._state(e.state))}${e.unit ? " " + esc(e.unit) : ""}`;
-        const users = e.used_by.map((u) => (u === "" ? t.global : u)).join(", ");
+        const names = (list) => list.map((u) => (u === "" ? t.global : u)).join(", ");
+        const settings = e.settings || [{ setting_name: e.setting_name, used_by: e.used_by }];
+        // Same users for every setting: once; else one line per setting
+        const shared = settings.every((x) => names(x.used_by) === names(settings[0].used_by));
+        const settingCell = settings.map((x) => esc(x.setting_name)).join("<br>");
+        const usersCell = shared
+          ? esc(names(e.used_by))
+          : settings.map((x) => esc(names(x.used_by))).join("<br>");
         return `<tr>
           <td>${this._entity(e.entity_id, e.name)}<br><small>${esc(e.entity_id)}</small></td>
           <td class="value">${value}</td>
-          <td>${esc(e.setting_name)}</td>
-          <td>${esc(users)}</td>
+          <td>${settingCell}</td>
+          <td>${usersCell}</td>
           <td>${this._time(e.changed)}</td>
         </tr>`;
       })
@@ -558,7 +734,7 @@ class AscSummaryPanel extends HTMLElement {
           ${this._globalInfo()}
           <div class="scroll"><table>
             <thead><tr>
-              <th>${t.covers}</th><th>${t.next_up}</th><th>${t.next_down}</th>
+              <th>${t.covers}</th><th>${t.quick}</th><th>${t.next_up}</th><th>${t.next_down}</th>
               <th>${t.up_mode}</th><th>${t.down_mode}</th><th>${t.presence}</th>
               <th>${t.shading_mode}</th><th>${t.party}</th><th>${t.lockout}</th>
               <th>${t.last}</th><th>${t.position}</th><th>${t.target}</th><th>${t.blocked}</th>
@@ -581,9 +757,12 @@ class AscSummaryPanel extends HTMLElement {
     }
     // Editing the covers is for administrators only
     const admin = this._hass?.user?.is_admin !== false;
-    if (!admin) this._tab = "overview";
+    if (!admin && this._tab === "edit") this._tab = "overview";
     const editing = this._tab === "edit";
-    if (editing) body = "";
+    // The editor element: tab Edit covers, or the global settings in edit mode
+    const showEditor = editing || (this._tab === "globals" && this._globalsEditing && admin);
+    if (showEditor) body = "";
+    else if (this._tab === "globals") body = this._error ? body : this._globalsHtml();
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; min-height: 100vh; background: var(--primary-background-color);
@@ -631,22 +810,30 @@ class AscSummaryPanel extends HTMLElement {
         .onb-foot a { color: var(--primary-color); }
         .onb-foot .grow { flex: 1; color: var(--secondary-text-color); }
         button.link { color: var(--primary-color); padding: 4px 8px; }
+        .quick { display: grid; gap: 2px; font-size: 12px; }
+        .q { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .q select { font: inherit; font-size: 12px; padding: 1px 2px; background: var(--card-background-color);
+          color: var(--primary-text-color); border: 1px solid var(--divider-color); border-radius: 4px; }
+        .gsecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+        .gsec h3 { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
+        .gsec td { white-space: normal; }
+        .gsec td:first-child { width: 55%; color: var(--secondary-text-color); }
+        .gsec tr.own td:last-child { font-weight: 500; }
+        .hint { margin: 0 0 12px; }
+        @media (max-width: 500px) { .gsecs { grid-template-columns: 1fr; } }
         .tab { opacity: .75; border-bottom: 2px solid transparent; border-radius: 0; }
         .tab.active { opacity: 1; border-bottom-color: currentColor; }
       </style>
       <header>
         <button id="menu" title="Menu">☰</button>
         <span class="grow">${t.title}</span>
-        ${
-          admin
-            ? `<button class="tab ${editing ? "" : "active"}" data-tab="overview">${t.tab_overview}</button>
-        <button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>`
-            : ""
-        }
+        <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview">${t.tab_overview}</button>
+        <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals">${t.tab_globals}</button>
+        ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>` : ""}
         <button id="refresh">${t.refresh}</button>
       </header>
       <main>${body}</main>`;
-    if (editing && customElements.get("asc-editor")) {
+    if (showEditor && customElements.get("asc-editor")) {
       if (!this._editor) this._editor = document.createElement("asc-editor");
       if (this._linkTarget) {
         this._editor.openCover(this._linkTarget);

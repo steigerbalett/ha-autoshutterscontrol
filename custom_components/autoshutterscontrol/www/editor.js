@@ -37,6 +37,7 @@ const TEXTS = {
     cover1: "1 cover",
     coverN: "{n} covers",
     saved: "Saved for {covers}.",
+    saved_level: "Saved.",
     nothing: "Nothing changed.",
     admin_only: "Only administrators can change covers.",
     add_title: "Add covers",
@@ -56,6 +57,15 @@ const TEXTS = {
     loading: "Loading …",
     on: "on",
     off: "off",
+    profiles: "Profiles",
+    profile_covers: "Covers",
+    edit_global: "Edit global settings",
+    editing_global: "Global settings",
+    editing_profile: "Profile: {name}",
+    to_default: "Default",
+    global_hint: "Values set here apply to every cover that has no value of its own (in its profile or on the cover). Changes reload the integration.",
+    profile_hint: "Values set here apply to every cover with this profile that has no value of its own.",
+    no_profiles: "No profiles yet. Create them on the page of the integration (Add profile).",
     fhem: "Import from FHEM",
     fhem_title: "Import “{name}” from FHEM",
     fhem_hint:
@@ -104,6 +114,7 @@ const TEXTS = {
     cover1: "1 Rollladen",
     coverN: "{n} Rollläden",
     saved: "Für {covers} gespeichert.",
+    saved_level: "Gespeichert.",
     nothing: "Nichts geändert.",
     admin_only: "Nur Administratoren können Rollläden ändern.",
     add_title: "Rollläden hinzufügen",
@@ -124,6 +135,15 @@ const TEXTS = {
     loading: "Lade …",
     on: "an",
     off: "aus",
+    profiles: "Profile",
+    profile_covers: "Rollläden",
+    edit_global: "Globale Einstellungen bearbeiten",
+    editing_global: "Globale Einstellungen",
+    editing_profile: "Profil: {name}",
+    to_default: "Standard",
+    global_hint: "Werte hier gelten für jeden Rollladen, der weder im Profil noch am Rollladen einen eigenen Wert hat. Beim Speichern lädt die Integration neu.",
+    profile_hint: "Werte hier gelten für jeden Rollladen mit diesem Profil, der keinen eigenen Wert hat.",
+    no_profiles: "Noch keine Profile. Du legst sie auf der Seite der Integration an (Profil hinzufügen).",
     fhem: "Aus FHEM importieren",
     fhem_title: "„{name}“ aus FHEM importieren",
     fhem_hint:
@@ -173,7 +193,13 @@ class AscEditor extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) this.reload();
+    if (first) {
+      if (this._pendingLevel) {
+        const [level, id] = this._pendingLevel;
+        this._pendingLevel = null;
+        this.openLevel(level, id);
+      } else this.reload();
+    }
   }
 
   get _lang() {
@@ -189,6 +215,14 @@ class AscEditor extends HTMLElement {
     try {
       if (!Object.keys(this._tr).length) await this._loadTexts();
       this._data = await this._hass.callWS({ type: `${DOMAIN}/editor/data` });
+      if (this._edit?.level) {
+        const lv = this._edit.level;
+        this._edit.level = await this._hass.callWS({
+          type: `${DOMAIN}/editor/level_data`,
+          level: lv.level,
+          ...(lv.id ? { profile_id: lv.id } : {}),
+        });
+      }
       this._error = null;
     } catch (err) {
       // While the entry reloads after adding or removing covers
@@ -298,12 +332,61 @@ class AscEditor extends HTMLElement {
     return this._data.covers.find((c) => c.subentry_id === id);
   }
 
+  // Fields of what is edited: a cover (default), the global settings or a profile
+  get _fields() {
+    return this._edit?.level?.fields || this._data.fields;
+  }
+
+  get _sections() {
+    return this._edit?.level?.sections || this._data.sections;
+  }
+
   _field(key) {
-    return this._data.fields.find((f) => f.key === key);
+    return this._fields.find((f) => f.key === key);
   }
 
   _editCovers() {
+    if (this._edit.level) return [this._edit.level];
     return this._edit.ids.map((id) => this._cover(id)).filter(Boolean);
+  }
+
+  // Open the global settings or a profile in the edit form
+  async openLevel(level, profileId = null) {
+    if (!this._hass) {
+      this._pendingLevel = [level, profileId];
+      return;
+    }
+    try {
+      if (!Object.keys(this._tr).length) await this._loadTexts();
+      if (!this._data) this._data = await this._hass.callWS({ type: `${DOMAIN}/editor/data` });
+      const data = await this._hass.callWS({
+        type: `${DOMAIN}/editor/level_data`,
+        level,
+        ...(profileId ? { profile_id: profileId } : {}),
+      });
+      this._edit = { ids: [], changes: {}, section: data.sections[0], level: data };
+      this._view = "edit";
+      this._error = null;
+    } catch (err) {
+      this._message = { ok: false, text: `${this._t.error}: ${err?.message || err}` };
+    }
+    this._render();
+  }
+
+  // Back to the list (when the page switches tabs during an edit of the global settings)
+  resetView() {
+    if (this._edit?.level?.level !== "global") return;
+    this._edit = null;
+    this._view = "list";
+    this._render();
+  }
+
+  _leaveEdit() {
+    const global = this._edit?.level?.level === "global";
+    this._edit = null;
+    this._view = "list";
+    // Opened from the tab Global: back there
+    if (global) this.dispatchEvent(new CustomEvent("asc-editor-done", { bubbles: true, composed: true }));
   }
 
   // Own value of the selected covers: the value, undefined (all inherit) or MIXED
@@ -382,8 +465,12 @@ class AscEditor extends HTMLElement {
         this._render();
         break;
       case "back":
-        this._view = "list";
+        if (this._view === "edit" && this._edit?.level) this._leaveEdit();
+        else this._view = "list";
         this._render();
+        break;
+      case "edit_profile":
+        this.openLevel("profile", id);
         break;
       case "section":
         this._edit.section = el.dataset.section;
@@ -650,6 +737,32 @@ class AscEditor extends HTMLElement {
       </div>`;
   }
 
+  get _inheritLabel() {
+    return this._edit?.level?.level === "global" ? this._t.to_default : this._t.inherit;
+  }
+
+  _profilesHtml() {
+    const t = this._t;
+    const admin = this._data.admin;
+    const rows = this._data.profiles
+      .map(
+        (p) => `<tr><td><a class="link" data-act="edit_profile" data-id="${esc(p.id)}">${esc(p.title)}</a></td>
+          <td>${p.covers ?? "–"}</td><td>${p.own || "–"}</td>
+          <td class="row-actions"><button data-act="edit_profile" data-id="${esc(p.id)}">${t.edit}</button></td></tr>`
+      )
+      .join("");
+    return `<div class="card">
+        <h2>${t.profiles}</h2>
+        ${
+          this._data.profiles.length
+            ? `<div class="scroll"><table><thead><tr><th>${t.name}</th><th>${t.profile_covers}</th><th>${t.own}</th><th></th></tr></thead>
+              <tbody>${rows}</tbody></table></div>`
+            : `<p class="dim">${t.no_profiles}</p>`
+        }
+        ${admin ? "" : `<p class="dim">${t.admin_only}</p>`}
+      </div>`;
+  }
+
   _startEdit(ids) {
     if (!ids.length) return;
     this._edit = { ids, changes: {}, section: this._data.sections[0] };
@@ -661,23 +774,33 @@ class AscEditor extends HTMLElement {
     const e = this._edit;
     let n = Object.keys(e.changes).length;
     if ("profile" in e) n += 1;
-    if (e.title !== undefined && e.ids.length === 1 && e.title !== this._cover(e.ids[0])?.title) n += 1;
+    const title = e.level ? e.level.title : e.ids.length === 1 ? this._cover(e.ids[0])?.title : undefined;
+    if (e.title !== undefined && title !== undefined && title !== null && e.title !== title) n += 1;
     return n;
   }
 
   async _save() {
     const t = this._t;
     const e = this._edit;
-    const msg = { type: `${DOMAIN}/editor/update`, subentry_ids: e.ids, set: {}, clear: [] };
+    const msg = e.level
+      ? {
+          type: `${DOMAIN}/editor/level_update`,
+          level: e.level.level,
+          ...(e.level.id ? { profile_id: e.level.id } : {}),
+          set: {},
+          clear: [],
+        }
+      : { type: `${DOMAIN}/editor/update`, subentry_ids: e.ids, set: {}, clear: [] };
     for (const [key, value] of Object.entries(e.changes)) {
       if (value === null) msg.clear.push(key);
       else msg.set[key] = value;
     }
-    if ("profile" in e) msg.profile = e.profile;
-    if (e.title !== undefined && e.ids.length === 1 && e.title.trim()) msg.title = e.title.trim();
+    if ("profile" in e && !e.level) msg.profile = e.profile;
+    if (e.title !== undefined && (e.ids.length === 1 || e.level?.id) && e.title.trim()) msg.title = e.title.trim();
     if (!this._changeCount()) {
       this._message = { ok: true, text: t.nothing };
-      this._view = "list";
+      if (e.level) this._leaveEdit();
+      else this._view = "list";
       this._render();
       return;
     }
@@ -685,8 +808,14 @@ class AscEditor extends HTMLElement {
     this._updateButtons();
     try {
       await this._hass.callWS(msg);
-      this._message = { ok: true, text: fmt(t.saved, { covers: count(t, e.ids.length) }) };
-      this._view = "list";
+      if (e.level) {
+        // The tab Global shows the new values itself
+        this._message = e.level.level === "global" ? null : { ok: true, text: t.saved_level };
+        this._leaveEdit();
+      } else {
+        this._message = { ok: true, text: fmt(t.saved, { covers: count(t, e.ids.length) }) };
+        this._view = "list";
+      }
     } catch (err) {
       this._message = { ok: false, text: `${t.error}: ${err?.message || err}` };
     }
@@ -729,7 +858,7 @@ class AscEditor extends HTMLElement {
       const out = [];
       if (mixed && !changed) out.push(`<option value="__keep" selected>${t.mixed}</option>`);
       out.push(
-        `<option value="__inherit" ${!mixed && (current === null || current === undefined) ? "selected" : ""}>${t.inherit} (${esc(inhText)})</option>`
+        `<option value="__inherit" ${!mixed && (current === null || current === undefined) ? "selected" : ""}>${this._inheritLabel} (${esc(inhText)})</option>`
       );
       for (const [v, label] of options) {
         out.push(`<option value="${esc(v)}" ${!mixed && same(current, v) ? "selected" : ""}>${esc(label)}</option>`);
@@ -804,7 +933,7 @@ class AscEditor extends HTMLElement {
     const actions = [];
     if (changed) actions.push(`<button class="link" data-act="undo" data-key="${key}">${t.undo}</button>`);
     if (this._data.admin && (isSet || mixed) && !(changed && value === null)) {
-      actions.push(`<button class="link" data-act="inherit" data-key="${key}">${t.inherit}</button>`);
+      actions.push(`<button class="link" data-act="inherit" data-key="${key}">${this._inheritLabel}</button>`);
     }
     return `
       <div class="field ${changed ? "changed" : ""}" data-field="${key}">
@@ -895,10 +1024,15 @@ class AscEditor extends HTMLElement {
     const t = this._t;
     const e = this._edit;
     const covers = this._editCovers();
-    const single = covers.length === 1;
-    const head = single
-      ? `${t.editing}: ${esc(covers[0].title)}`
-      : esc(fmt(t.editing_n, { covers: count(t, covers.length) }));
+    const level = e.level;
+    const single = covers.length === 1 && !level;
+    const head = level
+      ? level.level === "global"
+        ? esc(t.editing_global)
+        : esc(fmt(t.editing_profile, { name: e.title ?? level.title }))
+      : single
+        ? `${t.editing}: ${esc(covers[0].title)}`
+        : esc(fmt(t.editing_n, { covers: count(t, covers.length) }));
     const profiles = this._data.profiles;
     const ownProfile = covers.every((c) => c.profile === covers[0].profile) ? covers[0].profile : MIXED;
     const current = "profile" in e ? e.profile : ownProfile;
@@ -910,24 +1044,31 @@ class AscEditor extends HTMLElement {
     </select>`;
     // Slats only when one of the covers is (or becomes) a blind
     const type = "cover_type" in e.changes ? e.changes.cover_type : null;
-    const blind = type === "blind" || (type === null && this._editCovers().some((c) => c.settings.cover_type === "blind"));
-    const tabs = this._data.sections
+    const blind =
+      !!level || type === "blind" || (type === null && this._editCovers().some((c) => c.settings.cover_type === "blind"));
+    const tabs = this._sections
       .filter((sec) => sec !== "tilt" || blind)
       .map(
         (sec) =>
           `<button class="sec ${sec === e.section ? "active" : ""}" data-act="section" data-section="${sec}">${esc(this._section(sec))}${
-            this._data.fields.some((f) => f.section === sec && f.key in e.changes) ? " •" : ""
+            this._fields.some((f) => f.section === sec && f.key in e.changes) ? " •" : ""
           }</button>`
       )
       .join("");
-    const fields = this._data.fields.filter((f) => f.section === e.section).map((f) => this._fieldHtml(f));
+    const fields = this._fields.filter((f) => f.section === e.section).map((f) => this._fieldHtml(f));
     return `
       <div class="card">
         <div class="bar"><button data-act="back">← ${t.back}</button><h2>${head}</h2>
           ${single && this._data.admin ? `<button class="right" data-act="fhem">${t.fhem}</button>` : ""}</div>
-        ${single ? "" : `<p class="dim">${esc(covers.map((c) => c.title).join(", "))}</p><p class="hint">${t.bulk_hint}</p>`}
-        ${single ? `<div class="field"><div class="label">${t.name}</div><div class="input"><input type="text" id="edit_title" ${ro} value="${esc(e.title ?? covers[0].title)}"></div><div></div></div>` : ""}
-        <div class="field"><div class="label">${t.profile}</div><div class="input">${profileSelect}</div><div></div></div>
+        ${
+          level
+            ? `<p class="hint">${esc(level.level === "global" ? t.global_hint : t.profile_hint)}</p>`
+            : single
+              ? ""
+              : `<p class="dim">${esc(covers.map((c) => c.title).join(", "))}</p><p class="hint">${t.bulk_hint}</p>`
+        }
+        ${single || level?.id ? `<div class="field"><div class="label">${t.name}</div><div class="input"><input type="text" id="edit_title" ${ro} value="${esc(e.title ?? covers[0].title)}"></div><div></div></div>` : ""}
+        ${level ? "" : `<div class="field"><div class="label">${t.profile}</div><div class="input">${profileSelect}</div><div></div></div>`}
         <div class="tabs">${tabs}</div>
         <div class="fields">${fields.join("")}</div>
         <p class="dim">${t.condition_hint}</p>
@@ -984,7 +1125,7 @@ class AscEditor extends HTMLElement {
     else if (this._view === "duplicate") {
       const source = this._cover(this._source);
       body = this._pickHtml(fmt(t.dup_title, { name: source?.title || "" }), t.dup_hint, "dup_yes");
-    } else body = this._listHtml();
+    } else body = `${this._listHtml()}<div class="gap"></div>${this._profilesHtml()}`;
     const message = this._message
       ? `<div class="msg ${this._message.ok ? "ok" : "err"}" data-act="dismiss">${esc(this._message.text)}</div>`
       : "";
@@ -994,6 +1135,7 @@ class AscEditor extends HTMLElement {
         .card { background: var(--card-background-color, #fff); border-radius: var(--ha-card-border-radius, 12px);
           border: 1px solid var(--divider-color); padding: 16px; display: grid; gap: 12px; }
         h2 { margin: 0; font-size: 18px; font-weight: 500; }
+        .gap { height: 16px; }
         h3 { margin: 4px 0 0; font-size: 15px; font-weight: 500; }
         .bar .right { margin-left: auto; }
         textarea { font: 13px/1.4 var(--code-font-family, monospace); width: 100%; box-sizing: border-box;

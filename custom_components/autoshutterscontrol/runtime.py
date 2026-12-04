@@ -111,10 +111,12 @@ from .engine.arbiter import (
     BLOCK_DIRECTION,
     BLOCK_DONE_BY_MANUAL,
     BLOCK_GUEST,
+    BLOCK_LOCK,
     BLOCK_LOCKOUT,
     BLOCK_NO_WISH,
     BLOCK_NOT_SHADED,
     BLOCK_OVERRIDE,
+    BLOCK_PAUSED,
     BLOCK_QUIET,
     BLOCK_UNAVAILABLE,
     LOGGED_BLOCKS,
@@ -168,6 +170,7 @@ from .engine.daynight import (
     condition_held,
     effective_down,
     effective_up,
+    elevation_threshold,
     in_dynamic_window,
     is_day as daynight_is_day,
     light_condition,
@@ -205,7 +208,9 @@ from .engine.residents import (
 from .engine.resolve import ResolvedConfig, resolve
 from .engine.schedule import DaySchedule, day_schedule, default_workday, next_events
 from .engine.settings import (
+    ACTION,
     BY_KEY,
+    CONDITION,
     ENTITIES,
     ENTITY,
     FROST_OFF,
@@ -215,13 +220,18 @@ from .engine.settings import (
     KIND_OPEN,
     KIND_SHADING,
     KIND_VENTILATE,
+    LEVEL_GLOBAL,
     LOCK_HOLD,
     LOCK_MODES,
     LOCK_NONE,
     LOCKOUT_HARD,
     LOCKOUT_OFF,
+    MODE_BRIGHTNESS,
+    MODE_BRIGHTNESS_ELEVATION,
+    MODE_ELEVATION,
     MODE_ENTITY,
     MODE_RESIDENTS,
+    MULTI,
     PRESENCE_OFF,
     RECOVERY_ALWAYS,
     RECOVERY_OFF,
@@ -233,6 +243,7 @@ from .engine.settings import (
     RETURN_PREVIOUS,
     SEC_SENSORS,
     SEC_TILT,
+    SELECT,
     SETTINGS,
     STRATEGY_SMART,
     TILT_AFTER,
@@ -246,6 +257,9 @@ from .engine.settings import (
     WINDOW_TILTED,
     WINDOWS_CALENDAR,
     combine,
+    hidden as setting_hidden,
+    sections_for,
+    settings_for,
 )
 from .engine.shading import (
     OUT as SHADING_OUT,
@@ -1117,14 +1131,12 @@ class AscManager:
             if switch:
                 users = found.setdefault((switch, CONF_PROFILE_SWITCH), [])
                 users.append(controller.name)
-        rows = []
-        for (entity_id, key), users in sorted(
-            found.items(), key=lambda item: ("" not in item[1], item[0])
-        ):
+        # One row per entity; several settings with the same entity are combined
+        by_entity: dict[str, list[dict[str, Any]]] = {}
+        for (entity_id, key), users in sorted(found.items(), key=lambda item: item[0]):
             users.sort(key=lambda who: (who != "", who))
-            rows.append(
+            by_entity.setdefault(entity_id, []).append(
                 {
-                    **self.entity_info(entity_id),
                     "setting": key,
                     "setting_name": self.label(key, texts)
                     if key != CONF_PROFILE_SWITCH
@@ -1134,6 +1146,22 @@ class AscManager:
                     "used_by": users,
                 }
             )
+        rows = []
+        for entity_id, settings in by_entity.items():
+            users = sorted(
+                {who for item in settings for who in item["used_by"]},
+                key=lambda who: (who != "", who),
+            )
+            rows.append(
+                {
+                    **self.entity_info(entity_id),
+                    "setting": settings[0]["setting"],
+                    "setting_name": ", ".join(item["setting_name"] for item in settings),
+                    "settings": settings,
+                    "used_by": users,
+                }
+            )
+        rows.sort(key=lambda row: ("" not in row["used_by"], row["entity_id"]))
         return rows
 
     # --- onboarding (welcome checklist on the overview page) -------------------
@@ -1200,6 +1228,58 @@ class AscManager:
             notification_id=f"{DOMAIN}_onboarding",
         )
 
+    def globals_summary(self, texts: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
+        """The global settings by page, for the tab *Global* of the overview page."""
+        texts = self.texts if texts is None else texts
+        cfg = self.global_cfg
+        own = self.global_settings
+        sections = []
+        for section in sections_for(LEVEL_GLOBAL):
+            rows = []
+            for setting in settings_for(LEVEL_GLOBAL, section):
+                if setting_hidden(setting, LEVEL_GLOBAL, own, cfg):
+                    continue
+                rows.append(self._global_row(setting.key, cfg[setting.key], cfg, texts))
+            if rows:
+                sections.append(
+                    {
+                        "section": section,
+                        "title": texts.get(f"options.step.init.menu_options.{section}", section),
+                        "rows": rows,
+                    }
+                )
+        return sections
+
+    def _global_row(
+        self, key: str, value: Any, cfg: ResolvedConfig, texts: Mapping[str, str]
+    ) -> dict[str, Any]:
+        setting = BY_KEY[key]
+        kind = setting.kind
+        text: Any = None
+        if kind == SELECT:
+            text = self.option_text(key, value, texts)
+        elif kind == MULTI:
+            text = [self.option_text(key, v, texts) for v in value or ()]
+        elif kind in (ENTITY, ENTITIES):
+            ids = [value] if isinstance(value, str) else list(value or ())
+            text = [self.entity_info(e) for e in ids if e]
+        elif kind in (CONDITION, ACTION):
+            value = len(value or ())
+        if isinstance(value, dt_time):
+            value = value.strftime("%H:%M")
+        elif isinstance(value, tuple):
+            value = list(value)
+        return {
+            "key": key,
+            "label": self.label(key, texts),
+            "kind": kind,
+            "unit": setting.unit,
+            "value": value,
+            "text": text,
+            # Set in the global settings, else the default
+            "own": cfg.source(key) == LEVEL_GLOBAL,
+        }
+
     def summary(self, texts: Mapping[str, str] | None = None) -> dict[str, Any]:
         """Configuration and information summary of all covers (as ASC in FHEM).
 
@@ -1213,6 +1293,10 @@ class AscManager:
             "time": _iso(now),
             "global": {
                 "switches": dict(self.switches),
+                "lock_options": [
+                    {"value": mode, "label": self.state_text("select", "lock", mode, texts)}
+                    for mode in LOCK_MODES
+                ],
                 "house_status": self.state_text(
                     "sensor", "house_status", self.house_status(now), texts
                 ),
@@ -1400,6 +1484,8 @@ class CoverController:
         # because many covers report their restored state again during startup.
         self._detect_from: float | None = None
         self.window_state: str | None = None
+        # Last change of the position (overview)
+        self._position_changed: datetime | None = None
         self._unsub_window_delay: CALLBACK_TYPE | None = None
         self._unsub_privacy: CALLBACK_TYPE | None = None
         self._light_since: dict[str, datetime | None] = {UP: None, DOWN: None}
@@ -3957,6 +4043,8 @@ class CoverController:
             self._check_tilt_wait()
         if new.state not in (CoverState.OPENING, CoverState.CLOSING):
             self._wind_snap()
+        if new.attributes.get(ATTR_CURRENT_POSITION) != old.attributes.get(ATTR_CURRENT_POSITION):
+            self._position_changed = new.last_updated
         if not self.cfg["position_entity"]:
             if (
                 new.state == old.state
@@ -4273,6 +4361,8 @@ class CoverController:
             "down_today": _iso(effective_down(sched, marks)),
             "up_mode": manager.option_text("up_mode", cfg["up_mode"], texts),
             "down_mode": manager.option_text("down_mode", cfg["down_mode"], texts),
+            "up_light": self._light_limits(UP),
+            "down_light": self._light_limits(DOWN),
             "presence_up": manager.option_text("presence_up", cfg["presence_up"], texts),
             "presence_down": manager.option_text("presence_down", cfg["presence_down"], texts),
             "shading_mode": manager.option_text("shading_mode", cfg["shading_mode"], texts),
@@ -4302,6 +4392,12 @@ class CoverController:
                 "sensor", "residents", self.resident_status(now), texts
             ),
             "override_until": override.get("until") if self.override_active else None,
+            "blocked_until": _iso(self._blocked_until(target.blocked_by)),
+            "shading_info": self._shading_info(now),
+            "window_since": _iso(self._window_since()),
+            "residents_sources": self._resident_sources(),
+            "position_changed": _iso(self._last_position_change()),
+            "lock_mode": self.lock,
             "protections": [k for k, v in self.protections().items() if v],
             "hot_day": self._hot,
             "guest": self.guest_present(),
@@ -4321,12 +4417,84 @@ class CoverController:
             "entities": self._own_entities(),
         }
 
+    def _blocked_until(self, blocked_by: str | None) -> datetime | None:
+        """End of what holds the cover back, if it has one."""
+        if blocked_by == BLOCK_OVERRIDE:
+            return self.override_until
+        if blocked_by == BLOCK_LOCK:
+            return self.lock_until
+        if blocked_by == BLOCK_PAUSED:
+            return self.pause_until or self.manager.pause_until
+        return None
+
+    def _shading_info(self, now: datetime) -> dict[str, Any] | None:
+        """Brightness against the threshold and the sun on the window (overview)."""
+        if self.cfg["shading_mode"] == PRESENCE_OFF:
+            return None
+        inputs, configured = self.shading_inputs(now)
+        scfg = self.shading_cfg(now)
+        shaded = self.shading_state in SHADED
+        return {
+            "brightness": None if inputs.brightness is None else round(inputs.brightness),
+            # While shaded the end threshold counts, else the start threshold
+            "limit": scfg["shading_brightness_end" if shaded else "shading_brightness_start"]
+            if configured.brightness
+            else None,
+            "shaded": shaded,
+            "sun_on_window": self._sun_on_window(inputs),
+        }
+
+    def _window_entities(self) -> list[str]:
+        return [
+            e
+            for key in ("window_open_sensor", "window_tilted_sensor", "window_state_sensor")
+            for e in _entities(self.cfg[key])
+        ]
+
+    def _window_since(self) -> datetime | None:
+        """Since when the window is open or tilted (last change of a contact)."""
+        if self.window_state in (None, WINDOW_CLOSED):
+            return None
+        changed = [
+            state.last_changed
+            for state in (self.hass.states.get(e) for e in self._window_entities())
+            if state is not None and state.state not in _UNUSABLE
+        ]
+        return max(changed) if changed else None
+
+    def _resident_sources(self) -> list[dict[str, Any]]:
+        """Persons or devices that give the residents status of this cover."""
+        entities = self.cfg["residents_room"] or self.cfg["residents_house"]
+        return [self.manager.entity_info(e) for e in _entities(entities)]
+
+    def _last_position_change(self) -> datetime | None:
+        if self.cfg["position_entity"]:
+            state = self.hass.states.get(self.cfg["position_entity"])
+            return state.last_changed if state else None
+        if self._position_changed is not None:
+            return self._position_changed
+        state = self.hass.states.get(self.cover_entity)
+        return state.last_changed if state else None
+
+    def _light_limits(self, direction: str) -> dict[str, float] | None:
+        """Thresholds of a brightness / sun elevation mode (small line in the overview)."""
+        mode = self.cfg[f"{direction}_mode"]
+        out: dict[str, float] = {}
+        if mode in (MODE_BRIGHTNESS, MODE_BRIGHTNESS_ELEVATION):
+            out["lux"] = self.cfg[f"brightness_{direction}"]
+        if mode in (MODE_ELEVATION, MODE_BRIGHTNESS_ELEVATION):
+            out["elevation"] = elevation_threshold(
+                self.cfg, direction, self._number(self.cfg["elevation_sensor"])
+            )
+        return out or None
+
     def _own_entities(self) -> dict[str, str | None]:
         """Entity ids of the switches and buttons the dashboard card uses."""
         registry = er.async_get(self.manager.hass)
         keys = {
             "automatic": ("switch", "cover_automatic"),
             "pause": ("switch", "cover_pause"),
+            "lock": ("select", "lock"),
             "apply_target": ("button", "apply_target"),
             "clear_override": ("button", "clear_override"),
         }

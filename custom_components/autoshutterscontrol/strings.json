@@ -630,7 +630,7 @@
           "take": "Take over"
         },
         "data_description": {
-          "update_existing": "Off: these covers stay as they are.",
+          "update_existing": "On: the ticked FHEM values replace the own values of these covers. What equals the global value in FHEM is inherited again. Off: these covers stay as they are.",
           "take": "Global values, switches and the values per cover (cover → setting)."
         }
       },

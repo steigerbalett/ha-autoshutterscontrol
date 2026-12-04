@@ -728,13 +728,8 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
 **Per cover**:
 - Controls: switch *Control by ASC* (off = ASC does not drive this cover, only force and emergency); buttons
   Drive to target, End manual override, Wiggle and Sun has left the window.
-- Configuration (all enabled), the most used values: switches Pause (catch up afterwards), Simulation (log
-  only), Guest present, Respect Partymode and Respect Adventmode; selects Lock, Shading kind, Morning by and
-  Night by (with *Global*); times Morning from / until and Night from / until, each for workday and day off;
-  numbers Open, Closed, Ventilate, Sleep, Comfort and Shading position, Morning from brightness, Night below
-  brightness, Shading azimuth from / to, elevation from / to, brightness start / end, outdoor temperature from
-  and Pause ends after.
-- **All other settings** are on one sub-device per page of the cover dialog, e.g. "Living room · Shading" or
+- Configuration: switches Pause (catch up afterwards), Simulation (log only) and Guest present; select Lock.
+- **All settings** are on one sub-device per page of the cover dialog, e.g. "Living room · Shading" or
   "Living room · Window contacts". They are listed on the device page of the cover under *Connected devices*.
   Each sub-device has the button *Reset to inherited values* for the values of this page. Only fields that pick
   entities, conditions or actions stay in the dialog *Edit covers*.

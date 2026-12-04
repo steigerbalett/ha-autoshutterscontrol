@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.1.0b4
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Overview: below *Morning by* / *Evening by* the thresholds of the brightness and sun elevation modes in small
+  grey text (e.g. "≥ 800 lx · ≥ 3°").
+- Overview: *Linked sensors and values* shows each entity once; several settings of one entity are combined
+  (as *Used by*).
+- New tab *Global* on the page *AutoShuttersControl*: every global setting by page, values that are only the
+  default marked as such. For every user; administrators can edit them right there (*Edit*, same form as *Edit
+  covers*, *Default* removes a value).
+- *Edit covers* lists the profiles below the covers; administrators edit a profile (name and values) in the same
+  form.
+- Overview, more details in small grey text: shading with the brightness against the threshold and whether the
+  sun is on the window; window open since; *Not driven because* until when (manual override, lock, pause);
+  residents with the persons or devices that give the status; position with the time of its last change.
+- Overview: new column *Control* with quick switches per cover: *Automatic* (Control by ASC), *Pause* and *Lock*.
+- Welcome checklist: *Card on the dashboard* is also checked when the card is on a dashboard that was not
+  opened since the update.
+- FHEM import of the whole house: covers that are already set up are updated by default. FHEM values that end
+  up in the global settings (because all shutters share them, e.g. *Morning by: brightness*) replace the old own
+  value of the cover, so the cover inherits them.
+- Every setting of a cover is now on the sub-device of its page, e.g. *Morning from brightness* on "Living room ·
+  Brightness and sun elevation", the times on "Living room · Schedule". Before, the most used values sat on the
+  device of the cover and were missing on their page. The cover device keeps the switches (Control by ASC,
+  Pause, Simulation, Guest present), the select Lock, the buttons and the sensors. Entity ids stay the same;
+  *Reset to inherited values* of each page now covers all of its values.
+
 ## 1.1.0b3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

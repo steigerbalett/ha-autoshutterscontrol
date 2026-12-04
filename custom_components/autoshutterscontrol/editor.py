@@ -36,6 +36,8 @@ from .engine.settings import (
     FLOAT,
     INT,
     LEVEL_COVER,
+    LEVEL_GLOBAL,
+    LEVEL_PROFILE,
     MULTI,
     SELECT,
     TEXT,
@@ -53,6 +55,8 @@ WS_UPDATE = f"{DOMAIN}/editor/update"
 WS_ADD = f"{DOMAIN}/editor/add"
 WS_DUPLICATE = f"{DOMAIN}/editor/duplicate"
 WS_DELETE = f"{DOMAIN}/editor/delete"
+WS_LEVEL_DATA = f"{DOMAIN}/editor/level_data"
+WS_LEVEL_UPDATE = f"{DOMAIN}/editor/level_update"
 WS_FHEM_READ = f"{DOMAIN}/editor/fhem_read"
 WS_FHEM_VALUES = f"{DOMAIN}/editor/fhem_values"
 
@@ -71,13 +75,15 @@ def async_setup_editor(hass: HomeAssistant) -> None:
         ws_delete,
         ws_fhem_read,
         ws_fhem_values,
+        ws_level_data,
+        ws_level_update,
     ):
         websocket_api.async_register_command(hass, command)
 
 
-def editable() -> list[Setting]:
-    """Settings of a cover that the page can edit."""
-    return [s for s in settings_for(LEVEL_COVER) if s.kind not in _SKIP]
+def editable(level: str = LEVEL_COVER) -> list[Setting]:
+    """Settings of a level (cover, profile, global) that the page can edit."""
+    return [s for s in settings_for(level) if s.kind not in _SKIP]
 
 
 def _json(value: Any) -> Any:
@@ -142,10 +148,13 @@ def _check_entity(setting: Setting, value: Any) -> None:
 
 
 def apply_changes(
-    current: Mapping[str, Any], set_values: Mapping[str, Any], clear: list[str]
+    current: Mapping[str, Any],
+    set_values: Mapping[str, Any],
+    clear: list[str],
+    level: str = LEVEL_COVER,
 ) -> dict[str, Any]:
     """New stored settings: only the changed fields, everything else stays."""
-    allowed = {s.key for s in editable()}
+    allowed = {s.key for s in editable(level)}
     result = dict(current)
     for key in clear:
         if key not in allowed:
@@ -174,26 +183,57 @@ def _covers(entry: ConfigEntry) -> dict[str, ConfigSubentry]:
     return {k: s for k, s in entry.subentries.items() if s.subentry_type == SUBENTRY_COVER}
 
 
+def _fields(level: str) -> list[dict[str, Any]]:
+    return [
+        {
+            "key": s.key,
+            "kind": s.kind,
+            "section": s.section,
+            "options": list(s.options),
+            "min": s.minimum,
+            "max": s.maximum,
+            "step": s.step,
+            "unit": s.unit,
+            "domains": list(s.domains),
+            "default": _json(s.default),
+        }
+        for s in editable(level)
+    ]
+
+
+def _sections(level: str) -> list[str]:
+    return [sec for sec in sections_for(level) if any(s.section == sec for s in editable(level))]
+
+
+def level_data(entry: ConfigEntry, level: str, profile_id: str | None) -> dict[str, Any]:
+    """Fields, own and inherited values of the global settings or of one profile."""
+    global_settings = entry.options.get(CONF_SETTINGS, {})
+    if level == LEVEL_GLOBAL:
+        own, title = global_settings, None
+    else:
+        profile = _profiles(entry)[profile_id]  # type: ignore[index]
+        own, title = profile.data.get(CONF_SETTINGS, {}), profile.title
+    inherited = {}
+    for s in editable(level):
+        value, source = inherited_value(s.key, level, global_settings)
+        inherited[s.key] = [_json(value), source]
+    return {
+        "level": level,
+        "id": profile_id,
+        "title": title,
+        "sections": _sections(level),
+        "fields": _fields(level),
+        "settings": dict(own),
+        "inherited": inherited,
+        "admin": False,
+    }
+
+
 def editor_data(entry: ConfigEntry) -> dict[str, Any]:
     """Everything the page needs."""
     global_settings = entry.options.get(CONF_SETTINGS, {})
     profiles = _profiles(entry)
-    fields = []
-    for s in editable():
-        fields.append(
-            {
-                "key": s.key,
-                "kind": s.kind,
-                "section": s.section,
-                "options": list(s.options),
-                "min": s.minimum,
-                "max": s.maximum,
-                "step": s.step,
-                "unit": s.unit,
-                "domains": list(s.domains),
-                "default": _json(s.default),
-            }
-        )
+    fields = _fields(LEVEL_COVER)
     covers = []
     for sub_id, sub in sorted(_covers(entry).items(), key=lambda item: item[1].title.lower()):
         profile_id = sub.data.get(CONF_PROFILE)
@@ -214,12 +254,15 @@ def editor_data(entry: ConfigEntry) -> dict[str, Any]:
             }
         )
     return {
-        "sections": [
-            sec for sec in sections_for(LEVEL_COVER) if any(s.section == sec for s in editable())
-        ],
+        "sections": _sections(LEVEL_COVER),
         "fields": fields,
         "profiles": [
-            {"id": k, "title": p.title}
+            {
+                "id": k,
+                "title": p.title,
+                "own": len(p.data.get(CONF_SETTINGS, {})),
+                "covers": sum(1 for c in _covers(entry).values() if c.data.get(CONF_PROFILE) == k),
+            }
             for k, p in sorted(profiles.items(), key=lambda item: item[1].title.lower())
         ],
         "covers": covers,
@@ -561,3 +604,83 @@ def ws_fhem_values(
             "unmapped": sorted(set(unmapped)),
         },
     )
+
+
+# --- global settings and profiles --------------------------------------------------
+
+_LEVEL = vol.In([LEVEL_GLOBAL, LEVEL_PROFILE])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_LEVEL_DATA,
+        vol.Required("level"): _LEVEL,
+        vol.Optional("profile_id"): str,
+    }
+)
+@callback
+def ws_level_data(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Global settings or one profile for the edit form."""
+    entry = _entry(hass)
+    if entry is None:
+        _not_loaded(connection, msg)
+        return
+    profile_id = msg.get("profile_id")
+    if msg["level"] == LEVEL_PROFILE and profile_id not in _profiles(entry):
+        connection.send_error(msg["id"], "not_found", "Unknown profile")
+        return
+    data = level_data(entry, msg["level"], profile_id)
+    data["admin"] = bool(connection.user and connection.user.is_admin)
+    connection.send_result(msg["id"], data)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_LEVEL_UPDATE,
+        vol.Required("level"): _LEVEL,
+        vol.Optional("profile_id"): str,
+        vol.Optional("set", default={}): {str: vol.Any(None, bool, int, float, str, [str])},
+        vol.Optional("clear", default=[]): [str],
+        vol.Optional("title"): str,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_level_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Save the changed fields of the global settings or of one profile."""
+    entry = _entry(hass)
+    if entry is None:
+        _not_loaded(connection, msg)
+        return
+    level = msg["level"]
+    profile = None
+    if level == LEVEL_PROFILE:
+        profile = _profiles(entry).get(msg.get("profile_id") or "")
+        if profile is None:
+            connection.send_error(msg["id"], "not_found", "Unknown profile")
+            return
+        current = profile.data.get(CONF_SETTINGS, {})
+    else:
+        current = entry.options.get(CONF_SETTINGS, {})
+    if "title" in msg and (profile is None or not msg["title"].strip()):
+        connection.send_error(msg["id"], "invalid_format", "Only a profile has a name")
+        return
+    try:
+        new = apply_changes(current, msg["set"], msg["clear"], level)
+    except vol.Invalid as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    if profile is None:
+        changed = hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_SETTINGS: new}
+        )
+    else:
+        kwargs: dict[str, Any] = {"data": {**profile.data, CONF_SETTINGS: new}}
+        if "title" in msg:
+            kwargs["title"] = msg["title"].strip()
+        changed = hass.config_entries.async_update_subentry(entry, profile, **kwargs)
+    connection.send_result(msg["id"], {"changed": int(bool(changed))})

@@ -54,7 +54,7 @@ def _sections() -> dict[str, list[str]]:
     """Settings per page that sit on the device of that page."""
     out: dict[str, list[str]] = {}
     for s in settings_for(LEVEL_COVER):
-        if entity_platform(s) and not s.entity:
+        if entity_platform(s):
             out.setdefault(s.section, []).append(s.key)
     return out
 

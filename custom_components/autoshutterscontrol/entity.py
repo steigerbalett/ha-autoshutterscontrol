@@ -134,14 +134,14 @@ class AscCoverEntity(Entity):
 class AscSettingEntity(AscCoverEntity):
     """Config entity of one cover setting; shows the effective value.
 
-    The most used settings sit on the device of the cover, all others on the
-    device of their settings page.
+    Every setting sits on the device of its settings page (below the cover), so
+    each page is complete in one place.
     """
 
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, controller: CoverController, setting: Setting) -> None:
-        super().__init__(controller, setting.key, None if setting.entity else setting.section)
+        super().__init__(controller, setting.key, setting.section)
         self._setting = setting
 
     async def async_added_to_hass(self) -> None:

@@ -742,13 +742,9 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
 **Je Rollladen**:
 - Steuerelemente: Schalter *Steuerung per ASC* (aus = ASC fährt diesen Rollladen nicht, nur Zwang und Notfall);
   Knöpfe Zielzustand anfahren, Übersteuerung beenden, Wackeln und Sonne hat das Fenster verlassen.
-- Konfiguration (alle aktiv), die meistgenutzten Werte: Schalter Pause (danach nachfahren), Simulation (nur
-  protokollieren), Gast anwesend, Respect Partymode und Respect Adventmode; Auswahl Sperre, Beschattung Art,
-  Öffnen nach und Schließen nach (mit *Global*); Zeiten Öffnen ab / bis und Schließen ab / bis, je für Arbeitstag
-  und frei (Wochenende, Feiertag); Zahlen Position offen, geschlossen, Lüften, Schlafen, Komfort und Beschattung,
-  Öffnen ab Helligkeit, Schließen unter Helligkeit, Beschattung Richtung von / bis, Sonnenhöhe ab / bis,
-  Helligkeit Beginn / Ende, Außentemperatur ab sowie Pause endet nach.
-- **Alle anderen Einstellungen** stehen auf je einem Untergerät pro Seite des Rollladen-Dialogs, z. B.
+- Konfiguration: Schalter Pause (danach nachfahren), Simulation (nur protokollieren) und Gast anwesend; Auswahl
+  Sperre.
+- **Alle Einstellungen** stehen auf je einem Untergerät pro Seite des Rollladen-Dialogs, z. B.
   „Wohnzimmer · Beschattung“ oder „Wohnzimmer · Fensterkontakte“. Du findest sie auf der Geräteseite des
   Rollladens unter *Verbundene Geräte*. Jedes Untergerät hat den Knopf *Auf geerbte Werte zurücksetzen* für die
   Werte dieser Seite. Nur Felder, die Entitäten, Bedingungen oder Aktionen auswählen, gibt es weiterhin nur im

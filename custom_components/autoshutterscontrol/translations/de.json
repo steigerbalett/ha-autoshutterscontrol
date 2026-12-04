@@ -630,7 +630,7 @@
           "take": "Übernehmen"
         },
         "data_description": {
-          "update_existing": "Aus: diese Rollläden bleiben, wie sie sind.",
+          "update_existing": "An: Die angehakten FHEM-Werte ersetzen die eigenen Werte dieser Rollläden. Was in FHEM dem globalen Wert entspricht, erben sie wieder. Aus: Diese Rollläden bleiben, wie sie sind.",
           "take": "Globale Werte, Schalter und die Werte je Rollladen (Rollladen → Einstellung)."
         }
       },

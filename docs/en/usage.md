@@ -40,12 +40,14 @@ There may be a short delay, so not all covers start at the same second.
     waits after a manual drive, or *Control by ASC* is off. A click ends the wait after the manual drive or
     toggles *Control by ASC*.
   - If a door is open and lock-out protection is active, the card asks before closing.
-- **Device of the cover** (*Settings → Devices & services → Devices*): switches, buttons and the most used
-  values such as times and positions. Further values are on the sub-devices, e.g. "Living room · Shading".
+- **Device of the cover** (*Settings → Devices & services → Devices*): switches, buttons and sensors. The
+  settings are on the sub-devices per page, e.g. "Living room · Schedule" or "Living room · Shading".
 - **Central device *AutoShuttersControl***: the switches for the whole house, e.g. *Automatic*, *Party* and
   *Holiday*.
-- **Page *AutoShuttersControl* in the sidebar** (if switched on): the overview of all covers. Administrators
-  can also change settings there in the tab *Edit covers*.
+- **Page *AutoShuttersControl* in the sidebar** (if switched on): the overview of all covers. The
+  column *Control* has the switches *Automatic* and *Pause* and the select *Lock* per cover. The tab *Global*
+  shows every global setting; administrators change them there with *Edit*, and the covers and profiles in the
+  tab *Edit covers*.
 - **Voice assistants and automations**: there is the group *All covers* and one group per profile with the
   name of the profile, e.g. "South side". There are also actions such as `autoshutterscontrol.set_lock` (see the
   [documentation](README.md#actions)).

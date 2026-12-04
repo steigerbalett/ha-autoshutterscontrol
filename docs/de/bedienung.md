@@ -40,12 +40,14 @@ Damit nicht alle Rollläden auf die Sekunde gleichzeitig fahren, kann es eine kl
     wartet die Automatik nach einer Handfahrt, oder *Steuerung per ASC* ist aus. Ein Klick beendet die Wartezeit
     nach der Handfahrt bzw. schaltet *Steuerung per ASC* um.
   - Steht eine Tür offen und ist der Aussperrschutz aktiv, fragt die Karte vor dem Schließen nach.
-- **Gerät des Rollladens** (*Einstellungen → Geräte & Dienste → Geräte*): Schalter, Knöpfe und die wichtigsten
-  Werte wie Zeiten und Positionen. Weitere Werte liegen auf den Untergeräten, z. B. „Wohnzimmer · Beschattung“.
+- **Gerät des Rollladens** (*Einstellungen → Geräte & Dienste → Geräte*): Schalter, Knöpfe und Sensoren. Die
+  Einstellungen liegen auf den Untergeräten je Seite, z. B. „Wohnzimmer · Zeitplan“ oder „Wohnzimmer · Beschattung“.
 - **Zentrales Gerät *AutoShuttersControl***: die Schalter für das ganze Haus, z. B. *Automatik*, *Party* und
   *Urlaub*.
 - **Seite *AutoShuttersControl* in der Seitenleiste** (wenn eingeschaltet): die Übersicht über alle Rollläden.
-  Administratoren können dort im Reiter *Rollläden bearbeiten* auch Einstellungen ändern.
+  Die Spalte *Steuern* hat je Rollladen die Schalter *Automatik* und *Pause* und die Auswahl *Sperre*. Der
+  Reiter *Global* zeigt alle globalen Einstellungen. Administratoren ändern sie dort mit *Bearbeiten*, im
+  Reiter *Rollläden bearbeiten* die Rollläden und die Profile.
 - **Sprachassistent und Automationen**: Es gibt die Gruppe *Alle Rollläden* und eine Gruppe je Profil mit dem
   Namen des Profils, z. B. „Südseite“. Außerdem gibt es Aktionen wie `autoshutterscontrol.set_lock` (siehe
   [Dokumentation](README.md#aktionen)).
