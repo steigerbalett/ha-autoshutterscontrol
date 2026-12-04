@@ -109,7 +109,9 @@ def test_read_and_convert() -> None:
     assert sorted(imp.shutters) == ["Rollo_Kueche", "Rollo_Wohnzimmer"]
     wz = imp.shutters["Rollo_Wohnzimmer"]
     assert wz["time_up_early_workday"] == time(6, 30)
-    assert wz["shading_azimuth_start"] == 120 and wz["shading_azimuth_end"] == 255
+    # FHEM: Direction 180, Left 60, Right default 85
+    assert wz["shading_azimuth_start"] == 120 and wz["shading_azimuth_end"] == 265
+    assert wz["window_azimuth"] == 180
     assert wz["shading_elevation_min"] == 20 and wz["shading_brightness_end"] == 15000
     assert wz["residents_room"] == [fhem.Ref("Anna"), fhem.Ref("Ben")]
     assert imp.shutters["Rollo_Kueche"]["override_minutes"] == 20

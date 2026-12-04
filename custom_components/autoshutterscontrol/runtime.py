@@ -3100,12 +3100,22 @@ class CoverController:
         return self.glare_state in SHADED
 
     def _sun_on_window(self, inputs: Inputs) -> bool:
+        return self._sun_off_window(inputs) is None
+
+    def _sun_off_window(self, inputs: Inputs) -> str | None:
+        """Why the sun is not on the window (None: it is)."""
         cfg = self.cfg
-        if inputs.azimuth is None or inputs.elevation is None or inputs.hidden:
-            return False
-        return cfg["shading_elevation_min"] <= inputs.elevation <= cfg[
-            "shading_elevation_max"
-        ] and in_azimuth(inputs.azimuth, cfg["shading_azimuth_start"], cfg["shading_azimuth_end"])
+        if inputs.azimuth is None or inputs.elevation is None:
+            return "unknown"
+        if not in_azimuth(inputs.azimuth, cfg["shading_azimuth_start"], cfg["shading_azimuth_end"]):
+            return "direction"
+        if inputs.elevation < cfg["shading_elevation_min"]:
+            return "low"
+        if inputs.elevation > cfg["shading_elevation_max"]:
+            return "high"
+        if inputs.hidden:
+            return "hidden"
+        return None
 
     def _bright(
         self, inputs: Inputs, configured: Configured, active: bool, cfg: Mapping[str, Any]
@@ -4472,6 +4482,11 @@ class CoverController:
             "override_until": override.get("until") if self.override_active else None,
             "blocked_until": _iso(self._blocked_until(target.blocked_by)),
             "shading_info": self._shading_info(now),
+            "window_direction": {
+                "azimuth": round(window_azimuth(cfg)),
+                "start": cfg["shading_azimuth_start"],
+                "end": cfg["shading_azimuth_end"],
+            },
             "window_since": _iso(self._window_since()),
             "residents_sources": self._resident_sources(),
             "position_changed": _iso(self._last_position_change()),
@@ -4521,6 +4536,12 @@ class CoverController:
             else None,
             "shaded": shaded,
             "sun_on_window": self._sun_on_window(inputs),
+            # Why not, with the sun and the limits (overview)
+            "sun_off": self._sun_off_window(inputs),
+            "azimuth": None if inputs.azimuth is None else round(inputs.azimuth),
+            "elevation": None if inputs.elevation is None else round(inputs.elevation, 1),
+            "elevation_min": self.cfg["shading_elevation_min"],
+            "elevation_max": self.cfg["shading_elevation_max"],
         }
 
     def _window_entities(self) -> list[str]:

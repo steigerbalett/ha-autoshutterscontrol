@@ -45,7 +45,8 @@ There may be a short delay, so not all covers start at the same second.
 - **Central device *AutoShuttersControl***: the switches for the whole house, e.g. *Automatic*, *Party* and
   *Holiday*.
 - **Page *AutoShuttersControl* in the sidebar** (if switched on): the overview of all covers. The
-  column *Control* has the switches *Automatic* and *Pause* and the select *Lock* per cover. The tab *Global*
+  button *Show control* shows the column *Control* with the switches *Automatic* and *Pause* and the select
+  *Lock* per cover. It is hidden at first, so that nothing is switched by accident. The tab *Global*
   shows every global setting; administrators change them there with *Edit*, and the covers and profiles in the
   tab *Edit covers*.
 - **Voice assistants and automations**: there is the group *All covers* and one group per profile with the

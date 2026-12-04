@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.1.0
+
+End of the 1.1 beta. Everything from 1.1.0b1 to 1.1.0b5 (details below), in short:
+
+- Welcome checklist for new users on the page *AutoShuttersControl*, with *Later*, *Hide* and a button on the
+  central device to show it again.
+- FHEM import for one cover in *Edit covers*; better suggestions for window contacts; values that all shutters
+  share become global settings.
+- Overview with more details (thresholds, shading brightness, window open since, blocked until, residents,
+  position changes), tab *Global* with every global setting, editing of the global settings and the profiles
+  on the page, every cover setting on the sub-device of its page.
+- Holiday calendar: days with an all-day or multi-day event drive like the weekend (global, profile or cover).
+
+New in 1.1.0:
+
+- Overview: the column *Control* (quick switches *Automatic*, *Pause*, *Lock*) is hidden; the button *Show
+  control* shows it, so that nothing is switched by accident.
+- Overview, *Shading info*: why the sun is not on the window, with the values, e.g. "sun too low (16.4° <
+  25°)", "sun not in the window direction (320°)", "sun too high", "sun behind an obstacle". Before it only said
+  "sun not on the window".
+- Overview, column *Shading*: the direction of the window and the sun range, e.g. "window 180° S · sun 87–297°".
+- Overview, *Position*: only the time of the last change (without "changed").
+- Phones: the tabs of the page are in their own row below the title and scroll sideways; the page no longer gets
+  wider than the screen. The name column of the overview stays visible while the table scrolls sideways.
+- Large screens (4K): the page is at most 2400 px wide and centred, the edit form at most 1400 px.
+- Dashboard card, layout *Grid*: the buttons stay in one row on small tiles.
+- FHEM import of the window direction: `ASC_Shading_InOutAzimuth` wins over the old `ASC_Shading_Direction`
+  with `ASC_Shading_Angle_Left`/`_Right` (current FHEM ignores those); the old angles default to 85° as in FHEM
+  (was 75°), and an asymmetric range keeps the real direction as *Window direction*. A shutter that shades in
+  FHEM without any of these attributes gets the FHEM default 95–265°.
+
 ## 1.1.0b5
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

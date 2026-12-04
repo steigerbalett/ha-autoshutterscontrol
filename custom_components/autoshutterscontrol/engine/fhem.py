@@ -458,15 +458,36 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
     return False
 
 
-def _sun_range(out: dict[str, Any]) -> None:
-    """Shading direction +- angles -> azimuth range."""
+# FHEM ASC: shading range without ASC_Shading_InOutAzimuth, and the angles of the
+# old attributes ASC_Shading_Direction +- ASC_Shading_Angle_Left/_Right
+FHEM_AZIMUTH = (95, 265)
+FHEM_ANGLE = 85
+
+
+def _sun_range(out: dict[str, Any], *, shutter: bool = False) -> None:
+    """Window direction and shading range (the sun is "in the window" between them).
+
+    ASC_Shading_InOutAzimuth wins: current FHEM versions ignore the old
+    ASC_Shading_Direction/_Angle_Left/_Angle_Right (they may still be in fhem.cfg).
+    A shading shutter without any of them gets the FHEM default 95:265.
+    """
     direction = out.pop("_direction", None)
     left = out.pop("_left", None)
     right = out.pop("_right", None)
-    if direction is None:
+    if "shading_azimuth_start" in out:
         return
-    out["shading_azimuth_start"] = int(round(direction - (left if left is not None else 75))) % 360
-    out["shading_azimuth_end"] = int(round(direction + (right if right is not None else 75))) % 360
+    if direction is None:
+        if shutter and out.get("shading_mode", "off") != "off":
+            # Shades in FHEM with its default range
+            out["shading_azimuth_start"], out["shading_azimuth_end"] = FHEM_AZIMUTH
+        return
+    left = FHEM_ANGLE if left is None else left
+    right = FHEM_ANGLE if right is None else right
+    out["shading_azimuth_start"] = int(round(direction - left)) % 360
+    out["shading_azimuth_end"] = int(round(direction + right)) % 360
+    if left != right:
+        # Not the middle of the range: keep the real direction (slat angle)
+        out["window_azimuth"] = int(round(direction)) % 360
 
 
 def convert(text: str, *, loose: bool = False) -> FhemImport:
@@ -495,7 +516,7 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
             continue
         settings: dict[str, Any] = {}
         _convert(values, settings, result.not_transferred, name)
-        _sun_range(settings)
+        _sun_range(settings, shutter=True)
         if "cover_type" not in settings and values.get("ASC_SlatPosCmd_SlatDevice"):
             # Slats: a blind (slats are only used for blinds)
             settings["cover_type"] = "blind"

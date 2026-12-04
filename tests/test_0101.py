@@ -156,3 +156,40 @@ def test_sunday_before_advent() -> None:
     assert not advent_active(
         {**cfg, "advent_start": "first_advent"}, date.fromordinal(first.toordinal() - 1)
     )
+
+
+def _shutter(*attrs: str) -> dict:
+    text = "defmod R1 dummy\nattr R1 ASC 1\n" + "".join(f"attr R1 {a}\n" for a in attrs)
+    return fhem.convert(text).shutters["R1"]
+
+
+def test_window_direction_in_out_azimuth_wins() -> None:
+    """Current FHEM ignores the old Direction/Angle attributes when InOutAzimuth is set."""
+    values = _shutter(
+        "ASC_Shading_Mode always",
+        "ASC_Shading_Direction 90",
+        "ASC_Shading_Angle_Left 30",
+        "ASC_Shading_InOutAzimuth 160:290",
+    )
+    assert (values["shading_azimuth_start"], values["shading_azimuth_end"]) == (160, 290)
+    assert "window_azimuth" not in values
+
+
+def test_window_direction_old_attributes() -> None:
+    values = _shutter("ASC_Shading_Direction 270")
+    # FHEM default angle 85 on both sides
+    assert (values["shading_azimuth_start"], values["shading_azimuth_end"]) == (185, 355)
+    assert "window_azimuth" not in values
+    values = _shutter("ASC_Shading_Direction 20", "ASC_Shading_Angle_Right 40")
+    # Across north
+    assert (values["shading_azimuth_start"], values["shading_azimuth_end"]) == (295, 60)
+    assert values["window_azimuth"] == 20
+
+
+def test_window_direction_fhem_default() -> None:
+    """A shading shutter without any direction attribute: FHEM default 95:265."""
+    values = _shutter("ASC_Shading_Mode home")
+    assert (values["shading_azimuth_start"], values["shading_azimuth_end"]) == (95, 265)
+    # Without shading the range is not needed
+    assert "shading_azimuth_start" not in _shutter("ASC_Shading_Mode off")
+    assert "shading_azimuth_start" not in _shutter("ASC_Pos_Reading pct")

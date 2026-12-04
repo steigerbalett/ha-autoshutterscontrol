@@ -45,7 +45,8 @@ Damit nicht alle Rollläden auf die Sekunde gleichzeitig fahren, kann es eine kl
 - **Zentrales Gerät *AutoShuttersControl***: die Schalter für das ganze Haus, z. B. *Automatik*, *Party* und
   *Urlaub*.
 - **Seite *AutoShuttersControl* in der Seitenleiste** (wenn eingeschaltet): die Übersicht über alle Rollläden.
-  Die Spalte *Steuern* hat je Rollladen die Schalter *Automatik* und *Pause* und die Auswahl *Sperre*. Der
+  Mit *Steuern einblenden* erscheint die Spalte *Steuern* mit den Schaltern *Automatik* und *Pause* und der
+  Auswahl *Sperre* je Rollladen. Sie ist zunächst aus, damit nichts aus Versehen umgeschaltet wird. Der
   Reiter *Global* zeigt alle globalen Einstellungen. Administratoren ändern sie dort mit *Bearbeiten*, im
   Reiter *Rollläden bearbeiten* die Rollläden und die Profile.
 - **Sprachassistent und Automationen**: Es gibt die Gruppe *Alle Rollläden* und eine Gruppe je Profil mit dem

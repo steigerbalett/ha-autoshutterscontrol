@@ -278,6 +278,9 @@ const STYLE = `
     border: 1px solid var(--divider-color); background: var(--card-background-color, #fff);
     color: var(--primary-text-color); min-width: 34px; }
   button:hover { border-color: var(--primary-color); }
+  /* Tiles: the buttons share one row instead of wrapping */
+  .grid .row { flex-wrap: nowrap; }
+  .grid .row button { min-width: 0; flex: 1 1 0; padding: 4px 2px; }
   button.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
   button.warn { background: var(--error-color, #db4437); color: #fff; border-color: transparent; }
   .confirm { font-size: 13px; padding: 6px; border-radius: 8px;

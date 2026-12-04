@@ -1166,7 +1166,7 @@ class AscEditor extends HTMLElement {
         .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--divider-color); padding-bottom: 8px; }
         .sec { font-size: 13px; padding: 4px 10px; border-radius: 14px; }
         .sec.active { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: transparent; }
-        .fields { display: grid; gap: 4px; }
+        .fields { display: grid; gap: 4px; max-width: 1400px; }
         .field { display: grid; grid-template-columns: minmax(160px, 260px) 1fr auto; gap: 4px 12px;
           align-items: center; padding: 6px 4px; border-radius: 6px; }
         .field.changed { background: rgba(3, 169, 244, .1); }

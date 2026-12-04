@@ -55,14 +55,25 @@ const TEXTS = {
     tab_edit: "Edit covers",
     tab_globals: "Globals",
     quick: "Control",
+    quick_show: "Show control",
+    quick_hide: "Hide control",
     q_automatic: "Automatic",
     q_pause: "Pause",
     q_lock: "Lock",
     sun_in: "sun on the window",
+    sun_off: {
+      direction: "sun not in the window direction",
+      low: "sun too low",
+      high: "sun too high",
+      hidden: "sun behind an obstacle",
+      unknown: "sun position unknown",
+    },
+    window_dir: "window",
+    sun_range: "sun",
+    compass: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
     sun_out: "sun not on the window",
     since: "since",
     until: "until",
-    changed_at: "changed",
     globals: "Global settings",
     globals_hint: "Values without the mark “default” are set in the global settings. Covers and profiles can have their own values.",
     globals_change: "Change: integration → Configure",
@@ -157,14 +168,25 @@ const TEXTS = {
     tab_edit: "Rollläden bearbeiten",
     tab_globals: "Global",
     quick: "Steuern",
+    quick_show: "Steuern einblenden",
+    quick_hide: "Steuern ausblenden",
     q_automatic: "Automatik",
     q_pause: "Pause",
     q_lock: "Sperre",
     sun_in: "Sonne im Fensterbereich",
+    sun_off: {
+      direction: "Sonne nicht in Fensterrichtung",
+      low: "Sonne zu tief",
+      high: "Sonne zu hoch",
+      hidden: "Sonne hinter einem Hindernis",
+      unknown: "Sonnenstand unbekannt",
+    },
+    window_dir: "Fenster",
+    sun_range: "Sonne",
+    compass: ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
     sun_out: "Sonne nicht im Fensterbereich",
     since: "seit",
     until: "bis",
-    changed_at: "geändert",
     globals: "Globale Einstellungen",
     globals_hint: "Werte ohne den Zusatz „Standard“ sind in den globalen Einstellungen gesetzt. Rollläden und Profile können eigene Werte haben.",
     globals_change: "Ändern: Integration → Konfigurieren",
@@ -395,6 +417,12 @@ class AscSummaryPanel extends HTMLElement {
       this.dispatchEvent(event);
       return;
     }
+    if (ev.target.closest("#toggle_quick")) {
+      // The quick switches only after a click, so nothing is switched by accident
+      this._showQuick = !this._showQuick;
+      this._render();
+      return;
+    }
     if (ev.target.closest("#edit_globals")) {
       loadEditor().then(() => {
         this._globalsEditing = true;
@@ -558,6 +586,26 @@ class AscSummaryPanel extends HTMLElement {
     return `<a class="entity" data-entity="${esc(id)}">${esc(name || id)}</a>`;
   }
 
+  _sunWhy(si) {
+    // Sun on the window, or why not (with the values that decide it)
+    const t = this._t;
+    if (si.sun_on_window) return t.sun_in;
+    const why = si.sun_off;
+    const text = (why && t.sun_off[why]) || t.sun_out;
+    if (why === "low") return `${text} (${this._num(si.elevation, "°")} < ${this._num(si.elevation_min, "°")})`;
+    if (why === "high") return `${text} (${this._num(si.elevation, "°")} > ${this._num(si.elevation_max, "°")})`;
+    if (why === "direction") return `${text} (${this._num(si.azimuth, "°")})`;
+    return text;
+  }
+
+  _direction(d) {
+    // Window direction and the azimuth range of the sun on the window
+    if (!d || d.azimuth === null || d.azimuth === undefined) return "";
+    const t = this._t;
+    const point = t.compass[Math.round(((d.azimuth % 360) + 360) % 360 / 45) % 8];
+    return `<br><small>${esc(`${t.window_dir} ${d.azimuth}° ${point} · ${t.sun_range} ${d.start}–${d.end}°`)}</small>`;
+  }
+
   _coverRows() {
     const t = this._t;
     return this._data.covers
@@ -580,7 +628,7 @@ class AscSummaryPanel extends HTMLElement {
             si.brightness !== null && si.brightness !== undefined
               ? `${this._num(si.brightness, "")}${si.limit !== null && si.limit !== undefined ? ` / ${this._num(si.limit, "")}` : ""} lx`
               : null;
-          shading += `<br><small>${esc([lux, si.sun_on_window ? t.sun_in : t.sun_out].filter(Boolean).join(" · "))}</small>`;
+          shading += `<br><small>${esc([lux, this._sunWhy(si)].filter(Boolean).join(" · "))}</small>`;
         }
         const sub = (text) => (text ? `<br><small>${esc(text)}</small>` : "");
         const window_ = `${esc(c.window ?? t.none)}${c.window_since ? sub(`${t.since} ${this._time(c.window_since)}`) : ""}`;
@@ -600,19 +648,19 @@ class AscSummaryPanel extends HTMLElement {
           <td class="name">${this._entity(c.entity_id, c.name)}${
           c.profile ? `<br><small>${esc(c.profile)}</small>` : ""
         }${flags.length ? `<br><span class="flags">${esc(flags.join(", "))}</span>` : ""}</td>
-          <td>${this._quick(c)}</td>
+          ${this._showQuick ? `<td>${this._quick(c)}</td>` : ""}
           <td>${this._time(c.next_up)}</td>
           <td>${this._time(c.next_down)}</td>
           <td>${esc(c.up_mode)}${this._light(c.up_light, "≥")}</td>
           <td>${esc(c.down_mode)}${this._light(c.down_light, "≤")}</td>
           <td>${esc(c.presence_up)} / ${esc(c.presence_down)}</td>
-          <td>${esc(c.shading_mode)}</td>
+          <td>${esc(c.shading_mode)}${this._direction(c.window_direction)}</td>
           <td>${this._bool(c.party)}</td>
           <td>${esc(c.lockout)}</td>
           <td>${last}</td>
           <td>${this._num(c.position, " %")}${
           c.tilt !== null && c.tilt !== undefined ? `<br><small>${this._num(c.tilt, " %")}</small>` : ""
-        }${c.position_changed ? sub(`${t.changed_at} ${this._time(c.position_changed)}`) : ""}</td>
+        }${c.position_changed ? sub(this._time(c.position_changed)) : ""}</td>
           <td>${target}</td>
           <td>${blocked}</td>
           <td>${shading}</td>
@@ -733,11 +781,14 @@ class AscSummaryPanel extends HTMLElement {
       body = `
         ${this._onboarding()}
         <div class="card">
-          <h2>${t.summary}</h2>
+          <div class="head"><h2>${t.summary}</h2>
+            <button class="link" id="toggle_quick" aria-pressed="${this._showQuick ? "true" : "false"}">${
+              this._showQuick ? t.quick_hide : t.quick_show
+            }</button></div>
           ${this._globalInfo()}
-          <div class="scroll"><table>
+          <div class="scroll"><table class="covers">
             <thead><tr>
-              <th>${t.covers}</th><th>${t.quick}</th><th>${t.next_up}</th><th>${t.next_down}</th>
+              <th>${t.covers}</th>${this._showQuick ? `<th>${t.quick}</th>` : ""}<th>${t.next_up}</th><th>${t.next_down}</th>
               <th>${t.up_mode}</th><th>${t.down_mode}</th><th>${t.presence}</th>
               <th>${t.shading_mode}</th><th>${t.party}</th><th>${t.lockout}</th>
               <th>${t.last}</th><th>${t.position}</th><th>${t.target}</th><th>${t.blocked}</th>
@@ -770,25 +821,43 @@ class AscSummaryPanel extends HTMLElement {
       <style>
         :host { display: block; min-height: 100vh; background: var(--primary-background-color);
           color: var(--primary-text-color); font-family: var(--paper-font-body1_-_font-family, sans-serif); }
-        header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px;
+        header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 56px; padding: 0 16px;
           background: var(--app-header-background-color, var(--primary-color));
           color: var(--app-header-text-color, #fff); font-size: 20px; }
-        header .grow { flex: 1; }
+        header .grow { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+        nav button { white-space: nowrap; }
+        /* Phones: the tabs in their own row below the title, scrollable */
+        @media (max-width: 700px) {
+          header { padding: 0 8px; }
+          header .grow { line-height: 56px; }
+          nav { flex-basis: 100%; margin: 0 -8px; padding: 0 4px; }
+          main { padding: 8px; gap: 8px; }
+          .card { padding: 12px; }
+        }
         button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit;
           font-size: 14px; padding: 8px; border-radius: 4px; }
         button:hover { background: rgba(255,255,255,.15); }
         #menu { display: ${this._narrow ? "inline-block" : "none"}; font-size: 22px; }
-        main { padding: 16px; display: grid; gap: 16px; }
+        main { padding: 16px; display: grid; gap: 16px; max-width: 2400px; margin: 0 auto; }
         .card { background: var(--card-background-color, #fff); border-radius: var(--ha-card-border-radius, 12px);
           box-shadow: var(--ha-card-box-shadow, none); border: 1px solid var(--divider-color);
           padding: 16px; overflow: hidden; }
         h2 { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+        .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+        .head button.link { border: 1px solid var(--primary-color); margin-bottom: 12px; }
         .scroll { overflow-x: auto; }
         table { border-collapse: collapse; width: 100%; font-size: 13px; }
         th, td { text-align: left; vertical-align: top; padding: 6px 8px;
           border-bottom: 1px solid var(--divider-color); white-space: nowrap; }
         th { font-weight: 500; color: var(--secondary-text-color); }
         tbody tr:nth-child(odd) { background: var(--table-row-alternative-background-color, rgba(127,127,127,.06)); }
+        /* The cover name stays visible while the overview scrolls sideways */
+        table.covers td.name, table.covers th:first-child { position: sticky; left: 0; z-index: 1;
+          background: var(--card-background-color, #fff); box-shadow: 1px 0 0 var(--divider-color); }
+        table.covers tbody tr:nth-child(odd) td.name { background: linear-gradient(
+          var(--table-row-alternative-background-color, rgba(127,127,127,.06)),
+          var(--table-row-alternative-background-color, rgba(127,127,127,.06))), var(--card-background-color, #fff); }
         small, .updated { color: var(--secondary-text-color); }
         .entity { color: var(--primary-color); cursor: pointer; }
         .flags { color: var(--warning-color, #db7c00); font-size: 12px; }
@@ -830,10 +899,12 @@ class AscSummaryPanel extends HTMLElement {
       <header>
         <button id="menu" title="Menu">☰</button>
         <span class="grow">${t.title}</span>
-        <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview">${t.tab_overview}</button>
-        <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals">${t.tab_globals}</button>
-        ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>` : ""}
-        <button id="refresh">${t.refresh}</button>
+        <nav>
+          <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview">${t.tab_overview}</button>
+          <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals">${t.tab_globals}</button>
+          ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>` : ""}
+          <button id="refresh">${t.refresh}</button>
+        </nav>
       </header>
       <main>${body}</main>`;
     if (showEditor && customElements.get("asc-editor")) {
