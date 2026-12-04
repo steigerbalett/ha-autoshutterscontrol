@@ -180,7 +180,25 @@ Switch on **Holiday** on the central device. The morning and evening drives then
 
 ### School holidays: open later during the holidays
 
-Two ways, depending on what you already have:
+The easiest way is the **holiday calendar**:
+
+1. Add a calendar with the holidays to Home Assistant, e.g. the school holidays as an ICS subscription with the
+   *Remote Calendar* integration, or your own *Local Calendar*. Public holidays or bridge days may go in too.
+2. On the page *Sensors* choose the calendar as **Holiday calendar**. Where you set it decides who may sleep
+   longer:
+   - in the **global settings**: every cover;
+   - in a **profile**, e.g. "Children's rooms": every cover with this profile (a room or a group of rooms);
+   - on the **cover** itself: only this one.
+3. On every day with an all-day or multi-day event these covers drive like on the weekend, with the times of
+   days off. In the evening this already applies the day before when *Evening by tomorrow's day type* is on. Short events
+   (under 20 hours) do not count.
+4. If the calendar holds more than holidays, enter a text as **Holiday events containing**, e.g. `Holidays`.
+   Then only events with this text in the title count.
+
+The overview then shows "holiday (weekend times)" at the cover. The calendar is read at the start, on every
+change and otherwise every 15 minutes.
+
+Other ways, depending on what you already have:
 
 1. **Workday sensor in a profile**: add a template binary sensor that is off during the holidays, e.g. from a
    holiday calendar: `{{ is_state('binary_sensor.workday_sensor', 'on') and is_state('calendar.school_holidays', 'off') }}`.

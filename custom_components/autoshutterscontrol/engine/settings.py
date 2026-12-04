@@ -472,6 +472,9 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("workday_sensor", ENTITY, None, SEC_SENSORS, domains=("binary_sensor",)),
     Setting("workday_tomorrow_sensor", ENTITY, None, SEC_SENSORS, domains=("binary_sensor",)),
     Setting("calendar", ENTITY, None, SEC_SENSORS, stage=2, domains=("calendar",)),
+    # Holidays: days with an event drive like the weekend (global, profile or cover)
+    Setting("holiday_calendar", ENTITIES, (), SEC_SENSORS, domains=("calendar",)),
+    Setting("holiday_title", TEXT, "", SEC_SENSORS),
     Setting(
         "brightness_sensor", ENTITIES, (), SEC_SENSORS, stage=2, domains=("sensor", "input_number")
     ),
@@ -1521,6 +1524,7 @@ def _rules() -> dict[str, _Rule]:
     # Fields of one choice
     add(("up_time_entity",), ("up_mode",), lambda v: v["up_mode"] == MODE_ENTITY)
     add(("down_time_entity",), ("down_mode",), lambda v: v["down_mode"] == MODE_ENTITY)
+    add(("holiday_title",), ("holiday_calendar",), lambda v: bool(v["holiday_calendar"]))
     add(
         ("calendar", "calendar_open_title", "calendar_close_title"),
         ("time_source",),

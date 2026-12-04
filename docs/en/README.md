@@ -66,6 +66,7 @@ either one applies.
 | Morning/Evening time from entity | For *Entity*: an `input_datetime`, a time entity or a timestamp sensor, e.g. *Next alarm* of the Home Assistant app, `sensor.sun_next_rising`/`_setting` or an own template. A timestamp counts only on its own day; without a usable value the latest time applies in the morning, the earliest in the evening. Once the drive ran the day is done, even when the alarm already shows the next day. |
 | Sun event | Sunrise/sunset, civil, nautical, astronomical twilight, *Golden hour* (sun 6° above the horizon, a little later than sunrise in the morning and a little earlier than sunset in the evening), *Blue hour* (sun 4° below the horizon, between civil twilight and sunrise or sunset) or an own sun elevation. |
 | Earliest/latest opening and closing | Separate for workdays and days off. |
+| Holiday calendar (page *Sensors*) | A calendar, e.g. school holidays: on days with an all-day or multi-day event the times of days off apply. Global, in a profile or on the cover. *Holiday events containing* filters by title. |
 | Evening by tomorrow's day type | On Friday evening the day-off times apply. |
 
 The global switch *Drive times on weekends and holidays* off uses the workday times every day.

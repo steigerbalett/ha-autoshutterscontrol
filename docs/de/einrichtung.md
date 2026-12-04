@@ -186,7 +186,27 @@ Tag zufällig um bis zu 30 Minuten, je Rollladen anders.
 
 ### Schulferien: in den Ferien später öffnen
 
-Zwei Wege, je nachdem, was du schon hast:
+Am einfachsten mit dem **Ferienkalender**:
+
+1. Einen Kalender mit den Ferien in Home Assistant einbinden, z. B. die Schulferien als ICS-Abo über die
+   Integration *Remote Calendar* oder einen eigenen *Lokalen Kalender*. Feiertage oder Brückentage dürfen mit
+   hinein.
+2. Auf der Seite *Sensoren* bei **Ferienkalender** den Kalender wählen. Wo, entscheidet, wer länger schlafen
+   darf:
+   - in den **globalen Einstellungen**: alle Rollläden;
+   - in einem **Profil**, z. B. „Kinderzimmer“: alle Rollläden mit diesem Profil (so lässt sich ein Raum oder
+     eine Gruppe von Räumen abbilden);
+   - am **Rollladen** selbst: nur dieser.
+3. An jedem Tag mit einem ganztägigen oder mehrtägigen Termin fahren diese Rollläden wie am Wochenende, also
+   mit den Zeiten der freien Tage. Abends gilt das schon am Vortag, wenn *Abends nach dem morgigen Tag richten*
+   an ist. Kurze Termine (unter 20 Stunden) zählen nicht.
+4. Steht mehr im Kalender als Ferien, bei **Ferientermine enthalten** einen Text eintragen, z. B. `Ferien`.
+   Dann zählen nur Termine mit diesem Text im Titel.
+
+In der Übersicht steht am Rollladen dann „Ferientag (Wochenendzeiten)“. Der Kalender wird beim Start, bei
+jeder Änderung und sonst alle 15 Minuten gelesen.
+
+Andere Wege, je nachdem, was du schon hast:
 
 1. **Arbeitstag-Sensor im Profil**: Leg einen Template-Binärsensor an, der in den Ferien aus ist, z. B. aus
    einem Ferienkalender: `{{ is_state('binary_sensor.workday_sensor', 'on') and is_state('calendar.schulferien', 'off') }}`.

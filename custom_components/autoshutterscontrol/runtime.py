@@ -159,7 +159,7 @@ from .engine.arbiter import (
     build_wishes,
     decide,
 )
-from .engine.calendar import calendar_windows
+from .engine.calendar import calendar_windows, holiday_days
 from .engine.checks import check as check_settings
 from .engine.daynight import (
     DOWN,
@@ -289,6 +289,9 @@ _LOGGER = logging.getLogger(__name__)
 
 _UNUSABLE = (None, STATE_UNAVAILABLE, STATE_UNKNOWN)
 STARTUP_GRACE = 30  # seconds after start without manual detection
+# Holiday calendars are read again after this time (seconds), or when they change
+HOLIDAY_CACHE = 900
+HOLIDAY_DAYS = 9
 SOLAR_GAIN_HYSTERESIS = 0.5  # °C above the room limit before the winter sun ends
 ATTR_MESSAGE = "message"
 RECOVERY_WAIT = 45  # seconds after start before missed drives are caught up
@@ -454,6 +457,9 @@ class AscManager:
         self.data: dict[str, Any] = {"global": {}, "covers": {}}
         self.switches: dict[str, bool] = dict(GLOBAL_SWITCHES)
         self.controllers: dict[str, CoverController] = {}
+        # Holiday calendars, shared by all covers: entity -> (read at, events)
+        self._holiday_events: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+        self._holiday_locks: dict[str, asyncio.Lock] = {}
         self._day_cache: tuple[date, datetime | None, datetime | None] | None = None
         self._groups: dict[str, int | None] = {}
         self.sun = self._make_sun()
@@ -977,6 +983,36 @@ class AscManager:
         rng = random.Random(f"{seed}-{key}-{day.isoformat()}-{direction}")  # noqa: S311
         return rng.randint(-minutes, minutes)
 
+    async def async_holiday_events(
+        self, entity_id: str, *, force: bool = False
+    ) -> list[dict[str, Any]]:
+        """Events of a holiday calendar from yesterday on (cached for all covers)."""
+        lock = self._holiday_locks.setdefault(entity_id, asyncio.Lock())
+        async with lock:
+            cached = self._holiday_events.get(entity_id)
+            if cached and not force and monotonic_time.monotonic() - cached[0] < HOLIDAY_CACHE:
+                return cached[1]
+            today = dt_util.now(self.tz).date()
+            start = datetime.combine(today - timedelta(days=1), datetime.min.time(), tzinfo=self.tz)
+            try:
+                response = await self.hass.services.async_call(
+                    "calendar",
+                    "get_events",
+                    {
+                        ATTR_ENTITY_ID: entity_id,
+                        "start_date_time": start.isoformat(),
+                        "end_date_time": (start + timedelta(days=HOLIDAY_DAYS)).isoformat(),
+                    },
+                    blocking=True,
+                    return_response=True,
+                )
+            except Exception as err:  # noqa: BLE001 - calendar may be unavailable
+                _LOGGER.warning("Holiday calendar %s not readable: %s", entity_id, err)
+                return cached[1] if cached else []
+            events = list((response or {}).get(entity_id, {}).get("events", []))
+            self._holiday_events[entity_id] = (monotonic_time.monotonic(), events)
+            return events
+
     @callback
     def release_deferred(self, controllers=None) -> None:
         """Advent: do the deferred evening drives now."""
@@ -1491,6 +1527,9 @@ class CoverController:
         self._light_since: dict[str, datetime | None] = {UP: None, DOWN: None}
         self._calendar: dict[date, dict[str, tuple]] = {}
         self._calendar_task: Any = None
+        # Days with a holiday event (drive like the weekend)
+        self._holidays: set[date] = set()
+        self._holiday_task: Any = None
         self._res_key: tuple | None = None
         self._brightness: deque[tuple[datetime, float]] = deque(maxlen=120)
         self._tilt_wait: tuple[int, int, Context] | None = None
@@ -1613,7 +1652,9 @@ class CoverController:
         self._subscribe()
         self._check_cover_exists(None)
         self._calendar.clear()
+        self._holidays = set()
         self.window_state = self._read_window()
+        self._refresh_holidays(force=True)
         self.recalculate()
         self._res_key = self._residents_key(dt_util.utcnow())
         self._force = self.force_kind()
@@ -1725,6 +1766,12 @@ class CoverController:
         if stage_entities:
             self._unsub_listeners.append(
                 async_track_state_change_event(self.hass, stage_entities, self._on_light_change)
+            )
+        if self.cfg["holiday_calendar"]:
+            self._unsub_listeners.append(
+                async_track_state_change_event(
+                    self.hass, list(self.cfg["holiday_calendar"]), self._on_holiday_change
+                )
             )
         if self.cfg["calendar"] and self.cfg["time_source"] == WINDOWS_CALENDAR:
             self._unsub_listeners.append(
@@ -1915,8 +1962,14 @@ class CoverController:
         """Local time zone."""
         return self.manager.tz
 
+    def is_holiday(self, day: date) -> bool:
+        """A holiday calendar has an event on the day."""
+        return bool(self.cfg["holiday_calendar"]) and day in self._holidays
+
     def is_workday(self, day: date) -> bool:
-        """Workday from the sensors, otherwise Monday to Friday."""
+        """Workday from the sensors, otherwise Monday to Friday; never on holidays."""
+        if self.is_holiday(day):
+            return False
         today = dt_util.now(self.tz).date()
         entity = None
         if day == today:
@@ -2035,6 +2088,30 @@ class CoverController:
     @callback
     def _on_calendar_change(self, _event: Event) -> None:
         self._refresh_calendar()
+
+    # --- holiday calendar -----------------------------------------------------
+
+    def _refresh_holidays(self, *, force: bool = False) -> None:
+        if not self.cfg["holiday_calendar"]:
+            return
+        if self._holiday_task is not None and not self._holiday_task.done():
+            return
+        self._holiday_task = self.hass.async_create_background_task(
+            self._async_fetch_holidays(force), f"{DOMAIN} holidays {self.cover_entity}"
+        )
+
+    async def _async_fetch_holidays(self, force: bool) -> None:
+        days: set[date] = set()
+        for entity in self.cfg["holiday_calendar"]:
+            events = await self.manager.async_holiday_events(entity, force=force)
+            days |= holiday_days(events, self.cfg["holiday_title"], self.tz)
+        if days != self._holidays:
+            self._holidays = days
+            self.recalculate(fetch=False)
+
+    @callback
+    def _on_holiday_change(self, _event: Event) -> None:
+        self._refresh_holidays(force=True)
 
     @property
     def cover_state(self) -> State | None:
@@ -2211,6 +2288,7 @@ class CoverController:
         """Compute the next morning and evening drive and set timers."""
         if fetch:
             self._refresh_calendar()
+            self._refresh_holidays()
         now = dt_util.now(self.tz)
         today = now.astimezone(self.tz).date()
         sched = self.schedule_for(today)
@@ -4400,6 +4478,7 @@ class CoverController:
             "lock_mode": self.lock,
             "protections": [k for k, v in self.protections().items() if v],
             "hot_day": self._hot,
+            "holiday_day": self.is_holiday(today),
             "guest": self.guest_present(),
             "glare": self.glare_active,
             "lock": manager.state_text("select", "lock", self.lock, texts) if self.lock else None,

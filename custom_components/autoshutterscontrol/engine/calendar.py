@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import date, datetime, time, tzinfo
+from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
 
@@ -52,3 +52,54 @@ def calendar_windows(
             direction, (start.time().replace(tzinfo=None), end.time().replace(tzinfo=None))
         )
     return out
+
+
+def _day_or_time(value: Any, tz: tzinfo) -> date | datetime | None:
+    if isinstance(value, datetime):
+        return value.astimezone(tz) if value.tzinfo else value.replace(tzinfo=tz)
+    if isinstance(value, date):
+        return value
+    text = str(value or "")
+    try:
+        if len(text) == 10:
+            return date.fromisoformat(text)
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return parsed.astimezone(tz) if parsed.tzinfo else parsed.replace(tzinfo=tz)
+
+
+# A timed event this long counts as holiday (e.g. 08.12. 00:00 to 09.12. 00:00)
+_HOLIDAY_MIN = timedelta(hours=20)
+
+
+def holiday_days(events: Iterable[Mapping[str, Any]], title: str, tz: tzinfo) -> set[date]:
+    """Days covered by holiday events: all-day and multi-day events.
+
+    ``title``: only events whose summary contains it (case-insensitive); empty =
+    every event. Short appointments never count.
+    """
+    days: set[date] = set()
+    for event in events:
+        if title and title.lower() not in str(event.get("summary", "")).lower():
+            continue
+        start = _day_or_time(event.get("start"), tz)
+        end = _day_or_time(event.get("end"), tz)
+        if start is None or end is None:
+            continue
+        if isinstance(start, datetime) or isinstance(end, datetime):
+            if not (isinstance(start, datetime) and isinstance(end, datetime)):
+                continue
+            if end - start < _HOLIDAY_MIN:
+                continue
+            first = start.date()
+            # Ends at midnight: that day is not part of it
+            last = end.date() - timedelta(days=1) if end.time() == time(0) else end.date()
+        else:
+            # All-day: the end date is exclusive
+            first, last = start, end - timedelta(days=1)
+        day = first
+        while day <= last:
+            days.add(day)
+            day += timedelta(days=1)
+    return days

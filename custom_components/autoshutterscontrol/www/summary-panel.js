@@ -48,6 +48,7 @@ const TEXTS = {
     automatic_off: "control by ASC off",
     simulation: "simulation",
     hot_day: "hot day",
+    holiday_day: "holiday (weekend times)",
     quiet: "quiet hours",
     error: "AutoShuttersControl is not loaded.",
     tab_overview: "Overview",
@@ -149,6 +150,7 @@ const TEXTS = {
     automatic_off: "Steuerung per ASC aus",
     simulation: "Simulation",
     hot_day: "heißer Tag",
+    holiday_day: "Ferientag (Wochenendzeiten)",
     quiet: "Ruhezeit",
     error: "AutoShuttersControl ist nicht geladen.",
     tab_overview: "Übersicht",
@@ -566,6 +568,7 @@ class AscSummaryPanel extends HTMLElement {
         if (c.simulation) flags.push(t.simulation);
         if (c.override_until) flags.push(`${t.override} ${this._time(c.override_until, false)}`);
         if (c.hot_day) flags.push(t.hot_day);
+        if (c.holiday_day) flags.push(t.holiday_day);
         if (c.quiet) flags.push(t.quiet);
         for (const p of c.protections) flags.push(t.prot[p] || p);
         let shading = c.shading_since

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0b5
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- New: **Holiday calendar** (page *Sensors*). A calendar from Home Assistant, e.g. school holidays: on every day
+  with an all-day or multi-day event the covers drive like on the weekend, with the times of days off, e.g. to
+  sleep longer. It can be set globally, in a profile (e.g. for a room) or on a single cover; several calendars
+  are possible. *Holiday events containing* counts only events with this text in the title. Short events
+  (under 20 hours) do not count. A holiday beats the workday sensor. The calendar is read at the start, on every
+  change and otherwise every 15 minutes, once for all covers.
+- Overview: "holiday (weekend times)" at a cover on such a day.
+
 ## 1.1.0b4
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

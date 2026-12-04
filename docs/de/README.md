@@ -66,6 +66,7 @@ eins von beiden zutrifft.
 | Morgen-/Abendzeit aus Entität | Für *Entität*: ein `input_datetime`, eine Zeit-Entität oder ein Zeitstempel-Sensor, z. B. *Nächster Wecker* der Home-Assistant-App, `sensor.sun_next_rising`/`_setting` oder eine eigene Template-Berechnung. Ein Zeitstempel zählt nur an seinem Tag; ohne brauchbaren Wert gilt morgens die späteste, abends die früheste Zeit. Ist die Fahrt gelaufen, ist der Tag erledigt, auch wenn der Wecker schon den nächsten Tag zeigt. |
 | Sonnenereignis | Sonnenauf-/-untergang, bürgerliche, nautische, astronomische Dämmerung, *Golden Hour* (Sonne 6° über dem Horizont, morgens etwas später als der Sonnenaufgang, abends etwas früher als der Sonnenuntergang), *Blue Hour* (Sonne 4° unter dem Horizont, zwischen bürgerlicher Dämmerung und Sonnenauf- bzw. -untergang) oder eigene Sonnenhöhe. |
 | Früheste/späteste Öffnung und Schließen | Getrennt für Arbeitstage und freie Tage. |
+| Ferienkalender (Seite *Sensoren*) | Ein Kalender, z. B. Schulferien: An Tagen mit einem ganztägigen oder mehrtägigen Termin gelten die Zeiten der freien Tage. Global, im Profil oder am Rollladen. *Ferientermine enthalten* filtert nach dem Titel. |
 | Abends nach dem morgigen Tag richten | Freitagabend gelten schon die Zeiten des freien Tages. |
 
 Der globale Schalter *Fahrtzeiten am Wochenende und Feiertag* aus nimmt jeden Tag die Arbeitstag-Zeiten.
