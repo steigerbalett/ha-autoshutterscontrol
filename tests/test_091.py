@@ -134,6 +134,8 @@ async def test_cover_import_value_equal_to_inherited_inherits(hass: HomeAssistan
         result["flow_id"], {"fhem_cfg": "attr R ASC_Open_Pos 100"}
     )
     assert result["step_id"] == "fhem_done"
+    # Shown too, although it stays inherited
+    assert "100" in result["description_placeholders"]["inherited"]
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"next_step_id": "save"}

@@ -632,7 +632,7 @@
       },
       "fhem_done": {
         "title": "Import",
-        "description": "Submit creates the covers and saves the global settings.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**New covers:** {covers}\n\n**Already set up:** {existing}\n\n**FHEM shutters without a cover:** {skipped}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}",
+        "description": "Submit creates the covers and saves the global settings.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**New covers:** {covers}\n\n**Already set up:** {existing}\n\n**FHEM shutters without a cover:** {skipped}\n\n**Same as global, inherited:** {inherited}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}",
         "data": {
           "update_existing": "Update covers that are already set up with the FHEM values",
           "take": "Take over"
@@ -2049,7 +2049,7 @@
         },
         "fhem_done": {
           "title": "Take over",
-          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. **Only *Save and close* keeps it.**",
+          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**Also from FHEM, same as inherited (stays inherited):** {inherited}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. **Only *Save and close* keeps it.**",
           "data": {
             "replace": "Delete the own values of this cover first",
             "take": "Take over"

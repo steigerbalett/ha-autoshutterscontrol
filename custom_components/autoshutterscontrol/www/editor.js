@@ -81,6 +81,16 @@ const TEXTS = {
     fhem_nothing: "The values from FHEM already match the settings of this cover.",
     fhem_unmapped: "Without entity: {list}.",
     fhem_not: "Not transferred: {list}.",
+    fhem_report: "Taken from FHEM ({n})",
+    fhem_hide: "Hide",
+    fhem_page: "Page",
+    fhem_setting: "Setting",
+    fhem_value: "Value from FHEM",
+    fhem_status: "Status",
+    fhem_new: "entered",
+    fhem_same: "already so",
+    fhem_inherit: "as inherited",
+    fhem_inherit_own: "inherited again (own value removed)",
   },
   de: {
     add: "Rollläden hinzufügen",
@@ -159,6 +169,16 @@ const TEXTS = {
     fhem_nothing: "Die Werte aus FHEM stimmen schon mit den Einstellungen dieses Rollladens überein.",
     fhem_unmapped: "Ohne Entität: {list}.",
     fhem_not: "Nicht übernommen: {list}.",
+    fhem_report: "Aus FHEM übernommen ({n})",
+    fhem_hide: "Ausblenden",
+    fhem_page: "Seite",
+    fhem_setting: "Einstellung",
+    fhem_value: "Wert aus FHEM",
+    fhem_status: "Status",
+    fhem_new: "eingetragen",
+    fhem_same: "schon so",
+    fhem_inherit: "wie geerbt",
+    fhem_inherit_own: "wieder geerbt (eigener Wert entfernt)",
   },
 };
 
@@ -383,6 +403,7 @@ class AscEditor extends HTMLElement {
 
   _leaveEdit() {
     const global = this._edit?.level?.level === "global";
+    this._fhemReport = null;
     this._edit = null;
     this._view = "list";
     // Opened from the tab Global: back there
@@ -517,6 +538,14 @@ class AscEditor extends HTMLElement {
       case "fhem":
         this._fhem = { text: "", info: null, entities: {} };
         this._view = "fhem";
+        this._render();
+        break;
+      case "fhem_report_hide":
+        this._fhemReport = null;
+        this._render();
+        break;
+      case "fhem_goto":
+        this._edit.section = el.dataset.section;
         this._render();
         break;
       case "fhem_read":
@@ -673,19 +702,30 @@ class AscEditor extends HTMLElement {
     }
     const changes = this._edit.changes;
     let n = 0;
+    const status = {};
     for (const [key, value] of Object.entries(res.values)) {
       if (!same(this._own(key), value)) {
         changes[key] = value;
         n += 1;
-      }
+        status[key] = "new";
+      } else status[key] = "same";
     }
     // FHEM has the inherited value: an own value of the cover goes
     for (const key of res.inherit) {
       if (this._own(key) !== undefined) {
         changes[key] = null;
         n += 1;
-      }
+        status[key] = "inherit_own";
+      } else status[key] = "inherit";
     }
+    // Report of every value from FHEM, in the order of the pages
+    const all = res.all || res.values;
+    this._fhemReport = {
+      cover: this._edit.ids[0],
+      rows: this._fields
+        .filter((fl) => fl.key in all)
+        .map((fl) => ({ key: fl.key, section: fl.section, value: all[fl.key], status: status[fl.key] || "same" })),
+    };
     const notes = [n === 1 ? t.fhem_entered1 : n ? fmt(t.fhem_entered, { n }) : t.fhem_nothing];
     if (res.unmapped.length) notes.push(fmt(t.fhem_unmapped, { list: res.unmapped.join(", ") }));
     if (f.info.not_transferred.length) notes.push(fmt(t.fhem_not, { list: f.info.not_transferred.join(", ") }));
@@ -695,6 +735,27 @@ class AscEditor extends HTMLElement {
     if (first) this._edit.section = first.section;
     this._view = "edit";
     this._render();
+  }
+
+  _fhemReportHtml(cover) {
+    // Every value taken from FHEM, also those that stay inherited
+    const r = this._fhemReport;
+    if (!r || !cover || cover.subentry_id !== r.cover || !r.rows.length) return "";
+    const t = this._t;
+    const rows = r.rows
+      .map((row) => {
+        const field = this._field(row.key);
+        return `<tr class="${row.status}">
+          <td><a class="link" data-act="fhem_goto" data-section="${esc(row.section)}">${esc(this._section(row.section))}</a></td>
+          <td>${esc(this._label(field))}</td>
+          <td>${esc(this._show(field, row.value))}</td>
+          <td>${esc(t[`fhem_${row.status}`] || row.status)}</td></tr>`;
+      })
+      .join("");
+    return `<details class="report" open><summary>${esc(fmt(t.fhem_report, { n: r.rows.length }))}
+        <button class="link" data-act="fhem_report_hide">${t.fhem_hide}</button></summary>
+      <div class="scroll"><table><thead><tr><th>${t.fhem_page}</th><th>${t.fhem_setting}</th>
+        <th>${t.fhem_value}</th><th>${t.fhem_status}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }
 
   _fhemHtml() {
@@ -1069,6 +1130,7 @@ class AscEditor extends HTMLElement {
         }
         ${single || level?.id ? `<div class="field"><div class="label">${t.name}</div><div class="input"><input type="text" id="edit_title" ${ro} value="${esc(e.title ?? covers[0].title)}"></div><div></div></div>` : ""}
         ${level ? "" : `<div class="field"><div class="label">${t.profile}</div><div class="input">${profileSelect}</div><div></div></div>`}
+        ${this._fhemReportHtml(single ? covers[0] : null)}
         <div class="tabs">${tabs}</div>
         <div class="fields">${fields.join("")}</div>
         <p class="dim">${t.condition_hint}</p>
@@ -1181,6 +1243,23 @@ class AscEditor extends HTMLElement {
         .pick { display: flex; gap: 8px; align-items: center; padding: 4px; font-size: 14px; }
         .confirm { padding: 10px; border-radius: 8px; background: rgba(219, 68, 55, .12); display: grid; gap: 8px; }
         .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
+        .report { border: 1px solid var(--divider-color); border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; }
+        .report summary { cursor: pointer; font-weight: 500; }
+        .report summary button { float: right; }
+        .report table { margin-top: 6px; }
+        .report td { white-space: normal; overflow-wrap: break-word; }
+        .report summary::after { content: ""; display: block; clear: both; }
+        /* Phones: one block per value instead of four columns */
+        @media (max-width: 600px) {
+          .report thead { display: none; }
+          .report tr { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 4px 0;
+            border-bottom: 1px solid var(--divider-color); }
+          .report td { display: block; border: 0; padding: 1px 4px; overflow-wrap: anywhere; }
+          .report td:first-child { grid-column: 1 / 3; font-size: 12px; }
+          .report td:nth-child(2) { grid-column: 1 / 3; }
+        }
+        .report tr.new td:last-child, .report tr.inherit_own td:last-child { color: var(--primary-color); font-weight: 500; }
+        .report tr.same td:last-child, .report tr.inherit td:last-child { color: var(--secondary-text-color); }
         .msg.ok { background: rgba(67, 160, 71, .15); }
         .msg.err, .err { color: var(--error-color, #db4437); }
         .msg.err { background: rgba(219, 68, 55, .12); }

@@ -8,7 +8,7 @@
 2. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
-Nötig ist Home Assistant 2026.10 oder neuer. Pre-Releases (Versionen wie `1.1.0b1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Nötig ist Home Assistant 2026.10 oder neuer. Pre-Releases (Versionen wie `1.2.0-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.
 
 ## Einrichtung

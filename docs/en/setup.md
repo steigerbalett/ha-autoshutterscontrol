@@ -50,7 +50,7 @@ AutoShuttersControl knows in the evening whether you sleep in tomorrow.
 3. Enter `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*.
 4. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 
-The button in the [README](../../README.md#english) is quicker. Pre-releases (versions like `1.1.0b1`) bring new functions early for testing: switch on *Show beta versions* for the
+The button in the [README](../../README.md#english) is quicker. Pre-releases (versions like `1.2.0-beta.1`) bring new functions early for testing: switch on *Show beta versions* for the
 repository to get them.
 
 ## 3. Add the integration
@@ -267,7 +267,9 @@ This is how you take over the settings of one FHEM shutter for a cover that alre
 
 The same works on the page *AutoShuttersControl* in the tab **Edit covers**: open the cover → **Import from
 FHEM**, paste the text, *Read*, check the entities, *Enter values*. The values appear as marked changes in the
-form; nothing is saved until you click *Save*.
+form; nothing is saved until you click *Save*. Above it the list **Taken from FHEM** shows every value from
+FHEM with its page and status: *entered*, *already so*, *as inherited* (stays inherited) or *inherited again*
+(the own value is removed). A click on the page opens it.
 
 For window contacts the suggestion takes the contact (device class window, door or opening), not the battery or
 other diagnostic entities of the same device.

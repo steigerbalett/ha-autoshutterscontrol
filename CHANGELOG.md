@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.1-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- FHEM import in *Edit covers*: after *Enter values* the list **Taken from FHEM** shows every value from FHEM
+  with its page and status (*entered*, *already so*, *as inherited*, *inherited again*), not only the notes
+  about devices without an entity and attributes that are not transferred. A click on the page opens it; on
+  phones one block per value.
+- FHEM import in the dialog (one cover and the whole house): the summary also lists the FHEM values that are
+  the same as the inherited or global ones and therefore stay inherited.
+- Betas are now named like `1.1.1-beta.1` instead of `1.1.1b1`. Home Assistant and HACS compare versions with
+  AwesomeVersion, which does not see e.g. `1.1.10` as newer than `1.1.10b1`, so no update would be shown. A test
+  checks the scheme.
+
 ## 1.1.0
 
 End of the 1.1 beta. Everything from 1.1.0b1 to 1.1.0b5 (details below), in short:

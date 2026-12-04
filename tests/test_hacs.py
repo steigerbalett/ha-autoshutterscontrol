@@ -115,9 +115,38 @@ def test_manifest_sorted() -> None:
 def test_manifest_version() -> None:
     version = AwesomeVersion(MANIFEST["version"])
     assert version.valid
+    # Betas as 1.2.0-beta.1, never 1.2.0b1 (see test_beta_versions_compare)
+    assert re.fullmatch(r"\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?", MANIFEST["version"])
     # The release draft takes its notes from this section
     first = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
     assert first and first.group(1) == MANIFEST["version"]
+
+
+@pytest.mark.parametrize(
+    ("newer", "older"),
+    [
+        ("1.2.10", "1.2.10-beta.3"),
+        ("1.2.11-beta.2", "1.2.11-beta.1"),
+        ("1.2.11-rc.1", "1.2.11-beta.9"),
+        ("1.2.11-beta.1", "1.2.10"),
+        ("1.2.0", "1.2.0-beta.1"),
+    ],
+)
+def test_beta_versions_compare(newer: str, older: str) -> None:
+    """Home Assistant and HACS see the update (AwesomeVersion fails with 1.2.10b1)."""
+    assert AwesomeVersion(newer) > AwesomeVersion(older)
+
+
+def test_release_draft_prerelease() -> None:
+    sys.path.insert(0, str(ROOT / ".github" / "scripts"))
+    try:
+        import release_draft  # noqa: PLC0415
+    finally:
+        sys.path.pop(0)
+    assert release_draft.prerelease("1.1.1-beta.1")
+    assert release_draft.prerelease("1.1.1-rc.2")
+    assert release_draft.prerelease("1.1.0b5")
+    assert not release_draft.prerelease("1.1.1")
 
 
 def test_no_requirements_from_outside() -> None:

@@ -632,7 +632,7 @@
       },
       "fhem_done": {
         "title": "Übernehmen",
-        "description": "Absenden legt die Rollläden an und speichert die globalen Einstellungen.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Neue Rollläden:** {covers}\n\n**Schon eingerichtet:** {existing}\n\n**FHEM-Rollläden ohne Zuordnung:** {skipped}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}",
+        "description": "Absenden legt die Rollläden an und speichert die globalen Einstellungen.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Neue Rollläden:** {covers}\n\n**Schon eingerichtet:** {existing}\n\n**FHEM-Rollläden ohne Zuordnung:** {skipped}\n\n**Wie global, wird geerbt:** {inherited}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}",
         "data": {
           "update_existing": "Schon eingerichtete Rollläden mit den FHEM-Werten aktualisieren",
           "take": "Übernehmen"
@@ -2049,7 +2049,7 @@
         },
         "fhem_done": {
           "title": "Übernehmen",
-          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. **Erst mit *Speichern und schließen* wird es übernommen.**",
+          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Ebenfalls aus FHEM, wie geerbt (bleibt geerbt):** {inherited}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. **Erst mit *Speichern und schließen* wird es übernommen.**",
           "data": {
             "replace": "Bisherige eigene Werte dieses Rollladens vorher löschen",
             "take": "Übernehmen"

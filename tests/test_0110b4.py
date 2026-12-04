@@ -161,6 +161,8 @@ async def test_fhem_update_existing_inherits_global(hass: HomeAssistant) -> None
         result["flow_id"], {"Rollo_Living_Room": COVER, "Rollo_Kitchen": COVER2}
     )
     assert result["step_id"] == "fhem_done"
+    # Values the covers inherit from the new global settings are listed per cover
+    assert result["description_placeholders"]["inherited"] != "–"
     # Covers that are already set up are updated by default
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY

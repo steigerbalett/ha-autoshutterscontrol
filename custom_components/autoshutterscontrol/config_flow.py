@@ -919,6 +919,13 @@ class AscOptionsFlow(OptionsFlow):
                 "skipped": ", ".join(plan.skipped_shutters) or dash,
                 "unmapped": ", ".join(plan.unmapped) or dash,
                 "not_transferred": ", ".join(self._fhem.not_transferred) or dash,
+                # FHEM values equal to the global ones: the covers inherit them
+                "inherited": "; ".join(
+                    f"{name}: {', '.join(sorted(label(k) for k in plan.inherited[cover]))}"
+                    for cover, name, _v in plan.covers
+                    if plan.inherited.get(cover)
+                )
+                or dash,
             },
         )
 
@@ -1401,6 +1408,7 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                 resolve(self._get_entry().options.get(CONF_SETTINGS, {}), self._profile_settings())
             )
             self._fhem_resolved = set(resolved)
+            self._fhem_all = dict(resolved)
             self._fhem_values = fhem.without_defaults(resolved, inherited)
             return await self.async_step_fhem_done()
         entities = fhem_candidates(self.hass)
@@ -1475,5 +1483,12 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                 "count": str(len(options)),
                 "unmapped": ", ".join(sorted(set(self._fhem_unmapped))) or dash,
                 "not_transferred": ", ".join(not_transferred) or dash,
+                # Values from FHEM that equal the inherited ones (stay inherited)
+                "inherited": ", ".join(
+                    f"{label(key)}: {shown(key, value)}"
+                    for key, value in sorted(self._fhem_all.items(), key=lambda kv: label(kv[0]))
+                    if key not in self._fhem_values
+                )
+                or dash,
             },
         )

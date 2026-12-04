@@ -35,7 +35,7 @@ its community catalog, add it as a custom repository. The button does that for y
 3. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 4. *Settings → Devices & services → Add integration → AutoShuttersControl for HA (ASC)*.
 
-Pre-releases (versions like `1.1.0b1`) bring new functions early for testing: switch on *Show beta versions* for the
+Pre-releases (versions like `1.2.0-beta.1`) bring new functions early for testing: switch on *Show beta versions* for the
 repository to get them.
 
 #### HACS (Home Assistant 2026.10)
@@ -109,7 +109,7 @@ benutzerdefiniertes Repository hinzugefügt. Der Button erledigt das:
 3. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 4. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
-Pre-Releases (Versionen wie `1.1.0b1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Pre-Releases (Versionen wie `1.2.0-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.
 
 #### HACS (Home Assistant 2026.10)

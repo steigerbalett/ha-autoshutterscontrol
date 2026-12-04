@@ -185,6 +185,9 @@ async def test_editor_fhem_import(hass: HomeAssistant, hass_ws_client: WebSocket
     values = msg["result"]
     # 15 is the global value: inherit, the own 40 goes
     assert "pos_closed" in values["inherit"]
+    # The report gets every value from FHEM, also the inherited one
+    assert values["all"]["pos_closed"] == 15
+    assert set(values["values"]) | set(values["inherit"]) <= set(values["all"])
     assert values["values"]["window_open_sensor"] == ["binary_sensor.fenster_wz_contact"]
     assert values["unmapped"] == []
     # Without entity: listed, not taken over

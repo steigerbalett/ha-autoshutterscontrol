@@ -52,7 +52,7 @@ Dann weiß AutoShuttersControl abends schon, ob morgen ausgeschlafen wird.
 3. Trage `https://github.com/steigerbalett/ha-autoshutterscontrol` ein, Typ *Integration*.
 4. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 
-Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch). Pre-Releases (Versionen wie `1.1.0b1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch). Pre-Releases (Versionen wie `1.2.0-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.
 
 ## 3. Integration hinzufügen
@@ -280,7 +280,9 @@ gibt:
 
 Dasselbe geht auf der Seite *AutoShuttersControl* im Reiter **Rollläden bearbeiten**: Rollladen öffnen →
 **Aus FHEM importieren**, Text einfügen, *Einlesen*, Entitäten prüfen, *Werte eintragen*. Die Werte erscheinen
-als markierte Änderungen im Formular. Gespeichert wird erst mit *Speichern*.
+als markierte Änderungen im Formular. Gespeichert wird erst mit *Speichern*. Darüber steht die Liste **Aus FHEM
+übernommen** mit jedem Wert aus FHEM, seiner Seite und dem Status: *eingetragen*, *schon so*, *wie geerbt*
+(bleibt geerbt) oder *wieder geerbt* (der eigene Wert wird entfernt). Ein Klick auf die Seite öffnet sie.
 
 Bei Fensterkontakten schlägt der Import den Kontakt vor (Geräteklasse Fenster, Tür oder Öffnung), nicht die
 Batterie oder andere Diagnose-Entitäten desselben Geräts.
