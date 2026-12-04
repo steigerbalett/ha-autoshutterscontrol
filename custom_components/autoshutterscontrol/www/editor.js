@@ -26,6 +26,9 @@ const TEXTS = {
     from: { global: "global", profile: "profile", default: "default", preset: "preset" },
     save: "Save",
     saving: "Saving …",
+    busy_save: "Saving …",
+    busy_reload: "Home Assistant sets up the covers again. This takes a few seconds …",
+    busy_fhem: "Reading the FHEM values …",
     cancel: "Cancel",
     back: "Back",
     editing: "Edit",
@@ -82,6 +85,11 @@ const TEXTS = {
     fhem_unmapped: "Without entity: {list}.",
     fhem_not: "Not transferred: {list}.",
     fhem_report: "Taken from FHEM ({n})",
+    fhem_preview: "These values come from FHEM ({n})",
+    fhem_preview_hint: "Nothing is changed yet. Enter values puts them into the form, Save keeps them.",
+    fhem_will_new: "will be entered",
+    fhem_will_inherit_own: "will be inherited again (own value removed)",
+    fhem_no_values: "No values for this cover in the text.",
     fhem_hide: "Hide",
     fhem_page: "Page",
     fhem_setting: "Setting",
@@ -112,6 +120,9 @@ const TEXTS = {
     from: { global: "global", profile: "Profil", default: "Standard", preset: "Vorlage" },
     save: "Speichern",
     saving: "Speichere …",
+    busy_save: "Speichere …",
+    busy_reload: "Home Assistant richtet die Rollläden neu ein. Das dauert ein paar Sekunden …",
+    busy_fhem: "Lese die FHEM-Werte …",
     cancel: "Abbrechen",
     back: "Zurück",
     editing: "Bearbeiten",
@@ -170,6 +181,11 @@ const TEXTS = {
     fhem_unmapped: "Ohne Entität: {list}.",
     fhem_not: "Nicht übernommen: {list}.",
     fhem_report: "Aus FHEM übernommen ({n})",
+    fhem_preview: "Diese Werte kommen aus FHEM ({n})",
+    fhem_preview_hint: "Noch ist nichts geändert. Werte eintragen setzt sie ins Formular, Speichern übernimmt sie.",
+    fhem_will_new: "wird eingetragen",
+    fhem_will_inherit_own: "wird wieder geerbt (eigener Wert entfällt)",
+    fhem_no_values: "Für diesen Rollladen stehen keine Werte im Text.",
     fhem_hide: "Ausblenden",
     fhem_page: "Seite",
     fhem_setting: "Einstellung",
@@ -250,8 +266,10 @@ class AscEditor extends HTMLElement {
         window.setTimeout(() => this.reload(tries - 1), 1500);
         return;
       }
+      this._busy = null;
       this._error = err?.message || String(err);
     }
+    this._busy = null;
     const known = new Set((this._data?.covers || []).map((c) => c.subentry_id));
     this._selected = new Set([...this._selected].filter((id) => known.has(id)));
     if (this._openTarget && this._data) {
@@ -586,6 +604,7 @@ class AscEditor extends HTMLElement {
     }
     if (el.dataset.fhemDev !== undefined) {
       this._fhem.entities[el.dataset.fhemDev] = el.value.trim() || null;
+      if (this._fhem.info?.shutter) this._fhemPreview();
       return;
     }
     if (el.id === "add_profile") {
@@ -652,15 +671,23 @@ class AscEditor extends HTMLElement {
   }
 
   async _run(msg, done) {
+    // Adding or removing covers reloads the integration: show that it works
+    this._setBusy(this._t.busy_reload);
     try {
       const res = await this._hass.callWS(msg);
       this._message = { ok: true, text: done(res) };
       this._view = "list";
     } catch (err) {
       this._message = { ok: false, text: `${this._t.error}: ${err?.message || err}` };
+      this._busy = null;
     }
     this._render();
     window.setTimeout(() => this.reload(), 1200);
+  }
+
+  _setBusy(text) {
+    this._busy = text;
+    this._render();
   }
 
   // --- import from FHEM (one cover) ------------------------------------------
@@ -668,6 +695,7 @@ class AscEditor extends HTMLElement {
   async _fhemRead(shutter) {
     const f = this._fhem;
     if (!f.text.trim()) return;
+    this._setBusy(this._t.busy_fhem);
     try {
       f.info = await this._hass.callWS({
         type: `${DOMAIN}/editor/fhem_read`,
@@ -677,55 +705,89 @@ class AscEditor extends HTMLElement {
       });
       f.entities = Object.fromEntries(f.info.references.map((r) => [r.device, r.suggestion]));
       this._message = f.info.shutter ? null : { ok: false, text: this._t.fhem_none };
+      f.preview = null;
+      if (f.info.shutter) await this._fhemPreview(false);
     } catch (err) {
       this._message = { ok: false, text: `${this._t.error}: ${err?.message || err}` };
     }
+    this._busy = null;
     this._render();
   }
 
-  async _fhemTake() {
-    const t = this._t;
+  // Values of the FHEM shutter for this cover with the chosen entities (nothing changes yet)
+  async _fhemPreview(render = true) {
     const f = this._fhem;
-    let res;
     try {
-      res = await this._hass.callWS({
+      const res = await this._hass.callWS({
         type: `${DOMAIN}/editor/fhem_values`,
         subentry_id: this._edit.ids[0],
         text: f.text,
         shutter: f.info.shutter,
         entities: f.entities,
       });
+      f.preview = { res, rows: this._fhemRows(res) };
     } catch (err) {
-      this._message = { ok: false, text: `${t.error}: ${err?.message || err}` };
+      f.preview = null;
+      this._message = { ok: false, text: `${this._t.error}: ${err?.message || err}` };
+    }
+    if (render) this._render();
+  }
+
+  // Every value from FHEM in the order of the pages, with what happens to it
+  _fhemRows(res) {
+    const status = {};
+    for (const [key, value] of Object.entries(res.values)) status[key] = same(this._own(key), value) ? "same" : "new";
+    for (const key of res.inherit) status[key] = this._own(key) !== undefined ? "inherit_own" : "inherit";
+    const all = res.all || res.values;
+    return this._fields
+      .filter((fl) => fl.key in all)
+      .map((fl) => ({ key: fl.key, section: fl.section, value: all[fl.key], status: status[fl.key] || "same" }));
+  }
+
+  _fhemTable(rows, future) {
+    const t = this._t;
+    const word = (st) => (future && t[`fhem_will_${st}`]) || t[`fhem_${st}`] || st;
+    const body = rows
+      .map((row) => {
+        const field = this._field(row.key);
+        return `<tr class="${row.status}">
+          <td>${future ? esc(this._section(row.section)) : `<a class="link" data-act="fhem_goto" data-section="${esc(row.section)}">${esc(this._section(row.section))}</a>`}</td>
+          <td>${esc(this._label(field))}</td>
+          <td>${esc(this._show(field, row.value))}</td>
+          <td>${esc(word(row.status))}</td></tr>`;
+      })
+      .join("");
+    return `<div class="scroll"><table><thead><tr><th>${t.fhem_page}</th><th>${t.fhem_setting}</th>
+        <th>${t.fhem_value}</th><th>${t.fhem_status}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  async _fhemTake() {
+    const t = this._t;
+    const f = this._fhem;
+    // The entities may have changed since the preview: read the values again
+    await this._fhemPreview(false);
+    if (!f.preview) {
       this._render();
       return;
     }
+    const res = f.preview.res;
     const changes = this._edit.changes;
     let n = 0;
-    const status = {};
     for (const [key, value] of Object.entries(res.values)) {
       if (!same(this._own(key), value)) {
         changes[key] = value;
         n += 1;
-        status[key] = "new";
-      } else status[key] = "same";
+      }
     }
     // FHEM has the inherited value: an own value of the cover goes
     for (const key of res.inherit) {
       if (this._own(key) !== undefined) {
         changes[key] = null;
         n += 1;
-        status[key] = "inherit_own";
-      } else status[key] = "inherit";
+      }
     }
-    // Report of every value from FHEM, in the order of the pages
-    const all = res.all || res.values;
-    this._fhemReport = {
-      cover: this._edit.ids[0],
-      rows: this._fields
-        .filter((fl) => fl.key in all)
-        .map((fl) => ({ key: fl.key, section: fl.section, value: all[fl.key], status: status[fl.key] || "same" })),
-    };
+    // Report of every value from FHEM above the form
+    this._fhemReport = { cover: this._edit.ids[0], rows: f.preview.rows };
     const notes = [n === 1 ? t.fhem_entered1 : n ? fmt(t.fhem_entered, { n }) : t.fhem_nothing];
     if (res.unmapped.length) notes.push(fmt(t.fhem_unmapped, { list: res.unmapped.join(", ") }));
     if (f.info.not_transferred.length) notes.push(fmt(t.fhem_not, { list: f.info.not_transferred.join(", ") }));
@@ -742,20 +804,9 @@ class AscEditor extends HTMLElement {
     const r = this._fhemReport;
     if (!r || !cover || cover.subentry_id !== r.cover || !r.rows.length) return "";
     const t = this._t;
-    const rows = r.rows
-      .map((row) => {
-        const field = this._field(row.key);
-        return `<tr class="${row.status}">
-          <td><a class="link" data-act="fhem_goto" data-section="${esc(row.section)}">${esc(this._section(row.section))}</a></td>
-          <td>${esc(this._label(field))}</td>
-          <td>${esc(this._show(field, row.value))}</td>
-          <td>${esc(t[`fhem_${row.status}`] || row.status)}</td></tr>`;
-      })
-      .join("");
     return `<details class="report" open><summary>${esc(fmt(t.fhem_report, { n: r.rows.length }))}
         <button class="link" data-act="fhem_report_hide">${t.fhem_hide}</button></summary>
-      <div class="scroll"><table><thead><tr><th>${t.fhem_page}</th><th>${t.fhem_setting}</th>
-        <th>${t.fhem_value}</th><th>${t.fhem_status}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+      ${this._fhemTable(r.rows, false)}</details>`;
   }
 
   _fhemHtml() {
@@ -782,8 +833,22 @@ class AscEditor extends HTMLElement {
             <div></div><div class="help">${t.fhem_used}: ${esc(used)}</div></div>`;
         })
         .join("");
+      const p = f.preview;
+      const notes = p
+        ? [
+            p.res.unmapped.length ? fmt(t.fhem_unmapped, { list: p.res.unmapped.join(", ") }) : "",
+            info.not_transferred.length ? fmt(t.fhem_not, { list: info.not_transferred.join(", ") }) : "",
+          ].filter(Boolean)
+        : [];
+      const preview = p
+        ? `<div class="report preview"><h3>${esc(fmt(t.fhem_preview, { n: p.rows.length }))}</h3>
+            ${p.rows.length ? this._fhemTable(p.rows, true) : `<p class="dim">${t.fhem_no_values}</p>`}
+            ${notes.length ? `<p class="dim">${esc(notes.join(" "))}</p>` : ""}
+            <p class="dim">${t.fhem_preview_hint}</p></div>`
+        : "";
       found = `${shutters}
         ${devices ? `<h3>${t.fhem_devices}</h3><div class="fields">${devices}</div>` : ""}
+        ${preview}
         <div class="bar"><button class="primary" data-act="fhem_take">${t.fhem_take}</button></div>`;
     }
     return `
@@ -866,7 +931,7 @@ class AscEditor extends HTMLElement {
       return;
     }
     this._saving = true;
-    this._updateButtons();
+    this._setBusy(t.busy_save);
     try {
       await this._hass.callWS(msg);
       if (e.level) {
@@ -879,6 +944,7 @@ class AscEditor extends HTMLElement {
       }
     } catch (err) {
       this._message = { ok: false, text: `${t.error}: ${err?.message || err}` };
+      this._busy = null;
     }
     this._saving = false;
     this._render();
@@ -1191,9 +1257,26 @@ class AscEditor extends HTMLElement {
     const message = this._message
       ? `<div class="msg ${this._message.ok ? "ok" : "err"}" data-act="dismiss">${esc(this._message.text)}</div>`
       : "";
+    // While something is saved or the integration reloads: block the page, show it works
+    const busy = this._busy
+      ? `<div class="busy" role="status" aria-live="polite"><div class="busybox"><div class="spinner"></div>
+          <div>${esc(this._busy)}</div><div class="bar-anim"><div></div></div></div></div>`
+      : "";
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; }
+        .busy { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+          background: rgba(0, 0, 0, .25); cursor: progress; }
+        .busybox { display: grid; justify-items: center; gap: 12px; max-width: min(420px, 90vw); padding: 20px 24px;
+          border-radius: 12px; background: var(--card-background-color, #fff); color: var(--primary-text-color);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, .25); text-align: center; }
+        .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--divider-color);
+          border-top-color: var(--primary-color); animation: asc-spin .8s linear infinite; }
+        .bar-anim { width: 100%; height: 4px; border-radius: 2px; overflow: hidden; background: var(--divider-color); }
+        .bar-anim div { width: 40%; height: 100%; background: var(--primary-color); animation: asc-bar 1.2s ease-in-out infinite; }
+        @keyframes asc-spin { to { transform: rotate(360deg); } }
+        @keyframes asc-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+        @media (prefers-reduced-motion: reduce) { .spinner, .bar-anim div { animation-duration: 3s; } }
         .card { background: var(--card-background-color, #fff); border-radius: var(--ha-card-border-radius, 12px);
           border: 1px solid var(--divider-color); padding: 16px; display: grid; gap: 12px; }
         h2 { margin: 0; font-size: 18px; font-weight: 500; }
@@ -1245,6 +1328,7 @@ class AscEditor extends HTMLElement {
         .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
         .report { border: 1px solid var(--divider-color); border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; }
         .report summary { cursor: pointer; font-weight: 500; }
+        .report h3 { margin: 4px 0; font-size: 15px; font-weight: 500; }
         .report summary button { float: right; }
         .report table { margin-top: 6px; }
         .report td { white-space: normal; overflow-wrap: break-word; }
@@ -1269,7 +1353,7 @@ class AscEditor extends HTMLElement {
           input[type=text], input[type=search], select { min-width: 0; width: 100%; }
         }
       </style>
-      ${message}${body}`;
+      ${message}${body}${busy}`;
     this._updateButtons();
   }
 }

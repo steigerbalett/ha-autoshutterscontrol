@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
+import asyncio
+
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import (
@@ -55,7 +57,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     structure = manager.structure()
     devices = _cover_devices(hass, manager)
 
+    pending = False
+
     async def _updated(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+        # One save often changes many subentries at once (editor, FHEM import):
+        # react once, not once per subentry (a reload each time froze Home Assistant)
+        nonlocal pending
+        if pending:
+            return
+        pending = True
+        await asyncio.sleep(0)
+        if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not manager:
+            # Unloaded or reloaded in the meantime
+            return
         if (
             entry.runtime_data.structure() != structure
             or _cover_devices(hass, entry.runtime_data) != devices
@@ -63,6 +77,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
             # Covers or profiles were added or removed: entities change
             hass.config_entries.async_schedule_reload(entry.entry_id)
             return
+        pending = False
         entry.runtime_data.async_reconfigure()
         await async_update_panel(hass, entry.runtime_data.global_cfg["panel"])
 

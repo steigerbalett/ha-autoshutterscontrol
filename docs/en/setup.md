@@ -266,7 +266,7 @@ This is how you take over the settings of one FHEM shutter for a cover that alre
 6. *Submit* and then **💾 Save and close**.
 
 The same works on the page *AutoShuttersControl* in the tab **Edit covers**: open the cover → **Import from
-FHEM**, paste the text, *Read*, check the entities, *Enter values*. The values appear as marked changes in the
+FHEM**, paste the text, *Read*. Below it every value from FHEM is listed right away with what will happen to it. Check the entities, *Enter values*. The values appear as marked changes in the
 form; nothing is saved until you click *Save*. Above it the list **Taken from FHEM** shows every value from
 FHEM with its page and status: *entered*, *already so*, *as inherited* (stays inherited) or *inherited again*
 (the own value is removed). A click on the page opens it.

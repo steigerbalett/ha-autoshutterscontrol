@@ -42,6 +42,14 @@ class ResolvedConfig(Mapping[str, Any]):
     def __len__(self) -> int:
         return len(self._values)
 
+    def same_as(self, other: ResolvedConfig | None) -> bool:
+        """The same values from the same sources (nothing to update)."""
+        return (
+            isinstance(other, ResolvedConfig)
+            and self._values == other._values
+            and self._sources == other._sources
+        )
+
     def source(self, key: str) -> str:
         """Return where the value comes from (cover, profile, global, default)."""
         return self._sources[key]

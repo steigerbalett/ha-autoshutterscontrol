@@ -279,7 +279,7 @@ gibt:
 6. *Absenden* und danach **💾 Speichern und schließen**.
 
 Dasselbe geht auf der Seite *AutoShuttersControl* im Reiter **Rollläden bearbeiten**: Rollladen öffnen →
-**Aus FHEM importieren**, Text einfügen, *Einlesen*, Entitäten prüfen, *Werte eintragen*. Die Werte erscheinen
+**Aus FHEM importieren**, Text einfügen, *Einlesen*. Darunter stehen gleich alle Werte aus FHEM und was mit ihnen passiert. Entitäten prüfen, *Werte eintragen*. Die Werte erscheinen
 als markierte Änderungen im Formular. Gespeichert wird erst mit *Speichern*. Darüber steht die Liste **Aus FHEM
 übernommen** mit jedem Wert aus FHEM, seiner Seite und dem Status: *eingetragen*, *schon so*, *wie geerbt*
 (bleibt geerbt) oder *wieder geerbt* (der eigene Wert wird entfernt). Ein Klick auf die Seite öffnet sie.

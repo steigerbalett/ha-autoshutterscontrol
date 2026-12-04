@@ -1036,9 +1036,20 @@ class AscManager:
 
     @callback
     def async_reconfigure(self) -> None:
-        """Settings changed without new or removed subentries."""
+        """Settings changed without new or removed subentries.
+
+        Only covers whose settings, profile, name or entity changed are set up
+        again: with many covers that keeps saving one value quick.
+        """
         for controller in self.controllers.values():
             sub = self.entry.subentries[controller.subentry_id]
+            if (
+                controller.name == sub.title
+                and controller.sub_data == sub.data
+                and controller.profile_unchanged()
+                and self.resolve_cover(controller.subentry_id).same_as(controller.cfg)
+            ):
+                continue
             controller.name = sub.title
             controller.async_reconfigure(sub.data[CONF_COVER_ENTITY])
             self.entry.async_create_background_task(
@@ -1499,6 +1510,7 @@ class CoverController:
         for key, value in COVER_SWITCHES.items():
             state["switches"].setdefault(key, value)
         self._profile: str | None = manager.active_profile(subentry_id)
+        self._sub_data: Mapping[str, Any] = manager.entry.subentries[subentry_id].data
         self.cfg: ResolvedConfig = manager.resolve_cover(subentry_id)
         self.next_up: datetime | None = None
         self.next_down: datetime | None = None
@@ -1642,10 +1654,20 @@ class CoverController:
         sub = self.manager.entry.subentries.get(self._profile or "")
         return sub.title if sub is not None else None
 
+    @property
+    def sub_data(self) -> Mapping[str, Any]:
+        """The subentry data the controller was set up with."""
+        return self._sub_data
+
+    def profile_unchanged(self) -> bool:
+        """The active profile is still the one the settings were made with."""
+        return self._profile == self.manager.active_profile(self.subentry_id)
+
     @callback
     def async_reconfigure(self, cover_entity: str) -> None:
         """Settings changed."""
         self._profile = self.manager.active_profile(self.subentry_id)
+        self._sub_data = self.manager.entry.subentries[self.subentry_id].data
         self.cover_entity = cover_entity
         self.cfg = self.manager.resolve_cover(self.subentry_id)
         self._unsubscribe()
@@ -1888,7 +1910,15 @@ class CoverController:
                 translation_key=f"check_{code}",
                 translation_placeholders={"name": self.name, **values},
             )
-        for issue_id in self._issues - issues:
+        # Also issues of an earlier run (before a reload) that no longer apply
+        earlier = {
+            issue_id
+            for domain, issue_id in ir.async_get(self.hass).issues
+            if domain == DOMAIN
+            and issue_id.startswith("check_")
+            and issue_id.endswith(f"_{self.subentry_id}")
+        }
+        for issue_id in (self._issues | earlier) - issues:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         self._issues = issues
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.1-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Home Assistant no longer stalls for seconds after saving or adding covers. One save that changes several
+  covers (editor, FHEM import) used to set up every cover again once per changed cover, and adding covers
+  reloaded the integration once per new cover (an FHEM import of 20 shutters: 20 reloads). Now a save reacts
+  once, only covers whose settings really changed are set up again, and adding covers reloads once. Measured
+  with 20 covers: saving all 1.5 s → 0.1 s, adding 3 covers 6.5 s → 1.7 s.
+- *Edit covers*: while saving, adding, duplicating or removing, a wait indicator (spinner and running bar)
+  covers the page until the covers are set up again.
+- FHEM import in *Edit covers*: right after *Read* the list **These values come from FHEM** shows every value
+  with what will happen to it (*will be entered*, *already so*, *as inherited*, *will be inherited again*),
+  before *Enter values*. It follows changes of the entities.
+- Repair issues of a cover that no longer apply disappear after a reload of the integration too (they stayed
+  until the next restart).
+
 ## 1.1.1-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
