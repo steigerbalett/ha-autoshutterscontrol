@@ -112,3 +112,17 @@ async def test_link_move_admin_only(hass: HomeAssistant, hass_ws_client, hass_ad
         setting="brightness_sensor",
     )
     assert msg["error"]["code"] == "unauthorized"
+
+
+async def test_switch_entities_in_summary(hass: HomeAssistant, hass_ws_client) -> None:
+    await setup_hass(hass)
+    set_cover(hass, COVER, position=100)
+    await setup_entry(hass, {}, [cover_subentry()])
+    client = await hass_ws_client(hass)
+    data = (await _ws(client, type="autoshutterscontrol/summary"))["result"]
+    ids = data["global"]["switch_entities"]
+    assert set(ids) == set(data["global"]["switches"])
+    for key, entity_id in ids.items():
+        assert entity_id and entity_id.startswith("switch."), key
+        state = hass.states.get(entity_id)
+        assert (state.state == "on") == data["global"]["switches"][key], key

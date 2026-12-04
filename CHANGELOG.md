@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1-beta.8
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Overview: with *Show control* the global switches (Automatic, Weekend times, Morning drive, Night drive,
+  Pause, Comfort, Shading, Self defense, Party, Advent, Hardware lock, Simulation, Holiday) become toggles
+  (administrators only).
+- Linked sensors and values: the column *Used by* wraps, a long list of covers no longer makes the row very
+  wide.
+
 ## 1.1.1-beta.7
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

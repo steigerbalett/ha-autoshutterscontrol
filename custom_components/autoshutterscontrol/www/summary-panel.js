@@ -729,7 +729,7 @@ class AscSummaryPanel extends HTMLElement {
           <td>${this._entity(e.entity_id, e.name)}<br><small>${esc(e.entity_id)}</small></td>
           <td class="value">${value}</td>
           <td>${settingCell}</td>
-          <td>${usersCell}</td>
+          <td class="users">${usersCell}</td>
           <td>${this._time(e.changed)}</td>
         </tr>`;
       })
@@ -793,10 +793,18 @@ class AscSummaryPanel extends HTMLElement {
   _globalInfo() {
     const t = this._t;
     const g = this._data.global;
+    // With "Show control" (administrators): toggles instead of the plain states
+    const toggles = this._showQuick && this._hass?.user?.is_admin !== false;
+    const ids = g.switch_entities || {};
     const switches = Object.entries(g.switches)
-      .map(
-        ([k, v]) => `<span class="chip ${v ? "on" : ""}">${esc(t.sw[k] || k)}: ${this._bool(v)}</span>`
-      )
+      .map(([k, v]) => {
+        const id = ids[k];
+        if (toggles && id && this._hass.states[id]) {
+          const on = this._hass.states[id].state === "on";
+          return `<label class="chip toggle ${on ? "on" : ""}"><input type="checkbox" role="switch" data-switch="${esc(id)}" ${on ? "checked" : ""}><span class="knob"></span>${esc(t.sw[k] || k)}</label>`;
+        }
+        return `<span class="chip ${v ? "on" : ""}">${esc(t.sw[k] || k)}: ${this._bool(v)}</span>`;
+      })
       .join("");
     const prot = Object.entries(g.protections)
       .filter(([, v]) => v)
@@ -918,6 +926,16 @@ class AscSummaryPanel extends HTMLElement {
         .chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--divider-color);
           color: var(--secondary-text-color); }
         .chip.on { color: var(--primary-text-color); border-color: var(--primary-color); }
+        .chip.toggle { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px;
+          padding: 4px 10px 4px 6px; }
+        .chip.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .chip.toggle .knob { position: relative; width: 28px; height: 16px; border-radius: 8px; flex: none;
+          background: var(--disabled-text-color, #bdbdbd); transition: background 0.2s; }
+        .chip.toggle .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+          border-radius: 50%; background: #fff; transition: left 0.2s; }
+        .chip.toggle input:checked + .knob { background: var(--primary-color, #03a9f4); }
+        .chip.toggle input:checked + .knob::after { left: 14px; }
+        .chip.toggle input:focus-visible + .knob { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
         .onboarding ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
         .onboarding li { display: flex; align-items: flex-start; gap: 10px; padding: 8px;
           border: 1px solid var(--divider-color); border-radius: 8px; }
@@ -942,6 +960,8 @@ class AscSummaryPanel extends HTMLElement {
         .gsecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
         .gsec h3 { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
         .gsec td { white-space: normal; }
+        /* Long lists of covers wrap instead of making the row very wide */
+        td.users { white-space: normal; min-width: 12em; max-width: 32em; }
         .gsec td:first-child { width: 55%; color: var(--secondary-text-color); }
         .gsec tr.own td:last-child { font-weight: 500; }
         .hint { margin: 0 0 12px; }

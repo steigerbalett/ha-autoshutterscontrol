@@ -586,6 +586,8 @@ Gezeigt werden:
   Einstellungen mit aktuellem Wert und Einheit (z. B. Helligkeitssensor 23000 lx, Regen, Wind,
   Temperaturen, Fensterkontakte, Bewohner), der Einstellung, wer sie nutzt (Global und/oder Rollläden) und
   wann sie sich zuletzt geändert hat. Fehlt eine Entität, steht dort *fehlt*. Mit *Steuern einblenden*
+  werden außerdem die globalen Schalter über der Tabelle (Automatik, Wochenendzeiten, Pause, Beschattung …)
+  zu Kippschaltern. Ebenfalls mit *Steuern einblenden*
   (nur Administratoren) wird die Einstellung zur Auswahl: Die Entität lässt sich in ein anderes passendes Feld
   derselben Seite verschieben (z. B. von *Kontakte offen* zu *Kontakte gekippt*) oder die Verknüpfung
   entfernen. Das gilt für alle Rollläden, Profile und die globalen Einstellungen, die sie in diesem Feld

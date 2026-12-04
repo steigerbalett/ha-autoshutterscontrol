@@ -1500,6 +1500,7 @@ class AscManager:
             "time": _iso(now),
             "global": {
                 "switches": dict(self.switches),
+                "switch_entities": self._switch_entities(),
                 "lock_options": [
                     {"value": mode, "label": self.state_text("select", "lock", mode, texts)}
                     for mode in LOCK_MODES
@@ -1518,6 +1519,16 @@ class AscManager:
             ],
             "entities": self.linked_entities(texts),
             "onboarding": self.onboarding(),
+        }
+
+    def _switch_entities(self) -> dict[str, str | None]:
+        """Entity ids of the global switches (toggles on the overview page)."""
+        registry = er.async_get(self.hass)
+        return {
+            key: registry.async_get_entity_id(
+                "switch", DOMAIN, f"{self.entry.entry_id}_global_{key}"
+            )
+            for key in self.switches
         }
 
     def summary_markdown(self) -> dict[str, str]:
