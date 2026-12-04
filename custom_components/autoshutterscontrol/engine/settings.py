@@ -78,6 +78,7 @@ MODE_ELEVATION = "elevation"
 MODE_BRIGHTNESS_ELEVATION = "brightness_elevation"
 MODE_RESIDENTS = "residents"
 MODE_ENTITY = "entity"
+MODE_SCHEDULE = "schedule"
 UP_DOWN_MODES = (
     MODE_TIME,
     MODE_ASTRO,
@@ -86,7 +87,13 @@ UP_DOWN_MODES = (
     MODE_BRIGHTNESS_ELEVATION,
     MODE_RESIDENTS,
     MODE_ENTITY,
+    MODE_SCHEDULE,
 )
+# Without a time from the entity or the schedule helper on a day
+FALLBACK_LIMIT = "limit"
+FALLBACK_TIME = "time"
+FALLBACK_ASTRO = "astro"
+FALLBACKS = (FALLBACK_LIMIT, FALLBACK_TIME, FALLBACK_ASTRO)
 # Entities that can give a time (input_datetime, time entity, timestamp sensor)
 TIME_DOMAINS = ("input_datetime", "time", "sensor")
 # Modes where the drive happens when a condition is met (between early and late)
@@ -417,6 +424,9 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("down_tomorrow_workday", BOOL, False, SEC_SCHEDULE),
     Setting("up_time_entity", ENTITY, None, SEC_SCHEDULE, domains=TIME_DOMAINS),
     Setting("down_time_entity", ENTITY, None, SEC_SCHEDULE, domains=TIME_DOMAINS),
+    Setting("up_fallback", SELECT, FALLBACK_LIMIT, SEC_SCHEDULE, options=FALLBACKS),
+    Setting("down_fallback", SELECT, FALLBACK_LIMIT, SEC_SCHEDULE, options=FALLBACKS),
+    Setting("schedule_entity", ENTITY, None, SEC_SCHEDULE, domains=("schedule",)),
     Setting(
         "close_entity",
         ENTITY,
@@ -477,6 +487,16 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("holiday_title", TEXT, "", SEC_SENSORS),
     Setting(
         "brightness_sensor", ENTITIES, (), SEC_SENSORS, stage=2, domains=("sensor", "input_number")
+    ),
+    Setting(
+        "irradiance_factor",
+        INT,
+        120,
+        SEC_SENSORS,
+        stage=2,
+        minimum=50,
+        maximum=250,
+        unit="lx/(W/m²)",
     ),
     Setting(
         "brightness_combine",
@@ -1284,6 +1304,7 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("delay_fixed", INT, 0, SEC_DRIVE, minimum=0, maximum=3600, unit="s"),
     Setting("delay_random", INT, 0, SEC_DRIVE, minimum=0, maximum=3600, unit="s"),
     Setting("drive_time", INT, 60, SEC_DRIVE, minimum=5, maximum=600, unit="s"),
+    Setting("drive_min_interval", INT, 0, SEC_DRIVE, minimum=0, maximum=240, unit="min"),
     # Covers without a position: intermediate positions by the travel time
     Setting("timed_position", BOOL, False, SEC_DRIVE, stage=5),
     Setting(
@@ -1524,6 +1545,21 @@ def _rules() -> dict[str, _Rule]:
     # Fields of one choice
     add(("up_time_entity",), ("up_mode",), lambda v: v["up_mode"] == MODE_ENTITY)
     add(("down_time_entity",), ("down_mode",), lambda v: v["down_mode"] == MODE_ENTITY)
+    add(
+        ("up_fallback",),
+        ("up_mode",),
+        lambda v: v["up_mode"] in (MODE_ENTITY, MODE_SCHEDULE),
+    )
+    add(
+        ("down_fallback",),
+        ("down_mode",),
+        lambda v: v["down_mode"] in (MODE_ENTITY, MODE_SCHEDULE),
+    )
+    add(
+        ("schedule_entity",),
+        ("up_mode", "down_mode"),
+        lambda v: MODE_SCHEDULE in (v["up_mode"], v["down_mode"]),
+    )
     add(("holiday_title",), ("holiday_calendar",), lambda v: bool(v["holiday_calendar"]))
     add(
         ("calendar", "calendar_open_title", "calendar_close_title"),

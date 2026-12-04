@@ -20,6 +20,7 @@ from .settings import (
     MODE_BRIGHTNESS_ELEVATION,
     MODE_ENTITY,
     MODE_RESIDENTS,
+    MODE_SCHEDULE,
     WINDOWS_CALENDAR,
 )
 
@@ -111,6 +112,11 @@ def check(cfg: Mapping[str, Any]) -> list[tuple[str, dict[str, str]]]:
     )
     needs("missing_time_entity", cfg["up_mode"] == MODE_ENTITY, "up_time_entity")
     needs("missing_time_entity", cfg["down_mode"] == MODE_ENTITY, "down_time_entity")
+    needs(
+        "missing_schedule_entity",
+        MODE_SCHEDULE in (cfg["up_mode"], cfg["down_mode"]),
+        "schedule_entity",
+    )
     if bool(cfg["quiet_start"] or cfg["quiet_start_entity"]) != bool(
         cfg["quiet_end"] or cfg["quiet_end_entity"]
     ):

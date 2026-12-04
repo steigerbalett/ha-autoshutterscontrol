@@ -62,8 +62,10 @@ eins von beiden zutrifft.
 
 | Einstellung | Bedeutung |
 |---|---|
-| Morgens/Abends fahren nach | *Sonne*: Sonnenereignis plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeit*: zur frühesten Zeit (wie ASC). *Entität*: zur Zeit einer Entität plus Versatz, begrenzt auf früheste und späteste Zeit. |
-| Morgen-/Abendzeit aus Entität | Für *Entität*: ein `input_datetime`, eine Zeit-Entität oder ein Zeitstempel-Sensor, z. B. *Nächster Wecker* der Home-Assistant-App, `sensor.sun_next_rising`/`_setting` oder eine eigene Template-Berechnung. Ein Zeitstempel zählt nur an seinem Tag; ohne brauchbaren Wert gilt morgens die späteste, abends die früheste Zeit. Ist die Fahrt gelaufen, ist der Tag erledigt, auch wenn der Wecker schon den nächsten Tag zeigt. |
+| Morgens/Abends fahren nach | *Sonne*: Sonnenereignis plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeit*: zur frühesten Zeit (wie ASC). *Entität*: zur Zeit einer Entität plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeitplan-Helfer*: zum Beginn des ersten bzw. Ende des letzten Blocks des Wochentags plus Versatz, nicht begrenzt. |
+| Morgen-/Abendzeit aus Entität | Für *Entität*: ein `input_datetime`, eine Zeit-Entität oder ein Zeitstempel-Sensor, z. B. *Nächster Wecker* der Home-Assistant-App, `sensor.sun_next_rising`/`_setting` oder eine eigene Template-Berechnung. Ein Zeitstempel zählt nur an seinem Tag. Ist die Fahrt gelaufen, ist der Tag erledigt, auch wenn der Wecker schon den nächsten Tag zeigt. Mit *Versatz* −10 öffnet der Rollladen 10 Minuten vor dem Wecker. |
+| Morgens/Abends ohne Zeit aus Entität oder Zeitplan | Für Tage ohne Wecker oder ohne Block im Zeitplan-Helfer: *späteste Zeit* morgens bzw. *früheste Zeit* abends (Standard), *wie Modus Zeit* oder *wie Modus Sonne*. |
+| Zeitplan-Helfer | Für *Zeitplan-Helfer*: ein Helfer „Zeitplan“ aus Home Assistant (*Einstellungen → Geräte & Dienste → Helfer*). Damit sind je Wochentag andere Zeiten möglich, z. B. freitags später schließen. Früheste und späteste Zeit gelten hier nicht, der Zeitplan ist der Wochenplan. Änderungen am Zeitplan gelten sofort. |
 | Sonnenereignis | Sonnenauf-/-untergang, bürgerliche, nautische, astronomische Dämmerung, *Golden Hour* (Sonne 6° über dem Horizont, morgens etwas später als der Sonnenaufgang, abends etwas früher als der Sonnenuntergang), *Blue Hour* (Sonne 4° unter dem Horizont, zwischen bürgerlicher Dämmerung und Sonnenauf- bzw. -untergang) oder eigene Sonnenhöhe. |
 | Früheste/späteste Öffnung und Schließen | Getrennt für Arbeitstage und freie Tage. |
 | Ferienkalender (Seite *Sensoren*) | Ein Kalender, z. B. Schulferien: An Tagen mit einem ganztägigen oder mehrtägigen Termin gelten die Zeiten der freien Tage. Global, im Profil oder am Rollladen. *Ferientermine enthalten* filtert nach dem Titel. |
@@ -87,7 +89,7 @@ fahren trotzdem. *Nicht gefahren wegen* zeigt dann *Gleich kommt die geplante Fa
 
 | Einstellung | Bedeutung |
 |---|---|
-| Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für die Helligkeitssensoren (Seite *Sensoren*). Bei mehreren Sensoren zählt nach *Mehrere Helligkeitssensoren* der höchste (Standard), der niedrigste Wert oder der Durchschnitt; das gilt auch für die Beschattung. |
+| Öffnen ab / Schließen unter | Lux-Schwellen (Standard 500 / 300) für die Helligkeitssensoren (Seite *Sensoren*). Ein Sensor in W/m² (Globalstrahlung, z. B. einer Wetterstation) geht statt Lux: Er wird mit *Umrechnung W/m² in lx* (Standard 120) umgerechnet, die Schwellen bleiben in lx. Bei mehreren Sensoren zählt nach *Mehrere Helligkeitssensoren* der höchste (Standard), der niedrigste Wert oder der Durchschnitt; das gilt auch für die Beschattung. |
 | Öffnen ab / Schließen unter Sonnenhöhe | Grad über dem Horizont (Standard 3 / 1). |
 | Schwelle der Sonnenhöhe aus | *Fest*, *Sensor* (Schwelle aus einem Sensor) oder *Sensor + Versatz*. |
 | Helligkeit und Sonnenhöhe verknüpft mit | *Eines davon (ODER)* oder *Beides (UND)*. |
@@ -522,6 +524,10 @@ erledigte Fahrten, Schutzfunktionen) liegt im Speicher von Home Assistant und ü
   Einstellungen jedes Rollladens und meldet Fehler unter *Einstellungen → Reparaturen*, z. B. früheste Zeit nach
   der spätesten, 0:00 als späteste Schließzeit, vertauschte Schwellen, Regenschutz ohne Regensensor oder
   eingetragene Entitäten, die es nicht gibt. Ist der Fehler behoben, verschwindet der Hinweis.
+- **Mindestabstand zwischen Automatikfahrten** (Seite *Fahren*, Standard 0 = aus): Nach einer Fahrt wartet die
+  nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so viele Minuten und folgt danach, wenn
+  sie dann noch gilt. Schützt den Motor bei wechselnder Bewölkung. Die Übersicht zeigt, bis wann gewartet wird.
+  Schutzfunktionen (Regen, Wind, Frost, Zwang, Notfall), Fenster, Aussperrschutz und eigene Befehle warten nie.
 - **Fahrt prüfen** (*Jede Fahrt prüfen*, Standard an): Nach der *Fahrzeit* plus 10 Sekunden muss der
   Rollladen auf seiner Position stehen (± Toleranz, mindestens 2 %). Fährt er noch, wird später nachgesehen.
   Steht er woanders, wird der Befehl einmal neu gesendet; kommt auch der nicht an, geht der Diagnose-Sensor

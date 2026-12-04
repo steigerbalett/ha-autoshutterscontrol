@@ -232,6 +232,7 @@ from .engine.settings import (
     MODE_ELEVATION,
     MODE_ENTITY,
     MODE_RESIDENTS,
+    MODE_SCHEDULE,
     MULTI,
     PRESENCE_OFF,
     RECOVERY_ALWAYS,
@@ -307,6 +308,20 @@ ONBOARDING_VIEWS = (ONBOARDING_OPEN, ONBOARDING_LATER, ONBOARDING_HIDDEN)
 _NOT_BLOCKED = frozenset({BLOCK_AT_TARGET, BLOCK_NO_WISH})
 # Drives that are never staggered (protection must be fast)
 _URGENT_SOURCES = frozenset({"force", "rain_window", "wind", "rain", "emergency"})
+# Drives the minimum interval never holds back: protections, window and user commands
+_INTERVAL_FREE_TRIGGERS = frozenset(
+    {
+        TRIGGER_APPLY_TARGET,
+        TRIGGER_EMERGENCY,
+        TRIGGER_FORCE,
+        TRIGGER_LOCK,
+        TRIGGER_PROTECTION,
+        TRIGGER_RELEASE,
+        TRIGGER_WINDOW,
+        TRIGGER_WINDOW_CLOSED,
+    }
+)
+_INTERVAL_FREE_SOURCES = _URGENT_SOURCES | {"window", "lockout", "frost", "rain_return"}
 # A window contact that reports nothing this long gets a repair issue
 CONTACT_ISSUE_DELAY = 120
 # Shading drives (slat position by the sun)
@@ -393,6 +408,55 @@ def _number(hass: HomeAssistant, entity_id: str | None) -> float | None:
         return None
 
 
+_IRRADIANCE_UNITS = frozenset({"W/m²", "W/m2", "W/m^2", "w/m²", "w/m2"})
+
+
+def is_irradiance(state: State) -> bool:
+    """A sensor in W/m² (solar irradiance) instead of lux."""
+    return (
+        state.attributes.get("unit_of_measurement") in _IRRADIANCE_UNITS
+        or state.attributes.get("device_class") == "irradiance"
+    )
+
+
+_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def _clock(value: Any) -> dt_time | None:
+    if isinstance(value, dt_time):
+        return value
+    if isinstance(value, str):
+        if value.startswith("24:00"):
+            return dt_time(23, 59, 59)
+        return dt_util.parse_time(value)
+    return None
+
+
+def schedule_plan(raw: Mapping[str, Any]) -> dict[int, list[tuple[dt_time, dt_time]]]:
+    """Blocks per weekday from the answer of schedule.get_schedule."""
+    plan: dict[int, list[tuple[dt_time, dt_time]]] = {}
+    for index, name in enumerate(_WEEKDAYS):
+        blocks = []
+        for block in raw.get(name) or []:
+            start, end = _clock(block.get("from")), _clock(block.get("to"))
+            if start is not None and end is not None:
+                blocks.append((start, end))
+        if blocks:
+            plan[index] = sorted(blocks)
+    return plan
+
+
+def schedule_time(
+    plan: Mapping[int, list[tuple[dt_time, dt_time]]], direction: str, day: date, tz: Any
+) -> datetime | None:
+    """Morning: start of the first block of the day; evening: end of the last block."""
+    blocks = plan.get(day.weekday())
+    if not blocks:
+        return None
+    clock = blocks[0][0] if direction == "up" else max(end for _start, end in blocks)
+    return datetime.combine(day, clock, tzinfo=tz)
+
+
 def entity_time(hass: HomeAssistant, entity_id: str | None, day: date, tz: Any) -> datetime | None:
     """Time an entity gives for a day.
 
@@ -462,6 +526,8 @@ class AscManager:
         self.cover_adders: list[Callable[[CoverController], None]] = []
         # Holiday calendars, shared by all covers: entity -> (read at, events)
         self._holiday_events: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+        # Weekly plans of schedule helpers: weekday (0 = Monday) -> blocks (from, to)
+        self._schedules: dict[str, tuple[float, dict[int, list[tuple[dt_time, dt_time]]]]] = {}
         self._holiday_locks: dict[str, asyncio.Lock] = {}
         self._day_cache: tuple[date, datetime | None, datetime | None] | None = None
         self._groups: dict[str, int | None] = {}
@@ -1015,6 +1081,35 @@ class AscManager:
             events = list((response or {}).get(entity_id, {}).get("events", []))
             self._holiday_events[entity_id] = (monotonic_time.monotonic(), events)
             return events
+
+    async def async_schedule_plan(
+        self, entity_id: str, *, force: bool = False
+    ) -> dict[int, list[tuple[dt_time, dt_time]]]:
+        """Weekly plan of a schedule helper (cached for all covers)."""
+        lock = self._holiday_locks.setdefault(entity_id, asyncio.Lock())
+        async with lock:
+            cached = self._schedules.get(entity_id)
+            if cached and not force and monotonic_time.monotonic() - cached[0] < HOLIDAY_CACHE:
+                return cached[1]
+            try:
+                response = await self.hass.services.async_call(
+                    "schedule",
+                    "get_schedule",
+                    {ATTR_ENTITY_ID: entity_id},
+                    blocking=True,
+                    return_response=True,
+                )
+            except Exception as err:  # noqa: BLE001 - helper may be missing
+                _LOGGER.warning("Schedule helper %s not readable: %s", entity_id, err)
+                return cached[1] if cached else {}
+            plan = schedule_plan((response or {}).get(entity_id) or {})
+            self._schedules[entity_id] = (monotonic_time.monotonic(), plan)
+            return plan
+
+    def schedule_plan_cached(self, entity_id: str) -> dict[int, list[tuple[dt_time, dt_time]]]:
+        """Plan of a schedule helper as last read (empty until read)."""
+        cached = self._schedules.get(entity_id)
+        return cached[1] if cached else {}
 
     @callback
     def release_deferred(self, controllers=None) -> None:
@@ -1583,6 +1678,9 @@ class CoverController:
         # Days with a holiday event (drive like the weekend)
         self._holidays: set[date] = set()
         self._holiday_task: Any = None
+        self._schedule_task: Any = None
+        # Last drive sent by ASC (for the minimum interval between automatic drives)
+        self._last_drive_at: datetime | None = None
         self._res_key: tuple | None = None
         self._brightness: deque[tuple[datetime, float]] = deque(maxlen=120)
         self._tilt_wait: tuple[int, int, Context] | None = None
@@ -1718,6 +1816,7 @@ class CoverController:
         self._holidays = set()
         self.window_state = self._read_window()
         self._refresh_holidays(force=True)
+        self._refresh_schedule(force=True)
         self.recalculate()
         self._res_key = self._residents_key(dt_util.utcnow())
         self._force = self.force_kind()
@@ -1834,6 +1933,15 @@ class CoverController:
             self._unsub_listeners.append(
                 async_track_state_change_event(
                     self.hass, list(self.cfg["holiday_calendar"]), self._on_holiday_change
+                )
+            )
+        if self.cfg["schedule_entity"] and MODE_SCHEDULE in (
+            self.cfg["up_mode"],
+            self.cfg["down_mode"],
+        ):
+            self._unsub_listeners.append(
+                async_track_state_change_event(
+                    self.hass, [self.cfg["schedule_entity"]], self._on_schedule_change
                 )
             )
         if self.cfg["calendar"] and self.cfg["time_source"] == WINDOWS_CALENDAR:
@@ -2074,8 +2182,36 @@ class CoverController:
         )
 
     def _entity_time(self, direction: str, day: date) -> datetime | None:
-        """Morning or evening time from an entity (mode "entity")."""
+        """Morning or evening time from an entity or from the schedule helper."""
+        if self.cfg[f"{direction}_mode"] == MODE_SCHEDULE:
+            if not self.cfg["schedule_entity"]:
+                return None
+            plan = self.manager.schedule_plan_cached(self.cfg["schedule_entity"])
+            return schedule_time(plan, direction, day, self.tz)
         return entity_time(self.hass, self.cfg[f"{direction}_time_entity"], day, self.tz)
+
+    def _refresh_schedule(self, *, force: bool = False) -> None:
+        if not self.cfg["schedule_entity"] or MODE_SCHEDULE not in (
+            self.cfg["up_mode"],
+            self.cfg["down_mode"],
+        ):
+            return
+        if self._schedule_task is not None and not self._schedule_task.done():
+            return
+        self._schedule_task = self.hass.async_create_background_task(
+            self._async_fetch_schedule(force), f"{DOMAIN} schedule {self.cover_entity}"
+        )
+
+    async def _async_fetch_schedule(self, force: bool) -> None:
+        entity = self.cfg["schedule_entity"]
+        before = self.manager.schedule_plan_cached(entity)
+        plan = await self.manager.async_schedule_plan(entity, force=force)
+        if plan != before or force:
+            self.recalculate(fetch=False)
+
+    @callback
+    def _on_schedule_change(self, _event: Event) -> None:
+        self._refresh_schedule(force=True)
 
     def marks_for(self, day: date) -> DayMarks:
         """What already happened on a day (dynamic drives, privacy by brightness)."""
@@ -2360,6 +2496,7 @@ class CoverController:
         if fetch:
             self._refresh_calendar()
             self._refresh_holidays()
+            self._refresh_schedule()
         now = dt_util.now(self.tz)
         today = now.astimezone(self.tz).date()
         sched = self.schedule_for(today)
@@ -2424,9 +2561,22 @@ class CoverController:
     # --- brightness, sun elevation, privacy by brightness ---------------------
 
     def brightness(self, entities: Sequence[str]) -> float | None:
-        """Brightness of several sensors: highest, lowest or average (setting)."""
-        values = [v for v in (self._number(e) for e in entities) if v is not None]
+        """Brightness of several sensors: highest, lowest or average (setting).
+
+        A sensor in W/m² (solar irradiance) counts as an alternative to lux: its
+        value times the factor (lx per W/m²) is compared with the lux thresholds.
+        """
+        values = [v for v in (self._lux(e) for e in entities) if v is not None]
         return combine(values, self.cfg["brightness_combine"])
+
+    def _lux(self, entity_id: str) -> float | None:
+        value = self._number(entity_id)
+        if value is None:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is not None and is_irradiance(state):
+            return value * self.cfg["irradiance_factor"]
+        return value
 
     def _number(self, entity_id: str | None) -> float | None:
         if not entity_id:
@@ -3743,6 +3893,17 @@ class CoverController:
                     self._tilt_only(tilt, decision.reason)
             self.notify()
             return decision
+        wait = self._interval_wait(trigger, decision)
+        if wait > 0:
+            # Motor protection: not again before the minimum interval has passed
+            self._cancel_delay()
+            self._unsub_delay = async_track_point_in_time(
+                self.hass,
+                partial(self._delayed, trigger),
+                dt_util.utcnow() + timedelta(seconds=wait),
+            )
+            self.notify()
+            return decision
         delay = 0.0
         if delayed:
             delay = self.cfg["delay_fixed"] + random.uniform(0, self.cfg["delay_random"])
@@ -3760,6 +3921,28 @@ class CoverController:
             return decision
         self._drive(decision.position, decision.reason, trigger, decision.source)  # type: ignore[arg-type]
         return decision
+
+    def _interval_wait(self, trigger: str, decision: Decision) -> float:
+        """Seconds until an automatic drive may follow the last drive (0: now)."""
+        minutes = self.cfg["drive_min_interval"]
+        if (
+            not minutes
+            or self._last_drive_at is None
+            or trigger in _INTERVAL_FREE_TRIGGERS
+            or decision.source in _INTERVAL_FREE_SOURCES
+        ):
+            return 0.0
+        due = self._last_drive_at + timedelta(minutes=minutes)
+        return max(0.0, (due - dt_util.utcnow()).total_seconds())
+
+    def interval_until(self) -> datetime | None:
+        """End of the minimum interval while an automatic drive waits for it."""
+        if self._unsub_delay is None or not self.cfg["drive_min_interval"]:
+            return None
+        if self._last_drive_at is None:
+            return None
+        due = self._last_drive_at + timedelta(minutes=self.cfg["drive_min_interval"])
+        return due if due > dt_util.utcnow() else None
 
     def _rain_return(self, decision: Decision) -> Decision:
         """Water protection ended: back to the position before it.
@@ -3885,6 +4068,7 @@ class CoverController:
             self.state.pop("window_drive", None)
         context = Context()
         self._own_contexts.append(context.id)
+        self._last_drive_at = dt_util.utcnow()
         self._drive_start = self.current_position()
         self._seen_position = self._drive_start
         self._active_drive = (position, monotonic_time.monotonic())
@@ -4081,6 +4265,7 @@ class CoverController:
     @callback
     def _simulate(self, position: int, reason: str, trigger: str | None) -> None:
         """Simulation: record and log the drive instead of doing it."""
+        self._last_drive_at = dt_util.utcnow()
         tilt = self.tilt_for_reason(reason)
         self.state["simulated"] = {
             "reason": reason,
@@ -4565,6 +4750,7 @@ class CoverController:
             "protections": [k for k, v in self.protections().items() if v],
             "hot_day": self._hot,
             "holiday_day": self.is_holiday(today),
+            "interval_until": _iso(self.interval_until()),
             "guest": self.guest_present(),
             "glare": self.glare_active,
             "lock": manager.state_text("select", "lock", self.lock, texts) if self.lock else None,

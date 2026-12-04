@@ -49,6 +49,7 @@ const TEXTS = {
     simulation: "simulation",
     hot_day: "hot day",
     holiday_day: "holiday (weekend times)",
+    interval: "next drive after the minimum interval",
     quiet: "quiet hours",
     error: "AutoShuttersControl is not loaded.",
     tab_overview: "Overview",
@@ -169,6 +170,7 @@ const TEXTS = {
     simulation: "Simulation",
     hot_day: "heißer Tag",
     holiday_day: "Ferientag (Wochenendzeiten)",
+    interval: "nächste Fahrt nach dem Mindestabstand",
     quiet: "Ruhezeit",
     error: "AutoShuttersControl ist nicht geladen.",
     tab_overview: "Übersicht",
@@ -631,6 +633,7 @@ class AscSummaryPanel extends HTMLElement {
         if (c.override_until) flags.push(`${t.override} ${this._time(c.override_until, false)}`);
         if (c.hot_day) flags.push(t.hot_day);
         if (c.holiday_day) flags.push(t.holiday_day);
+        if (c.interval_until) flags.push(`${t.interval} ${this._time(c.interval_until, false)}`);
         if (c.quiet) flags.push(t.quiet);
         for (const p of c.protections) flags.push(t.prot[p] || p);
         let shading = c.shading_since

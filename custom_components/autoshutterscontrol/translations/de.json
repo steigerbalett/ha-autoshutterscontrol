@@ -11,6 +11,7 @@
           "holiday_calendar": "Ferienkalender",
           "holiday_title": "Ferientermine enthalten",
           "brightness_sensor": "Helligkeitssensoren",
+          "irradiance_factor": "Umrechnung W/m² in lx",
           "brightness_combine": "Mehrere Helligkeitssensoren",
           "rain_sensor": "Regensensor",
           "wind_sensor": "Windgeschwindigkeit",
@@ -26,7 +27,8 @@
           "calendar": "Wird genutzt, wenn die Zeiten aus dem Kalender kommen.",
           "holiday_calendar": "Kalender aus Home Assistant (z. B. Schulferien). An einem Tag mit einem Termin fahren die Rollläden wie am Wochenende (Zeiten für freie Tage), z. B. um länger zu schlafen. Es zählen ganztägige und mehrtägige Termine, kurze Termine nicht. Global, pro Profil (z. B. ein Raum) oder pro Rollladen einstellbar.",
           "holiday_title": "Nur Termine, deren Titel diesen Text enthält, zählen (z. B. Ferien). Leer = jeder ganztägige Termin.",
-          "brightness_sensor": "Beleuchtungsstärke in lx, für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
+          "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
+          "irradiance_factor": "Ein Helligkeitssensor in W/m² (Globalstrahlung) kann statt eines Lux-Sensors verwendet werden. Sein Wert mal diesem Faktor wird mit den Lux-Schwellen verglichen. Tageslicht: etwa 110 bis 125 lx je W/m².",
           "brightness_combine": "Welcher Wert zählt, wenn mehrere Sensoren eingetragen sind (auch für die Beschattung). Sensoren ohne Wert werden übergangen.",
           "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).",
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
@@ -103,6 +105,9 @@
           "down_tomorrow_workday": "Abends nach dem morgigen Tag richten",
           "up_time_entity": "Morgenzeit aus Entität",
           "down_time_entity": "Abendzeit aus Entität",
+          "up_fallback": "Morgens ohne Zeit aus Entität oder Zeitplan",
+          "down_fallback": "Abends ohne Zeit aus Entität oder Zeitplan",
+          "schedule_entity": "Zeitplan-Helfer",
           "close_entity": "Abends schließen, sobald an",
           "close_entity_from": "Schließen per Entität frühestens ab",
           "night_time": "Nachtposition ab",
@@ -114,15 +119,18 @@
           "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
         },
         "data_description": {
-          "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.",
-          "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.",
+          "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.",
+          "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.",
           "horizon_up": "Nur bei „Eigene Sonnenhöhe“.",
           "horizon_down": "Nur bei „Eigene Sonnenhöhe“.",
-          "offset_up": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.",
-          "offset_down": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.",
+          "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.",
+          "offset_down": "Minuten, die zum Sonnenereignis, zur Zeit der Entität oder zum Zeitplan-Helfer addiert werden; negativ = früher.",
           "down_tomorrow_workday": "Abends gelten die Zeiten von morgen, z. B. freitags schon die Zeiten des freien Tages.",
-          "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die späteste Zeit.",
-          "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die früheste Zeit.",
+          "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Der Versatz gilt auch hier (z. B. −10 = 10 Minuten vor dem Wecker). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Morgens ohne Zeit aus Entität oder Zeitplan*.",
+          "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Abends ohne Zeit aus Entität oder Zeitplan*.",
+          "up_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert (z. B. kein Wecker gestellt) oder der Zeitplan-Helfer keinen Block hat.",
+          "down_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert oder der Zeitplan-Helfer keinen Block hat.",
+          "schedule_entity": "Modus Zeitplan-Helfer: Öffnen zum Beginn des ersten Blocks des Wochentags, Schließen zum Ende des letzten Blocks. So sind je Wochentag andere Zeiten möglich (z. B. freitags später). Der Versatz gilt auch hier; früheste und späteste Zeit gelten nicht, der Zeitplan ist der Wochenplan. Anlegen unter Einstellungen → Geräte & Dienste → Helfer → Zeitplan.",
           "close_entity": "Z. B. ein Licht im Raum: geht es an, fährt der Rollladen schon jetzt zu (nicht in der ersten Stunde nach dem Öffnen). Das zählt als Abendfahrt.",
           "close_entity_from": "Vor dieser Uhrzeit schließt die Entität nicht. Leer = jederzeit am Tag.",
           "night_time": "Ab dieser Uhrzeit fährt der Rollladen nachts auf die Nachtposition (Seite Positionen).",
@@ -144,6 +152,7 @@
           "holiday_calendar": "Ferienkalender",
           "holiday_title": "Ferientermine enthalten",
           "brightness_sensor": "Helligkeitssensoren",
+          "irradiance_factor": "Umrechnung W/m² in lx",
           "brightness_combine": "Mehrere Helligkeitssensoren",
           "rain_sensor": "Regensensor",
           "wind_sensor": "Windgeschwindigkeit",
@@ -159,7 +168,8 @@
           "calendar": "Wird genutzt, wenn die Zeiten aus dem Kalender kommen.",
           "holiday_calendar": "Kalender aus Home Assistant (z. B. Schulferien). An einem Tag mit einem Termin fahren die Rollläden wie am Wochenende (Zeiten für freie Tage), z. B. um länger zu schlafen. Es zählen ganztägige und mehrtägige Termine, kurze Termine nicht. Global, pro Profil (z. B. ein Raum) oder pro Rollladen einstellbar.",
           "holiday_title": "Nur Termine, deren Titel diesen Text enthält, zählen (z. B. Ferien). Leer = jeder ganztägige Termin.",
-          "brightness_sensor": "Beleuchtungsstärke in lx, für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
+          "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
+          "irradiance_factor": "Ein Helligkeitssensor in W/m² (Globalstrahlung) kann statt eines Lux-Sensors verwendet werden. Sein Wert mal diesem Faktor wird mit den Lux-Schwellen verglichen. Tageslicht: etwa 110 bis 125 lx je W/m².",
           "brightness_combine": "Welcher Wert zählt, wenn mehrere Sensoren eingetragen sind (auch für die Beschattung). Sensoren ohne Wert werden übergangen.",
           "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).",
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
@@ -218,6 +228,7 @@
           "delay_fixed": "Verzögerung der geplanten Fahrten",
           "delay_random": "Zufällige Verzögerung (höchstens)",
           "drive_time": "Fahrzeit",
+          "drive_min_interval": "Mindestabstand zwischen Automatikfahrten",
           "timed_position": "Zwischenpositionen über die Fahrzeit",
           "travel_time_up": "Fahrzeit ganz hoch",
           "travel_time_down": "Fahrzeit ganz runter",
@@ -238,6 +249,7 @@
           "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.",
           "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.",
           "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.",
+          "drive_min_interval": "Nach einer Fahrt wartet die nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so lange; sie folgt danach, wenn sie dann noch gilt. Schutz bei wechselnder Bewölkung. Schutzfunktionen, Fenster und eigene Befehle sind nie betroffen. 0 = aus.",
           "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.",
           "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.",
           "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.",
@@ -439,7 +451,7 @@
           "shading_smart_temp": "Außentemperatur jetzt oder Höchstwert der Vorhersage für heute.",
           "shading_smart_low": "Tiefstwert der Vorhersage für heute. Ist er niedriger, wird erst beschattet, wenn es draußen wirklich so warm ist. Leer = nicht prüfen.",
           "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.",
-          "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst.",
+          "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst. Sensoren in W/m² werden umgerechnet (Seite Sensoren).",
           "shading_brightness_average": "Minuten; 0 = aktueller Wert.",
           "shading_brightness_adaptive": "Die Schwelle Beschattung ab Helligkeit gilt im Winter. Bis zum Sommer steigt sie auf die Sommerschwelle. Über den Tag folgt sie einer Kurve: mittags am höchsten, bei Sonnenauf- und -untergang die Mindestschwelle. Das Ende behält das Verhältnis zur Startschwelle.",
           "shading_brightness_summer": "Helligkeit für die Beschattung mittags im Hochsommer. Nur mit Helligkeitsschwelle je Jahreszeit.",
@@ -752,6 +764,9 @@
             "down_tomorrow_workday": "Abends nach dem morgigen Tag richten",
             "up_time_entity": "Morgenzeit aus Entität",
             "down_time_entity": "Abendzeit aus Entität",
+            "up_fallback": "Morgens ohne Zeit aus Entität oder Zeitplan",
+            "down_fallback": "Abends ohne Zeit aus Entität oder Zeitplan",
+            "schedule_entity": "Zeitplan-Helfer",
             "close_entity": "Abends schließen, sobald an",
             "close_entity_from": "Schließen per Entität frühestens ab",
             "night_time": "Nachtposition ab",
@@ -763,14 +778,14 @@
             "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
           },
           "data_description": {
-            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_up_mode}",
-            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_down_mode}",
+            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.\n↳ {inh_up_mode}",
+            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.\n↳ {inh_down_mode}",
             "twilight_up": "↳ {inh_twilight_up}",
             "twilight_down": "↳ {inh_twilight_down}",
             "horizon_up": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_up}",
             "horizon_down": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_down}",
-            "offset_up": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.\n↳ {inh_offset_up}",
-            "offset_down": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.\n↳ {inh_offset_down}",
+            "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_up}",
+            "offset_down": "Minuten, die zum Sonnenereignis, zur Zeit der Entität oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_down}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "↳ {inh_time_up_early_free}",
@@ -780,8 +795,11 @@
             "time_down_early_free": "↳ {inh_time_down_early_free}",
             "time_down_late_free": "↳ {inh_time_down_late_free}",
             "down_tomorrow_workday": "Abends gelten die Zeiten von morgen, z. B. freitags schon die Zeiten des freien Tages.\n↳ {inh_down_tomorrow_workday}",
-            "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die späteste Zeit.\n↳ {inh_up_time_entity}",
-            "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die früheste Zeit.\n↳ {inh_down_time_entity}",
+            "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Der Versatz gilt auch hier (z. B. −10 = 10 Minuten vor dem Wecker). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Morgens ohne Zeit aus Entität oder Zeitplan*.\n↳ {inh_up_time_entity}",
+            "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Abends ohne Zeit aus Entität oder Zeitplan*.\n↳ {inh_down_time_entity}",
+            "up_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert (z. B. kein Wecker gestellt) oder der Zeitplan-Helfer keinen Block hat.\n↳ {inh_up_fallback}",
+            "down_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert oder der Zeitplan-Helfer keinen Block hat.\n↳ {inh_down_fallback}",
+            "schedule_entity": "Modus Zeitplan-Helfer: Öffnen zum Beginn des ersten Blocks des Wochentags, Schließen zum Ende des letzten Blocks. So sind je Wochentag andere Zeiten möglich (z. B. freitags später). Der Versatz gilt auch hier; früheste und späteste Zeit gelten nicht, der Zeitplan ist der Wochenplan. Anlegen unter Einstellungen → Geräte & Dienste → Helfer → Zeitplan.\n↳ {inh_schedule_entity}",
             "close_entity": "Z. B. ein Licht im Raum: geht es an, fährt der Rollladen schon jetzt zu (nicht in der ersten Stunde nach dem Öffnen). Das zählt als Abendfahrt.\n↳ {inh_close_entity}",
             "close_entity_from": "Vor dieser Uhrzeit schließt die Entität nicht. Leer = jederzeit am Tag.\n↳ {inh_close_entity_from}",
             "night_time": "Ab dieser Uhrzeit fährt der Rollladen nachts auf die Nachtposition (Seite Positionen).\n↳ {inh_night_time}",
@@ -803,6 +821,7 @@
             "holiday_calendar": "Ferienkalender",
             "holiday_title": "Ferientermine enthalten",
             "brightness_sensor": "Helligkeitssensoren",
+            "irradiance_factor": "Umrechnung W/m² in lx",
             "brightness_combine": "Mehrere Helligkeitssensoren",
             "rain_sensor": "Regensensor",
             "wind_sensor": "Windgeschwindigkeit",
@@ -818,7 +837,8 @@
             "calendar": "Wird genutzt, wenn die Zeiten aus dem Kalender kommen.\n↳ {inh_calendar}",
             "holiday_calendar": "Kalender aus Home Assistant (z. B. Schulferien). An einem Tag mit einem Termin fahren die Rollläden wie am Wochenende (Zeiten für freie Tage), z. B. um länger zu schlafen. Es zählen ganztägige und mehrtägige Termine, kurze Termine nicht. Global, pro Profil (z. B. ein Raum) oder pro Rollladen einstellbar.\n↳ {inh_holiday_calendar}",
             "holiday_title": "Nur Termine, deren Titel diesen Text enthält, zählen (z. B. Ferien). Leer = jeder ganztägige Termin.\n↳ {inh_holiday_title}",
-            "brightness_sensor": "Beleuchtungsstärke in lx, für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
+            "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
+            "irradiance_factor": "Ein Helligkeitssensor in W/m² (Globalstrahlung) kann statt eines Lux-Sensors verwendet werden. Sein Wert mal diesem Faktor wird mit den Lux-Schwellen verglichen. Tageslicht: etwa 110 bis 125 lx je W/m².\n↳ {inh_irradiance_factor}",
             "brightness_combine": "Welcher Wert zählt, wenn mehrere Sensoren eingetragen sind (auch für die Beschattung). Sensoren ohne Wert werden übergangen.\n↳ {inh_brightness_combine}",
             "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
@@ -882,6 +902,7 @@
             "delay_fixed": "Verzögerung der geplanten Fahrten",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
+            "drive_min_interval": "Mindestabstand zwischen Automatikfahrten",
             "timed_position": "Zwischenpositionen über die Fahrzeit",
             "travel_time_up": "Fahrzeit ganz hoch",
             "travel_time_down": "Fahrzeit ganz runter",
@@ -900,6 +921,7 @@
             "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
+            "drive_min_interval": "Nach einer Fahrt wartet die nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so lange; sie folgt danach, wenn sie dann noch gilt. Schutz bei wechselnder Bewölkung. Schutzfunktionen, Fenster und eigene Befehle sind nie betroffen. 0 = aus.\n↳ {inh_drive_min_interval}",
             "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
             "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.\n↳ {inh_travel_time_up}",
             "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.\n↳ {inh_travel_time_down}",
@@ -1107,7 +1129,7 @@
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
             "shading_elevation_max": "↳ {inh_shading_elevation_max}",
-            "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst.\n↳ {inh_shading_brightness_sensor}",
+            "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst. Sensoren in W/m² werden umgerechnet (Seite Sensoren).\n↳ {inh_shading_brightness_sensor}",
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minuten; 0 = aktueller Wert.\n↳ {inh_shading_brightness_average}",
@@ -1421,6 +1443,9 @@
             "down_tomorrow_workday": "Abends nach dem morgigen Tag richten",
             "up_time_entity": "Morgenzeit aus Entität",
             "down_time_entity": "Abendzeit aus Entität",
+            "up_fallback": "Morgens ohne Zeit aus Entität oder Zeitplan",
+            "down_fallback": "Abends ohne Zeit aus Entität oder Zeitplan",
+            "schedule_entity": "Zeitplan-Helfer",
             "close_entity": "Abends schließen, sobald an",
             "close_entity_from": "Schließen per Entität frühestens ab",
             "night_time": "Nachtposition ab",
@@ -1432,14 +1457,14 @@
             "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)"
           },
           "data_description": {
-            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_up_mode}",
-            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität.\n↳ {inh_down_mode}",
+            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.\n↳ {inh_up_mode}",
+            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.\n↳ {inh_down_mode}",
             "twilight_up": "↳ {inh_twilight_up}",
             "twilight_down": "↳ {inh_twilight_down}",
             "horizon_up": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_up}",
             "horizon_down": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_down}",
-            "offset_up": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.\n↳ {inh_offset_up}",
-            "offset_down": "Minuten, die zum Sonnenereignis addiert werden; negativ = früher.\n↳ {inh_offset_down}",
+            "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_up}",
+            "offset_down": "Minuten, die zum Sonnenereignis, zur Zeit der Entität oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_down}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "↳ {inh_time_up_early_free}",
@@ -1449,8 +1474,11 @@
             "time_down_early_free": "↳ {inh_time_down_early_free}",
             "time_down_late_free": "↳ {inh_time_down_late_free}",
             "down_tomorrow_workday": "Abends gelten die Zeiten von morgen, z. B. freitags schon die Zeiten des freien Tages.\n↳ {inh_down_tomorrow_workday}",
-            "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die späteste Zeit.\n↳ {inh_up_time_entity}",
-            "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt die früheste Zeit.\n↳ {inh_down_time_entity}",
+            "up_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors (z. B. nächster Wecker der Handy-App). Der Versatz gilt auch hier (z. B. −10 = 10 Minuten vor dem Wecker). Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Morgens ohne Zeit aus Entität oder Zeitplan*.\n↳ {inh_up_time_entity}",
+            "down_time_entity": "Modus Entität: Zeit eines input_datetime, einer Zeit-Entität oder eines Zeitstempel-Sensors. Bleibt zwischen frühester und spätester Zeit; ohne brauchbaren Wert gilt *Abends ohne Zeit aus Entität oder Zeitplan*.\n↳ {inh_down_time_entity}",
+            "up_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert (z. B. kein Wecker gestellt) oder der Zeitplan-Helfer keinen Block hat.\n↳ {inh_up_fallback}",
+            "down_fallback": "Gilt an Tagen, an denen die Entität keine Zeit liefert oder der Zeitplan-Helfer keinen Block hat.\n↳ {inh_down_fallback}",
+            "schedule_entity": "Modus Zeitplan-Helfer: Öffnen zum Beginn des ersten Blocks des Wochentags, Schließen zum Ende des letzten Blocks. So sind je Wochentag andere Zeiten möglich (z. B. freitags später). Der Versatz gilt auch hier; früheste und späteste Zeit gelten nicht, der Zeitplan ist der Wochenplan. Anlegen unter Einstellungen → Geräte & Dienste → Helfer → Zeitplan.\n↳ {inh_schedule_entity}",
             "close_entity": "Z. B. ein Licht im Raum: geht es an, fährt der Rollladen schon jetzt zu (nicht in der ersten Stunde nach dem Öffnen). Das zählt als Abendfahrt.\n↳ {inh_close_entity}",
             "close_entity_from": "Vor dieser Uhrzeit schließt die Entität nicht. Leer = jederzeit am Tag.\n↳ {inh_close_entity_from}",
             "night_time": "Ab dieser Uhrzeit fährt der Rollladen nachts auf die Nachtposition (Seite Positionen).\n↳ {inh_night_time}",
@@ -1531,6 +1559,7 @@
             "holiday_calendar": "Ferienkalender",
             "holiday_title": "Ferientermine enthalten",
             "brightness_sensor": "Helligkeitssensoren",
+            "irradiance_factor": "Umrechnung W/m² in lx",
             "brightness_combine": "Mehrere Helligkeitssensoren",
             "rain_sensor": "Regensensor",
             "wind_sensor": "Windgeschwindigkeit",
@@ -1546,7 +1575,8 @@
             "calendar": "Wird genutzt, wenn die Zeiten aus dem Kalender kommen.\n↳ {inh_calendar}",
             "holiday_calendar": "Kalender aus Home Assistant (z. B. Schulferien). An einem Tag mit einem Termin fahren die Rollläden wie am Wochenende (Zeiten für freie Tage), z. B. um länger zu schlafen. Es zählen ganztägige und mehrtägige Termine, kurze Termine nicht. Global, pro Profil (z. B. ein Raum) oder pro Rollladen einstellbar.\n↳ {inh_holiday_calendar}",
             "holiday_title": "Nur Termine, deren Titel diesen Text enthält, zählen (z. B. Ferien). Leer = jeder ganztägige Termin.\n↳ {inh_holiday_title}",
-            "brightness_sensor": "Beleuchtungsstärke in lx, für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
+            "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
+            "irradiance_factor": "Ein Helligkeitssensor in W/m² (Globalstrahlung) kann statt eines Lux-Sensors verwendet werden. Sein Wert mal diesem Faktor wird mit den Lux-Schwellen verglichen. Tageslicht: etwa 110 bis 125 lx je W/m².\n↳ {inh_irradiance_factor}",
             "brightness_combine": "Welcher Wert zählt, wenn mehrere Sensoren eingetragen sind (auch für die Beschattung). Sensoren ohne Wert werden übergangen.\n↳ {inh_brightness_combine}",
             "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
@@ -1564,6 +1594,7 @@
             "delay_fixed": "Verzögerung der geplanten Fahrten",
             "delay_random": "Zufällige Verzögerung (höchstens)",
             "drive_time": "Fahrzeit",
+            "drive_min_interval": "Mindestabstand zwischen Automatikfahrten",
             "timed_position": "Zwischenpositionen über die Fahrzeit",
             "travel_time_up": "Fahrzeit ganz hoch",
             "travel_time_down": "Fahrzeit ganz runter",
@@ -1582,6 +1613,7 @@
             "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
             "drive_time": "Zeit für eine ganze Fahrt. Positionsmeldungen in dieser Zeit nach dem eigenen Befehl zählen als eigene Fahrt.\n↳ {inh_drive_time}",
+            "drive_min_interval": "Nach einer Fahrt wartet die nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so lange; sie folgt danach, wenn sie dann noch gilt. Schutz bei wechselnder Bewölkung. Schutzfunktionen, Fenster und eigene Befehle sind nie betroffen. 0 = aus.\n↳ {inh_drive_min_interval}",
             "timed_position": "Für Rollläden, die nur Auf, Zu und Stopp kennen (z. B. Somfy RTS, einfache Relais). Eine Zwischenposition wird angefahren, indem der Rollladen fährt und nach der passenden Zeit stoppt. Die Position merkt sich die Integration. Nach einer Handfahrt gilt der Rollladen wieder als ganz offen oder zu.\n↳ {inh_timed_position}",
             "travel_time_up": "Sekunden von ganz zu bis ganz offen. Leer: die Fahrzeit.\n↳ {inh_travel_time_up}",
             "travel_time_down": "Sekunden von ganz offen bis ganz zu. Leer: die Fahrzeit.\n↳ {inh_travel_time_down}",
@@ -1848,7 +1880,7 @@
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
             "shading_elevation_max": "↳ {inh_shading_elevation_max}",
-            "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst.\n↳ {inh_shading_brightness_sensor}",
+            "shading_brightness_sensor": "Leer = die Helligkeitssensoren der Seite Sensoren. Mehrere werden wie dort zusammengefasst. Sensoren in W/m² werden umgerechnet (Seite Sensoren).\n↳ {inh_shading_brightness_sensor}",
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minuten; 0 = aktueller Wert.\n↳ {inh_shading_brightness_average}",
@@ -2107,7 +2139,8 @@
         "elevation": "Sonnenhöhe",
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
         "residents": "Bewohner (wenn wach)",
-        "entity": "Entität"
+        "entity": "Entität",
+        "schedule": "Zeitplan-Helfer"
       }
     },
     "down_mode": {
@@ -2119,7 +2152,8 @@
         "elevation": "Sonnenhöhe",
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
         "residents": "Bewohner (wenn sie schlafen)",
-        "entity": "Entität"
+        "entity": "Entität",
+        "schedule": "Zeitplan-Helfer"
       }
     },
     "twilight_up": {
@@ -2186,6 +2220,9 @@
         "down_tomorrow_workday": "Abends nach dem morgigen Tag richten",
         "up_time_entity": "Morgenzeit aus Entität",
         "down_time_entity": "Abendzeit aus Entität",
+        "up_fallback": "Morgens ohne Zeit aus Entität oder Zeitplan",
+        "down_fallback": "Abends ohne Zeit aus Entität oder Zeitplan",
+        "schedule_entity": "Zeitplan-Helfer",
         "close_entity": "Abends schließen, sobald an",
         "close_entity_from": "Schließen per Entität frühestens ab",
         "night_time": "Nachtposition ab",
@@ -2207,6 +2244,7 @@
         "holiday_calendar": "Ferienkalender",
         "holiday_title": "Ferientermine enthalten",
         "brightness_sensor": "Helligkeitssensoren",
+        "irradiance_factor": "Umrechnung W/m² in lx",
         "brightness_combine": "Mehrere Helligkeitssensoren",
         "rain_sensor": "Regensensor",
         "wind_sensor": "Windgeschwindigkeit",
@@ -2405,6 +2443,7 @@
         "delay_fixed": "Verzögerung der geplanten Fahrten",
         "delay_random": "Zufällige Verzögerung (höchstens)",
         "drive_time": "Fahrzeit",
+        "drive_min_interval": "Mindestabstand zwischen Automatikfahrten",
         "timed_position": "Zwischenpositionen über die Fahrzeit",
         "travel_time_up": "Fahrzeit ganz hoch",
         "travel_time_down": "Fahrzeit ganz runter",
@@ -2678,6 +2717,22 @@
         "max": "Höchster Wert",
         "min": "Niedrigster Wert",
         "average": "Durchschnitt",
+        "inherit": "Global"
+      }
+    },
+    "up_fallback": {
+      "options": {
+        "limit": "Späteste (morgens) / früheste Zeit (abends)",
+        "time": "Wie Modus Zeit",
+        "astro": "Wie Modus Sonne",
+        "inherit": "Global"
+      }
+    },
+    "down_fallback": {
+      "options": {
+        "limit": "Späteste (morgens) / früheste Zeit (abends)",
+        "time": "Wie Modus Zeit",
+        "astro": "Wie Modus Sonne",
         "inherit": "Global"
       }
     }
@@ -3097,7 +3152,8 @@
           "elevation": "Sonnenhöhe",
           "brightness_elevation": "Helligkeit und Sonnenhöhe",
           "residents": "Bewohner (wenn wach)",
-          "entity": "Entität"
+          "entity": "Entität",
+          "schedule": "Zeitplan-Helfer"
         }
       },
       "down_mode": {
@@ -3110,7 +3166,8 @@
           "elevation": "Sonnenhöhe",
           "brightness_elevation": "Helligkeit und Sonnenhöhe",
           "residents": "Bewohner (wenn sie schlafen)",
-          "entity": "Entität"
+          "entity": "Entität",
+          "schedule": "Zeitplan-Helfer"
         }
       },
       "shading_mode": {
@@ -3353,32 +3410,50 @@
           "min": "Niedrigster Wert",
           "average": "Durchschnitt"
         }
+      },
+      "up_fallback": {
+        "name": "Morgens ohne Zeit aus Entität oder Zeitplan",
+        "state": {
+          "inherit": "Global",
+          "limit": "Späteste (morgens) / früheste Zeit (abends)",
+          "time": "Wie Modus Zeit",
+          "astro": "Wie Modus Sonne"
+        }
+      },
+      "down_fallback": {
+        "name": "Abends ohne Zeit aus Entität oder Zeitplan",
+        "state": {
+          "inherit": "Global",
+          "limit": "Späteste (morgens) / früheste Zeit (abends)",
+          "time": "Wie Modus Zeit",
+          "astro": "Wie Modus Sonne"
+        }
       }
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Öffnen ab Arbeitstag"
+        "name": "Öffnen frühestens (Arbeitstag)"
       },
       "time_up_late_workday": {
-        "name": "Öffnen bis Arbeitstag"
+        "name": "Öffnen spätestens (Arbeitstag)"
       },
       "time_up_early_free": {
-        "name": "Öffnen ab frei"
+        "name": "Öffnen frühestens (freier Tag)"
       },
       "time_up_late_free": {
-        "name": "Öffnen bis frei"
+        "name": "Öffnen spätestens (freier Tag)"
       },
       "time_down_early_workday": {
-        "name": "Schließen ab Arbeitstag"
+        "name": "Schließen frühestens (Arbeitstag)"
       },
       "time_down_late_workday": {
-        "name": "Schließen bis Arbeitstag"
+        "name": "Schließen spätestens (Arbeitstag)"
       },
       "time_down_early_free": {
-        "name": "Schließen ab frei"
+        "name": "Schließen frühestens (freier Tag)"
       },
       "time_down_late_free": {
-        "name": "Schließen bis frei"
+        "name": "Schließen spätestens (freier Tag)"
       },
       "close_entity_from": {
         "name": "Schließen per Entität frühestens ab"
@@ -3729,6 +3804,12 @@
       },
       "override_minutes": {
         "name": "Dauer"
+      },
+      "irradiance_factor": {
+        "name": "Umrechnung W/m² in lx"
+      },
+      "drive_min_interval": {
+        "name": "Mindestabstand zwischen Automatikfahrten"
       }
     },
     "cover": {
@@ -4083,6 +4164,10 @@
     "contact_unavailable": {
       "title": "{name}: Fensterkontakt meldet nichts",
       "description": "Der Kontakt {entities} ist nicht erreichbar. Solange zählt das Fenster nicht als geschlossen, und mit Aussperrschutz fährt der Rollladen nicht herunter. Prüfe Batterie und Verbindung. Der Hinweis verschwindet, sobald der Kontakt wieder einen Zustand meldet."
+    },
+    "check_missing_schedule_entity": {
+      "title": "{name}: Zeitplan-Helfer fehlt",
+      "description": "Die Morgen- oder Abendfahrt nutzt den Zeitplan-Helfer, aber keiner ist gesetzt (Seite Zeitplan)."
     }
   },
   "device": {

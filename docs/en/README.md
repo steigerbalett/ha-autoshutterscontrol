@@ -62,8 +62,10 @@ either one applies.
 
 | Setting | Meaning |
 |---|---|
-| Morning/Evening drive by | *Sun*: sun event plus offset, kept between earliest and latest time. *Time*: at the earliest time (as in ASC). *Entity*: at the time of an entity plus offset, kept between earliest and latest time. |
-| Morning/Evening time from entity | For *Entity*: an `input_datetime`, a time entity or a timestamp sensor, e.g. *Next alarm* of the Home Assistant app, `sensor.sun_next_rising`/`_setting` or an own template. A timestamp counts only on its own day; without a usable value the latest time applies in the morning, the earliest in the evening. Once the drive ran the day is done, even when the alarm already shows the next day. |
+| Morning/Evening drive by | *Sun*: sun event plus offset, kept between earliest and latest time. *Time*: at the earliest time (as in ASC). *Entity*: at the time of an entity plus offset, kept between earliest and latest time. *Schedule helper*: at the start of the first or the end of the last block of the weekday plus offset, not limited. |
+| Morning/Evening time from entity | For *Entity*: an `input_datetime`, a time entity or a timestamp sensor, e.g. *Next alarm* of the Home Assistant app, `sensor.sun_next_rising`/`_setting` or an own template. A timestamp counts only on its own day. Once the drive ran the day is done, even when the alarm already shows the next day. With *Offset* −10 the cover opens 10 minutes before the alarm. |
+| Morning/Evening without a time from the entity or schedule | For days without an alarm or without a block in the schedule helper: *latest time* in the morning or *earliest time* in the evening (default), *as mode Time* or *as mode Sun*. |
+| Schedule helper | For *Schedule helper*: a "Schedule" helper of Home Assistant (*Settings → Devices & services → Helpers*). This allows different times per weekday, e.g. closing later on Fridays. Earliest and latest times do not apply, the schedule is the weekly plan. Changes of the schedule apply at once. |
 | Sun event | Sunrise/sunset, civil, nautical, astronomical twilight, *Golden hour* (sun 6° above the horizon, a little later than sunrise in the morning and a little earlier than sunset in the evening), *Blue hour* (sun 4° below the horizon, between civil twilight and sunrise or sunset) or an own sun elevation. |
 | Earliest/latest opening and closing | Separate for workdays and days off. |
 | Holiday calendar (page *Sensors*) | A calendar, e.g. school holidays: on days with an all-day or multi-day event the times of days off apply. Global, in a profile or on the cover. *Holiday events containing* filters by title. |
@@ -88,7 +90,7 @@ end of shading). The scheduled drives themselves, privacy, protections, force an
 
 | Setting | Meaning |
 |---|---|
-| Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensors (page *Sensors*). With several sensors *Several brightness sensors* picks the highest (default), the lowest value or the average; this also applies to shading. |
+| Open from / Close below | Lux thresholds (default 500 / 300) for the brightness sensors (page *Sensors*). A sensor in W/m² (solar irradiance, e.g. of a weather station) works instead of lux: it is converted with *Conversion W/m² to lx* (default 120), the thresholds stay in lx. With several sensors *Several brightness sensors* picks the highest (default), the lowest value or the average; this also applies to shading. |
 | Open from / Close below sun elevation | Degrees above the horizon (default 3 / 1). |
 | Sun elevation threshold from | *Fixed*, *Sensor* (threshold from a sensor) or *Sensor + offset*. |
 | Brightness and sun elevation combined with | *One of them (OR)* or *Both (AND)*. |
@@ -513,6 +515,10 @@ is kept in the storage of Home Assistant and survives every restart.
   settings of every cover and reports mistakes under *Settings → Repairs*, e.g. earliest time after the
   latest, 0:00 as latest closing time, swapped thresholds, rain protection without rain sensor, or entities
   that do not exist. When fixed, the issue disappears.
+- **Minimum interval between automatic drives** (page *Drive*, default 0 = off): after a drive the next
+  automatic drive (schedule, shading, residents …) waits at least this many minutes and follows afterwards if it
+  still applies. Protects the motor when clouds come and go. The overview shows until when it waits. Protections
+  (rain, wind, frost, force, emergency), windows, lock-out protection and own commands never wait.
 - **Drive check** (*Check every drive*, on by default): after the *Drive time* plus 10 seconds the cover
   must be at its position (± tolerance, at least 2 %). If it is still moving, it is checked again later. If it
   stands elsewhere, the command is sent once more; if that does not arrive either, the diagnostic sensor

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.1-beta.4
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Clearer names of the time entities of a cover: *Morning earliest (workday)* … *Night latest (day off)*
+  (German *Öffnen frühestens (Arbeitstag)* … *Schließen spätestens (freier Tag)*). Entity IDs stay the same.
+- Morning/evening by *Entity* (e.g. next alarm of the phone app): new setting *Morning/Evening without a time
+  from the entity or schedule* for days without an alarm: latest morning / earliest evening time (as before),
+  *as mode Time* or *as mode Sun*. The offset (e.g. −10 = 10 minutes before the alarm) is documented.
+- New mode *Schedule helper*: a "Schedule" helper of Home Assistant gives the times per weekday (start of the
+  first block opens, end of the last block closes, plus offset; not limited by the earliest/latest times).
+  Changes of the helper apply at once. Repair issue when the mode has no helper.
+- Brightness sensors in W/m² (solar irradiance) work as an alternative to lux for every brightness setting
+  (morning/evening, privacy, shading): the value times *Conversion W/m² to lx* (page Sensors, default 120)
+  is compared with the lux thresholds.
+- *Minimum interval between automatic drives* (page Drive, default off): an automatic drive (schedule,
+  shading, residents …) waits until this many minutes have passed since the last drive, then follows if it
+  still applies. Protections, windows, lock-out protection and own commands never wait. The overview shows
+  *next drive after the minimum interval HH:MM*.
+
 ## 1.1.1-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

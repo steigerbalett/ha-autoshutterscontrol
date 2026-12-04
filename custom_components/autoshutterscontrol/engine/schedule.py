@@ -1,7 +1,9 @@
 """Morning and evening times of one cover.
 
 Modes: time, sun (astro), time of an entity (e.g. the next alarm of a phone,
-clamped to the early and late time), and the dynamic modes brightness / sun elevation,
+clamped to the early and late time), the schedule helper of Home Assistant
+(start of the first and end of the last block of the weekday, not clamped:
+the helper is the weekly plan), and the dynamic modes brightness / sun elevation,
 where the drive happens as soon as the condition is met between the early and
 the late time; the late time is the deadline. The early/late window comes from
 the configured times or from calendar events.
@@ -14,7 +16,14 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, tzinfo
 from typing import Any
 
-from .settings import DYNAMIC_MODES, MODE_ASTRO, MODE_ENTITY
+from .settings import (
+    DYNAMIC_MODES,
+    FALLBACK_ASTRO,
+    FALLBACK_TIME,
+    MODE_ASTRO,
+    MODE_ENTITY,
+    MODE_SCHEDULE,
+)
 from .sun import SunCalculator
 
 # Returns True if the given day is a workday
@@ -97,16 +106,25 @@ def _drive_time(
     mode = cfg[f"{direction}_mode"]
     if mode in DYNAMIC_MODES:
         return late
-    if mode == MODE_ENTITY:
+    if mode in (MODE_ENTITY, MODE_SCHEDULE):
         event = entity_time(direction, day) if entity_time else None
+        if event is not None:
+            event = event.astimezone(tz) + timedelta(minutes=cfg[f"offset_{direction}"])
+            return event if mode == MODE_SCHEDULE else _clamp(event, early, late)
+        # No alarm set, no block in the schedule helper on this day
+        fallback = cfg.get(f"{direction}_fallback")
+        if fallback == FALLBACK_TIME:
+            return early
+        if fallback != FALLBACK_ASTRO:
+            return late if direction == "up" else early
     elif mode != MODE_ASTRO:
         return early
-    elif direction == "up":
+    if direction == "up":
         event = sun.morning(day, cfg["twilight_up"], cfg["horizon_up"])
     else:
         event = sun.evening(day, cfg["twilight_down"], cfg["horizon_down"])
     if event is None:
-        # No sun event (polar night / midnight sun) or no usable entity time
+        # No sun event (polar night / midnight sun)
         return late if direction == "up" else early
     event = event.astimezone(tz) + timedelta(minutes=cfg[f"offset_{direction}"])
     return _clamp(event, early, late)
@@ -150,6 +168,9 @@ def day_schedule(
     down_early, down_late = _window(cfg, "down", day, down_wd, tz, win)
     up = _drive_time(cfg, "up", day, up_early, up_late, sun, tz, entity_time)
     down = _drive_time(cfg, "down", day, down_early, down_late, sun, tz, entity_time)
+    # Schedule helper and astro fallback may leave the early/late window
+    up_early, up_late = min(up_early, up), max(up_late, up)
+    down_early, down_late = min(down_early, down), max(down_late, down)
     if shift is not None:
         # Holiday: after the limits, so the shift may leave the early/late window
         up += timedelta(minutes=shift("up", day))

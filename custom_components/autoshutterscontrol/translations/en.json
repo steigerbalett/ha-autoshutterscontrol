@@ -11,6 +11,7 @@
           "holiday_calendar": "Holiday calendar",
           "holiday_title": "Holiday events containing",
           "brightness_sensor": "Brightness sensors",
+          "irradiance_factor": "Conversion W/m² to lx",
           "brightness_combine": "Several brightness sensors",
           "rain_sensor": "Rain sensor",
           "wind_sensor": "Wind speed",
@@ -26,7 +27,8 @@
           "calendar": "Used when the times come from the calendar.",
           "holiday_calendar": "Calendars from Home Assistant (e.g. school holidays). On a day with an event the covers drive like at the weekend (times for days off), e.g. to sleep longer. All-day and multi-day events count, short appointments do not. Can be set globally, per profile (e.g. a room) or per cover.",
           "holiday_title": "Only events whose title contains this text count (e.g. Holidays). Empty = every all-day event.",
-          "brightness_sensor": "Illuminance in lx, for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
+          "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
+          "irradiance_factor": "A brightness sensor in W/m² (solar irradiance) can be used instead of a lux sensor. Its value times this factor is compared with the lux thresholds. Daylight: about 110 to 125 lx per W/m².",
           "brightness_combine": "Which value counts with several sensors (also for shading). Sensors without a value are skipped.",
           "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).",
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
@@ -103,6 +105,9 @@
           "down_tomorrow_workday": "Evening by tomorrow's day type",
           "up_time_entity": "Morning time from entity",
           "down_time_entity": "Evening time from entity",
+          "up_fallback": "Morning without a time from the entity or schedule",
+          "down_fallback": "Evening without a time from the entity or schedule",
+          "schedule_entity": "Schedule helper",
           "close_entity": "Close in the evening as soon as on",
           "close_entity_from": "Close by entity not before",
           "night_time": "Night position from",
@@ -114,15 +119,18 @@
           "block_before_down": "Do not open before closing (minutes)"
         },
         "data_description": {
-          "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.",
-          "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity.",
+          "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.",
+          "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.",
           "horizon_up": "Only used with \"Own sun elevation\".",
           "horizon_down": "Only used with \"Own sun elevation\".",
-          "offset_up": "Minutes added to the sun event; negative is earlier.",
-          "offset_down": "Minutes added to the sun event; negative is earlier.",
+          "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.",
+          "offset_down": "Minutes added to the sun event, the time of the entity or the schedule helper; negative = earlier.",
           "down_tomorrow_workday": "The evening uses the times of tomorrow, e.g. the day-off times on Friday evening.",
-          "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. the next alarm of the phone app). Kept between the earliest and the latest time; without a usable value the latest time applies.",
-          "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Kept between the earliest and the latest time; without a usable value the earliest time applies.",
+          "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. next alarm of the phone app). The offset applies too (e.g. −10 = 10 minutes before the alarm). Stays between the earliest and latest time; without a usable value *Morning without a time from the entity or schedule* applies.",
+          "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Stays between the earliest and latest time; without a usable value *Evening without a time from the entity or schedule* applies.",
+          "up_fallback": "Used on days when the entity gives no time (e.g. no alarm set) or the schedule helper has no block.",
+          "down_fallback": "Used on days when the entity gives no time or the schedule helper has no block.",
+          "schedule_entity": "Mode Schedule helper: open at the start of the first block of the weekday, close at the end of the last block. This allows different times per weekday (e.g. later on Fridays). The offset applies here too; the earliest and latest times do not, the schedule is the weekly plan. Create it under Settings → Devices & services → Helpers → Schedule.",
           "close_entity": "E.g. a light in the room: when it turns on, the cover closes now (not in the first hour after opening). This counts as the evening drive.",
           "close_entity_from": "Before this time the entity does not close. Empty = any time of the day.",
           "night_time": "From this time on the cover goes to the night position at night (page Positions).",
@@ -144,6 +152,7 @@
           "holiday_calendar": "Holiday calendar",
           "holiday_title": "Holiday events containing",
           "brightness_sensor": "Brightness sensors",
+          "irradiance_factor": "Conversion W/m² to lx",
           "brightness_combine": "Several brightness sensors",
           "rain_sensor": "Rain sensor",
           "wind_sensor": "Wind speed",
@@ -159,7 +168,8 @@
           "calendar": "Used when the times come from the calendar.",
           "holiday_calendar": "Calendars from Home Assistant (e.g. school holidays). On a day with an event the covers drive like at the weekend (times for days off), e.g. to sleep longer. All-day and multi-day events count, short appointments do not. Can be set globally, per profile (e.g. a room) or per cover.",
           "holiday_title": "Only events whose title contains this text count (e.g. Holidays). Empty = every all-day event.",
-          "brightness_sensor": "Illuminance in lx, for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
+          "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
+          "irradiance_factor": "A brightness sensor in W/m² (solar irradiance) can be used instead of a lux sensor. Its value times this factor is compared with the lux thresholds. Daylight: about 110 to 125 lx per W/m².",
           "brightness_combine": "Which value counts with several sensors (also for shading). Sensors without a value are skipped.",
           "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).",
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
@@ -218,6 +228,7 @@
           "delay_fixed": "Delay of the scheduled drives",
           "delay_random": "Random delay (maximum)",
           "drive_time": "Drive time",
+          "drive_min_interval": "Minimum interval between automatic drives",
           "timed_position": "Intermediate positions by travel time",
           "travel_time_up": "Travel time all the way up",
           "travel_time_down": "Travel time all the way down",
@@ -238,6 +249,7 @@
           "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.",
           "delay_random": "Up to this many seconds are added at random, so that not all motors start together.",
           "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.",
+          "drive_min_interval": "After a drive the next automatic drive (schedule, shading, residents …) waits at least this long; it follows afterwards if it still applies. Protects the motor when clouds come and go. Protections, windows and own commands are never held back. 0 = off.",
           "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.",
           "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.",
           "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.",
@@ -439,7 +451,7 @@
           "shading_smart_temp": "Outdoor temperature now or the forecast maximum of today.",
           "shading_smart_low": "Forecast minimum of today. If it is lower, shading starts only when it really is that warm outside. Empty = not checked.",
           "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.",
-          "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there.",
+          "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there. Sensors in W/m² are converted (page Sensors).",
           "shading_brightness_average": "Minutes; 0 = current value.",
           "shading_brightness_adaptive": "The threshold Shading from brightness applies in winter. Towards summer it rises to the summer threshold. Over the day it follows a curve: highest at noon, the minimum threshold at sunrise and sunset. The end keeps its ratio to the start threshold.",
           "shading_brightness_summer": "Brightness for shading at noon in midsummer. Only with brightness threshold by season.",
@@ -752,6 +764,9 @@
             "down_tomorrow_workday": "Evening by tomorrow's day type",
             "up_time_entity": "Morning time from entity",
             "down_time_entity": "Evening time from entity",
+            "up_fallback": "Morning without a time from the entity or schedule",
+            "down_fallback": "Evening without a time from the entity or schedule",
+            "schedule_entity": "Schedule helper",
             "close_entity": "Close in the evening as soon as on",
             "close_entity_from": "Close by entity not before",
             "night_time": "Night position from",
@@ -763,14 +778,14 @@
             "block_before_down": "Do not open before closing (minutes)"
           },
           "data_description": {
-            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_up_mode}",
-            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_down_mode}",
+            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.\n↳ {inh_up_mode}",
+            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.\n↳ {inh_down_mode}",
             "twilight_up": "↳ {inh_twilight_up}",
             "twilight_down": "↳ {inh_twilight_down}",
             "horizon_up": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_up}",
             "horizon_down": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_down}",
-            "offset_up": "Minutes added to the sun event; negative is earlier.\n↳ {inh_offset_up}",
-            "offset_down": "Minutes added to the sun event; negative is earlier.\n↳ {inh_offset_down}",
+            "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.\n↳ {inh_offset_up}",
+            "offset_down": "Minutes added to the sun event, the time of the entity or the schedule helper; negative = earlier.\n↳ {inh_offset_down}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "↳ {inh_time_up_early_free}",
@@ -780,8 +795,11 @@
             "time_down_early_free": "↳ {inh_time_down_early_free}",
             "time_down_late_free": "↳ {inh_time_down_late_free}",
             "down_tomorrow_workday": "The evening uses the times of tomorrow, e.g. the day-off times on Friday evening.\n↳ {inh_down_tomorrow_workday}",
-            "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. the next alarm of the phone app). Kept between the earliest and the latest time; without a usable value the latest time applies.\n↳ {inh_up_time_entity}",
-            "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Kept between the earliest and the latest time; without a usable value the earliest time applies.\n↳ {inh_down_time_entity}",
+            "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. next alarm of the phone app). The offset applies too (e.g. −10 = 10 minutes before the alarm). Stays between the earliest and latest time; without a usable value *Morning without a time from the entity or schedule* applies.\n↳ {inh_up_time_entity}",
+            "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Stays between the earliest and latest time; without a usable value *Evening without a time from the entity or schedule* applies.\n↳ {inh_down_time_entity}",
+            "up_fallback": "Used on days when the entity gives no time (e.g. no alarm set) or the schedule helper has no block.\n↳ {inh_up_fallback}",
+            "down_fallback": "Used on days when the entity gives no time or the schedule helper has no block.\n↳ {inh_down_fallback}",
+            "schedule_entity": "Mode Schedule helper: open at the start of the first block of the weekday, close at the end of the last block. This allows different times per weekday (e.g. later on Fridays). The offset applies here too; the earliest and latest times do not, the schedule is the weekly plan. Create it under Settings → Devices & services → Helpers → Schedule.\n↳ {inh_schedule_entity}",
             "close_entity": "E.g. a light in the room: when it turns on, the cover closes now (not in the first hour after opening). This counts as the evening drive.\n↳ {inh_close_entity}",
             "close_entity_from": "Before this time the entity does not close. Empty = any time of the day.\n↳ {inh_close_entity_from}",
             "night_time": "From this time on the cover goes to the night position at night (page Positions).\n↳ {inh_night_time}",
@@ -803,6 +821,7 @@
             "holiday_calendar": "Holiday calendar",
             "holiday_title": "Holiday events containing",
             "brightness_sensor": "Brightness sensors",
+            "irradiance_factor": "Conversion W/m² to lx",
             "brightness_combine": "Several brightness sensors",
             "rain_sensor": "Rain sensor",
             "wind_sensor": "Wind speed",
@@ -818,7 +837,8 @@
             "calendar": "Used when the times come from the calendar.\n↳ {inh_calendar}",
             "holiday_calendar": "Calendars from Home Assistant (e.g. school holidays). On a day with an event the covers drive like at the weekend (times for days off), e.g. to sleep longer. All-day and multi-day events count, short appointments do not. Can be set globally, per profile (e.g. a room) or per cover.\n↳ {inh_holiday_calendar}",
             "holiday_title": "Only events whose title contains this text count (e.g. Holidays). Empty = every all-day event.\n↳ {inh_holiday_title}",
-            "brightness_sensor": "Illuminance in lx, for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
+            "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
+            "irradiance_factor": "A brightness sensor in W/m² (solar irradiance) can be used instead of a lux sensor. Its value times this factor is compared with the lux thresholds. Daylight: about 110 to 125 lx per W/m².\n↳ {inh_irradiance_factor}",
             "brightness_combine": "Which value counts with several sensors (also for shading). Sensors without a value are skipped.\n↳ {inh_brightness_combine}",
             "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
@@ -882,6 +902,7 @@
             "delay_fixed": "Delay of the scheduled drives",
             "delay_random": "Random delay (maximum)",
             "drive_time": "Drive time",
+            "drive_min_interval": "Minimum interval between automatic drives",
             "timed_position": "Intermediate positions by travel time",
             "travel_time_up": "Travel time all the way up",
             "travel_time_down": "Travel time all the way down",
@@ -900,6 +921,7 @@
             "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
             "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.\n↳ {inh_drive_time}",
+            "drive_min_interval": "After a drive the next automatic drive (schedule, shading, residents …) waits at least this long; it follows afterwards if it still applies. Protects the motor when clouds come and go. Protections, windows and own commands are never held back. 0 = off.\n↳ {inh_drive_min_interval}",
             "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.\n↳ {inh_timed_position}",
             "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.\n↳ {inh_travel_time_up}",
             "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.\n↳ {inh_travel_time_down}",
@@ -1107,7 +1129,7 @@
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
             "shading_elevation_max": "↳ {inh_shading_elevation_max}",
-            "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there.\n↳ {inh_shading_brightness_sensor}",
+            "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there. Sensors in W/m² are converted (page Sensors).\n↳ {inh_shading_brightness_sensor}",
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minutes; 0 = current value.\n↳ {inh_shading_brightness_average}",
@@ -1421,6 +1443,9 @@
             "down_tomorrow_workday": "Evening by tomorrow's day type",
             "up_time_entity": "Morning time from entity",
             "down_time_entity": "Evening time from entity",
+            "up_fallback": "Morning without a time from the entity or schedule",
+            "down_fallback": "Evening without a time from the entity or schedule",
+            "schedule_entity": "Schedule helper",
             "close_entity": "Close in the evening as soon as on",
             "close_entity_from": "Close by entity not before",
             "night_time": "Night position from",
@@ -1432,14 +1457,14 @@
             "block_before_down": "Do not open before closing (minutes)"
           },
           "data_description": {
-            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_up_mode}",
-            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity.\n↳ {inh_down_mode}",
+            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.\n↳ {inh_up_mode}",
+            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.\n↳ {inh_down_mode}",
             "twilight_up": "↳ {inh_twilight_up}",
             "twilight_down": "↳ {inh_twilight_down}",
             "horizon_up": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_up}",
             "horizon_down": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_down}",
-            "offset_up": "Minutes added to the sun event; negative is earlier.\n↳ {inh_offset_up}",
-            "offset_down": "Minutes added to the sun event; negative is earlier.\n↳ {inh_offset_down}",
+            "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.\n↳ {inh_offset_up}",
+            "offset_down": "Minutes added to the sun event, the time of the entity or the schedule helper; negative = earlier.\n↳ {inh_offset_down}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "↳ {inh_time_up_early_free}",
@@ -1449,8 +1474,11 @@
             "time_down_early_free": "↳ {inh_time_down_early_free}",
             "time_down_late_free": "↳ {inh_time_down_late_free}",
             "down_tomorrow_workday": "The evening uses the times of tomorrow, e.g. the day-off times on Friday evening.\n↳ {inh_down_tomorrow_workday}",
-            "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. the next alarm of the phone app). Kept between the earliest and the latest time; without a usable value the latest time applies.\n↳ {inh_up_time_entity}",
-            "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Kept between the earliest and the latest time; without a usable value the earliest time applies.\n↳ {inh_down_time_entity}",
+            "up_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor (e.g. next alarm of the phone app). The offset applies too (e.g. −10 = 10 minutes before the alarm). Stays between the earliest and latest time; without a usable value *Morning without a time from the entity or schedule* applies.\n↳ {inh_up_time_entity}",
+            "down_time_entity": "Mode Entity: time of an input_datetime, a time entity or a timestamp sensor. Stays between the earliest and latest time; without a usable value *Evening without a time from the entity or schedule* applies.\n↳ {inh_down_time_entity}",
+            "up_fallback": "Used on days when the entity gives no time (e.g. no alarm set) or the schedule helper has no block.\n↳ {inh_up_fallback}",
+            "down_fallback": "Used on days when the entity gives no time or the schedule helper has no block.\n↳ {inh_down_fallback}",
+            "schedule_entity": "Mode Schedule helper: open at the start of the first block of the weekday, close at the end of the last block. This allows different times per weekday (e.g. later on Fridays). The offset applies here too; the earliest and latest times do not, the schedule is the weekly plan. Create it under Settings → Devices & services → Helpers → Schedule.\n↳ {inh_schedule_entity}",
             "close_entity": "E.g. a light in the room: when it turns on, the cover closes now (not in the first hour after opening). This counts as the evening drive.\n↳ {inh_close_entity}",
             "close_entity_from": "Before this time the entity does not close. Empty = any time of the day.\n↳ {inh_close_entity_from}",
             "night_time": "From this time on the cover goes to the night position at night (page Positions).\n↳ {inh_night_time}",
@@ -1531,6 +1559,7 @@
             "holiday_calendar": "Holiday calendar",
             "holiday_title": "Holiday events containing",
             "brightness_sensor": "Brightness sensors",
+            "irradiance_factor": "Conversion W/m² to lx",
             "brightness_combine": "Several brightness sensors",
             "rain_sensor": "Rain sensor",
             "wind_sensor": "Wind speed",
@@ -1546,7 +1575,8 @@
             "calendar": "Used when the times come from the calendar.\n↳ {inh_calendar}",
             "holiday_calendar": "Calendars from Home Assistant (e.g. school holidays). On a day with an event the covers drive like at the weekend (times for days off), e.g. to sleep longer. All-day and multi-day events count, short appointments do not. Can be set globally, per profile (e.g. a room) or per cover.\n↳ {inh_holiday_calendar}",
             "holiday_title": "Only events whose title contains this text count (e.g. Holidays). Empty = every all-day event.\n↳ {inh_holiday_title}",
-            "brightness_sensor": "Illuminance in lx, for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
+            "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
+            "irradiance_factor": "A brightness sensor in W/m² (solar irradiance) can be used instead of a lux sensor. Its value times this factor is compared with the lux thresholds. Daylight: about 110 to 125 lx per W/m².\n↳ {inh_irradiance_factor}",
             "brightness_combine": "Which value counts with several sensors (also for shading). Sensors without a value are skipped.\n↳ {inh_brightness_combine}",
             "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
@@ -1564,6 +1594,7 @@
             "delay_fixed": "Delay of the scheduled drives",
             "delay_random": "Random delay (maximum)",
             "drive_time": "Drive time",
+            "drive_min_interval": "Minimum interval between automatic drives",
             "timed_position": "Intermediate positions by travel time",
             "travel_time_up": "Travel time all the way up",
             "travel_time_down": "Travel time all the way down",
@@ -1582,6 +1613,7 @@
             "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
             "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
             "drive_time": "Time for a full run. Position reports during this time after our own command count as our drive.\n↳ {inh_drive_time}",
+            "drive_min_interval": "After a drive the next automatic drive (schedule, shading, residents …) waits at least this long; it follows afterwards if it still applies. Protects the motor when clouds come and go. Protections, windows and own commands are never held back. 0 = off.\n↳ {inh_drive_min_interval}",
             "timed_position": "For covers that only know open, close and stop (e.g. Somfy RTS, simple relays). An intermediate position is reached by driving and stopping after the matching time. The integration remembers the position. After a manual drive the cover counts as fully open or closed again.\n↳ {inh_timed_position}",
             "travel_time_up": "Seconds from fully closed to fully open. Empty: the drive time.\n↳ {inh_travel_time_up}",
             "travel_time_down": "Seconds from fully open to fully closed. Empty: the drive time.\n↳ {inh_travel_time_down}",
@@ -1848,7 +1880,7 @@
             "shading_azimuth_end": "↳ {inh_shading_azimuth_end}",
             "shading_elevation_min": "↳ {inh_shading_elevation_min}",
             "shading_elevation_max": "↳ {inh_shading_elevation_max}",
-            "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there.\n↳ {inh_shading_brightness_sensor}",
+            "shading_brightness_sensor": "Empty = the brightness sensors of the page Sensors. Several are combined as there. Sensors in W/m² are converted (page Sensors).\n↳ {inh_shading_brightness_sensor}",
             "shading_brightness_start": "↳ {inh_shading_brightness_start}",
             "shading_brightness_end": "↳ {inh_shading_brightness_end}",
             "shading_brightness_average": "Minutes; 0 = current value.\n↳ {inh_shading_brightness_average}",
@@ -2107,7 +2139,8 @@
         "elevation": "Sun elevation",
         "brightness_elevation": "Brightness and sun elevation",
         "residents": "Residents (when awake)",
-        "entity": "Entity"
+        "entity": "Entity",
+        "schedule": "Schedule helper"
       }
     },
     "down_mode": {
@@ -2119,7 +2152,8 @@
         "elevation": "Sun elevation",
         "brightness_elevation": "Brightness and sun elevation",
         "residents": "Residents (when asleep)",
-        "entity": "Entity"
+        "entity": "Entity",
+        "schedule": "Schedule helper"
       }
     },
     "twilight_up": {
@@ -2186,6 +2220,9 @@
         "down_tomorrow_workday": "Evening by tomorrow's day type",
         "up_time_entity": "Morning time from entity",
         "down_time_entity": "Evening time from entity",
+        "up_fallback": "Morning without a time from the entity or schedule",
+        "down_fallback": "Evening without a time from the entity or schedule",
+        "schedule_entity": "Schedule helper",
         "close_entity": "Close in the evening as soon as on",
         "close_entity_from": "Close by entity not before",
         "night_time": "Night position from",
@@ -2207,6 +2244,7 @@
         "holiday_calendar": "Holiday calendar",
         "holiday_title": "Holiday events containing",
         "brightness_sensor": "Brightness sensors",
+        "irradiance_factor": "Conversion W/m² to lx",
         "brightness_combine": "Several brightness sensors",
         "rain_sensor": "Rain sensor",
         "wind_sensor": "Wind speed",
@@ -2405,6 +2443,7 @@
         "delay_fixed": "Delay of the scheduled drives",
         "delay_random": "Random delay (maximum)",
         "drive_time": "Drive time",
+        "drive_min_interval": "Minimum interval between automatic drives",
         "timed_position": "Intermediate positions by travel time",
         "travel_time_up": "Travel time all the way up",
         "travel_time_down": "Travel time all the way down",
@@ -2678,6 +2717,22 @@
         "max": "Highest value",
         "min": "Lowest value",
         "average": "Average",
+        "inherit": "Global"
+      }
+    },
+    "up_fallback": {
+      "options": {
+        "limit": "Latest (morning) / earliest time (evening)",
+        "time": "As mode Time",
+        "astro": "As mode Sun",
+        "inherit": "Global"
+      }
+    },
+    "down_fallback": {
+      "options": {
+        "limit": "Latest (morning) / earliest time (evening)",
+        "time": "As mode Time",
+        "astro": "As mode Sun",
         "inherit": "Global"
       }
     }
@@ -3097,7 +3152,8 @@
           "elevation": "Sun elevation",
           "brightness_elevation": "Brightness and sun elevation",
           "residents": "Residents (when awake)",
-          "entity": "Entity"
+          "entity": "Entity",
+          "schedule": "Schedule helper"
         }
       },
       "down_mode": {
@@ -3110,7 +3166,8 @@
           "elevation": "Sun elevation",
           "brightness_elevation": "Brightness and sun elevation",
           "residents": "Residents (when asleep)",
-          "entity": "Entity"
+          "entity": "Entity",
+          "schedule": "Schedule helper"
         }
       },
       "shading_mode": {
@@ -3353,32 +3410,50 @@
           "min": "Lowest value",
           "average": "Average"
         }
+      },
+      "up_fallback": {
+        "name": "Morning without a time from the entity or schedule",
+        "state": {
+          "inherit": "Global",
+          "limit": "Latest (morning) / earliest time (evening)",
+          "time": "As mode Time",
+          "astro": "As mode Sun"
+        }
+      },
+      "down_fallback": {
+        "name": "Evening without a time from the entity or schedule",
+        "state": {
+          "inherit": "Global",
+          "limit": "Latest (morning) / earliest time (evening)",
+          "time": "As mode Time",
+          "astro": "As mode Sun"
+        }
       }
     },
     "time": {
       "time_up_early_workday": {
-        "name": "Morning from workday"
+        "name": "Morning earliest (workday)"
       },
       "time_up_late_workday": {
-        "name": "Morning until workday"
+        "name": "Morning latest (workday)"
       },
       "time_up_early_free": {
-        "name": "Morning from day off"
+        "name": "Morning earliest (day off)"
       },
       "time_up_late_free": {
-        "name": "Morning until day off"
+        "name": "Morning latest (day off)"
       },
       "time_down_early_workday": {
-        "name": "Night from workday"
+        "name": "Night earliest (workday)"
       },
       "time_down_late_workday": {
-        "name": "Night until workday"
+        "name": "Night latest (workday)"
       },
       "time_down_early_free": {
-        "name": "Night from day off"
+        "name": "Night earliest (day off)"
       },
       "time_down_late_free": {
-        "name": "Night until day off"
+        "name": "Night latest (day off)"
       },
       "close_entity_from": {
         "name": "Close by entity not before"
@@ -3729,6 +3804,12 @@
       },
       "override_minutes": {
         "name": "Duration"
+      },
+      "irradiance_factor": {
+        "name": "Conversion W/m² to lx"
+      },
+      "drive_min_interval": {
+        "name": "Minimum interval between automatic drives"
       }
     },
     "cover": {
@@ -4083,6 +4164,10 @@
     "contact_unavailable": {
       "title": "{name}: window contact reports nothing",
       "description": "The contact {entities} is not available. Meanwhile the window does not count as closed, and with lock-out protection the cover does not go down. Check the battery and the connection. The notice disappears as soon as the contact reports a state again."
+    },
+    "check_missing_schedule_entity": {
+      "title": "{name}: schedule helper missing",
+      "description": "The morning or evening drive uses the schedule helper, but none is set (page Schedule)."
     }
   },
   "device": {
