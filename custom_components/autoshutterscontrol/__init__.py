@@ -70,16 +70,37 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
         if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not manager:
             # Unloaded or reloaded in the meantime
             return
-        if (
-            entry.runtime_data.structure() != structure
-            or _cover_devices(hass, entry.runtime_data) != devices
-        ):
-            # Covers or profiles were added or removed: entities change
-            hass.config_entries.async_schedule_reload(entry.entry_id)
+        nonlocal structure, devices
+        new_structure = manager.structure()
+        new_devices = _cover_devices(hass, manager)
+        if new_structure != structure or new_devices != devices:
+            added = [s for s in new_devices if s not in devices]
+            removed = [s for s in devices if s not in new_devices]
+            changed = set(added) | set(removed)
+
+            def rest(items: set[str]) -> set[str]:
+                return {i for i in items if i.split(":", 1)[0] not in changed}
+
+            if rest(new_structure) != rest(structure) or any(
+                new_devices[s] != devices[s] for s in new_devices if s in devices
+            ):
+                # Profiles added or removed, slats or the device of a cover changed
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+                return
+            # Only covers added or removed: no reload of the whole entry
+            structure, devices = new_structure, new_devices
+            await manager.async_covers_changed(added, removed)
+            _remove_unused_pages(hass, manager)
+            _remove_empty_cover_devices(hass, manager)
+            pending = False
+            await async_update_panel(hass, manager.global_cfg["panel"])
+            if manager.structure() != structure:
+                # Changed again while the new covers were set up
+                await _updated(hass, entry)
             return
         pending = False
-        entry.runtime_data.async_reconfigure()
-        await async_update_panel(hass, entry.runtime_data.global_cfg["panel"])
+        manager.async_reconfigure()
+        await async_update_panel(hass, manager.global_cfg["panel"])
 
     entry.async_on_unload(entry.add_update_listener(_updated))
     _enable_config_entities(hass, entry)

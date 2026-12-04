@@ -6,12 +6,13 @@ administrators may change anything.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import asyncio
+from collections.abc import Mapping, Sequence
 from datetime import time
 from typing import Any
 
 from homeassistant.components import websocket_api
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
 import voluptuous as vol
 
@@ -380,6 +381,25 @@ def _check_new(
     return entities
 
 
+async def _settled(
+    hass: HomeAssistant,
+    entry_id: str,
+    present: Sequence[str] = (),
+    absent: Sequence[str] = (),
+    timeout: float = 60,
+) -> None:
+    """Wait until the covers run (or are gone), so the page shows them at once."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while loop.time() < deadline:
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is not None and entry.state is ConfigEntryState.LOADED:
+            controllers = entry.runtime_data.controllers
+            if all(i in controllers for i in present) and not any(i in controllers for i in absent):
+                return
+        await asyncio.sleep(0.05)
+
+
 def _add(
     hass: HomeAssistant, entry: ConfigEntry, entity_id: str, profile: str | None, settings: dict
 ) -> str:
@@ -401,8 +421,8 @@ def _add(
     }
 )
 @websocket_api.require_admin
-@callback
-def ws_add(
+@websocket_api.async_response
+async def ws_add(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Add covers (as *Add covers* on the entry)."""
@@ -418,6 +438,7 @@ def ws_add(
         connection.send_error(msg["id"], "not_found", "Unknown profile")
         return
     ids = [_add(hass, entry, e, profile, {}) for e in entities]
+    await _settled(hass, entry.entry_id, present=ids)
     connection.send_result(msg["id"], {"subentry_ids": ids})
 
 
@@ -429,8 +450,8 @@ def ws_add(
     }
 )
 @websocket_api.require_admin
-@callback
-def ws_duplicate(
+@websocket_api.async_response
+async def ws_duplicate(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """New covers with the profile and the own values of an existing one."""
@@ -455,6 +476,7 @@ def ws_duplicate(
     }
     profile = source.data.get(CONF_PROFILE)
     ids = [_add(hass, entry, e, profile, dict(settings)) for e in entities]
+    await _settled(hass, entry.entry_id, present=ids)
     connection.send_result(msg["id"], {"subentry_ids": ids})
 
 
@@ -462,8 +484,8 @@ def ws_duplicate(
     {vol.Required("type"): WS_DELETE, vol.Required("subentry_ids"): [str]}
 )
 @websocket_api.require_admin
-@callback
-def ws_delete(
+@websocket_api.async_response
+async def ws_delete(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Remove covers from AutoShuttersControl (the cover itself stays)."""
@@ -476,6 +498,7 @@ def ws_delete(
         return
     for sub_id in ids:
         hass.config_entries.async_remove_subentry(entry, sub_id)
+    await _settled(hass, entry.entry_id, absent=ids)
     connection.send_result(msg["id"], {"removed": len(ids)})
 
 

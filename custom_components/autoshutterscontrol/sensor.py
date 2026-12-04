@@ -102,7 +102,9 @@ async def async_setup_entry(
             ForecastSensor(manager),
         ]
     )
-    for controller in entry.runtime_data.controllers.values():
+
+    def add(controller: CoverController) -> None:
+        """Entities of one cover (also for covers added later)."""
         async_add_entities(
             [
                 NextDriveSensor(controller, "next_up"),
@@ -118,6 +120,10 @@ async def async_setup_entry(
             ],
             config_subentry_id=controller.subentry_id,
         )
+
+    for controller in entry.runtime_data.controllers.values():
+        add(controller)
+    entry.runtime_data.cover_adders.append(add)
 
 
 class NextDriveSensor(AscCoverEntity, SensorEntity):

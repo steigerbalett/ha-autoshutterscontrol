@@ -27,7 +27,7 @@ const TEXTS = {
     save: "Save",
     saving: "Saving …",
     busy_save: "Saving …",
-    busy_reload: "Home Assistant sets up the covers again. This takes a few seconds …",
+    busy_reload: "The covers are being set up …",
     busy_fhem: "Reading the FHEM values …",
     cancel: "Cancel",
     back: "Back",
@@ -121,7 +121,7 @@ const TEXTS = {
     save: "Speichern",
     saving: "Speichere …",
     busy_save: "Speichere …",
-    busy_reload: "Home Assistant richtet die Rollläden neu ein. Das dauert ein paar Sekunden …",
+    busy_reload: "Die Rollläden werden eingerichtet …",
     busy_fhem: "Lese die FHEM-Werte …",
     cancel: "Abbrechen",
     back: "Zurück",
@@ -671,7 +671,7 @@ class AscEditor extends HTMLElement {
   }
 
   async _run(msg, done) {
-    // Adding or removing covers reloads the integration: show that it works
+    // The answer comes once the new covers run (or the removed ones are gone)
     this._setBusy(this._t.busy_reload);
     try {
       const res = await this._hass.callWS(msg);
@@ -682,7 +682,7 @@ class AscEditor extends HTMLElement {
       this._busy = null;
     }
     this._render();
-    window.setTimeout(() => this.reload(), 1200);
+    this.reload();
   }
 
   _setBusy(text) {

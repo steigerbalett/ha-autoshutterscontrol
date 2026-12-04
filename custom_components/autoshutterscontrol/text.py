@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import AscConfigEntry
 from .engine.settings import device_settings, to_storage
 from .entity import AscSettingEntity
+from .runtime import CoverController
 from .services import write_cover_setting
 
 
@@ -19,11 +20,17 @@ async def async_setup_entry(
 ) -> None:
     """Set up texts."""
     settings = device_settings("text")
-    for controller in entry.runtime_data.controllers.values():
+
+    def add(controller: CoverController) -> None:
+        """Entities of one cover (also for covers added later)."""
         async_add_entities(
             (SettingText(controller, s) for s in settings if controller.shows(s.section)),
             config_subentry_id=controller.subentry_id,
         )
+
+    for controller in entry.runtime_data.controllers.values():
+        add(controller)
+    entry.runtime_data.cover_adders.append(add)
 
 
 class SettingText(AscSettingEntity, TextEntity):

@@ -17,13 +17,13 @@ from homeassistant.components.cover import (
     CoverState,
 )
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Context, Event, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from . import AscConfigEntry
-from .const import DOMAIN, SIGNAL_GLOBAL_UPDATE, SUBENTRY_PROFILE
+from .const import DOMAIN, SIGNAL_COVERS_CHANGED, SIGNAL_GLOBAL_UPDATE, SUBENTRY_PROFILE
 from .entity import global_device
 from .runtime import AscManager, CoverController
 
@@ -78,16 +78,38 @@ class GroupCover(CoverEntity):
             if not c.awning and (self._group == GROUP_ALL or c.profile == self._group)
         ]
 
+    _unsub_members: CALLBACK_TYPE | None = None
+
     async def async_added_to_hass(self) -> None:
         """Follow the members."""
-        entities = [c.cover_entity for c in self.manager.controllers.values()]
-        if entities:
-            self.async_on_remove(
-                async_track_state_change_event(self.hass, entities, self._on_member)
-            )
+        self._follow_members()
+        self.async_on_remove(self._stop_following)
         self.async_on_remove(
             async_dispatcher_connect(self.hass, SIGNAL_GLOBAL_UPDATE, self.async_write_ha_state)
         )
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_COVERS_CHANGED, self._covers_changed)
+        )
+
+    @callback
+    def _follow_members(self) -> None:
+        entities = [c.cover_entity for c in self.manager.controllers.values()]
+        if entities:
+            self._unsub_members = async_track_state_change_event(
+                self.hass, entities, self._on_member
+            )
+
+    @callback
+    def _stop_following(self) -> None:
+        if self._unsub_members is not None:
+            self._unsub_members()
+            self._unsub_members = None
+
+    @callback
+    def _covers_changed(self) -> None:
+        self._stop_following()
+        self._follow_members()
+        self.async_write_ha_state()
 
     @callback
     def _on_member(self, _event: Event) -> None:

@@ -28,6 +28,7 @@ STORE_SAVE_DELAY: Final = 5
 
 # Dispatcher signals
 SIGNAL_GLOBAL_UPDATE: Final = f"{DOMAIN}_global_update"
+SIGNAL_COVERS_CHANGED: Final = f"{DOMAIN}_covers_changed"
 SIGNAL_COVER_UPDATE: Final = f"{DOMAIN}_cover_update_{{}}"
 # The settings of a cover changed (config entities)
 SIGNAL_CONFIG_UPDATE: Final = f"{DOMAIN}_config_update_{{}}"

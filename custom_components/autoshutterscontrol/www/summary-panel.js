@@ -72,6 +72,13 @@ const TEXTS = {
     sun_range: "sun",
     compass: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
     sun_out: "sun not on the window",
+    shading_off: {
+      global: "INFO: shading is switched off globally",
+      cover: "shading is off for this cover",
+      residents: "no shading for the current residents status",
+      time: "outside the shading time",
+      night: "no shading at night",
+    },
     since: "since",
     until: "until",
     globals: "Global settings",
@@ -185,6 +192,13 @@ const TEXTS = {
     sun_range: "Sonne",
     compass: ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
     sun_out: "Sonne nicht im Fensterbereich",
+    shading_off: {
+      global: "INFO: Beschattung ist global ausgeschaltet",
+      cover: "Beschattung für diesen Rollladen aus",
+      residents: "keine Beschattung beim aktuellen Bewohnerstatus",
+      time: "außerhalb der Beschattungszeit",
+      night: "keine Beschattung in der Nacht",
+    },
     since: "seit",
     until: "bis",
     globals: "Globale Einstellungen",
@@ -623,7 +637,10 @@ class AscSummaryPanel extends HTMLElement {
           ? `${esc(c.shading)} – ${this._time(c.shading_since, false)}`
           : esc(c.shading);
         const si = c.shading_info;
-        if (si) {
+        if (si?.off) {
+          shading += `<br><small class="${si.off === "global" ? "shading-off" : ""}">${esc(t.shading_off[si.off] || si.off)}</small>`;
+        }
+        if (si && si.off !== "cover") {
           const lux =
             si.brightness !== null && si.brightness !== undefined
               ? `${this._num(si.brightness, "")}${si.limit !== null && si.limit !== undefined ? ` / ${this._num(si.limit, "")}` : ""} lx`
@@ -861,6 +878,7 @@ class AscSummaryPanel extends HTMLElement {
         small, .updated { color: var(--secondary-text-color); }
         .entity { color: var(--primary-color); cursor: pointer; }
         .flags { color: var(--warning-color, #db7c00); font-size: 12px; }
+        small.shading-off { color: var(--warning-color, #db7c00); }
         .missing { color: var(--error-color, #db4437); }
         .value { font-weight: 500; }
         .info { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; font-size: 14px; }

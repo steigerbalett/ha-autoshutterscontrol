@@ -21,7 +21,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up selects."""
     settings = device_settings("select")
-    for controller in entry.runtime_data.controllers.values():
+
+    def add(controller: CoverController) -> None:
+        """Entities of one cover (also for covers added later)."""
         async_add_entities(
             [
                 *(SettingSelect(controller, s) for s in settings if controller.shows(s.section)),
@@ -29,6 +31,10 @@ async def async_setup_entry(
             ],
             config_subentry_id=controller.subentry_id,
         )
+
+    for controller in entry.runtime_data.controllers.values():
+        add(controller)
+    entry.runtime_data.cover_adders.append(add)
 
 
 class LockSelect(AscCoverEntity, SelectEntity):

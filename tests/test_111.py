@@ -69,7 +69,7 @@ async def test_global_change_reaches_every_cover(hass: HomeAssistant) -> None:
     assert all(c.cfg["pos_sleep"] == 40 for c in entry.runtime_data.controllers.values())
 
 
-async def test_adding_several_covers_reloads_once(hass: HomeAssistant, hass_ws_client) -> None:
+async def test_adding_several_covers_no_reload(hass: HomeAssistant, hass_ws_client) -> None:
     await _setup(hass, n=2)
     client = await hass_ws_client(hass)
     reloads: list[str] = []
@@ -83,7 +83,8 @@ async def test_adding_several_covers_reloads_once(hass: HomeAssistant, hass_ws_c
         msg = await _ws(client, type="autoshutterscontrol/editor/add", cover_entities=COVERS[2:])
         assert msg["success"]
         await hass.async_block_till_done()
-    assert len(reloads) == 1
+    # Since 1.1.1-beta.3 new covers are set up without a reload of the entry
+    assert reloads == []
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     assert len(entry.runtime_data.controllers) == 5
 

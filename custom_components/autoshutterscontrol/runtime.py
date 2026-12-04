@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import ChainMap, deque
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from datetime import date, datetime, time as dt_time, timedelta
 from functools import partial
@@ -84,6 +84,7 @@ from .const import (
     GLOBAL_SWITCHES,
     SIGNAL_CONFIG_UPDATE,
     SIGNAL_COVER_UPDATE,
+    SIGNAL_COVERS_CHANGED,
     SIGNAL_GLOBAL_UPDATE,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -457,6 +458,8 @@ class AscManager:
         self.data: dict[str, Any] = {"global": {}, "covers": {}}
         self.switches: dict[str, bool] = dict(GLOBAL_SWITCHES)
         self.controllers: dict[str, CoverController] = {}
+        # Per platform: adds the entities of one cover (new covers without a reload)
+        self.cover_adders: list[Callable[[CoverController], None]] = []
         # Holiday calendars, shared by all covers: entity -> (read at, events)
         self._holiday_events: dict[str, tuple[float, list[dict[str, Any]]]] = {}
         self._holiday_locks: dict[str, asyncio.Lock] = {}
@@ -1033,6 +1036,44 @@ class AscManager:
         for controller in self.controllers.values():
             controller.async_stop()
         await self.store.async_save(self.data)
+
+    async def async_covers_changed(self, added: list[str], removed: list[str]) -> None:
+        """Covers were added or removed: only those are set up or stopped.
+
+        Home Assistant removes the entities and devices of a removed subentry
+        itself. The other covers keep running (a reload of the whole entry took
+        seconds with many covers).
+        """
+        for sub_id in removed:
+            controller = self.controllers.pop(sub_id, None)
+            if controller is not None:
+                controller.async_stop()
+            self.data["covers"].pop(sub_id, None)
+            registry = ir.async_get(self.hass)
+            for domain, issue_id in list(registry.issues):
+                if (
+                    domain == DOMAIN
+                    and issue_id.startswith("check_")
+                    and issue_id.endswith(f"_{sub_id}")
+                ):
+                    ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+        new: list[CoverController] = []
+        for sub_id in added:
+            sub = self.entry.subentries[sub_id]
+            state = self.data["covers"].setdefault(sub_id, {})
+            controller = CoverController(
+                self, sub_id, sub.data[CONF_COVER_ENTITY], sub.title, state
+            )
+            self.controllers[sub_id] = controller
+            new.append(controller)
+        for controller in new:
+            await controller.async_compile()
+            controller.async_start()
+            for add in self.cover_adders:
+                add(controller)
+        self.save()
+        self.async_reconfigure()
+        async_dispatcher_send(self.hass, SIGNAL_COVERS_CHANGED)
 
     @callback
     def async_reconfigure(self) -> None:
@@ -4554,11 +4595,13 @@ class CoverController:
     def _shading_info(self, now: datetime) -> dict[str, Any] | None:
         """Brightness against the threshold and the sun on the window (overview)."""
         if self.cfg["shading_mode"] == PRESENCE_OFF:
-            return None
+            return {"off": "cover"}
         inputs, configured = self.shading_inputs(now)
         scfg = self.shading_cfg(now)
         shaded = self.shading_state in SHADED
         return {
+            # Why shading cannot start now, even with sun and brightness
+            "off": self._shading_off(now),
             "brightness": None if inputs.brightness is None else round(inputs.brightness),
             # While shaded the end threshold counts, else the start threshold
             "limit": scfg["shading_brightness_end" if shaded else "shading_brightness_start"]
@@ -4573,6 +4616,18 @@ class CoverController:
             "elevation_min": self.cfg["shading_elevation_min"],
             "elevation_max": self.cfg["shading_elevation_max"],
         }
+
+    def _shading_off(self, now: datetime) -> str | None:
+        """Shading switched off globally, not for the residents status, time or night."""
+        if not self.manager.switches[SWITCH_SHADING]:
+            return "global"
+        if not presence_allows(self.cfg["shading_mode"], self.house_status(now)):
+            return "residents"
+        if not in_time_window(self.cfg, now.astimezone(self.tz).time().replace(tzinfo=None)):
+            return "time"
+        if not self.is_day(now):
+            return "night"
+        return None
 
     def _window_entities(self) -> list[str]:
         return [

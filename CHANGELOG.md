@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Adding or removing covers no longer reloads the whole integration. Only the new covers are set up and
+  their entities added; the other covers keep running. With about 230 entities per cover a reload had to
+  remove and create every entity of every cover. Measured with 18 covers: adding 3 covers 1.5 s → 0.3 s.
+  A new or removed profile, a changed cover type (shutter/blind) or another device of the cover still
+  reload the integration.
+- *Edit covers*: after adding, duplicating or removing, the page shows the result as soon as the covers
+  run, instead of waiting a fixed time.
+- Overview, column *Shading info*: when shading cannot start, the reason is shown below the state:
+  **INFO: shading is switched off globally** (switch *Shading* of the central device, highlighted), shading
+  off for this cover, not for the current residents status, outside the shading time, or at night.
+
 ## 1.1.1-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

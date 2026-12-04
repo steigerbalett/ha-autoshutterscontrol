@@ -27,7 +27,9 @@ async def async_setup_entry(
     manager = entry.runtime_data
     async_add_entities(GlobalSwitch(manager, key) for key in GLOBAL_SWITCHES)
     settings = device_settings("switch")
-    for controller in manager.controllers.values():
+
+    def add(controller: CoverController) -> None:
+        """Entities of one cover (also for covers added later)."""
         async_add_entities(
             (CoverSwitch(controller, key) for key in COVER_SWITCHES),
             config_subentry_id=controller.subentry_id,
@@ -36,6 +38,10 @@ async def async_setup_entry(
             (SettingSwitch(controller, s) for s in settings if controller.shows(s.section)),
             config_subentry_id=controller.subentry_id,
         )
+
+    for controller in manager.controllers.values():
+        add(controller)
+    entry.runtime_data.cover_adders.append(add)
 
 
 class GlobalSwitch(AscGlobalEntity, SwitchEntity):
