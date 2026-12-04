@@ -22,6 +22,19 @@ from .settings import (
 SOURCE_DEFAULT = "default"
 SOURCE_PRESET = "preset"
 SOURCE_TYPE = "type"
+# A special value left empty takes the general value of the SAME level first and
+# only then the inherited special value (e.g. an own workday time beats the
+# global time of the day off). The source shown is the key of the general value.
+FALLBACK = {
+    "time_up_early_free": "time_up_early_workday",
+    "time_up_late_free": "time_up_late_workday",
+    "time_down_early_free": "time_down_early_workday",
+    "time_down_late_free": "time_down_late_workday",
+    "pos_sleep": "pos_closed",
+    "pos_privacy_up": "pos_privacy",
+    "pos_shading_alt": "pos_shading",
+    "shading_brightness_sensor": "brightness_sensor",
+}
 # A window preset goes before the values of the cover type
 _RANK = {LEVEL_COVER: 0, LEVEL_PROFILE: 1, SOURCE_TYPE: 1.5, LEVEL_GLOBAL: 2, SOURCE_DEFAULT: 3}
 
@@ -91,11 +104,16 @@ def resolve(
         (LEVEL_GLOBAL, global_settings),
     )
     for setting in SETTINGS:
+        fallback = FALLBACK.get(setting.key)
         for level, layer in layers:
             if level not in setting.levels:
                 continue
             if _is_set(layer, setting.key):
                 values[setting.key] = from_storage(setting, layer[setting.key])  # type: ignore[index]
+                sources[setting.key] = level
+                break
+            if fallback and level in BY_KEY[fallback].levels and _is_set(layer, fallback):
+                values[setting.key] = from_storage(setting, layer[fallback])  # type: ignore[index]
                 sources[setting.key] = level
                 break
         else:
@@ -139,9 +157,24 @@ def inherited_value(
     level: str,
     global_settings: Mapping[str, Any] | None,
     profile_settings: Mapping[str, Any] | None = None,
+    own_settings: Mapping[str, Any] | None = None,
 ) -> tuple[Any, str]:
     """Return the value a field on ``level`` would inherit, and its source."""
     setting = BY_KEY[key]
+    fallback = FALLBACK.get(key)
+    if fallback and level in BY_KEY[fallback].levels:
+        if _is_set(own_settings, fallback):
+            return from_storage(setting, own_settings[fallback]), fallback  # type: ignore[index]
+        layers = []
+        if level == LEVEL_COVER:
+            layers.append((LEVEL_PROFILE, profile_settings))
+        if level in (LEVEL_COVER, LEVEL_PROFILE):
+            layers.append((LEVEL_GLOBAL, global_settings))
+        for source, layer in layers:
+            for name in (key, fallback):
+                if _is_set(layer, name):
+                    return from_storage(setting, layer[name]), source  # type: ignore[index]
+        return setting.default, SOURCE_DEFAULT
     if level == LEVEL_COVER and LEVEL_PROFILE in setting.levels and _is_set(profile_settings, key):
         return from_storage(setting, profile_settings[key]), LEVEL_PROFILE  # type: ignore[index]
     if level in (LEVEL_COVER, LEVEL_PROFILE) and _is_set(global_settings, key):

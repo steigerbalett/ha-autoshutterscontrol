@@ -69,6 +69,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
         await asyncio.sleep(0)
         if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not manager:
             # Unloaded or reloaded in the meantime
+            pending = False
             return
         nonlocal structure, devices
         new_structure = manager.structure()
@@ -93,6 +94,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
             _remove_unused_pages(hass, manager)
             _remove_empty_cover_devices(hass, manager)
             pending = False
+            # Settings saved while the new covers were set up were not seen yet
+            manager.async_reconfigure()
             await async_update_panel(hass, manager.global_cfg["panel"])
             if manager.structure() != structure:
                 # Changed again while the new covers were set up

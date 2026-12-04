@@ -36,6 +36,22 @@ Jeder Wert wird so aufgelöst: **Rollladen → Profil → global → Standard**.
 Rollladen erbt ein leeres Feld; die Zeile `↳` unter dem Feld zeigt den geerbten Wert. In Auswahlfeldern heißt
 dieser Eintrag *Global*.
 
+**Sonderwert leer → allgemeiner Wert derselben Ebene**: Bleibt ein Sonderwert leer, gilt zuerst der allgemeine
+Wert derselben Ebene und erst danach der geerbte Sonderwert. Hat ein Rollladen z. B. eigene Zeiten für den
+Arbeitstag, aber keine für den freien Tag, gelten seine Arbeitstag-Zeiten auch am freien Tag, nicht die
+globalen Zeiten des freien Tages. Das gilt für diese Paare:
+
+| Sonderwert | allgemeiner Wert |
+|---|---|
+| Früheste / Späteste Öffnung an freien Tagen | Früheste / Späteste Öffnung an Arbeitstagen |
+| Frühestes / Spätestes Schließen an freien Tagen | Frühestes / Spätestes Schließen an Arbeitstagen |
+| Position Schlafen | Position geschlossen |
+| Position Sichtschutz (morgens) | Position Sichtschutz (abends) |
+| Alternative Position Beschattung | Position Beschattung |
+| Helligkeitssensoren für die Beschattung | Helligkeitssensoren (Seite Sensoren) |
+
+Die Zeile `↳` nennt dann den allgemeinen Wert als Herkunft.
+
 **Nur was gebraucht wird**: Felder, die nichts bewirken, blendet der Dialog aus. Ist z. B. eine Wetter-Entität
 gewählt, fehlen die beiden Vorhersage-Sensoren; bei einem Fenstersensor mit Zustandstext die beiden
 Kontakte; die Felder einer Auswahl (z. B. *Kalender*, *Eigenes Datum*, *Minuten* der Übersteuerung) nur bei

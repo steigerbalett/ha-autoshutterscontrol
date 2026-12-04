@@ -36,6 +36,22 @@ Every value is resolved as **cover → profile → global → default**. On prof
 an empty field inherits; the line `↳` below a field shows the inherited value. In selects this entry is
 called *Global*.
 
+**Empty special value → general value of the same level**: an empty special value takes the general value of
+the same level first and only then the inherited special value. If a cover has own workday times but none for
+days off, for example, its workday times also apply on days off, not the global times of days off. This holds
+for these pairs:
+
+| Special value | General value |
+|---|---|
+| Earliest / Latest opening on days off | Earliest / Latest opening on workdays |
+| Earliest / Latest closing on days off | Earliest / Latest closing on workdays |
+| Sleep position | Closed position |
+| Privacy position (morning) | Privacy position (evening) |
+| Alternative shading position | Shading position |
+| Brightness sensors for shading | Brightness sensors (page Sensors) |
+
+The line `↳` then names the general value as the source.
+
 **Only what is needed**: the dialog leaves out fields that do nothing. With a weather entity, for example, the
 two forecast sensors are not shown; with a window sensor with a state text, the two contacts; the fields of a
 choice (e.g. *Calendar*, *Own date*, *minutes* of the override) only with that choice. On a cover the details of

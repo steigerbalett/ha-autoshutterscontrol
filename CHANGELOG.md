@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1-beta.6
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- An empty special value takes the general value of the same level first, then the inherited special value:
+  times of days off take the workday times, sleep position the closed position, morning privacy the evening
+  privacy, alternative shading position the shading position, shading brightness sensors the brightness
+  sensors. Example: a cover with own workday closing times no longer closes on a day off at the global
+  16:00. The editor shows the general value as the source.
+- Settings saved while new covers were being set up are no longer missed.
+- Test that every own value of a cover beats the profile and the global settings.
+
 ## 1.1.1-beta.5
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

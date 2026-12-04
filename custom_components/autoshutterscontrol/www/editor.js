@@ -983,7 +983,7 @@ class AscEditor extends HTMLElement {
     const inhText =
       inh === MIXED
         ? t.mixed
-        : `${this._show(field, inh[0])} (${t.from[inh[1]] || inh[1]})`;
+        : `${this._show(field, inh[0])} (${t.from[inh[1]] || (this._field(inh[1]) ? this._label(this._field(inh[1])) : inh[1])})`;
     const isSet = !mixed && value !== null && value !== undefined;
     const ro = this._data.admin ? "" : "disabled";
     let input;

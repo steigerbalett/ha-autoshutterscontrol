@@ -277,11 +277,14 @@ def inherited_placeholders(
     section: str,
     global_settings: Mapping[str, Any],
     profile_settings: Mapping[str, Any] | None,
+    own_settings: Mapping[str, Any] | None = None,
 ) -> dict[str, str]:
     """Placeholders {inh_<key>} with the inherited value of every field."""
     out: dict[str, str] = {}
     for setting in settings_for(level, section):
-        value, _source = inherited_value(setting.key, level, global_settings, profile_settings)
+        value, _source = inherited_value(
+            setting.key, level, global_settings, profile_settings, own_settings
+        )
         out[f"inh_{setting.key}"] = _display(setting, value)
     return out
 
@@ -1085,7 +1088,11 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
             step_id=section,
             data_schema=build_schema(self.level, section, self.settings, self._effective()),
             description_placeholders=inherited_placeholders(
-                self.level, section, entry.options.get(CONF_SETTINGS, {}), self._profile_settings()
+                self.level,
+                section,
+                entry.options.get(CONF_SETTINGS, {}),
+                self._profile_settings(),
+                self.settings,
             ),
         )
 

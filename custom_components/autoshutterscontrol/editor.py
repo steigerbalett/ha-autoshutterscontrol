@@ -216,7 +216,7 @@ def level_data(entry: ConfigEntry, level: str, profile_id: str | None) -> dict[s
         own, title = profile.data.get(CONF_SETTINGS, {}), profile.title
     inherited = {}
     for s in editable(level):
-        value, source = inherited_value(s.key, level, global_settings)
+        value, source = inherited_value(s.key, level, global_settings, None, own)
         inherited[s.key] = [_json(value), source]
     return {
         "level": level,
@@ -242,7 +242,13 @@ def editor_data(entry: ConfigEntry) -> dict[str, Any]:
         profile_settings = profile.data.get(CONF_SETTINGS, {}) if profile else None
         inherited = {}
         for s in editable():
-            value, source = inherited_value(s.key, LEVEL_COVER, global_settings, profile_settings)
+            value, source = inherited_value(
+                s.key,
+                LEVEL_COVER,
+                global_settings,
+                profile_settings,
+                sub.data.get(CONF_SETTINGS, {}),
+            )
             inherited[s.key] = [_json(value), source]
         covers.append(
             {
