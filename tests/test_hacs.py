@@ -129,6 +129,34 @@ def test_no_requirements_from_outside() -> None:
 # --- hacs.json ------------------------------------------------------------------
 
 
+# hassfest dependencies.py: components that need no entry in the manifest
+ALLOWED_USED_COMPONENTS = {
+    "binary_sensor",
+    "button",
+    "cover",
+    "number",
+    "persistent_notification",
+    "select",
+    "sensor",
+    "switch",
+    "text",
+    "time",
+}
+IMPORTED_COMPONENT = re.compile(
+    r"homeassistant\.components\.(\w+)|from homeassistant\.components import ([\w, ]+)"
+)
+
+
+def test_used_components_in_manifest() -> None:
+    """Every imported HA component is listed (hassfest [DEPENDENCIES])."""
+    listed = set(MANIFEST["dependencies"]) | set(MANIFEST["after_dependencies"])
+    used: set[str] = set()
+    for path in COMPONENT.rglob("*.py"):
+        for one, many in IMPORTED_COMPONENT.findall(path.read_text(encoding="utf-8")):
+            used.update([one] if one else [n.strip() for n in many.split(",")])
+    assert used - listed - ALLOWED_USED_COMPONENTS == set()
+
+
 def test_hacs_json() -> None:
     assert set(HACS) <= HACS_KEYS, set(HACS) - HACS_KEYS
     assert HACS["name"] == MANIFEST["name"]

@@ -1,7 +1,7 @@
 {
   "domain": "autoshutterscontrol",
   "name": "AutoShuttersControl for HA (ASC)",
-  "after_dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "after_dependencies": ["frontend", "http", "lovelace", "panel_custom", "websocket_api"],
   "codeowners": ["@steigerbalett"],
   "config_flow": true,
   "dependencies": [],

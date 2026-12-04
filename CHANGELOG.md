@@ -19,6 +19,7 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
 - Overview: new column *Control* with quick switches per cover: *Automatic* (Control by ASC), *Pause* and *Lock*.
 - Welcome checklist: *Card on the dashboard* is also checked when the card is on a dashboard that was not
   opened since the update.
+  `lovelace` is listed in `after_dependencies` of the manifest (hassfest *[DEPENDENCIES]*).
 - FHEM import of the whole house: covers that are already set up are updated by default. FHEM values that end
   up in the global settings (because all shutters share them, e.g. *Morning by: brightness*) replace the old own
   value of the cover, so the cover inherits them.
