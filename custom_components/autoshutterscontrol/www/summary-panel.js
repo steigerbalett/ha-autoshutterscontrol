@@ -412,13 +412,22 @@ class AscSummaryPanel extends HTMLElement {
   }
 
   connectedCallback() {
-    this._timer = window.setInterval(() => this._tab === "overview" && this._load(), 10000);
+    // no requests while the browser tab is hidden, fresh data when it is shown again
+    this._timer = window.setInterval(
+      () => this._tab === "overview" && !document.hidden && this._load(),
+      10000
+    );
+    this._onVisible = () => {
+      if (!document.hidden && this._tab === "overview" && this._hass) this._load();
+    };
+    document.addEventListener("visibilitychange", this._onVisible);
     if (this._hass) this._load();
   }
 
   disconnectedCallback() {
     window.clearInterval(this._timer);
     this._timer = null;
+    document.removeEventListener("visibilitychange", this._onVisible);
   }
 
   get _t() {

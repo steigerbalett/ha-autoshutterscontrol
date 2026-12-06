@@ -181,10 +181,13 @@ function esc(value) {
 
 // --- shared data -------------------------------------------------------------
 // One request for all cards on the page, at most every 2 seconds.
+// The 30 s refresh is shared by all cards and pauses while the browser tab is hidden.
 
-const store = { data: null, error: null, time: 0, pending: null, listeners: new Set() };
+const REFRESH_MS = 30000;
+const store = { data: null, error: null, time: 0, pending: null, listeners: new Set(), hass: null };
 
 async function fetchSummary(hass, force = false) {
+  store.hass = hass;
   if (store.pending) return store.pending;
   if (!force && store.data && Date.now() - store.time < 2000) return store.data;
   store.pending = hass
@@ -205,6 +208,14 @@ async function fetchSummary(hass, force = false) {
     });
   return store.pending;
 }
+
+function refreshDue() {
+  return !document.hidden && Date.now() - store.time >= REFRESH_MS - 2000;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (store.listeners.size && store.hass && refreshDue()) fetchSummary(store.hass, true);
+});
 
 // --- the shutter -------------------------------------------------------------
 
@@ -353,7 +364,10 @@ class AscBaseCard extends HTMLElement {
 
   connectedCallback() {
     store.listeners.add(this._listener);
-    this._timer = window.setInterval(() => this._hass && fetchSummary(this._hass, true), 30000);
+    this._timer = window.setInterval(
+      () => this._hass && refreshDue() && fetchSummary(this._hass, true),
+      REFRESH_MS
+    );
     if (this._hass) fetchSummary(this._hass);
     this._render();
   }

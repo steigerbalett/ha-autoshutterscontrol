@@ -25,6 +25,10 @@ CONF_NAME: Final = "name"
 STORAGE_VERSION: Final = 1
 STORAGE_KEY: Final = f"{DOMAIN}.state"
 STORE_SAVE_DELAY: Final = 5
+# The "alive" time (for catching up drives missed while Home Assistant was down) is kept
+# current in memory every minute but written to disk only this often (seconds) and at shutdown:
+# saving every minute rewrote the whole state file 1440 times a day (SD card wear).
+ALIVE_SAVE_SECONDS: Final = 900
 
 # Dispatcher signals
 SIGNAL_GLOBAL_UPDATE: Final = f"{DOMAIN}_global_update"

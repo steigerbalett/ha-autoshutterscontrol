@@ -30,6 +30,7 @@ from homeassistant.const import (
     ATTR_NAME,
     ATTR_SUPPORTED_FEATURES,
     EVENT_CORE_CONFIG_UPDATE,
+    EVENT_HOMEASSISTANT_STOP,
     EVENT_LOGBOOK_ENTRY,
     SERVICE_CLOSE_COVER,
     SERVICE_OPEN_COVER,
@@ -66,6 +67,7 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .const import (
+    ALIVE_SAVE_SECONDS,
     CONF_COVER_ENTITY,
     CONF_PROFILE,
     CONF_PROFILE_ALT,
@@ -563,6 +565,7 @@ class AscManager:
         # Rain / wind / frost of the global sensors (central device)
         self.global_protect: dict[str, Protection] = {k: Protection() for k in PROTECTIONS}
         self.previous_alive: datetime | None = None
+        self._alive_saved: float = 0.0
         # Last usable state of the entities that switch profiles
         self.profile_switch_states: dict[str, str] = {}
         self.texts: dict[str, str] = {}
@@ -980,11 +983,21 @@ class AscManager:
         self._unsubs.append(
             async_track_time_interval(self.hass, self._tick, timedelta(seconds=TICK_SECONDS))
         )
+        self._unsubs.append(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._ha_stop))
+        self._alive_saved = monotonic_time.monotonic()
+
+    @callback
+    def _ha_stop(self, _event: Event) -> None:
+        """Write the exact alive time at shutdown (the store flushes it at its final write)."""
+        self.data["global"]["alive"] = _iso(dt_util.utcnow())
+        self.save()
 
     @callback
     def _tick(self, now: datetime) -> None:
         self.data["global"]["alive"] = _iso(dt_util.utcnow())
-        self.save()
+        # Every other save writes the current alive time too
+        if monotonic_time.monotonic() - self._alive_saved >= ALIVE_SAVE_SECONDS:
+            self.save()
         self.global_protection(now)
         self.sample_temperature(now)
         self.pause_tick(now)
@@ -1259,6 +1272,7 @@ class AscManager:
     @callback
     def save(self) -> None:
         """Save the state later."""
+        self._alive_saved = monotonic_time.monotonic()
         self.data["global"]["switches"] = dict(self.switches)
         self.store.async_delay_save(lambda: self.data, STORE_SAVE_DELAY)
 

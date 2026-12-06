@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1-beta.9
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Less writing to the disk (SD card): the time Home Assistant last ran (for catching up missed drives) is
+  saved every 15 minutes and at shutdown instead of every minute. Before, the whole state file was written
+  1440 times a day.
+- Cards and overview page no longer ask for new data while the browser tab is in the background and refresh
+  when it is shown again. Several cards on one dashboard share one refresh every 30 seconds.
+
 ## 1.1.1-beta.8
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
