@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026.12.0
+
+New version numbers: from now on like Home Assistant, year.month.number (2026.12.0, 2026.12.1 …, 2027.1.0).
+Home Assistant and HACS see 2026.12.0 as newer than every 1.x version, the update is offered as usual. Betas
+are named like `2026.12.1-beta.1`.
+
+This release contains everything from 1.1.1-beta.1 to 1.1.1-beta.11 (details below) and the new mode *Not by
+ASC*, in short:
+
+- New mode *Not by ASC* for the morning and evening drive: ASC does not drive the cover then. The day still
+  runs from sunrise to sunset for shading, privacy and protections; after shading by day the cover goes back
+  up. The overview and the sensors show no next drive for it.
+- New preset *Only shading* (e.g. an awning only for shading): no morning or evening drive, shading always
+  on, no residents, self defense, ventilation, lock-out, frost, advent or party function. Choose it when
+  adding covers (dialog and page *Edit covers*) or load it with the button *Preset: only shading* when editing
+  covers.
+- Settings dialogs: every page is saved with *Submit*, closing with the X no longer loses changes, *✔ Done*
+  closes the dialog. The pages are shorter: important fields at the top, the rest in collapsed groups, rarely
+  needed values in the group *Expert*.
+- Adding covers is a quick start with window contact and window direction; adding or removing covers no
+  longer reloads the whole integration, and saving no longer stalls Home Assistant.
+- New: mode *Schedule helper*, fallback for days without an alarm, brightness sensors in W/m², minimum
+  interval between automatic drives, lock of the opposite drive after a brightness drive.
+- Overview: global switches as toggles with *Show control*, move or remove linked entities, the reason when
+  shading cannot start, *Used by* wraps.
+- Empty special values take the general value of the same level first (e.g. times of days off take the
+  workday times).
+- FHEM import lists every value with what happens to it, reads `ASC_WindowRec_subType`, and old window fields
+  are repaired at start.
+- Less writing to the disk (alive time every 15 minutes), no refresh of cards and overview in background tabs.
+
+Nothing changes in the stored settings; an update from 1.1.0 or a 1.1.1 beta needs no steps.
+
 ## 1.1.1-beta.11
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

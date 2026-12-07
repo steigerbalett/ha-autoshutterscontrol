@@ -22,6 +22,7 @@ from .settings import (
     FALLBACK_TIME,
     MODE_ASTRO,
     MODE_ENTITY,
+    MODE_OFF,
     MODE_SCHEDULE,
 )
 from .sun import SunCalculator
@@ -117,7 +118,8 @@ def _drive_time(
             return early
         if fallback != FALLBACK_ASTRO:
             return late if direction == "up" else early
-    elif mode != MODE_ASTRO:
+    elif mode not in (MODE_ASTRO, MODE_OFF):
+        # MODE_OFF: no drive, but the day (shading, privacy) runs by the sun
         return early
     if direction == "up":
         event = sun.morning(day, cfg["twilight_up"], cfg["horizon_up"])

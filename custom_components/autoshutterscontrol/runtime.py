@@ -233,6 +233,7 @@ from .engine.settings import (
     MODE_BRIGHTNESS_ELEVATION,
     MODE_ELEVATION,
     MODE_ENTITY,
+    MODE_OFF,
     MODE_RESIDENTS,
     MODE_SCHEDULE,
     MULTI,
@@ -2571,6 +2572,13 @@ class CoverController:
             )
         self.notify()
 
+    def shown_drive(self, key: str) -> datetime | None:
+        """Next morning/evening drive to show; none with the mode "not by ASC"."""
+        direction = "up" if key == "next_up" else "down"
+        if self.cfg[f"{direction}_mode"] == MODE_OFF:
+            return None
+        return getattr(self, key)
+
     def _next_privacy(self, now: datetime) -> datetime | None:
         today = now.astimezone(self.tz).date()
         for offset in (0, 1):
@@ -4768,8 +4776,8 @@ class CoverController:
             "name": self.name,
             "entity_id": self.cover_entity,
             "profile": self.profile_name,
-            "next_up": _iso(self.next_up),
-            "next_down": _iso(self.next_down),
+            "next_up": _iso(self.shown_drive("next_up")),
+            "next_down": _iso(self.shown_drive("next_down")),
             "up_today": _iso(effective_up(sched, marks)),
             "down_today": _iso(effective_down(sched, marks)),
             "up_mode": manager.option_text("up_mode", cfg["up_mode"], texts),
@@ -4950,8 +4958,8 @@ class CoverController:
         return {
             "name": self.name,
             "cover_entity": self.cover_entity,
-            "next_up": _iso(self.next_up),
-            "next_down": _iso(self.next_down),
+            "next_up": _iso(self.shown_drive("next_up")),
+            "next_down": _iso(self.shown_drive("next_down")),
             "next_privacy": _iso(self.next_privacy),
             "window": self.window_state,
             "privacy_phase": self.privacy_phase(),

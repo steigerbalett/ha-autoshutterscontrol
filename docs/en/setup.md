@@ -50,7 +50,7 @@ AutoShuttersControl knows in the evening whether you sleep in tomorrow.
 3. Enter `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*.
 4. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 
-The button in the [README](../../README.md#english) is quicker. Pre-releases (versions like `1.2.0-beta.1`) bring new functions early for testing: switch on *Show beta versions* for the
+The button in the [README](../../README.md#english) is quicker. Pre-releases (versions like `2026.12.1-beta.1`) bring new functions early for testing: switch on *Show beta versions* for the
 repository to get them.
 
 ## 3. Add the integration
@@ -99,6 +99,10 @@ opens by itself when it holds an own value.
 2. Choose one or several covers at once. You do not need a profile yet.
    Optionally right away: the *window contact* (only for a single cover) and the *window direction*
    (90 = east, 180 = south, 270 = west). Everything else is inherited.
+   If ASC should **only shade** a cover or an awning, choose the *Preset* *Only shading*: no morning or
+   evening drive (*Not by ASC*), shading always on, no residents, self defense, ventilation, lock-out, frost,
+   advent or party function. The same preset is on the page *Edit covers* when adding and as the button
+   *Preset: only shading* when editing a cover; every value can be changed afterwards.
 3. *Submit*. Each cover gets its own entities, e.g. *Next morning drive*, *Next night drive*, the
    switches *Control by ASC* and *Pause* and the button *Drive to target*.
 

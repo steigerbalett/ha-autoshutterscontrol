@@ -24,6 +24,7 @@ from .settings import (
     KIND_VENTILATE,
     LOCK_CLOSED,
     LOCK_OPEN,
+    MODE_OFF,
     WIND_CLOSED,
     WIND_NEAREST,
     WIND_OPEN,
@@ -562,8 +563,14 @@ def build_wishes(
 ) -> list[Wish]:
     """All wishes, from the emergency input down to the schedule.
 
-    ``morning_enabled``/``evening_enabled`` include the presence modes.
+    ``morning_enabled``/``evening_enabled`` include the presence modes. A mode
+    "not by ASC" switches the drive off; after shading by day the cover still
+    goes back up (only the end of the shading opens it then).
     """
+    if cfg["up_mode"] == MODE_OFF:
+        morning_enabled = morning_enabled and trigger == TRIGGER_SHADING_END
+    if cfg["down_mode"] == MODE_OFF:
+        evening_enabled = False
     defense = self_defense_wish(cfg, self_defense)
     sched = schedule_wish(
         cfg,

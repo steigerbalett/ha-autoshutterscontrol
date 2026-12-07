@@ -70,6 +70,12 @@ const TEXTS = {
     profile_hint: "Values set here apply to every cover with this profile that has no value of its own.",
     no_profiles: "No profiles yet. Create them on the page of the integration (Add profile).",
     fhem: "Import from FHEM",
+    preset_shading_only: "Preset: only shading",
+    preset: "Preset",
+    preset_normal: "Normal",
+    preset_shading_only_name: "Only shading",
+    preset_desc: "Only shading: ASC only shades (e.g. an awning): no morning or evening drive (Not by ASC), no residents, self defense, ventilation, lock-out, frost, advent or party. Can be changed afterwards.",
+    preset_loaded: "Preset loaded into the fields. Check them and press Save.",
     fhem_title: "Import “{name}” from FHEM",
     fhem_hint:
       "In FHEM enter list -r followed by the name of the shutter, copy the output and paste it here. The define and attr lines from fhem.cfg work too, also with several shutters.",
@@ -168,6 +174,12 @@ const TEXTS = {
     profile_hint: "Werte hier gelten für jeden Rollladen mit diesem Profil, der keinen eigenen Wert hat.",
     no_profiles: "Noch keine Profile. Du legst sie auf der Seite der Integration an (Profil hinzufügen).",
     fhem: "Aus FHEM importieren",
+    preset_shading_only: "Voreinstellung: Nur Beschattung",
+    preset: "Voreinstellung",
+    preset_normal: "Normal",
+    preset_shading_only_name: "Nur Beschattung",
+    preset_desc: "Nur Beschattung: ASC beschattet nur (z. B. eine Markise): keine Fahrt morgens und abends (Nicht per ASC), keine Bewohner-, Selbstschutz-, Lüftungs-, Aussperrschutz-, Frost-, Advents- und Party-Funktion. Lässt sich danach ändern.",
+    preset_loaded: "Voreinstellung in die Felder geladen. Prüfen und auf Speichern drücken.",
     fhem_title: "„{name}“ aus FHEM importieren",
     fhem_hint:
       "Gib in FHEM list -r und den Namen des Rollladens ein, kopiere die Ausgabe und füge sie hier ein. Die define- und attr-Zeilen aus der fhem.cfg gehen auch, auch mit mehreren Rollläden.",
@@ -484,6 +496,7 @@ class AscEditor extends HTMLElement {
         this._pick = new Set();
         this._filter = "";
         this._addProfile = null;
+        this._addPreset = null;
         this._render();
         break;
       case "duplicate":
@@ -544,6 +557,7 @@ class AscEditor extends HTMLElement {
             type: `${DOMAIN}/editor/add`,
             cover_entities: [...this._pick],
             ...(this._addProfile ? { profile: this._addProfile } : {}),
+            ...(this._addPreset ? { preset: this._addPreset } : {}),
           },
           (res) => fmt(t.added, { covers: count(t, res.subentry_ids.length) })
         );
@@ -557,6 +571,13 @@ class AscEditor extends HTMLElement {
       case "dismiss":
         this._render();
         break;
+      case "preset": {
+        const values = this._data.presets?.[el.dataset.preset] || {};
+        Object.assign(this._edit.changes, values);
+        this._message = { ok: true, text: t.preset_loaded };
+        this._render();
+        break;
+      }
       case "fhem":
         this._fhem = { text: "", info: null, entities: {} };
         this._view = "fhem";
@@ -613,6 +634,10 @@ class AscEditor extends HTMLElement {
     }
     if (el.id === "add_profile") {
       this._addProfile = el.value || null;
+      return;
+    }
+    if (el.id === "add_preset") {
+      this._addPreset = el.value || null;
       return;
     }
     if (el.id === "edit_profile") {
@@ -1192,6 +1217,7 @@ class AscEditor extends HTMLElement {
     return `
       <div class="card">
         <div class="bar"><button data-act="back">← ${t.back}</button><h2>${head}</h2>
+          ${!level && this._data.admin && this._data.presets?.shading_only ? `<button class="right" data-act="preset" data-preset="shading_only">${t.preset_shading_only}</button>` : ""}
           ${single && this._data.admin ? `<button class="right" data-act="fhem">${t.fhem}</button>` : ""}</div>
         ${
           level
@@ -1229,7 +1255,11 @@ class AscEditor extends HTMLElement {
         ? `<div class="field"><div class="label">${t.profile}</div><div class="input"><select id="add_profile">
           <option value="">${t.no_profile}</option>
           ${this._data.profiles.map((p) => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("")}
-          </select></div><div></div></div>`
+          </select></div><div></div></div>
+          <div class="field"><div class="label">${t.preset}</div><div class="input"><select id="add_preset">
+          <option value="">${t.preset_normal}</option>
+          ${Object.keys(this._data.presets || {}).map((p) => `<option value="${esc(p)}" ${this._addPreset === p ? "selected" : ""}>${esc(t[`preset_${p}_name`] || p)}</option>`).join("")}
+          </select></div><div class="actions"></div><div class="help">${esc(t.preset_desc)}</div></div>`
         : "";
     return `
       <div class="card">

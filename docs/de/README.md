@@ -8,7 +8,7 @@
 2. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
-Nötig ist Home Assistant 2026.10 oder neuer. Pre-Releases (Versionen wie `1.2.0-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Nötig ist Home Assistant 2026.10 oder neuer. Pre-Releases (Versionen wie `2026.12.1-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.
 
 ## Einrichtung
@@ -78,7 +78,7 @@ eins von beiden zutrifft.
 
 | Einstellung | Bedeutung |
 |---|---|
-| Morgens/Abends fahren nach | *Sonne*: Sonnenereignis plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeit*: zur frühesten Zeit (wie ASC). *Entität*: zur Zeit einer Entität plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeitplan-Helfer*: zum Beginn des ersten bzw. Ende des letzten Blocks des Wochentags plus Versatz, nicht begrenzt. |
+| Morgens/Abends fahren nach | *Sonne*: Sonnenereignis plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeit*: zur frühesten Zeit (wie ASC). *Entität*: zur Zeit einer Entität plus Versatz, begrenzt auf früheste und späteste Zeit. *Zeitplan-Helfer*: zum Beginn des ersten bzw. Ende des letzten Blocks des Wochentags plus Versatz, nicht begrenzt. *Nicht per ASC*: keine Fahrt morgens bzw. abends. Der Tag läuft trotzdem von Sonnenaufgang bis Sonnenuntergang (für Beschattung, Sichtschutz, Schutzfunktionen); nach der Beschattung fährt der Rollladen tagsüber wieder hoch. |
 | Morgen-/Abendzeit aus Entität | Für *Entität*: ein `input_datetime`, eine Zeit-Entität oder ein Zeitstempel-Sensor, z. B. *Nächster Wecker* der Home-Assistant-App, `sensor.sun_next_rising`/`_setting` oder eine eigene Template-Berechnung. Ein Zeitstempel zählt nur an seinem Tag. Ist die Fahrt gelaufen, ist der Tag erledigt, auch wenn der Wecker schon den nächsten Tag zeigt. Mit *Versatz* −10 öffnet der Rollladen 10 Minuten vor dem Wecker. |
 | Morgens/Abends ohne Zeit aus Entität oder Zeitplan | Für Tage ohne Wecker oder ohne Block im Zeitplan-Helfer: *späteste Zeit* morgens bzw. *früheste Zeit* abends (Standard), *wie Modus Zeit* oder *wie Modus Sonne*. |
 | Zeitplan-Helfer | Für *Zeitplan-Helfer*: ein Helfer „Zeitplan“ aus Home Assistant (*Einstellungen → Geräte & Dienste → Helfer*). Damit sind je Wochentag andere Zeiten möglich, z. B. freitags später schließen. Früheste und späteste Zeit gelten hier nicht, der Zeitplan ist der Wochenplan. Änderungen am Zeitplan gelten sofort. |

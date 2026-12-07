@@ -45,7 +45,8 @@ def notes(ver: str, text: str) -> str:
 def prerelease(ver: str) -> bool:
     """Tell whether a version is a pre-release: 0.x, beta, alpha or release candidate.
 
-    Betas are written 1.2.0-beta.1 (SemVer), not 1.2.0b1: Home Assistant and HACS
+    Versions follow Home Assistant (year.month.number, e.g. 2026.12.0); betas are
+    written 2026.12.1-beta.1, not 2026.12.1b1: Home Assistant and HACS
     compare with AwesomeVersion, which does not see 1.2.10 as newer than 1.2.10b1
     (nor 1.2.10b2 as newer than 1.2.10b1), so no update would be shown.
     """

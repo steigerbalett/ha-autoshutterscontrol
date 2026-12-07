@@ -98,8 +98,8 @@
           "time_down_late_free": "Spätestes Schließen an freien Tagen"
         },
         "data_description": {
-          "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.",
-          "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.",
+          "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.",
+          "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.",
           "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
           "time_up_late_free": "Leer: „Späteste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
           "time_down_early_free": "Leer: „Frühestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
@@ -1053,8 +1053,8 @@
             "time_down_late_free": "Spätestes Schließen an freien Tagen"
           },
           "data_description": {
-            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.\n↳ {inh_up_mode}",
-            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.\n↳ {inh_down_mode}",
+            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.\n↳ {inh_up_mode}",
+            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.\n↳ {inh_down_mode}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_early_free}",
@@ -1943,10 +1943,12 @@
           "data": {
             "cover_entity": "Rollläden",
             "profile": "Profil",
+            "setup_preset": "Voreinstellung",
             "window_open_sensor": "Fensterkontakt (optional)",
             "window_direction": "Fensterrichtung (optional)"
           },
           "data_description": {
+            "setup_preset": "Normal: alles wie geerbt. Nur Beschattung: ASC beschattet diesen Rollladen nur (z. B. eine Markise): keine Fahrt morgens und abends (Modus Nicht per ASC), keine Bewohner-, Selbstschutz-, Lüftungs-, Aussperrschutz-, Frost-, Advents- und Party-Funktion. Die Werte lassen sich danach ändern.",
             "window_open_sensor": "Binärsensor, an = offen. Nur wenn du einen einzelnen Rollladen hinzufügst. Dann gibt es Lüften und den Aussperrschutz.",
             "window_direction": "Wohin das Fenster zeigt, in Grad: 90 = Osten, 180 = Süden, 270 = Westen. Beschattet wird dann nur, solange die Sonne höchstens 85° neben dieser Richtung steht (wie ASC_Shading_Direction in FHEM). Leer: der globale Bereich."
           }
@@ -2020,8 +2022,8 @@
             "time_down_late_free": "Spätestes Schließen an freien Tagen"
           },
           "data_description": {
-            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags.\n↳ {inh_up_mode}",
-            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags.\n↳ {inh_down_mode}",
+            "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.\n↳ {inh_up_mode}",
+            "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.\n↳ {inh_down_mode}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_early_free}",
@@ -3021,7 +3023,8 @@
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
         "residents": "Bewohner (wenn wach)",
         "entity": "Entität",
-        "schedule": "Zeitplan-Helfer"
+        "schedule": "Zeitplan-Helfer",
+        "off": "Nicht per ASC"
       }
     },
     "down_mode": {
@@ -3034,7 +3037,8 @@
         "brightness_elevation": "Helligkeit und Sonnenhöhe",
         "residents": "Bewohner (wenn sie schlafen)",
         "entity": "Entität",
-        "schedule": "Zeitplan-Helfer"
+        "schedule": "Zeitplan-Helfer",
+        "off": "Nicht per ASC"
       }
     },
     "twilight_up": {
@@ -3617,6 +3621,12 @@
         "astro": "Wie Modus Sonne",
         "inherit": "Global"
       }
+    },
+    "setup_preset": {
+      "options": {
+        "normal": "Normal",
+        "shading_only": "Nur Beschattung"
+      }
     }
   },
   "entity": {
@@ -4035,7 +4045,8 @@
           "brightness_elevation": "Helligkeit und Sonnenhöhe",
           "residents": "Bewohner (wenn wach)",
           "entity": "Entität",
-          "schedule": "Zeitplan-Helfer"
+          "schedule": "Zeitplan-Helfer",
+          "off": "Nicht per ASC"
         }
       },
       "down_mode": {
@@ -4049,7 +4060,8 @@
           "brightness_elevation": "Helligkeit und Sonnenhöhe",
           "residents": "Bewohner (wenn sie schlafen)",
           "entity": "Entität",
-          "schedule": "Zeitplan-Helfer"
+          "schedule": "Zeitplan-Helfer",
+          "off": "Nicht per ASC"
         }
       },
       "shading_mode": {

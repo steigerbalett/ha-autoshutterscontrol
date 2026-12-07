@@ -137,7 +137,7 @@ class NextDriveSensor(AscCoverEntity, SensorEntity):
 
     @property
     def native_value(self) -> datetime | None:
-        return getattr(self.controller, self._key)
+        return self.controller.shown_drive(self._key)
 
 
 class LastReasonSensor(AscCoverEntity, SensorEntity):

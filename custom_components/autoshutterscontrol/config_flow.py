@@ -59,6 +59,7 @@ from .engine.settings import (
     MULTI,
     SEC_TILT,
     SELECT,
+    SETUP_PRESETS,
     TEXT,
     TIME,
     TYPE_BLIND,
@@ -82,6 +83,8 @@ STEP_BASE = "base"
 # Quick start fields when adding covers (C4)
 QUICK_WINDOW = "window_open_sensor"
 QUICK_DIRECTION = "window_direction"  # sets the sun range direction ± fhem.FHEM_ANGLE
+QUICK_PRESET = "setup_preset"  # loads SETUP_PRESETS as own values of the new covers
+PRESET_NORMAL = "normal"
 STEP_FHEM = "fhem_import"
 STEP_SUMMARY = "summary"
 # The guides on GitHub (links in texts are placeholders, see hassfest)
@@ -1342,6 +1345,9 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                 errors[QUICK_WINDOW] = "window_one_cover"
             else:
                 shared: dict[str, Any] = {}
+                preset = SETUP_PRESETS.get(user_input.get(QUICK_PRESET) or "")
+                if preset:
+                    shared.update({k: to_storage(BY_KEY[k], v) for k, v in preset.items()})
                 if azimuth not in (None, ""):
                     # Same as FHEM's ASC_Shading_Direction: sun range around the window direction
                     shared["shading_azimuth_start"] = int(round(azimuth - fhem.FHEM_ANGLE)) % 360
@@ -1381,6 +1387,13 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                     )
                 ),
                 vol.Optional(CONF_PROFILE, default=NO_PROFILE): self._profile_selector(),
+                vol.Optional(QUICK_PRESET, default=PRESET_NORMAL): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[PRESET_NORMAL, *SETUP_PRESETS],
+                        translation_key=QUICK_PRESET,
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
+                ),
                 vol.Optional(QUICK_WINDOW): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
                 ),

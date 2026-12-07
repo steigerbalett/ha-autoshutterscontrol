@@ -115,8 +115,9 @@ def test_manifest_sorted() -> None:
 def test_manifest_version() -> None:
     version = AwesomeVersion(MANIFEST["version"])
     assert version.valid
-    # Betas as 1.2.0-beta.1, never 1.2.0b1 (see test_beta_versions_compare)
-    assert re.fullmatch(r"\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?", MANIFEST["version"])
+    # Like Home Assistant: year.month.number; betas as 2026.12.1-beta.1, never
+    # 2026.12.1b1 (see test_beta_versions_compare)
+    assert re.fullmatch(r"20\d\d\.(1[0-2]|[1-9])\.\d+(-(alpha|beta|rc)\.\d+)?", MANIFEST["version"])
     # The release draft takes its notes from this section
     first = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
     assert first and first.group(1) == MANIFEST["version"]
@@ -130,6 +131,15 @@ def test_manifest_version() -> None:
         ("1.2.11-rc.1", "1.2.11-beta.9"),
         ("1.2.11-beta.1", "1.2.10"),
         ("1.2.0", "1.2.0-beta.1"),
+        # Change to the Home Assistant scheme: newer than every 1.x
+        ("2026.12.0", "1.1.1"),
+        ("2026.12.0", "1.1.1-beta.11"),
+        ("2026.12.0", "1.1.2-beta.1"),
+        ("2026.12.1-beta.1", "2026.12.0"),
+        ("2026.12.1", "2026.12.1-beta.1"),
+        ("2026.12.10", "2026.12.10-beta.2"),
+        ("2026.12.10-beta.2", "2026.12.10-beta.1"),
+        ("2027.1.0", "2026.12.12"),
     ],
 )
 def test_beta_versions_compare(newer: str, older: str) -> None:
@@ -147,6 +157,8 @@ def test_release_draft_prerelease() -> None:
     assert release_draft.prerelease("1.1.1-rc.2")
     assert release_draft.prerelease("1.1.0b5")
     assert not release_draft.prerelease("1.1.1")
+    assert release_draft.prerelease("2026.12.1-beta.1")
+    assert not release_draft.prerelease("2026.12.0")
 
 
 def test_no_requirements_from_outside() -> None:

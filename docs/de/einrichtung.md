@@ -52,7 +52,7 @@ Dann weiß AutoShuttersControl abends schon, ob morgen ausgeschlafen wird.
 3. Trage `https://github.com/steigerbalett/ha-autoshutterscontrol` ein, Typ *Integration*.
 4. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 
-Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch). Pre-Releases (Versionen wie `1.2.0-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
+Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch). Pre-Releases (Versionen wie `2026.12.1-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.
 
 ## 3. Integration hinzufügen
@@ -102,6 +102,11 @@ einem Profil oder Rollladen ist eine Gruppe von selbst offen, wenn darin ein eig
 2. Wähle einen oder gleich mehrere Rollläden aus. Ein Profil brauchst du jetzt noch nicht.
    Optional gleich dazu: den *Fensterkontakt* (nur bei einem einzelnen Rollladen) und die *Fensterrichtung*
    (90 = Osten, 180 = Süden, 270 = Westen). Alles andere erbt der Rollladen.
+   Soll ASC einen Rollladen oder eine Markise **nur beschatten**, wähle die *Voreinstellung* *Nur
+   Beschattung*: keine Fahrt morgens und abends (*Nicht per ASC*), Beschattung immer an, keine Bewohner-,
+   Selbstschutz-, Lüftungs-, Aussperrschutz-, Frost-, Advents- und Party-Funktion. Dieselbe Voreinstellung gibt
+   es auf der Seite *Rollläden bearbeiten* beim Hinzufügen und als Knopf *Voreinstellung: Nur Beschattung*
+   beim Bearbeiten eines Rollladens; die Werte lassen sich danach einzeln ändern.
 3. *Absenden*. Jeder Rollladen bekommt eigene Entitäten, z. B. *Nächstes Öffnen*, *Nächstes Schließen*,
    die Schalter *Steuerung per ASC* und *Pause* und den Knopf *Zielzustand anfahren*.
 

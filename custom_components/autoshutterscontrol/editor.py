@@ -41,6 +41,7 @@ from .engine.settings import (
     LEVEL_PROFILE,
     MULTI,
     SELECT,
+    SETUP_PRESETS,
     TEXT,
     TIME,
     Setting,
@@ -267,6 +268,8 @@ def editor_data(entry: ConfigEntry) -> dict[str, Any]:
     return {
         "sections": _sections(LEVEL_COVER),
         "fields": fields,
+        # Presets the page can load into the fields (saved with Submit)
+        "presets": {name: dict(values) for name, values in SETUP_PRESETS.items()},
         "profiles": [
             {
                 "id": k,
@@ -428,6 +431,7 @@ def _add(
         vol.Required("type"): WS_ADD,
         vol.Required("cover_entities"): [str],
         vol.Optional("profile"): vol.Any(None, str),
+        vol.Optional("preset"): vol.Any(None, vol.In(list(SETUP_PRESETS))),
     }
 )
 @websocket_api.require_admin
@@ -447,7 +451,9 @@ async def ws_add(
     if profile is not None and profile not in _profiles(entry):
         connection.send_error(msg["id"], "not_found", "Unknown profile")
         return
-    ids = [_add(hass, entry, e, profile, {}) for e in entities]
+    preset = SETUP_PRESETS.get(msg.get("preset") or "", {})
+    settings = {k: to_storage(BY_KEY[k], v) for k, v in preset.items()}
+    ids = [_add(hass, entry, e, profile, dict(settings)) for e in entities]
     await _settled(hass, entry.entry_id, present=ids)
     connection.send_result(msg["id"], {"subentry_ids": ids})
 

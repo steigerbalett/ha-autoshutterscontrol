@@ -79,6 +79,9 @@ MODE_BRIGHTNESS_ELEVATION = "brightness_elevation"
 MODE_RESIDENTS = "residents"
 MODE_ENTITY = "entity"
 MODE_SCHEDULE = "schedule"
+# Not by ASC: no morning or evening drive (e.g. an awning only for shading). The
+# day still runs from sunrise to sunset for shading, privacy and protections.
+MODE_OFF = "off"
 UP_DOWN_MODES = (
     MODE_TIME,
     MODE_ASTRO,
@@ -88,6 +91,7 @@ UP_DOWN_MODES = (
     MODE_RESIDENTS,
     MODE_ENTITY,
     MODE_SCHEDULE,
+    MODE_OFF,
 )
 # Without a time from the entity or the schedule helper on a day
 FALLBACK_LIMIT = "limit"
@@ -303,6 +307,26 @@ PRESET_VALUES: dict[str, dict[str, Any]] = {
         "ventilate_enabled": False,
         "lockout": LOCKOUT_SOFT,
         "lockout_tilted": True,
+    },
+}
+
+# Presets a cover can load when it is added or edited (own values of the cover)
+SETUP_SHADING_ONLY = "shading_only"
+SETUP_PRESETS: dict[str, dict[str, Any]] = {
+    # Only shading by ASC (e.g. an awning): no morning/evening drive, no residents,
+    # self defense, window, frost, advent or party functions
+    SETUP_SHADING_ONLY: {
+        "up_mode": MODE_OFF,
+        "down_mode": MODE_OFF,
+        "shading_mode": "always",
+        "sleep_close": False,
+        "self_defense_mode": "off",
+        "ventilate_enabled": False,
+        "rain_window": False,
+        "lockout": LOCKOUT_OFF,
+        "frost_mode": "off",
+        "advent": False,
+        "party": False,
     },
 }
 

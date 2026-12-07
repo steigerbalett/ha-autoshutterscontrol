@@ -98,8 +98,8 @@
           "time_down_late_free": "Latest closing on days off"
         },
         "data_description": {
-          "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.",
-          "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.",
+          "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.",
+          "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.",
           "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.",
           "time_up_late_free": "Empty: “Latest opening on workdays” of the same level, then the inherited value.",
           "time_down_early_free": "Empty: “Earliest closing on workdays” of the same level, then the inherited value.",
@@ -1053,8 +1053,8 @@
             "time_down_late_free": "Latest closing on days off"
           },
           "data_description": {
-            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.\n↳ {inh_up_mode}",
-            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.\n↳ {inh_down_mode}",
+            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.\n↳ {inh_up_mode}",
+            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.\n↳ {inh_down_mode}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_early_free}",
@@ -1943,10 +1943,12 @@
           "data": {
             "cover_entity": "Covers",
             "profile": "Profile",
+            "setup_preset": "Preset",
             "window_open_sensor": "Window contact (optional)",
             "window_direction": "Window direction (optional)"
           },
           "data_description": {
+            "setup_preset": "Normal: everything as inherited. Only shading: ASC only shades this cover (e.g. an awning): no morning or evening drive (mode Not by ASC), no residents, self defense, ventilation, lock-out, frost, advent or party. The values can be changed afterwards.",
             "window_open_sensor": "Binary sensor, on = open. Only when you add a single cover. Then ventilating and the lockout protection work.",
             "window_direction": "Where the window faces, in degrees: 90 = east, 180 = south, 270 = west. The cover then shades only while the sun is at most 85° off this direction (like ASC_Shading_Direction in FHEM). Empty: the global range."
           }
@@ -2020,8 +2022,8 @@
             "time_down_late_free": "Latest closing on days off"
           },
           "data_description": {
-            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday.\n↳ {inh_up_mode}",
-            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday.\n↳ {inh_down_mode}",
+            "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.\n↳ {inh_up_mode}",
+            "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.\n↳ {inh_down_mode}",
             "time_up_early_workday": "↳ {inh_time_up_early_workday}",
             "time_up_late_workday": "↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_early_free}",
@@ -3021,7 +3023,8 @@
         "brightness_elevation": "Brightness and sun elevation",
         "residents": "Residents (when awake)",
         "entity": "Entity",
-        "schedule": "Schedule helper"
+        "schedule": "Schedule helper",
+        "off": "Not by ASC"
       }
     },
     "down_mode": {
@@ -3034,7 +3037,8 @@
         "brightness_elevation": "Brightness and sun elevation",
         "residents": "Residents (when asleep)",
         "entity": "Entity",
-        "schedule": "Schedule helper"
+        "schedule": "Schedule helper",
+        "off": "Not by ASC"
       }
     },
     "twilight_up": {
@@ -3617,6 +3621,12 @@
         "astro": "As mode Sun",
         "inherit": "Global"
       }
+    },
+    "setup_preset": {
+      "options": {
+        "normal": "Normal",
+        "shading_only": "Only shading"
+      }
     }
   },
   "entity": {
@@ -4035,7 +4045,8 @@
           "brightness_elevation": "Brightness and sun elevation",
           "residents": "Residents (when awake)",
           "entity": "Entity",
-          "schedule": "Schedule helper"
+          "schedule": "Schedule helper",
+          "off": "Not by ASC"
         }
       },
       "down_mode": {
@@ -4049,7 +4060,8 @@
           "brightness_elevation": "Brightness and sun elevation",
           "residents": "Residents (when asleep)",
           "entity": "Entity",
-          "schedule": "Schedule helper"
+          "schedule": "Schedule helper",
+          "off": "Not by ASC"
         }
       },
       "shading_mode": {
