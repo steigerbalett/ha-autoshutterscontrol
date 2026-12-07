@@ -210,8 +210,10 @@ def test_missing_time_entity_check() -> None:
     assert "missing_time_entity" not in codes
 
 
-def test_fhem_drive_delay_is_staggered() -> None:
+def test_fhem_drive_delay_is_random() -> None:
     imp = fhem.convert(
         "define ASC_Dev AutoShuttersControl\nattr ASC_Dev ASC_shuttersDriveDelay 5\n"
     )
-    assert imp.global_settings.get("drive_stagger") == 5
+    # FHEM uses it as global ASC_Drive_Delay (random delay)
+    assert imp.global_settings.get("delay_random") == 5
+    assert "drive_stagger" not in imp.global_settings

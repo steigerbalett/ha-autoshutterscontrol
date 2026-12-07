@@ -714,10 +714,11 @@ drive to a known position keeps the automatic*. The import from FHEM sets it up 
 
 - *Opening never drives down*, *Closing never drives up* (ASC direction rule).
 - Tolerance: within this distance a position counts as reached; nothing is driven.
-- Delay: fixed plus random seconds before a scheduled drive.
+- Delay: fixed plus random seconds before a scheduled drive (FHEM `ASC_Drive_DelayStart` and `ASC_Drive_Delay`,
+  global `ASC_shuttersDriveDelay`).
 - *Staggered drives* (global only, default 0): covers that are due at the same time start one after the
   other, the set number of seconds apart (radio, power). Force, rain, wind and water protection always drive
-  at once. The FHEM import takes `ASC_shuttersDriveDelay`.
+  at once.
 - *Minimum gap between commands* (global only, default 0 = off): between two commands to any cover there are
   at least this many seconds, also for groups and protection drives. Helps with radio such as Homematic or
   Somfy when many commands at once get lost.

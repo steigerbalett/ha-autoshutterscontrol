@@ -316,7 +316,7 @@
         },
         "data_description": {
           "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.",
-          "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.",
+          "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen. Wie ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.",
           "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.",
           "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.",
           "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde."
@@ -1282,7 +1282,7 @@
           },
           "data_description": {
             "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
-            "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
+            "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen. Wie ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.\n↳ {inh_delay_random}",
             "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.\n↳ {inh_open_never_down}",
             "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.\n↳ {inh_close_never_up}",
             "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde.\n↳ {inh_recovery}"
@@ -2264,7 +2264,7 @@
           },
           "data_description": {
             "delay_fixed": "So viele Sekunden nach der berechneten Zeit startet die Morgen- und Abendfahrt (auch Sichtschutz und Nachtposition), z. B. 300 = 5 Minuten später. Schutz-, Hand- und Beschattungsfahrten warten nicht. Wie ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
-            "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen.\n↳ {inh_delay_random}",
+            "delay_random": "Bis zu so viele Sekunden kommen zufällig dazu, damit nicht alle Motoren gleichzeitig anlaufen. Wie ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.\n↳ {inh_delay_random}",
             "open_never_down": "Keine Morgenfahrt, wenn der Rollladen schon weiter offen ist.\n↳ {inh_open_never_down}",
             "close_never_up": "Keine Abendfahrt, wenn der Rollladen schon weiter geschlossen ist.\n↳ {inh_close_never_up}",
             "recovery": "Nach einem Neustart oder wenn der Rollladen wieder erreichbar ist, wird der Zielzustand neu berechnet und angefahren, falls eine Fahrt verpasst wurde.\n↳ {inh_recovery}"

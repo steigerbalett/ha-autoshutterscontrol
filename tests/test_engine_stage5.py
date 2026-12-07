@@ -77,8 +77,8 @@ attr ASC_Dev ASC_freezeTemp 3
 # comment
 define Rollo_Wohnzimmer dummy
 attr Rollo_Wohnzimmer ASC 2
-attr Rollo_Wohnzimmer ASC_Open_Pos 0
-attr Rollo_Wohnzimmer ASC_Closed_Pos 100
+attr Rollo_Wohnzimmer ASC_Open_Pos 90
+attr Rollo_Wohnzimmer ASC_Closed_Pos 10
 attr Rollo_Wohnzimmer ASC_Up astro
 attr Rollo_Wohnzimmer ASC_Time_Up_Early 06:30
 attr Rollo_Wohnzimmer ASC_WindowRec Fenster_WZ
@@ -92,8 +92,8 @@ attr Rollo_Wohnzimmer userReadings test {\
   ReadingsVal("x","y",0) }
 attr Rollo_Wohnzimmer ASC_Down {sunset()}
 attr Rollo_Kueche ASC 1
-attr Rollo_Kueche ASC_Open_Pos 0
-attr Rollo_Kueche ASC_Closed_Pos 100
+attr Rollo_Kueche ASC_Open_Pos 10
+attr Rollo_Kueche ASC_Closed_Pos 90
 attr Rollo_Kueche ASC_BlockingTime_afterManual 1200
 attr Rollo_Kueche ASC_Something_New 5
 attr Lampe ASC_Open_Pos 50
@@ -158,7 +158,7 @@ def test_plan() -> None:
     assert (cover, name) == ("cover.wohnzimmer", "Rollo_Wohnzimmer")
     assert values["window_state_sensor"] == ["sensor.fenster"]  # not a binary sensor
     assert values["residents_room"] == ["person.anna"]
-    assert values["pos_open"] == 0 and values["pos_closed"] == 100
+    assert values["pos_open"] == 90 and values["pos_closed"] == 10
     assert "up_mode" not in values  # astro is the default
     assert "frost_temp" not in values
 
@@ -172,8 +172,9 @@ def test_plan_moves_shared_values_to_global() -> None:
         {},
         lambda values: {key: resolve(values)[key] for key in BY_KEY},
     )
-    assert plan.global_settings["pos_open"] == 0
-    assert plan.global_settings["pos_closed"] == 100
+    # ASC 2 (Homematic: 100 = open) and ASC 1 (0 = open) with the same positions
+    assert plan.global_settings["pos_open"] == 90
+    assert plan.global_settings["pos_closed"] == 10
     for _cover, _name, values in plan.covers:
         assert "pos_open" not in values and "pos_closed" not in values
 

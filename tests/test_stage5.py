@@ -240,6 +240,6 @@ async def test_fhem_import(hass: HomeAssistant, evening) -> None:
     }
     assert covers == {
         COVER: {"pos_closed": 10, "frost_mode": "soft"},
-        "cover.kitchen": {"pos_closed": 20},
+        "cover.kitchen": {"pos_closed": 80},  # ASC 1
     }
     _ = timedelta

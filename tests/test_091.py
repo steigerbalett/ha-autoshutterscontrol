@@ -121,7 +121,9 @@ async def test_cover_import_pick_and_replace(hass: HomeAssistant) -> None:
         result["flow_id"], {"next_step_id": "save"}
     )
     await hass.async_block_till_done()
-    assert entry.subentries["sub_cover"].data["settings"] == {"pos_closed": 30}
+    assert entry.subentries["sub_cover"].data["settings"] == {
+        "pos_closed": 70
+    }  # ASC 1: 0 = open in FHEM
 
 
 async def test_cover_import_value_equal_to_inherited_inherits(hass: HomeAssistant) -> None:

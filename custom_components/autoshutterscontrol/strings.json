@@ -316,7 +316,7 @@
         },
         "data_description": {
           "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.",
-          "delay_random": "Up to this many seconds are added at random, so that not all motors start together.",
+          "delay_random": "Up to this many seconds are added at random, so that not all motors start together. Like ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.",
           "open_never_down": "No morning drive if the cover is already further open.",
           "close_never_up": "No evening drive if the cover is already further closed.",
           "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed."
@@ -1282,7 +1282,7 @@
           },
           "data_description": {
             "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
-            "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
+            "delay_random": "Up to this many seconds are added at random, so that not all motors start together. Like ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.\n↳ {inh_delay_random}",
             "open_never_down": "No morning drive if the cover is already further open.\n↳ {inh_open_never_down}",
             "close_never_up": "No evening drive if the cover is already further closed.\n↳ {inh_close_never_up}",
             "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed.\n↳ {inh_recovery}"
@@ -2264,7 +2264,7 @@
           },
           "data_description": {
             "delay_fixed": "The morning and evening drive (also privacy and night position) start this many seconds after the calculated time, e.g. 300 = 5 minutes later. Protection, manual and shading drives do not wait. Like ASC_Drive_DelayStart in FHEM.\n↳ {inh_delay_fixed}",
-            "delay_random": "Up to this many seconds are added at random, so that not all motors start together.\n↳ {inh_delay_random}",
+            "delay_random": "Up to this many seconds are added at random, so that not all motors start together. Like ASC_Drive_Delay (global ASC_shuttersDriveDelay) in FHEM.\n↳ {inh_delay_random}",
             "open_never_down": "No morning drive if the cover is already further open.\n↳ {inh_open_never_down}",
             "close_never_up": "No evening drive if the cover is already further closed.\n↳ {inh_close_never_up}",
             "recovery": "After a restart or when the cover is available again, the target is calculated again and driven to if a drive was missed.\n↳ {inh_recovery}"

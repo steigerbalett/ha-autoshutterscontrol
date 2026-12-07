@@ -275,6 +275,16 @@ aufgelistet.
 Werte, die alle Rollläden gleich haben, landen in den globalen Einstellungen. Werte, die nur den Standard
 wiederholen, entfallen. So bleibt am Rollladen nur, was wirklich anders ist.
 
+Gut zu wissen:
+
+- Bei Rollläden mit `ASC 1` zählt FHEM 0 = offen und 100 = zu. Home Assistant zählt wie `ASC 2` (100 = offen).
+  Die Positionen werden deshalb umgerechnet, z. B. wird `ASC_Closed_Pos 100` zu 0 %.
+- `ASC_TempSensor` bzw. `ASC_tempSensor` ist der Außentemperatursensor, am Rollladen gilt er für dessen
+  Beschattung.
+- `ASC_Time_Up_WE_Holiday` wird *Früheste Öffnung an freien Tagen*. Das späteste Öffnen kommt vom Arbeitstag.
+- Fehlt in `ASC_WindParameters` die Position, fährt der Rollladen wie in FHEM in die Offen-Position. Fehlt beim
+  Regensensor die Position, gilt die Geschlossen-Position des Rollladens.
+
 ### Einen einzelnen Rollladen
 
 So übernimmst du die Einstellungen eines FHEM-Rollladens für einen Rollladen, den es in Home Assistant schon

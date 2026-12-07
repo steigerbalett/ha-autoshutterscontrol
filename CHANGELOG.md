@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026.12.1-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+FHEM import checked attribute by attribute against the FHEM module:
+
+- `ASC_TempSensor` is the outdoor temperature (before: indoor). On a shutter it is the outdoor sensor of
+  that cover, which FHEM uses for its shading.
+- Shutters with `ASC 1` (FHEM: 0 = open, 100 = closed): all positions are converted to the Home Assistant
+  scale (100 = open). Before, they were taken over unchanged.
+- Positions with a slat value or a fixed command (`30:75`, `30:Beschattung`) are no longer skipped; the
+  position before the colon is used.
+- `ASC_Time_Up_WE_Holiday` only sets the earliest opening on days off, like in FHEM. The latest opening comes
+  from the workday, so that the sun can still decide on weekends.
+- `ASC_shuttersDriveDelay` is the global random delay (`ASC_Drive_Delay`) as in FHEM, no longer the staggered
+  drive.
+- `ASC_WindParameters`: `-1` switches wind protection off for the shutter; without a position the shutter
+  drives to its open position (FHEM default); a position like `ASC_Closed_Pos` no longer skips the whole
+  attribute.
+- `ASC_rainSensor`: without a hysteresis the rain protection ends at 0 like in FHEM; the waiting time
+  (`CLOSEDPOS:WAITINGTIME`) becomes the delay before the rain protection; without a position a shutter uses
+  its closed position.
+- `ASC_ExternalTrigger`: the second value and position (`VALUEACTIVE2:POSACTIVE2`) are taken over.
+
+Covers that were imported before keep their values. A new import (all at once or per cover) applies the
+corrections. A temperature sensor that was imported as indoor sensor can be moved in the table *Linked
+sensors and values* with *Show control*.
+
 ## 2026.12.0
 
 New version numbers: from now on like Home Assistant, year.month.number (2026.12.0, 2026.12.1 …, 2027.1.0).

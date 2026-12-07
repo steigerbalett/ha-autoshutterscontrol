@@ -729,10 +729,11 @@ Schließen, Lüften, Beschattung), *Die Übersteuerung endet* = nach einer Dauer
 
 - *Öffnen fährt nie nach unten*, *Schließen fährt nie nach oben* (Richtungsregel von ASC).
 - Toleranz: so nah an einer Position gilt sie als erreicht; es wird nicht gefahren.
-- Verzögerung: feste plus zufällige Sekunden vor einer geplanten Fahrt.
+- Verzögerung: feste plus zufällige Sekunden vor einer geplanten Fahrt (FHEM `ASC_Drive_DelayStart` und
+  `ASC_Drive_Delay`, global `ASC_shuttersDriveDelay`).
 - *Gestaffelt fahren* (nur global, Standard 0): Rollläden, die zur gleichen Zeit fahren sollen, starten
   nacheinander im eingestellten Abstand in Sekunden (Funk, Strom). Zwang, Regen-, Wind- und Wasserschutz
-  fahren immer sofort. Aus FHEM wird `ASC_shuttersDriveDelay` übernommen.
+  fahren immer sofort.
 - *Mindestabstand zwischen Fahrbefehlen* (nur global, Standard 0 = aus): zwischen zwei Befehlen an irgendeinen
   Rollladen liegen mindestens so viele Sekunden, auch bei Gruppen und Schutzfahrten. Hilft bei Funk wie
   Homematic oder Somfy, wenn viele Befehle auf einmal verloren gehen.

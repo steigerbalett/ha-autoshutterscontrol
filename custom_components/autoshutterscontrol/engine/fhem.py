@@ -129,6 +129,11 @@ def _time(value: str) -> time:
     return time(parts[0] % 24, parts[1], parts[2])
 
 
+def _pos(value: str) -> int:
+    """Position, optionally followed by the slat position or a fixed command: ``30:75``."""
+    return _int(value.split(":")[0])
+
+
 def _onoff(value: str) -> bool:
     return value.strip().lower() in ("on", "1", "yes", "true")
 
@@ -192,15 +197,15 @@ _PLACE = {
 
 # Simple attributes: ASC attribute -> (setting, converter)
 _SIMPLE: dict[str, tuple[str, Any]] = {
-    "ASC_Open_Pos": ("pos_open", _int),
-    "ASC_Closed_Pos": ("pos_closed", _int),
-    "ASC_Ventilate_Pos": ("pos_ventilate", _int),
-    "ASC_ComfortOpen_Pos": ("pos_comfort", _int),
-    "ASC_Shading_Pos": ("pos_shading", _int),
-    "ASC_Sleep_Pos": ("pos_sleep", _int),
-    "ASC_Antifreeze_Pos": ("pos_frost", _int),
-    "ASC_PrivacyDown_Pos": ("pos_privacy", _int),
-    "ASC_PrivacyUp_Pos": ("pos_privacy_up", _int),
+    "ASC_Open_Pos": ("pos_open", _pos),
+    "ASC_Closed_Pos": ("pos_closed", _pos),
+    "ASC_Ventilate_Pos": ("pos_ventilate", _pos),
+    "ASC_ComfortOpen_Pos": ("pos_comfort", _pos),
+    "ASC_Shading_Pos": ("pos_shading", _pos),
+    "ASC_Sleep_Pos": ("pos_sleep", _pos),
+    "ASC_Antifreeze_Pos": ("pos_frost", _pos),
+    "ASC_PrivacyDown_Pos": ("pos_privacy", _pos),
+    "ASC_PrivacyUp_Pos": ("pos_privacy_up", _pos),
     "ASC_WindProtection": ("wind_protection", _onoff),
     "ASC_RainProtection": ("rain_protection", _onoff),
     "ASC_Ventilate_Window_Open": ("ventilate_enabled", _onoff),
@@ -213,13 +218,16 @@ _SIMPLE: dict[str, tuple[str, Any]] = {
     "ASC_Time_Down_Late": ("time_down_late_workday", _time),
     "ASC_Drive_Delay": ("delay_random", _int),
     "ASC_Drive_DelayStart": ("delay_fixed", _int),
-    "ASC_shuttersDriveDelay": ("drive_stagger", _int),
+    # Global value of ASC_Drive_Delay (FHEM: getShuttersOffset)
+    "ASC_shuttersDriveDelay": ("delay_random", _int),
     "ASC_DriveUpMaxDuration": ("drive_time", _int),
     "ASC_Shading_Min_OutsideTemperature": ("shading_temp_out_min", _float),
     "ASC_freezeTemp": ("frost_temp", _float),
     "ASC_autoAstroModeMorningHorizon": ("horizon_up", _float),
     "ASC_autoAstroModeEveningHorizon": ("horizon_down", _float),
-    "ASC_TempSensor": ("indoor_temperature_sensor", _device),
+    # Outdoor temperature: on the ASC device (also spelled ASC_tempSensor) and on a
+    # shutter, where FHEM uses it for the shading instead of the global sensor
+    "ASC_TempSensor": ("outdoor_temperature_sensor", _device),
     "ASC_windSensor": ("wind_sensor", _device),
     "ASC_tempSensor": ("outdoor_temperature_sensor", _device),
 }
@@ -325,8 +333,9 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         out["shading_azimuth_end"] = int(round(numbers[1])) % 360
         return True
     if key == "ASC_Time_Up_WE_Holiday":
+        # FHEM: earliest opening on weekends and holidays. The latest one stays empty
+        # and so comes from the workday (a later earliest time wins over it)
         out["time_up_early_free"] = _time(value)
-        out["time_up_late_free"] = _time(value)
         return True
     if key == "ASC_LockOut":
         if lower not in ("off", "soft", "hard"):
@@ -429,11 +438,15 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
     if key == "ASC_WindParameters":
         parts = value.split()
         numbers = _numbers(parts[0])
+        if numbers[0] < 0:
+            # -1: this shutter does not drive for wind
+            out["wind_protection"] = False
+            return True
         out["wind_threshold"] = numbers[0]
         if len(numbers) > 1:
             out["wind_hysteresis"] = numbers[1]
-        if len(parts) > 1:
-            out["pos_wind"] = _int(parts[1])
+        if len(parts) > 1 and _is_number(parts[1].split(":")[0]):
+            out["pos_wind"] = _pos(parts[1])
         return True
     if key == "ASC_rainSensor":
         parts = value.split()
@@ -441,10 +454,14 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         if len(parts) > 1 and _is_numbers(parts[1]):
             numbers = _numbers(parts[1])
             out["rain_threshold"] = numbers[0]
-            if len(numbers) > 1:
-                out["rain_hysteresis"] = numbers[1]
+            # Without a hysteresis FHEM ends the rain protection only at 0
+            out["rain_hysteresis"] = numbers[1] if len(numbers) > 1 else numbers[0]
         if len(parts) > 2:
-            out["pos_rain"] = _int(parts[2])
+            # CLOSEDPOS[:WAITINGTIME in seconds]
+            pos, _, wait = parts[2].partition(":")
+            out["pos_rain"] = _int(pos)
+            if wait:
+                out["rain_delay_start"] = min(120, max(0, round(_int(wait) / 60)))
         return True
     if key == "ASC_WindowRec_subType":
         # twostate (default) or threestate (window handle with tilted): only a hint,
@@ -464,10 +481,15 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         return True
     if key == "ASC_ExternalTrigger":
         # DEVICE:READING VALUEACTIVE[:VALUEINACTIVE] POSACTIVE[:POSINACTIVE]
+        # [VALUEACTIVE2:POSACTIVE2]
         parts = value.split()
         out["trigger_entity"] = _device(parts[0])
         out["trigger_value"] = parts[1].split(":")[0]
         out["trigger_position"] = _int(parts[2].split(":")[0])
+        if len(parts) > 3 and ":" in parts[3]:
+            value2, _, pos2 = parts[3].partition(":")
+            out["trigger_value2"] = value2
+            out["trigger_position2"] = _int(pos2)
         return True
     if key == "ASC_Shading_Direction":
         out["_direction"] = _float(value)
@@ -481,6 +503,46 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
 # FHEM ASC: shading range without ASC_Shading_InOutAzimuth, and the angles of the
 # old attributes ASC_Shading_Direction +- ASC_Shading_Angle_Left/_Right
 FHEM_AZIMUTH = (95, 265)
+
+# Positions of a shutter; with ``ASC 1`` FHEM counts 0 = open and 100 = closed,
+# Home Assistant (and ``ASC 2``) the other way round
+POSITION_KEYS = (
+    "pos_open",
+    "pos_closed",
+    "pos_ventilate",
+    "pos_comfort",
+    "pos_shading",
+    "pos_sleep",
+    "pos_frost",
+    "pos_privacy",
+    "pos_privacy_up",
+    "pos_wind",
+    "pos_rain",
+    "trigger_position",
+    "trigger_position2",
+)
+
+
+def _fhem_positions(settings: dict[str, Any], inverse: bool, global_rain: int | None) -> None:
+    """Positions in the Home Assistant scale, and FHEM's defaults that differ from ours."""
+    if inverse:
+        for key in POSITION_KEYS:
+            if key in settings:
+                settings[key] = 100 - settings[key]
+    if "pos_rain" not in settings and settings.get("rain_protection"):
+        if global_rain is not None and inverse:
+            # The rain position of the ASC device is in the scale of each shutter
+            settings["pos_rain"] = 100 - global_rain
+        elif global_rain is None and "pos_closed" in settings:
+            # FHEM default: the closed position of the shutter
+            settings["pos_rain"] = settings["pos_closed"]
+    if "pos_wind" not in settings and (
+        settings.get("wind_protection") or "wind_threshold" in settings
+    ):
+        # FHEM default: the open position of the shutter
+        settings["pos_wind"] = settings.get("pos_open", 100)
+
+
 FHEM_ANGLE = 85
 
 
@@ -537,6 +599,7 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
         settings: dict[str, Any] = {}
         _convert(values, settings, result.not_transferred, name)
         _sun_range(settings, shutter=True)
+        _fhem_positions(settings, values.get("ASC") == "1", result.global_settings.get("pos_rain"))
         if "cover_type" not in settings and values.get("ASC_SlatPosCmd_SlatDevice"):
             # Slats: a blind (slats are only used for blinds)
             settings["cover_type"] = "blind"

@@ -263,6 +263,16 @@ FHEM-only attributes cannot be transferred. They are listed at the end.
 Values that all shutters share go to the global settings. Values that only repeat the default are dropped. So
 the cover keeps only what is really different.
 
+Good to know:
+
+- For shutters with `ASC 1`, FHEM counts 0 = open and 100 = closed. Home Assistant counts like `ASC 2`
+  (100 = open). So the positions are converted, e.g. `ASC_Closed_Pos 100` becomes 0 %.
+- `ASC_TempSensor` or `ASC_tempSensor` is the outdoor temperature sensor; on a shutter it applies to its
+  shading.
+- `ASC_Time_Up_WE_Holiday` becomes *Earliest opening on days off*. The latest opening comes from the workday.
+- If `ASC_WindParameters` has no position, the shutter drives to its open position as in FHEM. If the rain
+  sensor has no position, the closed position of the shutter applies.
+
 ### One single shutter
 
 This is how you take over the settings of one FHEM shutter for a cover that already exists in Home Assistant:
