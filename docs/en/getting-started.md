@@ -42,8 +42,8 @@ browser once. The card shows every cover with its target, reason and next drives
 
 ## Done. What next?
 
-- **Your own times or positions**: integration → *Configure* → *Schedule* or *Positions*. Always finish with
-  **💾 Save and close**.
+- **Your own times or positions**: integration → *Configure* → *Schedule* or *Positions*. Each page is
+  saved with *Submit*.
 - **Not every cover the same**: profiles (e.g. "South side") or own values on the cover, see the
   [setup guide](setup.md#7-profiles-for-groups-of-covers).
 - **Shading, window contacts, residents, rain and wind**: [setup guide](setup.md), with recipes for typical

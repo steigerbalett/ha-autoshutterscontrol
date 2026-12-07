@@ -28,7 +28,7 @@ There is **one** entry for the whole house.
 3. **Profiles** (optional, *Add profile*): settings for a group of covers, e.g. "South side".
 4. **Covers** (*Add covers*): choose one or more covers and a profile. Change only what differs
    with the cover's *Reconfigure* button.
-5. Changes on the pages are kept only with **💾 Save and close** in the menu.
+5. Every page is saved with *Submit*. **✔ Done** closes the dialog. Only a new profile or cover is created with **✔ Done**.
 
 ### Inheritance
 
@@ -667,7 +667,7 @@ shutters share move to the global settings; values that only repeat the default 
 **One shutter**: on the cover *Reconfigure* → *Import from FHEM*. Paste the output of
 `list -r <name in FHEM>` or the *Raw definition* of the device. With several shutters in the text you choose one. Then map its devices; the list shows every value
 that is taken over. Values that equal what the cover inherits stay inherited. *Delete the own values of this
-cover first* starts from scratch. Back in the menu, **💾 Save and close** keeps it.
+cover first* starts from scratch. *Submit* saves it.
 
 ## Export and import
 
@@ -683,7 +683,7 @@ installation:
 
 On a profile or cover, *Reconfigure* also offers *Export* and *Import*, for this one only. This copies the values
 of one cover to another. An export of everything works here too: the entry with this entity or this name is
-used. Then **💾 Save and close**.
+used. *Submit* saves it.
 
 ## Manual override
 

@@ -43,8 +43,8 @@ Fahrten und hat Knöpfe zum Fahren.
 
 ## Fertig, und jetzt?
 
-- **Eigene Zeiten oder Positionen**: Integration → *Konfigurieren* → *Zeitplan* bzw. *Positionen*. Am Ende
-  immer **💾 Speichern und schließen**.
+- **Eigene Zeiten oder Positionen**: Integration → *Konfigurieren* → *Zeitplan* bzw. *Positionen*. Jede Seite
+  ist mit *Absenden* gespeichert.
 - **Nicht jeder Rollladen gleich**: Profile (z. B. „Südseite“) oder eigene Werte am Rollladen, siehe
   [Einrichtungsanleitung](einrichtung.md#7-profile-für-gruppen-von-rollläden).
 - **Beschattung, Fensterkontakte, Bewohner, Regen und Wind**: [Einrichtungsanleitung](einrichtung.md), mit

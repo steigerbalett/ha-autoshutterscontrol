@@ -88,8 +88,8 @@ Am Eintrag auf **Konfigurieren** klicken. Du siehst ein Menü mit Seiten. Für d
 - *Position offen* (Standard 100 %) und *Position geschlossen* (Standard 0 %). Viele Rollläden lassen
   geschlossen gern einen kleinen Spalt, z. B. 10 %.
 
-Wichtig: Änderungen auf den Seiten werden erst übernommen, wenn du am Ende im Menü auf
-**💾 Speichern und schließen** klickst. Schließt du den Dialog vorher mit dem X, sind sie weg.
+Jede Seite wird gespeichert, sobald du auf *Absenden* klickst. **✔ Fertig** im Menü schließt nur den Dialog,
+das X oben geht genauso. Ein neues Profil oder ein neuer Rollladen wird erst mit **✔ Fertig** angelegt.
 
 ## 5. Rollläden hinzufügen
 
@@ -122,14 +122,14 @@ Beschattung oder alle Schlafzimmer mit späterer Öffnung.
 1. Am Eintrag auf **Profil hinzufügen**, Namen eingeben, z. B. „Südseite“.
 2. Im Menü die Seiten öffnen und nur das eintragen, was für diese Gruppe anders ist. Leere Felder erben von
    global.
-3. **💾 Speichern und schließen**.
+3. **✔ Fertig** legt das Profil an.
 4. Am Rollladen (drei Punkte → *Neu konfigurieren*) → *Name und Profil* → Profil „Südseite“ wählen und
    speichern.
 
 ## 8. Einen Rollladen anpassen
 
 Beim Rollladen auf die drei Punkte → **Neu konfigurieren**. Du siehst dasselbe Menü wie global. Trag nur ein,
-was bei diesem einen Rollladen anders ist, und klicke dann auf **💾 Speichern und schließen**.
+was bei diesem einen Rollladen anders ist, und klicke auf *Absenden*. Die Seite ist damit gespeichert.
 
 Felder, die es nur am Rollladen gibt:
 
@@ -276,7 +276,7 @@ gibt:
 4. Geräte zuordnen (z. B. den Fensterkontakt).
 5. Die Liste zeigt jede Einstellung, die übernommen wird. Optional *Bisherige eigene Werte dieses Rollladens
    vorher löschen*.
-6. *Absenden* und danach **💾 Speichern und schließen**.
+6. *Absenden*. Damit ist es gespeichert.
 
 Dasselbe geht auf der Seite *AutoShuttersControl* im Reiter **Rollläden bearbeiten**: Rollladen öffnen →
 **Aus FHEM importieren**, Text einfügen, *Einlesen*. Darunter stehen gleich alle Werte aus FHEM und was mit ihnen passiert. Entitäten prüfen, *Werte eintragen*. Die Werte erscheinen
@@ -299,7 +299,7 @@ die es nicht gibt.
 
 Der Dialog von Home Assistant ist schmal. Mehr Platz hat die Seite in der Seitenleiste: Die erste Zeile der
 Übersicht zeigt, ob sie an ist. Einschalten mit dem Schalter **Übersicht in der Seitenleiste** am Ende der
-Übersicht, *Absenden* und dann **💾 Speichern und schließen**. Dann gibt es links den Eintrag
+Übersicht, *Absenden*. Dann gibt es links den Eintrag
 *AutoShuttersControl* mit einer großen Tabelle, die sich alle 10 Sekunden aktualisiert.
 
 Auf derselben Seite gibt es den Reiter **Rollläden bearbeiten**. Dort siehst du alle Rollläden in einer Tabelle,

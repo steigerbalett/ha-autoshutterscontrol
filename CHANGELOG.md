@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1-beta.10
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Settings dialogs: every page is saved as soon as you click *Submit*, globally and on an existing profile or
+  cover. Closing the dialog with the X no longer loses changes. The last menu item is now *✔ Done* and only
+  closes the dialog. A new profile or cover is still created with *✔ Done*, because it needs its name first.
+
 ## 1.1.1-beta.9
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

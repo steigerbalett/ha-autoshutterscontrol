@@ -434,8 +434,20 @@ class AscOptionsFlow(OptionsFlow):
             self._settings = dict(self.config_entry.options.get(CONF_SETTINGS, {}))
         return self._settings
 
+    def _persist(self) -> None:
+        """Store the settings at once, so a page is not lost when the dialog is closed."""
+        if self._settings is None:
+            return
+        if self.config_entry.options.get(CONF_SETTINGS, {}) == self._settings:
+            return
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            options={**self.config_entry.options, CONF_SETTINGS: dict(self._settings)},
+        )
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Menu."""
+        """Menu (every page returns here, so its changes are stored first)."""
+        self._persist()
         return self.async_show_menu(
             step_id="init",
             menu_options=[
@@ -559,9 +571,9 @@ class AscOptionsFlow(OptionsFlow):
         )
 
     async def async_step_save(self, user_input=None) -> ConfigFlowResult:
-        """Save."""
+        """Close (every page is already stored)."""
         return self.async_create_entry(
-            data={**self.config_entry.options, CONF_SETTINGS: self.settings}
+            data={**self.config_entry.options, CONF_SETTINGS: dict(self.settings)}
         )
 
     # --- export and import ----------------------------------------------------
@@ -1051,7 +1063,26 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
             },
         )
 
+    def _persist(self) -> None:
+        """Store an existing profile or cover at once after each page.
+
+        A new one is only created with "Done", because it needs its name first.
+        """
+        if self.source == "user":
+            return
+        entry = self._get_entry()
+        subentry = self._get_reconfigure_subentry()
+        if subentry.data == self._data and subentry.title == (self._title or subentry.title):
+            return
+        self.hass.config_entries.async_update_subentry(
+            entry,
+            subentry,
+            title=self._title or subentry.title,
+            data={**self._data, CONF_SETTINGS: dict(self.settings)},
+        )
+
     def _menu(self) -> SubentryFlowResult:
+        self._persist()
         extra = list(self.extra_menu) if self.source != "user" else []
         return self.async_show_menu(
             step_id="menu",

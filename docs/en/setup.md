@@ -85,8 +85,8 @@ Click **Configure** on the entry. You see a menu of pages. Two are enough to sta
 - *Open position* (default 100 %) and *Closed position* (default 0 %). Many covers like to leave a small gap
   when closed, e.g. 10 %.
 
-Important: changes on the pages are only kept when you click **💾 Save and close** in the menu at the end. If
-you close the dialog with the X before that, they are lost.
+Every page is saved as soon as you click *Submit*. **✔ Done** in the menu only closes the dialog, the X does the
+same. Only a new profile or cover is created with **✔ Done**.
 
 ## 5. Add covers
 
@@ -119,13 +119,13 @@ shading, or all bedrooms opening later.
 1. Click **Add profile** on the entry and enter a name, e.g. "South side".
 2. Open the pages in the menu and enter only what is different for this group. Empty fields inherit from
    global.
-3. **💾 Save and close**.
+3. **✔ Done** creates the profile.
 4. On the cover (three dots → *Reconfigure*) → *Name and profile* → choose the profile "South side" and save.
 
 ## 8. Adjust one cover
 
 On the cover, click the three dots → **Reconfigure**. You see the same menu as globally. Enter only what is
-different for this one cover, then click **💾 Save and close**.
+different for this one cover and click *Submit*. The page is saved.
 
 Fields that exist only on the cover:
 
@@ -263,7 +263,7 @@ This is how you take over the settings of one FHEM shutter for a cover that alre
 3. If the text contains several shutters, choose the right one.
 4. Map the devices (e.g. the window contact).
 5. The list shows every setting that is taken over. Optionally *Delete the own values of this cover first*.
-6. *Submit* and then **💾 Save and close**.
+6. *Submit*. That saves it.
 
 The same works on the page *AutoShuttersControl* in the tab **Edit covers**: open the cover → **Import from
 FHEM**, paste the text, *Read*. Below it every value from FHEM is listed right away with what will happen to it. Check the entities, *Enter values*. The values appear as marked changes in the
@@ -285,7 +285,7 @@ window, and below that all linked sensors with their current value. A ❗ marks 
 
 The Home Assistant dialog is narrow. The page in the sidebar has more room: the first line of the overview
 shows whether it is on. Switch it on with the switch **Overview in the sidebar** at the end of the overview,
-*Submit* and then **💾 Save and close**. Then the sidebar has the item *AutoShuttersControl* with a
+*Submit*. Then the sidebar has the item *AutoShuttersControl* with a
 large table that refreshes every 10 seconds.
 
 The same page has the tab **Edit covers**. It lists all covers in a table. You can add, duplicate and remove

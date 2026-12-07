@@ -72,12 +72,12 @@
           "export": "Export",
           "import": "Import",
           "reset": "Reset fields to the default",
-          "save": "💾 Save and close"
+          "save": "✔ Done"
         },
         "menu_option_descriptions": {
           "summary": "All covers and sensors at a glance",
           "fhem_import": "Read the settings of ASC in FHEM",
-          "save": "Keeps all changes made on the pages above. Without saving they are lost.",
+          "save": "Every page is saved as soon as you click *Submit*. This only closes the dialog.",
           "export": "All settings as text, to keep or to move",
           "import": "Read an exported text"
         }
@@ -667,7 +667,7 @@
           "panel": "Overview in the sidebar"
         },
         "data_description": {
-          "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Taken over with *Submit* and then **💾 Save and close**."
+          "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*."
         }
       },
       "export": {
@@ -732,10 +732,10 @@
             "export": "Export",
             "import": "Import",
             "reset": "Back to the inherited value",
-            "save": "💾 Save and close"
+            "save": "✔ Done"
           },
           "menu_option_descriptions": {
-            "save": "Keeps all changes made on the pages above. Without saving they are lost.",
+            "save": "Pages of an existing entry are saved with *Submit*. A new one is created here.",
             "export": "All settings as text, to keep or to move",
             "import": "Read an exported text"
           }
@@ -1353,7 +1353,7 @@
         },
         "import_done": {
           "title": "Import",
-          "description": "{count} values of **{source}** are taken over for **{name}**. Save afterwards.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
+          "description": "{count} values of **{source}** are taken over for **{name}**. Saved with *Submit*.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
         }
       },
       "error": {
@@ -1418,11 +1418,11 @@
             "export": "Export",
             "import": "Import",
             "reset": "Back to the inherited value",
-            "save": "💾 Save and close",
+            "save": "✔ Done",
             "fhem_import": "Import from FHEM"
           },
           "menu_option_descriptions": {
-            "save": "Keeps all changes made on the pages above. Without saving they are lost.",
+            "save": "Pages of an existing entry are saved with *Submit*. A new one is created here.",
             "fhem_import": "Read the settings of ASC in FHEM",
             "export": "All settings as text, to keep or to move",
             "import": "Read an exported text"
@@ -2091,7 +2091,7 @@
         },
         "fhem_done": {
           "title": "Take over",
-          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**Also from FHEM, same as inherited (stays inherited):** {inherited}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. **Only *Save and close* keeps it.**",
+          "description": "{count} settings of **{shutter}** are taken over for **{name}**. Values that already come from the profile or the global settings stay inherited.\n\nAll values below are checked. Uncheck a value that should not be taken over.\n\n**Also from FHEM, same as inherited (stays inherited):** {inherited}\n\n**Devices without an entity:** {unmapped}\n\n**Not transferable:** {not_transferred}\n\nAfter submitting you are back in the menu. An existing cover is saved at once, a new one with *✔ Done*.",
           "data": {
             "replace": "Delete the own values of this cover first",
             "take": "Take over"
@@ -2119,7 +2119,7 @@
         },
         "import_done": {
           "title": "Import",
-          "description": "{count} values of **{source}** are taken over for **{name}**. Save afterwards.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
+          "description": "{count} values of **{source}** are taken over for **{name}**. Saved with *Submit*.\n\n**Replace:** {replace}\n\n**Not taken over:** {skipped}"
         }
       },
       "error": {

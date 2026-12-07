@@ -59,7 +59,7 @@ Assistant. Only settings (`attr` lines) are imported, no Perl code.
 3. Assign a cover in Home Assistant to every FHEM shutter and an entity to every FHEM device (sensors, window
    contacts, residents). Suggestions come from similar names.
 4. Check the list: every value has a check box, untick what you do not want. *Submit* creates the covers and
-   saves the global settings, then *💾 Save and close*.
+   saves the global settings.
 
 For one shutter only: on the page of the integration, at the cover *⋮ → Reconfigure → Import from FHEM*, or on
 the page *AutoShuttersControl* → *Edit covers* → cover → *Import from FHEM*, with the output of
@@ -133,7 +133,7 @@ anders heißen. Übernommen werden nur Einstellungen (`attr`-Zeilen), kein Perl-
 3. Jedem FHEM-Rollladen einen Rollladen in Home Assistant zuordnen und jedem FHEM-Gerät eine Entität
    (Sensoren, Fensterkontakte, Bewohner). Vorschläge kommen aus ähnlichen Namen.
 4. Die Liste prüfen: Jeder Wert hat ein Häkchen, ohne Häkchen wird er nicht übernommen. *Absenden* legt die
-   Rollläden an und speichert die globalen Einstellungen, danach *💾 Speichern und schließen*.
+   Rollläden an und speichert die globalen Einstellungen.
 
 Nur für einen Rollladen: auf der Seite der Integration beim Rollladen *⋮ → Neu konfigurieren → Aus FHEM übernehmen*
 oder auf der Seite *AutoShuttersControl* → *Rollläden bearbeiten* → Rollladen → *Aus FHEM importieren*, mit der

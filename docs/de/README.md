@@ -28,7 +28,7 @@ Es gibt **einen** Eintrag für das ganze Haus.
 3. **Profile** (optional, *Profil hinzufügen*): Einstellungen für eine Gruppe von Rollläden, z. B. „Südseite“.
 4. **Rollläden** (*Rollläden hinzufügen*): einen oder mehrere Rollläden und ein Profil wählen. Abweichungen
    trägst du über *Neu konfigurieren* am Rollladen ein.
-5. Änderungen auf den Seiten werden erst mit **💾 Speichern und schließen** im Menü übernommen.
+5. Jede Seite wird mit *Absenden* gespeichert. **✔ Fertig** schließt den Dialog. Nur ein neues Profil oder ein neuer Rollladen wird erst mit **✔ Fertig** angelegt.
 
 ### Erben
 
@@ -681,8 +681,8 @@ wiederholen, entfallen.
 **Ein Rollladen**: am Rollladen *Neu konfigurieren* → *Aus FHEM übernehmen*. Die Ausgabe von
 `list -r <Name in FHEM>` oder die *Raw definition* des Geräts einfügen. Stehen mehrere Rollläden im Text, wählst du einen aus. Danach seine Geräte
 zuordnen; die Liste zeigt jeden Wert, der übernommen wird. Werte, die der Rollladen ohnehin erbt, bleiben
-geerbt. *Bisherige eigene Werte dieses Rollladens vorher löschen* fängt neu an. Zurück im Menü übernimmt
-**💾 Speichern und schließen**.
+geerbt. *Bisherige eigene Werte dieses Rollladens vorher löschen* fängt neu an. Mit *Absenden* ist es
+gespeichert.
 
 ## Exportieren und importieren
 
@@ -698,7 +698,7 @@ wieder ein, auch in einer anderen Installation:
 
 Am Profil oder Rollladen gibt es unter *Neu konfigurieren* ebenfalls *Exportieren* und *Importieren*, nur für
 diesen einen. So lassen sich die Werte eines Rollladens auf einen anderen übertragen. Ein Export von allem geht
-hier auch, genommen wird der Eintrag mit dieser Entität oder diesem Namen. Danach **💾 Speichern und schließen**.
+hier auch, genommen wird der Eintrag mit dieser Entität oder diesem Namen. Gespeichert wird mit *Absenden*.
 
 ## Manuelle Übersteuerung
 

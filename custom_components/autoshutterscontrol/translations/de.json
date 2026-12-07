@@ -72,12 +72,12 @@
           "export": "Exportieren",
           "import": "Importieren",
           "reset": "Felder auf Standard zurücksetzen",
-          "save": "💾 Speichern und schließen"
+          "save": "✔ Fertig"
         },
         "menu_option_descriptions": {
           "summary": "Alle Rollläden und Sensoren auf einen Blick",
           "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
-          "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
+          "save": "Jede Seite wird schon mit *Absenden* gespeichert. Das hier schließt nur den Dialog.",
           "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
           "import": "Einen exportierten Text einlesen"
         }
@@ -667,7 +667,7 @@
           "panel": "Übersicht in der Seitenleiste"
         },
         "data_description": {
-          "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Übernommen mit *Absenden* und dann **💾 Speichern und schließen**."
+          "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Gespeichert mit *Absenden*."
         }
       },
       "export": {
@@ -732,10 +732,10 @@
             "export": "Exportieren",
             "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
-            "save": "💾 Speichern und schließen"
+            "save": "✔ Fertig"
           },
           "menu_option_descriptions": {
-            "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
+            "save": "Bei einem vorhandenen Eintrag wird jede Seite mit *Absenden* gespeichert. Ein neuer wird hier angelegt.",
             "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
             "import": "Einen exportierten Text einlesen"
           }
@@ -1353,7 +1353,7 @@
         },
         "import_done": {
           "title": "Importieren",
-          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Danach Speichern.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
+          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Gespeichert mit *Absenden*.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
         }
       },
       "error": {
@@ -1418,11 +1418,11 @@
             "export": "Exportieren",
             "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
-            "save": "💾 Speichern und schließen",
+            "save": "✔ Fertig",
             "fhem_import": "Aus FHEM übernehmen"
           },
           "menu_option_descriptions": {
-            "save": "Übernimmt alle Änderungen aus den Seiten oben. Ohne Speichern gehen sie verloren.",
+            "save": "Bei einem vorhandenen Eintrag wird jede Seite mit *Absenden* gespeichert. Ein neuer wird hier angelegt.",
             "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
             "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
             "import": "Einen exportierten Text einlesen"
@@ -2091,7 +2091,7 @@
         },
         "fhem_done": {
           "title": "Übernehmen",
-          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Ebenfalls aus FHEM, wie geerbt (bleibt geerbt):** {inherited}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. **Erst mit *Speichern und schließen* wird es übernommen.**",
+          "description": "Von **{shutter}** werden {count} Einstellungen für **{name}** übernommen. Werte, die schon so vom Profil oder global kommen, bleiben geerbt.\n\nUnten sind alle Werte angehakt. Nimm das Häkchen weg, wenn ein Wert nicht übernommen werden soll.\n\n**Ebenfalls aus FHEM, wie geerbt (bleibt geerbt):** {inherited}\n\n**Geräte ohne Entität:** {unmapped}\n\n**Nicht übertragbar:** {not_transferred}\n\nNach dem Absenden bist du wieder im Menü. Ein vorhandener Rollladen ist dann schon gespeichert, ein neuer mit *✔ Fertig*.",
           "data": {
             "replace": "Bisherige eigene Werte dieses Rollladens vorher löschen",
             "take": "Übernehmen"
@@ -2119,7 +2119,7 @@
         },
         "import_done": {
           "title": "Importieren",
-          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Danach Speichern.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
+          "description": "Von **{source}** werden {count} Werte für **{name}** übernommen. Gespeichert mit *Absenden*.\n\n**Ersetzen:** {replace}\n\n**Nicht übernommen:** {skipped}"
         }
       },
       "error": {
