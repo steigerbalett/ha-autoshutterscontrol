@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026.12.1-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- FHEM import takes the saved states (`setstate` lines of `list -r`): `ascEnable`, `controlShading`,
+  `partyMode`, `selfDefense`, `sunriseTimeWeHoliday` and `hardLockOut` become the switches *Automatic*,
+  *Shading*, *Party*, *Self defense*, *Drive times on weekends and holidays* and the hardware lock of the
+  central device; `ASC_Enable` of a shutter becomes the switch *Automatic* of the cover. Each can be
+  deselected in the summary.
+- FHEM import takes slat values: `ASC_Shading_Pos 30:75` (also open, closed, sleep, ventilate, comfort and
+  privacy position) sets the slat position of that position; `ASC_SlatPosCmd_SlatDevice dim:DEVICE` maps the
+  slat device to the slat entity of the cover.
+
 ## 2026.12.1-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

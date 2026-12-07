@@ -39,6 +39,7 @@ from .const import (
     INHERIT,
     SUBENTRY_COVER,
     SUBENTRY_PROFILE,
+    SWITCH_AUTOMATIC,
 )
 from .engine import backup, fhem
 from .engine.period import valid_day
@@ -882,9 +883,16 @@ class AscOptionsFlow(OptionsFlow):
             for key, value in chosen("global:", plan.global_settings).items():
                 self.settings[key] = to_storage(BY_KEY[key], value)
             if manager is not None:
-                # Morning drive, evening drive and comfort of the ASC device
+                # Switches and saved states of the ASC device
                 for key, value in chosen("switch:", self._fhem.switches).items():
                     manager.set_switch(key, value)
+            # Saved state ASC_Enable of the shutters: switch "Automatic" of the cover
+            enabled = {
+                cover: self._fhem.enabled[name]
+                for cover, name, _v in plan.covers
+                if name in self._fhem.enabled
+            }
+            enabled = chosen("enable:", enabled)
             if user_input.get("update_existing"):
                 by_cover = {
                     sub.data.get(CONF_COVER_ENTITY): sub
@@ -907,25 +915,28 @@ class AscOptionsFlow(OptionsFlow):
                     self.hass.config_entries.async_update_subentry(
                         entry, sub, data={**sub.data, CONF_SETTINGS: merged}
                     )
+                    if manager is not None and cover in enabled:
+                        manager.set_cover_switch(sub.subentry_id, SWITCH_AUTOMATIC, enabled[cover])
             for cover, _name, values in new:
                 state = self.hass.states.get(cover)
                 title = str(state.attributes.get("friendly_name", cover)) if state else cover
-                self.hass.config_entries.async_add_subentry(
-                    entry,
-                    ConfigSubentry(
-                        data={
-                            CONF_COVER_ENTITY: cover,
-                            CONF_PROFILE: None,
-                            CONF_SETTINGS: {
-                                k: to_storage(BY_KEY[k], v)
-                                for k, v in chosen(f"{cover}:", values).items()
-                            },
+                subentry = ConfigSubentry(
+                    data={
+                        CONF_COVER_ENTITY: cover,
+                        CONF_PROFILE: None,
+                        CONF_SETTINGS: {
+                            k: to_storage(BY_KEY[k], v)
+                            for k, v in chosen(f"{cover}:", values).items()
                         },
-                        subentry_type=SUBENTRY_COVER,
-                        title=title,
-                        unique_id=cover,
-                    ),
+                    },
+                    subentry_type=SUBENTRY_COVER,
+                    title=title,
+                    unique_id=cover,
                 )
+                if manager is not None and cover in enabled:
+                    # Before the cover exists: its state starts with the switch
+                    manager.set_cover_switch(subentry.subentry_id, SWITCH_AUTOMATIC, enabled[cover])
+                self.hass.config_entries.async_add_subentry(entry, subentry)
             return await self.async_step_save()
         dash = "–"
         sel_texts = await translation.async_get_translations(
@@ -958,7 +969,23 @@ class AscOptionsFlow(OptionsFlow):
             selector.SelectOptionDict(value=f"switch:{k}", label=switch(k, v))
             for k, v in self._fhem.switches.items()
         ]
+        cover_switch = (
+            manager.text("entity.switch.cover_automatic.name") if manager else SWITCH_AUTOMATIC
+        )
         for cover, name, values in plan.covers:
+            if name in self._fhem.enabled:
+                state = (
+                    manager.text(
+                        f"selector.tristate.options.{'on' if self._fhem.enabled[name] else 'off'}"
+                    )
+                    if manager
+                    else self._fhem.enabled[name]
+                )
+                options.append(
+                    selector.SelectOptionDict(
+                        value=f"enable:{cover}", label=f"{name} → {cover_switch}: {state}"
+                    )
+                )
             options += [
                 selector.SelectOptionDict(
                     value=f"{cover}:{k}", label=f"{name} → {label(k)}: {shown(k, v)}"

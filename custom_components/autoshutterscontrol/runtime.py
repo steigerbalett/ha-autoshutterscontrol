@@ -1641,6 +1641,21 @@ class AscManager:
     # --- global switches ------------------------------------------------------
 
     @callback
+    def set_cover_switch(self, subentry_id: str, key: str, value: bool) -> None:
+        """Change a switch of one cover; also before its controller exists (new cover)."""
+        controller = self.controllers.get(subentry_id)
+        if controller is None:
+            state = self.data["covers"].setdefault(subentry_id, {})
+            state.setdefault("switches", dict(COVER_SWITCHES))[key] = value
+            self.save()
+            return
+        old = controller.switches[key]
+        controller.switches[key] = value
+        self.save()
+        controller.notify()
+        if key == SWITCH_AUTOMATIC and value and not old:
+            controller.evaluate(TRIGGER_RESUME)
+
     def set_switch(self, key: str, value: bool) -> None:
         """Change a global switch."""
         old = self.switches[key]

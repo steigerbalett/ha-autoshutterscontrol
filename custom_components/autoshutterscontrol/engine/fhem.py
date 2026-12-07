@@ -36,8 +36,11 @@ class FhemImport:
     global_settings: dict[str, Any] = field(default_factory=dict)
     shutters: dict[str, dict[str, Any]] = field(default_factory=dict)
     not_transferred: list[str] = field(default_factory=list)
-    # Global switches of the ASC device (automatic morning/evening drive, comfort)
+    # Global switches of the ASC device (automatic morning/evening drive, comfort,
+    # and the saved states of ascEnable, controlShading, partyMode …)
     switches: dict[str, bool] = field(default_factory=dict)
+    # Saved state ASC_Enable of the shutters (switch "Automatic" of the cover)
+    enabled: dict[str, bool] = field(default_factory=dict)
 
     def references(self) -> list[str]:
         """FHEM devices used in the attributes (not the shutters), sorted."""
@@ -75,6 +78,8 @@ def references_in(values: Mapping[str, Any]) -> list[str]:
 
 _ATTR = re.compile(r"^\s*attr\s+(\S+)\s+(\S+)(?:\s+(.*))?$")
 _DEFINE = re.compile(r"^\s*(?:define|defmod)\s+(\S+)\s+(\S+)(?:\s+(.*))?$")
+# Saved reading in "list -r" and fhem.save: setstate NAME DATE TIME READING VALUE
+_SETSTATE = re.compile(r"^\s*setstate\s+(\S+)\s+\d{4}-\d\d-\d\d\s+\d\d:\d\d:\d\d\s+(\S+)\s+(.*)$")
 
 
 def _lines(text: str) -> Iterable[str]:
@@ -93,11 +98,24 @@ def _lines(text: str) -> Iterable[str]:
 
 def read(text: str) -> tuple[str | None, dict[str, dict[str, str]], dict[str, str]]:
     """(ASC device, attributes per device, type per device) of a fhem.cfg."""
+    asc, attrs, types, _readings = read_all(text)
+    return asc, attrs, types
+
+
+def read_all(
+    text: str,
+) -> tuple[str | None, dict[str, dict[str, str]], dict[str, str], dict[str, dict[str, str]]]:
+    """Like ``read``, plus the saved readings (``setstate``) per device."""
     attrs: dict[str, dict[str, str]] = {}
     types: dict[str, str] = {}
+    readings: dict[str, dict[str, str]] = {}
     asc = None
     for line in _lines(text):
         if line.lstrip().startswith("#"):
+            continue
+        if match := _SETSTATE.match(line):
+            name, reading, value = match.groups()
+            readings.setdefault(name, {})[reading] = value.strip()
             continue
         if match := _DEFINE.match(line):
             name, kind = match.group(1), match.group(2)
@@ -108,7 +126,7 @@ def read(text: str) -> tuple[str | None, dict[str, dict[str, str]], dict[str, st
         if match := _ATTR.match(line):
             name, key, value = match.groups()
             attrs.setdefault(name, {})[key] = (value or "").strip()
-    return asc, attrs, types
+    return asc, attrs, types, readings
 
 
 # --- converting values ----------------------------------------------------------
@@ -188,6 +206,25 @@ _SWITCHES = {
     "ASC_autoShuttersControlEvening": "evening",
     "ASC_autoShuttersControlComfort": "comfort",
 }
+# Saved states (readings) of the ASC device -> global switch
+_STATE_SWITCHES = {
+    "ascEnable": "automatic",
+    "controlShading": "shading",
+    "partyMode": "party",
+    "selfDefense": "self_defense",
+    "sunriseTimeWeHoliday": "weekend_times",
+    "hardLockOut": "hardware_lock",
+}
+# Position attribute -> slat setting for "POSITION:SLAT" (ASC_SlatPosCmd_SlatDevice)
+_SLATS = {
+    "ASC_Open_Pos": "tilt_open",
+    "ASC_Closed_Pos": "tilt_closed",
+    "ASC_Sleep_Pos": "tilt_sleep",
+    "ASC_Ventilate_Pos": "tilt_ventilate",
+    "ASC_ComfortOpen_Pos": "tilt_comfort",
+    "ASC_Shading_Pos": "tilt_shading",
+    "ASC_PrivacyDown_Pos": "tilt_privacy",
+}
 # Place of the shutter: only these change something
 _PLACE = {
     "eg_window": ("cover_type", "window_ground"),
@@ -245,7 +282,6 @@ _IGNORED = frozenset(
         "ASC_Up_safe",
         "ASC_Down_safe",
         "ASC_slatDriveCmdInverse",
-        "ASC_SlatPosCmd_SlatDevice",
     }
 )
 
@@ -285,6 +321,17 @@ def _convert(
 def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C901
     """Convert one attribute; False if it has no counterpart."""
     lower = value.strip().lower()
+    if key in _SLATS and ":" in value:
+        # "30:75": position 30, slats 75; "30:Beschattung" (fixed command): only 30
+        slat = value.split(":", 1)[1].strip()
+        if _is_number(slat):
+            out[_SLATS[key]] = min(100, max(0, _int(slat)))
+    if key == "ASC_SlatPosCmd_SlatDevice":
+        # "slatPct" or "dim:SLATDEVICE": the slats are a device of their own
+        _cmd, _, device = value.strip().partition(":")
+        if device:
+            out["tilt_entity"] = Ref(device.split()[0])
+        return True
     if key in _SIMPLE:
         setting, conv = _SIMPLE[key]
         out[setting] = conv(value)
@@ -579,7 +626,7 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
     ``loose``: also devices with ASC_ attributes but without ``ASC 1/2`` count as
     shutters (the export of one shutter).
     """
-    asc, attrs, _types = read(text)
+    asc, attrs, _types, readings = read_all(text)
     result = FhemImport(asc_device=asc)
     if asc is not None:
         _convert(
@@ -590,6 +637,10 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
             result.switches,
         )
         _sun_range(result.global_settings)
+        for reading, switch in _STATE_SWITCHES.items():
+            state = readings.get(asc, {}).get(reading, "").lower()
+            if state in ("on", "off"):
+                result.switches[switch] = state == "on"
     for name, values in attrs.items():
         if name == asc:
             continue
@@ -605,6 +656,9 @@ def convert(text: str, *, loose: bool = False) -> FhemImport:
             # Slats: a blind (slats are only used for blinds)
             settings["cover_type"] = "blind"
         result.shutters[name] = settings
+        state = readings.get(name, {}).get("ASC_Enable", "").lower()
+        if state in ("on", "off"):
+            result.enabled[name] = state == "on"
     return result
 
 

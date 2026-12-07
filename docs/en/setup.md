@@ -270,6 +270,12 @@ Good to know:
 - `ASC_TempSensor` or `ASC_tempSensor` is the outdoor temperature sensor; on a shutter it applies to its
   shading.
 - `ASC_Time_Up_WE_Holiday` becomes *Earliest opening on days off*. The latest opening comes from the workday.
+- The saved states from `list -r` (lines `setstate`) are taken over: `ascEnable`, `controlShading`,
+  `partyMode`, `selfDefense`, `sunriseTimeWeHoliday` and `hardLockOut` as switches of the central device,
+  `ASC_Enable` as the switch *Automatic* of the cover. You can deselect each of them in the summary.
+- Slat values after a position (`ASC_Shading_Pos 30:75`) become the slat position for that position, a slat
+  device of its own from `ASC_SlatPosCmd_SlatDevice` (`dim:DEVICE`) the slat entity. A fixed command such as
+  `30:Beschattung` cannot be transferred, only the 30.
 - If `ASC_WindParameters` has no position, the shutter drives to its open position as in FHEM. If the rain
   sensor has no position, the closed position of the shutter applies.
 

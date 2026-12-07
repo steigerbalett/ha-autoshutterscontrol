@@ -282,6 +282,12 @@ Gut zu wissen:
 - `ASC_TempSensor` bzw. `ASC_tempSensor` ist der Außentemperatursensor, am Rollladen gilt er für dessen
   Beschattung.
 - `ASC_Time_Up_WE_Holiday` wird *Früheste Öffnung an freien Tagen*. Das späteste Öffnen kommt vom Arbeitstag.
+- Die gespeicherten Zustände aus `list -r` (Zeilen `setstate`) werden übernommen: `ascEnable`, `controlShading`,
+  `partyMode`, `selfDefense`, `sunriseTimeWeHoliday` und `hardLockOut` als Schalter am zentralen Gerät,
+  `ASC_Enable` als Schalter *Automatik* am Rollladen. In der Zusammenfassung kannst du jeden abwählen.
+- Lamellenwerte hinter einer Position (`ASC_Shading_Pos 30:75`) werden die Lamellenstellung dieser Position,
+  ein eigenes Lamellengerät aus `ASC_SlatPosCmd_SlatDevice` (`dim:GERÄT`) die Lamellen-Entität. Ein fester
+  Befehl wie `30:Beschattung` lässt sich nicht übertragen, nur die 30.
 - Fehlt in `ASC_WindParameters` die Position, fährt der Rollladen wie in FHEM in die Offen-Position. Fehlt beim
   Regensensor die Position, gilt die Geschlossen-Position des Rollladens.
 
