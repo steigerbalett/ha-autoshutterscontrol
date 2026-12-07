@@ -91,6 +91,11 @@ Am Eintrag auf **Konfigurieren** klicken. Du siehst ein Menü mit Seiten. Für d
 Jede Seite wird gespeichert, sobald du auf *Absenden* klickst. **✔ Fertig** im Menü schließt nur den Dialog,
 das X oben geht genauso. Ein neues Profil oder ein neuer Rollladen wird erst mit **✔ Fertig** angelegt.
 
+Oben auf jeder Seite stehen die wichtigsten Felder. Der Rest steckt in zugeklappten Gruppen darunter, z. B. auf
+der Seite *Beschattung* „Sonnenstand und Fenster“, „Temperatur und Wetter“ oder „Blendschutz“. Ein Klick auf
+die Gruppe klappt sie auf. Die Gruppe **Experten** brauchst du selten. Zugeklappte Werte gelten trotzdem. An
+einem Profil oder Rollladen ist eine Gruppe von selbst offen, wenn darin ein eigener Wert steht.
+
 ## 5. Rollläden hinzufügen
 
 1. Am Eintrag auf **Rollläden hinzufügen** klicken.

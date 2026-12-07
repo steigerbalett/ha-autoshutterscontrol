@@ -1453,6 +1453,243 @@ def sections_for(level: str) -> list[str]:
     return [sec for sec in SECTIONS if settings_for(level, sec)]
 
 
+# --- groups on a settings page (collapsed sections in the forms) -----------
+
+GROUP_EXPERT = "expert"
+
+# Fields not listed stay at the top of the page (the basics, always open).
+# The expert group is always the last one.
+GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
+    SEC_SCHEDULE: {
+        "astro": (
+            "twilight_up",
+            "twilight_down",
+            "horizon_up",
+            "horizon_down",
+            "offset_up",
+            "offset_down",
+        ),
+        "sources": (
+            "up_time_entity",
+            "down_time_entity",
+            "up_fallback",
+            "down_fallback",
+            "schedule_entity",
+            "time_source",
+            "calendar_open_title",
+            "calendar_close_title",
+        ),
+        "night": ("close_entity", "close_entity_from", "night_time", "night_entity"),
+        GROUP_EXPERT: ("down_tomorrow_workday", "block_before_up", "block_before_down"),
+    },
+    SEC_SENSORS: {
+        "calendars": ("workday_tomorrow_sensor", "calendar", "holiday_calendar", "holiday_title"),
+        "forecast": ("forecast_sensor", "forecast_low_sensor"),
+        GROUP_EXPERT: ("irradiance_factor", "brightness_combine"),
+    },
+    SEC_POSITIONS: {
+        "more": (
+            "pos_comfort",
+            "pos_shading_alt",
+            "pos_glare",
+            "pos_privacy",
+            "pos_privacy_up",
+            "pos_night",
+            "pos_advent",
+            "pos_awning",
+        ),
+        "protect": ("pos_frost", "pos_wind", "pos_rain", "pos_rain_window", "pos_emergency"),
+        GROUP_EXPERT: ("tolerance", "position_entity"),
+    },
+    SEC_DRIVE: {
+        "times": ("drive_time", "timed_position", "travel_time_up", "travel_time_down"),
+        "quiet": (
+            "quiet_start",
+            "quiet_end",
+            "quiet_start_entity",
+            "quiet_end_entity",
+            "quiet_window",
+        ),
+        GROUP_EXPERT: (
+            "drive_min_interval",
+            "drive_stagger",
+            "command_gap",
+            "drive_check",
+            "logbook",
+        ),
+    },
+    SEC_LIGHT: {GROUP_EXPERT: ("brightness_reverse_block",)},
+    SEC_WINDOW: {
+        "behaviour": (
+            "ventilate_only_up",
+            "window_open_delay",
+            "window_close_delay",
+            "window_close_return",
+        ),
+        GROUP_EXPERT: ("window_value_open", "window_value_tilted"),
+    },
+    SEC_RESIDENTS: {
+        "sleep": ("sleep_allow_open", "sleep_allow_ventilate", "sleep_allow_shading"),
+        "defense": ("self_defense_mode", "self_defense_delay", "self_defense_all"),
+        GROUP_EXPERT: ("residents_map", "residents_gone_hours"),
+    },
+    SEC_SHADING: {
+        "sun": (
+            "shading_azimuth_start",
+            "shading_azimuth_end",
+            "shading_elevation_min",
+            "shading_elevation_max",
+            "window_azimuth",
+            "sun_depth",
+            "horizon",
+            "window_sill",
+            "window_height",
+            "shading_end_sun_leaves",
+            "shading_low_sun_elevation",
+            "shading_low_sun_brightness",
+        ),
+        "brightness": (
+            "shading_brightness_sensor",
+            "shading_brightness_average",
+            "shading_brightness_adaptive",
+            "shading_brightness_summer",
+            "shading_brightness_min",
+        ),
+        "temperature": (
+            "shading_smart_temp",
+            "shading_smart_low",
+            "shading_temp_in_min",
+            "shading_forecast_min",
+            "shading_temp_hysteresis",
+            "shading_weather_conditions",
+            "heat_protection_temp",
+            "hot_day",
+            "hot_day_temp",
+            "hot_day_sunny",
+            "away_heat_offset",
+        ),
+        "anti_glare": (
+            "glare",
+            "glare_brightness_start",
+            "glare_brightness_end",
+            "glare_delay_start",
+            "glare_delay_end",
+        ),
+        "winter": ("solar_gain", "solar_gain_temp_in"),
+        "times": (
+            "shading_time_start",
+            "shading_time_end",
+            "shading_time_slots",
+            "shading_delay_start",
+            "shading_delay_end",
+        ),
+        GROUP_EXPERT: (
+            "shading_sensor",
+            "shading_must",
+            "shading_any",
+            "shading_only_down",
+            "shading_min_open",
+            "shading_alt_entity",
+            "shading_group",
+        ),
+    },
+    SEC_TILT: {
+        "sun": (
+            "tilt_auto",
+            "tilt_slat_ratio",
+            "tilt_horizontal",
+            "tilt_vertical",
+            "tilt_shading_steps",
+            "tilt_look_through",
+        ),
+        GROUP_EXPERT: (
+            "tilt_mode",
+            "tilt_delay",
+            "tilt_timeout",
+            "tilt_close_first",
+            "tilt_tolerance",
+        ),
+    },
+    SEC_PROTECTION: {
+        "water": (
+            "rain_window",
+            "rain_window_states",
+            "rain_window_threshold",
+            "rain_window_over_lockout",
+            "rain_window_return",
+        ),
+        "temperature": ("close_above_temp", "close_below_temp", "winter_temp"),
+        GROUP_EXPERT: (
+            "rain_hysteresis",
+            "rain_delay_start",
+            "rain_delay_end",
+            "wind_hysteresis",
+            "wind_delay_start",
+            "wind_delay_end",
+            "frost_hysteresis",
+        ),
+    },
+    SEC_SPECIAL: {
+        "advent_time": ("advent_start", "advent_start_date", "advent_end", "advent_end_date"),
+        "summer": ("summer_no_close", "summer_start", "summer_end", "holiday_shift"),
+        "force": (
+            "emergency_entities",
+            "emergency_latch",
+            "force_close",
+            "force_open",
+            "force_ventilate",
+            "force_shading",
+            "pause_entity",
+            "lockout_entity",
+        ),
+        "trigger": (
+            "trigger_entity",
+            "trigger_value",
+            "trigger_position",
+            "trigger_value2",
+            "trigger_position2",
+            "trigger_return",
+        ),
+        GROUP_EXPERT: ("wiggle_value", "wiggle_wait"),
+    },
+    SEC_EXTRA: {
+        "actions": (
+            "action_drive",
+            "action_manual",
+            "action_override_end",
+            "action_rain_window",
+            "action_lockout",
+        ),
+    },
+}
+
+GROUP_NAMES: frozenset[str] = frozenset(g for groups in GROUPS.values() for g in groups)
+
+GROUP_OF: dict[str, str] = {
+    key: group for groups in GROUPS.values() for group, keys in groups.items() for key in keys
+}
+
+
+def text_step(key: str) -> str:
+    """Path of a field's texts below ``step``: ``shading.sections.sun`` or ``window``."""
+    setting = BY_KEY[key]
+    group = GROUP_OF.get(key)
+    return f"{setting.section}.sections.{group}" if group else setting.section
+
+
+def grouped(level: str, section: str) -> list[tuple[str | None, list[Setting]]]:
+    """Settings of a page split into groups: first the basics (None), then the groups."""
+    settings = settings_for(level, section)
+    out: list[tuple[str | None, list[Setting]]] = [
+        (None, [s for s in settings if s.key not in GROUP_OF])
+    ]
+    for group, keys in GROUPS.get(section, {}).items():
+        members = [BY_KEY[k] for k in keys if BY_KEY[k] in settings]
+        if members:
+            out.append((group, members))
+    return out
+
+
 # --- serialisation ---------------------------------------------------------
 
 

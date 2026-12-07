@@ -326,16 +326,16 @@ class AscEditor extends HTMLElement {
 
   _label(field) {
     return (
-      this._tr[`${P}config_subentries.cover.step.${field.section}.data.${field.key}`] ||
-      this._tr[`${P}options.step.${field.section}.data.${field.key}`] ||
+      this._tr[`${P}config_subentries.cover.step.${field.texts || field.section}.data.${field.key}`] ||
+      this._tr[`${P}options.step.${field.texts || field.section}.data.${field.key}`] ||
       field.key
     );
   }
 
   _help(field) {
     const text =
-      this._tr[`${P}config_subentries.cover.step.${field.section}.data_description.${field.key}`] ||
-      this._tr[`${P}options.step.${field.section}.data_description.${field.key}`] ||
+      this._tr[`${P}config_subentries.cover.step.${field.texts || field.section}.data_description.${field.key}`] ||
+      this._tr[`${P}options.step.${field.texts || field.section}.data_description.${field.key}`] ||
       "";
     return text
       .split("\n")

@@ -6,7 +6,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .helpers import cover_subentry, profile_subentry, set_cover, setup_entry, setup_hass
+from .helpers import cover_subentry, nested, profile_subentry, set_cover, setup_entry, setup_hass
 
 
 async def test_options_page_saved_without_done(hass: HomeAssistant) -> None:
@@ -65,7 +65,7 @@ async def test_reconfigure_cover_page_saved(hass: HomeAssistant) -> None:
         flow_id, {"next_step_id": "positions"}
     )
     result = await hass.config_entries.subentries.async_configure(
-        flow_id, {"pos_open": 75, "tolerance": 5}
+        flow_id, nested({"pos_open": 75, "tolerance": 5})
     )
     assert result["type"] is FlowResultType.MENU
     assert entry.subentries["sub_cover"].data["settings"]["pos_open"] == 75

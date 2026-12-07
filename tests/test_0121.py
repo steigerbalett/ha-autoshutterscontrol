@@ -11,7 +11,14 @@ from custom_components.autoshutterscontrol.engine import fhem
 from custom_components.autoshutterscontrol.engine.resolve import resolve
 from custom_components.autoshutterscontrol.engine.settings import LEVEL_COVER, LEVEL_GLOBAL
 
-from .helpers import cover_subentry, mock_cover_services, set_cover, setup_entry, setup_hass
+from .helpers import (
+    cover_subentry,
+    mock_cover_services,
+    schema_keys,
+    set_cover,
+    setup_entry,
+    setup_hass,
+)
 from .test_091 import LIST_ONE, _open_import
 
 
@@ -46,7 +53,7 @@ def test_fhem_place_and_slats() -> None:
 
 
 def _keys(schema) -> set[str]:
-    return {str(k) for k in schema.schema}
+    return schema_keys(schema)
 
 
 def test_fields_only_when_needed() -> None:

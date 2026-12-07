@@ -47,6 +47,7 @@ from .engine.settings import (
     parse_time,
     sections_for,
     settings_for,
+    text_step,
     to_storage,
 )
 from .fhem_entities import fhem_candidates
@@ -192,6 +193,7 @@ def _fields(level: str) -> list[dict[str, Any]]:
             "key": s.key,
             "kind": s.kind,
             "section": s.section,
+            "texts": text_step(s.key),
             "options": list(s.options),
             "min": s.minimum,
             "max": s.maximum,

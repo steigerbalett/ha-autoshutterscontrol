@@ -88,6 +88,11 @@ Click **Configure** on the entry. You see a menu of pages. Two are enough to sta
 Every page is saved as soon as you click *Submit*. **✔ Done** in the menu only closes the dialog, the X does the
 same. Only a new profile or cover is created with **✔ Done**.
 
+The most important fields are at the top of each page. The rest is in collapsed groups below, e.g. on the page
+*Shading* "Sun position and window", "Temperature and weather" or "Glare protection". Click a group to open it.
+You rarely need the group **Expert**. Values in a collapsed group still apply. On a profile or cover a group
+opens by itself when it holds an own value.
+
 ## 5. Add covers
 
 1. Click **Add covers** on the entry.

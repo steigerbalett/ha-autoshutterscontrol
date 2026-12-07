@@ -14,7 +14,9 @@ from .helpers import (
     COVER,
     COVER2,
     cover_subentry,
+    nested,
     profile_subentry,
+    schema_keys,
     set_cover,
     setup_entry,
     setup_hass,
@@ -122,7 +124,7 @@ async def test_reconfigure_cover(hass: HomeAssistant) -> None:
     # without profile the global value is inherited
     assert result["description_placeholders"]["inh_pos_open"] == "90 %"
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {"pos_open": 75, "tolerance": 5, "invert": "on"}
+        result["flow_id"], nested({"pos_open": 75, "tolerance": 5, "invert": "on"})
     )
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"next_step_id": "base"}
@@ -182,7 +184,9 @@ async def test_add_profile(hass: HomeAssistant) -> None:
     )
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
-        {"up_mode": "time", "time_up_early_workday": "07:15:00", "down_tomorrow_workday": "on"},
+        nested(
+            {"up_mode": "time", "time_up_early_workday": "07:15:00", "down_tomorrow_workday": "on"}
+        ),
     )
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"next_step_id": "save"}
@@ -214,14 +218,16 @@ async def test_stage3_pages(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"residents_house": ["person.anna", "person.ben"], "self_defense_mode": "absent"},
+        nested({"residents_house": ["person.anna", "person.ben"], "self_defense_mode": "absent"}),
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "shading"}
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"shading_mode": "always", "shading_must": ["azimuth", "elevation"], "shading_any": []},
+        nested(
+            {"shading_mode": "always", "shading_must": ["azimuth", "elevation"], "shading_any": []}
+        ),
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "save"}
@@ -273,14 +279,14 @@ async def test_stage4_pages(hass: HomeAssistant) -> None:
         result["flow_id"], {"next_step_id": "protection"}
     )
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"frost_mode": "soft", "rain_window_states": ["open"]}
+        result["flow_id"], nested({"frost_mode": "soft", "rain_window_states": ["open"]})
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "extra"}
     )
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"condition_all": condition, "action_rain_window": action}
+        result["flow_id"], nested({"condition_all": condition, "action_rain_window": action})
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "save"}
@@ -299,10 +305,10 @@ async def test_stage4_pages(hass: HomeAssistant) -> None:
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"next_step_id": "special"}
     )
-    assert "force_close" in result["data_schema"].schema
+    assert "force_close" in schema_keys(result["data_schema"])
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
-        {"force_close": "input_boolean.storm", "trigger_entity": "input_select.mode"},
+        nested({"force_close": "input_boolean.storm", "trigger_entity": "input_select.mode"}),
     )
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"next_step_id": "save"}

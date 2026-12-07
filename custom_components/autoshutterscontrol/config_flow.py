@@ -20,6 +20,7 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section as form_section
 from homeassistant.helpers import selector, translation
 from homeassistant.loader import async_get_loaded_integration
 import voluptuous as vol
@@ -50,6 +51,7 @@ from .engine.settings import (
     ENTITIES,
     ENTITY,
     FLOAT,
+    GROUP_NAMES,
     INT,
     LEVEL_COVER,
     LEVEL_GLOBAL,
@@ -61,6 +63,7 @@ from .engine.settings import (
     TIME,
     TYPE_BLIND,
     Setting,
+    grouped,
     hidden,
     sections_for,
     settings_for,
@@ -219,35 +222,75 @@ def _display(setting: Setting, value: Any) -> str:
     return str(value)
 
 
-def build_schema(
-    level: str, section: str, current: Mapping[str, Any], values: Mapping[str, Any] | None = None
-) -> vol.Schema:
-    """Schema of one section on one level (without the fields not needed)."""
+def _field(
+    setting: Setting, level: str, current: Mapping[str, Any]
+) -> tuple[vol.Optional, selector.Selector]:
     inherit = level != LEVEL_GLOBAL
+    stored = current.get(setting.key)
+    if (
+        level == LEVEL_GLOBAL
+        and stored is None
+        and setting.kind
+        not in (
+            ENTITY,
+            ENTITIES,
+            CONDITION,
+            ACTION,
+        )
+    ):
+        stored = to_storage(setting, setting.default)
+    shown = _form_value(setting, stored, inherit)
+    if shown is None:
+        key = vol.Optional(setting.key)
+    else:
+        key = vol.Optional(setting.key, description={"suggested_value": shown})
+    return key, _selector(setting, inherit)
+
+
+def build_schema(
+    level: str,
+    section: str,
+    current: Mapping[str, Any],
+    values: Mapping[str, Any] | None = None,
+    *,
+    groups: bool = True,
+) -> vol.Schema:
+    """Schema of one section on one level (without the fields not needed).
+
+    The basics are at the top, the other fields in collapsed groups. A group
+    opens by itself when one of its fields has an own value on a profile or
+    cover, so nothing set there is hidden.
+    """
     fields: dict[Any, Any] = {}
-    for setting in settings_for(level, section):
-        if hidden(setting, level, current, values):
+    parts = grouped(level, section) if groups else [(None, settings_for(level, section))]
+    for group, members in parts:
+        target: dict[Any, Any] = {}
+        own = False
+        for setting in members:
+            if hidden(setting, level, current, values):
+                continue
+            key, field = _field(setting, level, current)
+            target[key] = field
+            own = own or current.get(setting.key) not in (None, "", [], ())
+        if not target:
             continue
-        stored = current.get(setting.key)
-        if (
-            level == LEVEL_GLOBAL
-            and stored is None
-            and setting.kind
-            not in (
-                ENTITY,
-                ENTITIES,
-                CONDITION,
-                ACTION,
-            )
-        ):
-            stored = to_storage(setting, setting.default)
-        shown = _form_value(setting, stored, inherit)
-        if shown is None:
-            key = vol.Optional(setting.key)
+        if group is None:
+            fields.update(target)
         else:
-            key = vol.Optional(setting.key, description={"suggested_value": shown})
-        fields[key] = _selector(setting, inherit)
+            collapsed = level == LEVEL_GLOBAL or not own
+            fields[vol.Optional(group)] = form_section(vol.Schema(target), {"collapsed": collapsed})
     return vol.Schema(fields)
+
+
+def flat_input(user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Form input with the fields of the groups moved to the top."""
+    out: dict[str, Any] = {}
+    for key, value in user_input.items():
+        if key in GROUP_NAMES and isinstance(value, Mapping):
+            out.update(value)
+        else:
+            out[key] = value
+    return out
 
 
 def apply_section(
@@ -259,6 +302,7 @@ def apply_section(
 ) -> dict[str, Any]:
     """Merge the input of a section into the stored settings."""
     inherit = level != LEVEL_GLOBAL
+    user_input = flat_input(user_input)
     result = dict(current)
     for setting in settings_for(level, section):
         if hidden(setting, level, current, values):
@@ -399,7 +443,7 @@ class AscConfigFlow(ConfigFlow, domain=DOMAIN):
                 description_placeholders={"docs": DOCS_URL},
             )
         return self.async_show_form(
-            step_id="user", data_schema=build_schema(LEVEL_GLOBAL, "sensors", {})
+            step_id="user", data_schema=build_schema(LEVEL_GLOBAL, "sensors", {}, groups=False)
         )
 
     @staticmethod

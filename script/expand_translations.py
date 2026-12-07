@@ -92,35 +92,66 @@ def expand(lang: dict, code: str = "en") -> dict:
     descriptions: dict[str, str] = {}
     # Not on the global level: texts live in the cover steps
     cover_only = {s.key for s in settings.SETTINGS if settings.LEVEL_GLOBAL not in s.levels}
+    group_texts: dict[str, dict[str, dict[str, str]]] = {}
     for section in (*settings.SECTIONS, settings.SEC_SUMMARY):
         source = options_steps.get(section, {})
-        labels.update(source.get("data", {}))
-        descriptions.update(source.get("data_description", {}))
+        for part in (source, *source.get("sections", {}).values()):
+            labels.update(part.get("data", {}))
+            descriptions.update(part.get("data_description", {}))
+        group_texts[section] = {
+            group: {k: v for k, v in part.items() if k in ("name", "description")}
+            for group, part in source.get("sections", {}).items()
+        }
         source = cover_steps.get(section, {})
-        for key, text in source.get("data", {}).items():
-            if key in cover_only:
-                labels[key] = text
-        for key, text in source.get("data_description", {}).items():
-            text = text.split("\n↳")[0]
-            if key in cover_only and not text.startswith("↳"):
-                descriptions[key] = text
+        for part in (source, *source.get("sections", {}).values()):
+            for key, text in part.get("data", {}).items():
+                if key in cover_only:
+                    labels[key] = text
+            for key, text in part.get("data_description", {}).items():
+                text = text.split("\n↳")[0]
+                if key in cover_only and not text.startswith("↳"):
+                    descriptions[key] = text
+    for section, groups in settings.GROUPS.items():
+        missing = [g for g in groups if "name" not in group_texts.get(section, {}).get(g, {})]
+        if missing:
+            raise SystemExit(f"{code}: options.step.{section}.sections: no name for {missing}")
+
+    def place(step: dict, level: str, section: str, describe) -> None:
+        """Field texts of a page: basics in data, the others in their group."""
+        step.pop("sections", None)
+        groups: dict = {}
+        for group, members in settings.grouped(level, section):
+            if group is None:
+                target = step
+            else:
+                target = groups[group] = dict(group_texts[section][group])
+            target["data"] = {s.key: labels[s.key] for s in members}
+            target["data_description"] = {
+                s.key: text for s in members if (text := describe(s)) is not None
+            }
+        if level == settings.LEVEL_GLOBAL:
+            # Keep the names of groups that only exist on profiles or covers
+            for group, texts in group_texts[section].items():
+                groups.setdefault(group, dict(texts))
+        if groups:
+            step["sections"] = groups
 
     # Global level never shows the inherit mark
     for section in settings.sections_for(settings.LEVEL_GLOBAL):
-        step = options_steps[section]
-        step["data"] = {
-            s.key: labels[s.key] for s in settings.settings_for(settings.LEVEL_GLOBAL, section)
-        }
-        step["data_description"] = {
-            s.key: descriptions[s.key]
-            for s in settings.settings_for(settings.LEVEL_GLOBAL, section)
-            if s.key in descriptions
-        }
+        place(
+            options_steps[section],
+            settings.LEVEL_GLOBAL,
+            section,
+            lambda s: descriptions.get(s.key),
+        )
 
     # First setup shows the sensors page
     user = out["config"]["step"]["user"]
-    user["data"] = dict(options_steps[settings.SEC_SENSORS]["data"])
-    user["data_description"] = dict(options_steps[settings.SEC_SENSORS]["data_description"])
+    sensors = settings.settings_for(settings.LEVEL_GLOBAL, settings.SEC_SENSORS)
+    user["data"] = {s.key: labels[s.key] for s in sensors}
+    user["data_description"] = {
+        s.key: descriptions[s.key] for s in sensors if s.key in descriptions
+    }
 
     section_description = cover_steps[settings.SEC_SCHEDULE]["description"]
     for sub_key, level in (("profile", settings.LEVEL_PROFILE), ("cover", settings.LEVEL_COVER)):
@@ -129,12 +160,13 @@ def expand(lang: dict, code: str = "en") -> dict:
             step = steps.setdefault(section, {})
             step["title"] = options_steps[section]["title"]
             step["description"] = section_description
-            step["data"] = {s.key: labels[s.key] for s in settings.settings_for(level, section)}
-            step["data_description"] = {}
-            for s in settings.settings_for(level, section):
+
+            def inherited(s):
                 mark = INHERIT_MARK % s.key
                 desc = descriptions.get(s.key)
-                step["data_description"][s.key] = f"{desc}\n{mark}" if desc else mark
+                return f"{desc}\n{mark}" if desc else mark
+
+            place(step, level, section, inherited)
         steps["reset"] = copy.deepcopy(options_steps["reset"])
         steps["reset"]["description"] = subs[sub_key]["step"]["reset"].get(
             "description", options_steps["reset"].get("description", "")

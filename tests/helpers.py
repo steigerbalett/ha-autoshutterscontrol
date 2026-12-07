@@ -103,3 +103,29 @@ async def setup_entry(
 def mock_cover_services(hass: HomeAssistant) -> list:
     """Record set_cover_position calls."""
     return async_mock_service(hass, "cover", "set_cover_position")
+
+
+def nested(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Form input as the frontend sends it: grouped fields inside their group."""
+    from custom_components.autoshutterscontrol.engine.settings import GROUP_OF
+
+    out: dict[str, Any] = {}
+    for key, value in user_input.items():
+        group = GROUP_OF.get(key)
+        if group is None:
+            out[key] = value
+        else:
+            out.setdefault(group, {})[key] = value
+    return out
+
+
+def schema_keys(schema) -> set[str]:
+    """Field names of a form, also those inside the groups."""
+    keys: set[str] = set()
+    for key, value in schema.schema.items():
+        inner = getattr(value, "schema", None)
+        if inner is not None and hasattr(inner, "schema"):
+            keys.update(str(k) for k in inner.schema)
+        else:
+            keys.add(str(key))
+    return keys

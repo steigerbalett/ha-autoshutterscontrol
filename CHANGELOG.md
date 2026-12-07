@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1-beta.11
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Settings pages are shorter: the important fields are at the top, the others in collapsed groups (for
+  example *Shading*: Sun position and window, Brightness, Temperature and weather, Glare protection, Winter,
+  Times and delays). Rarely needed values are in the group *Expert* at the end of a page. On a profile or
+  cover a group opens by itself when it holds an own value. Nothing changes in the stored settings.
+- Home Assistant's *Advanced mode* in the user profile is not used for this: Home Assistant marks it as
+  outdated and recommends such groups instead.
+
 ## 1.1.1-beta.10
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

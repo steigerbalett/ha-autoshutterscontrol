@@ -264,6 +264,7 @@ from .engine.settings import (
     hidden as setting_hidden,
     sections_for,
     settings_for,
+    text_step,
 )
 from .engine.shading import (
     OUT as SHADING_OUT,
@@ -1283,8 +1284,9 @@ class AscManager:
         texts = self.texts if texts is None else texts
         setting = BY_KEY.get(key)
         if setting is not None:
-            text = texts.get(f"options.step.{setting.section}.data.{key}") or texts.get(
-                f"config_subentries.cover.step.{setting.section}.data.{key}"
+            step = text_step(key)
+            text = texts.get(f"options.step.{step}.data.{key}") or texts.get(
+                f"config_subentries.cover.step.{step}.data.{key}"
             )
             if text:
                 return text
