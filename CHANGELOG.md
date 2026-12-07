@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.1-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- FHEM import: the waiting time of `ASC_rainSensor` (`CLOSEDPOS:WAITINGTIME`) is the wait after the rain
+  before the shutter drives back, as in FHEM. 2026.12.1-beta.1 took it as the wait before the rain
+  protection.
+
 ## 2026.12.1-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
@@ -20,8 +28,7 @@ FHEM import checked attribute by attribute against the FHEM module:
   drives to its open position (FHEM default); a position like `ASC_Closed_Pos` no longer skips the whole
   attribute.
 - `ASC_rainSensor`: without a hysteresis the rain protection ends at 0 like in FHEM; the waiting time
-  (`CLOSEDPOS:WAITINGTIME`) becomes the delay before the rain protection; without a position a shutter uses
-  its closed position.
+  (`CLOSEDPOS:WAITINGTIME`) is taken over; without a position a shutter uses its closed position.
 - `ASC_ExternalTrigger`: the second value and position (`VALUEACTIVE2:POSACTIVE2`) are taken over.
 
 Covers that were imported before keep their values. A new import (all at once or per cover) applies the

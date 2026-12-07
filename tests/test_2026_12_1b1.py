@@ -89,4 +89,5 @@ def test_asc_device_delay_and_rain() -> None:
     assert g["delay_random"] == 30 and "drive_stagger" not in g
     # Without a hysteresis FHEM ends rain protection only at 0
     assert (g["rain_threshold"], g["rain_hysteresis"]) == (5, 5)
-    assert (g["pos_rain"], g["rain_delay_start"]) == (40, 2)
+    assert (g["pos_rain"], g["rain_delay_end"]) == (40, 2)
+    assert "rain_delay_start" not in g

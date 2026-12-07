@@ -457,11 +457,12 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
             # Without a hysteresis FHEM ends the rain protection only at 0
             out["rain_hysteresis"] = numbers[1] if len(numbers) > 1 else numbers[0]
         if len(parts) > 2:
-            # CLOSEDPOS[:WAITINGTIME in seconds]
+            # CLOSEDPOS[:WAITINGTIME in seconds]; FHEM waits that long after the
+            # rain before the shutter drives back (Rainprotection.pm)
             pos, _, wait = parts[2].partition(":")
             out["pos_rain"] = _int(pos)
             if wait:
-                out["rain_delay_start"] = min(120, max(0, round(_int(wait) / 60)))
+                out["rain_delay_end"] = min(240, max(0, round(_int(wait) / 60)))
         return True
     if key == "ASC_WindowRec_subType":
         # twostate (default) or threestate (window handle with tilted): only a hint,
