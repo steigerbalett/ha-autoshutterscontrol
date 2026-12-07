@@ -79,6 +79,9 @@ NONE_OPTION = "none"
 STEP_SAVE = "save"
 STEP_RESET = "reset"
 STEP_BASE = "base"
+# Quick start fields when adding covers (C4)
+QUICK_WINDOW = "window_open_sensor"
+QUICK_DIRECTION = "window_direction"  # sets the sun range direction ± fhem.FHEM_ANGLE
 STEP_FHEM = "fhem_import"
 STEP_SUMMARY = "summary"
 # The guides on GitHub (links in texts are placeholders, see hassfest)
@@ -1330,9 +1333,22 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
             covers = [c for c in user_input[CONF_COVER_ENTITY] if c not in self._configured()]
             profile = user_input.get(CONF_PROFILE)
             profile = None if profile in (None, NO_PROFILE) else profile
+            # Quick start: window contact (one cover only) and window direction
+            contacts = user_input.get(QUICK_WINDOW) or []
+            azimuth = user_input.get(QUICK_DIRECTION)
             if not covers:
                 errors[CONF_COVER_ENTITY] = "no_new_cover"
+            elif contacts and len(covers) > 1:
+                errors[QUICK_WINDOW] = "window_one_cover"
             else:
+                shared: dict[str, Any] = {}
+                if azimuth not in (None, ""):
+                    # Same as FHEM's ASC_Shading_Direction: sun range around the window direction
+                    shared["shading_azimuth_start"] = int(round(azimuth - fhem.FHEM_ANGLE)) % 360
+                    shared["shading_azimuth_end"] = int(round(azimuth + fhem.FHEM_ANGLE)) % 360
+                first = dict(shared)
+                if contacts:
+                    first[QUICK_WINDOW] = to_storage(BY_KEY[QUICK_WINDOW], contacts)
                 entry = self._get_entry()
                 for cover in covers[1:]:
                     self.hass.config_entries.async_add_subentry(
@@ -1341,7 +1357,7 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                             data={
                                 CONF_COVER_ENTITY: cover,
                                 CONF_PROFILE: profile,
-                                CONF_SETTINGS: {},
+                                CONF_SETTINGS: dict(shared),
                             },
                             subentry_type=SUBENTRY_COVER,
                             title=self._cover_title(cover),
@@ -1350,7 +1366,11 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                     )
                 return self.async_create_entry(
                     title=self._cover_title(covers[0]),
-                    data={CONF_COVER_ENTITY: covers[0], CONF_PROFILE: profile, CONF_SETTINGS: {}},
+                    data={
+                        CONF_COVER_ENTITY: covers[0],
+                        CONF_PROFILE: profile,
+                        CONF_SETTINGS: first,
+                    },
                     unique_id=covers[0],
                 )
         schema = vol.Schema(
@@ -1361,8 +1381,22 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
                     )
                 ),
                 vol.Optional(CONF_PROFILE, default=NO_PROFILE): self._profile_selector(),
+                vol.Optional(QUICK_WINDOW): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
+                ),
+                vol.Optional(QUICK_DIRECTION): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0,
+                        max=360,
+                        step=1,
+                        unit_of_measurement="°",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
             }
         )
+        if user_input is not None:
+            schema = self.add_suggested_values_to_schema(schema, user_input)
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     async def async_step_base(self, user_input=None) -> SubentryFlowResult:

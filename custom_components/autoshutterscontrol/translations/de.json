@@ -1939,10 +1939,16 @@
       "step": {
         "user": {
           "title": "Rollläden hinzufügen",
-          "description": "Wähle einen oder mehrere Rollläden. Sie starten mit den Einstellungen des Profils bzw. den globalen Einstellungen; danach nur Abweichungen eintragen.",
+          "description": "Wähle einen oder mehrere Rollläden. Mehr brauchst du für den Anfang nicht: alles andere erbt der Rollladen vom Profil bzw. von den globalen Einstellungen. Alle Einstellungen findest du danach am Rollladen unter den drei Punkten → *Neu konfigurieren*.",
           "data": {
             "cover_entity": "Rollläden",
-            "profile": "Profil"
+            "profile": "Profil",
+            "window_open_sensor": "Fensterkontakt (optional)",
+            "window_direction": "Fensterrichtung (optional)"
+          },
+          "data_description": {
+            "window_open_sensor": "Binärsensor, an = offen. Nur wenn du einen einzelnen Rollladen hinzufügst. Dann gibt es Lüften und den Aussperrschutz.",
+            "window_direction": "Wohin das Fenster zeigt, in Grad: 90 = Osten, 180 = Süden, 270 = Westen. Beschattet wird dann nur, solange die Sonne höchstens 85° neben dieser Richtung steht (wie ASC_Shading_Direction in FHEM). Leer: der globale Bereich."
           }
         },
         "base": {
@@ -2992,7 +2998,8 @@
         "period_incomplete": "Für einen Zeitraum braucht es Beginn und Ende.",
         "fhem_nothing_found": "Im Text ist kein Rollladen mit ASC-Attributen (attr … ASC_…).",
         "backup_invalid": "Das ist kein Export von AutoShuttersControl.",
-        "backup_no_item": "Im Text ist mehr als ein Eintrag und keiner passt zu diesem Namen oder Rollladen."
+        "backup_no_item": "Im Text ist mehr als ein Eintrag und keiner passt zu diesem Namen oder Rollladen.",
+        "window_one_cover": "Ein Fensterkontakt passt nur zu einem Rollladen. Bitte einzeln hinzufügen."
       }
     }
   },

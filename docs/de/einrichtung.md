@@ -100,6 +100,8 @@ einem Profil oder Rollladen ist eine Gruppe von selbst offen, wenn darin ein eig
 
 1. Am Eintrag auf **Rollläden hinzufügen** klicken.
 2. Wähle einen oder gleich mehrere Rollläden aus. Ein Profil brauchst du jetzt noch nicht.
+   Optional gleich dazu: den *Fensterkontakt* (nur bei einem einzelnen Rollladen) und die *Fensterrichtung*
+   (90 = Osten, 180 = Süden, 270 = Westen). Alles andere erbt der Rollladen.
 3. *Absenden*. Jeder Rollladen bekommt eigene Entitäten, z. B. *Nächstes Öffnen*, *Nächstes Schließen*,
    die Schalter *Steuerung per ASC* und *Pause* und den Knopf *Zielzustand anfahren*.
 

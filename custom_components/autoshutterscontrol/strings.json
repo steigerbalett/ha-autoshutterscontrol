@@ -1939,10 +1939,16 @@
       "step": {
         "user": {
           "title": "Add covers",
-          "description": "Choose one or more covers. They start with the settings of the profile or the global settings; change only what differs afterwards.",
+          "description": "Choose one or more covers. That is all you need to start: everything else is inherited from the profile or the global settings. All settings are on the cover afterwards under the three dots → *Reconfigure*.",
           "data": {
             "cover_entity": "Covers",
-            "profile": "Profile"
+            "profile": "Profile",
+            "window_open_sensor": "Window contact (optional)",
+            "window_direction": "Window direction (optional)"
+          },
+          "data_description": {
+            "window_open_sensor": "Binary sensor, on = open. Only when you add a single cover. Then ventilating and the lockout protection work.",
+            "window_direction": "Where the window faces, in degrees: 90 = east, 180 = south, 270 = west. The cover then shades only while the sun is at most 85° off this direction (like ASC_Shading_Direction in FHEM). Empty: the global range."
           }
         },
         "base": {
@@ -2992,7 +2998,8 @@
         "period_incomplete": "A period needs a start and an end.",
         "fhem_nothing_found": "The text contains no shutter with ASC attributes (attr … ASC_…).",
         "backup_invalid": "This is not an export of AutoShuttersControl.",
-        "backup_no_item": "The text has more than one entry and none fits this name or cover."
+        "backup_no_item": "The text has more than one entry and none fits this name or cover.",
+        "window_one_cover": "A window contact fits only one cover. Please add them one by one."
       }
     }
   },

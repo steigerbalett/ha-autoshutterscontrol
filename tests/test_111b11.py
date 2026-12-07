@@ -116,3 +116,49 @@ async def test_expert_value_saved_from_group(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.MENU
     assert entry.subentries["sub_cover"].data["settings"]["drive_min_interval"] == 4
+
+
+async def test_quick_start_window_and_direction(hass: HomeAssistant) -> None:
+    await setup_hass(hass)
+    set_cover(hass)
+    set_cover(hass, "cover.kitchen")
+    set_cover(hass, "cover.bath")
+    set_cover(hass, "cover.office")
+    entry = await setup_entry(hass)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "cover"), context={"source": "user"}
+    )
+    # A window contact fits only one cover
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "cover_entity": ["cover.kitchen", "cover.bath"],
+            "window_open_sensor": ["binary_sensor.window"],
+        },
+    )
+    assert result["errors"] == {"window_open_sensor": "window_one_cover"}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"cover_entity": ["cover.kitchen", "cover.bath"], "window_direction": 180},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    covers = {
+        s.data["cover_entity"]: s.data["settings"]
+        for s in entry.subentries.values()
+        if s.subentry_type == "cover"
+    }
+    sun = {"shading_azimuth_start": 95, "shading_azimuth_end": 265}
+    assert covers["cover.kitchen"] == sun
+    assert covers["cover.bath"] == sun
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "cover"), context={"source": "user"}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"cover_entity": ["cover.office"], "window_open_sensor": ["binary_sensor.window"]},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    living = next(
+        s for s in entry.subentries.values() if s.data.get("cover_entity") == "cover.office"
+    )
+    assert living.data["settings"] == {"window_open_sensor": ["binary_sensor.window"]}

@@ -8,6 +8,9 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   example *Shading*: Sun position and window, Brightness, Temperature and weather, Glare protection, Winter,
   Times and delays). Rarely needed values are in the group *Expert* at the end of a page. On a profile or
   cover a group opens by itself when it holds an own value. Nothing changes in the stored settings.
+- Adding covers is a quick start: besides the covers and the profile you can set the window contact (for a
+  single cover) and the window direction right away. Everything else is inherited; all settings stay under
+  *Reconfigure*.
 - Home Assistant's *Advanced mode* in the user profile is not used for this: Home Assistant marks it as
   outdated and recommends such groups instead.
 

@@ -97,6 +97,8 @@ opens by itself when it holds an own value.
 
 1. Click **Add covers** on the entry.
 2. Choose one or several covers at once. You do not need a profile yet.
+   Optionally right away: the *window contact* (only for a single cover) and the *window direction*
+   (90 = east, 180 = south, 270 = west). Everything else is inherited.
 3. *Submit*. Each cover gets its own entities, e.g. *Next morning drive*, *Next night drive*, the
    switches *Control by ASC* and *Pause* and the button *Drive to target*.
 
