@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.1-beta.4
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+No change in behaviour; internal clean-up for easier maintenance:
+
+- The runtime of the integration (one file with 5000 lines) is split into the folder `runtime/`: the manager,
+  the cover controller and its parts (drive times, protection, special functions, shading, decisions, driving,
+  window contacts, overview) each in its own file.
+- Tests run with a fixed version of `pytest-homeassistant-custom-component`; Dependabot proposes updates.
+
 ## 2026.12.1-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

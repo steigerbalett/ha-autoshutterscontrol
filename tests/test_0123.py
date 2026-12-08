@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import time
+
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import Context, HomeAssistant
-
-from custom_components.autoshutterscontrol import runtime
 
 from .helpers import local, mock_cover_services, set_cover, setup_entry, setup_hass
 from .test_init import TIME_MODE, eid, tick
@@ -22,7 +22,7 @@ async def _opened(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
     controller = entry.runtime_data.controllers["sub_cover"]
     # The drive was sent 90 s ago (longer than the drive time of 60 s)
     target, _sent = controller._active_drive
-    controller._active_drive = (target, runtime.monotonic_time.monotonic() - 90)
+    controller._active_drive = (target, time.monotonic() - 90)
     return controller
 
 

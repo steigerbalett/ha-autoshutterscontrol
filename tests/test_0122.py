@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import time
+
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import Context, HomeAssistant
 
-from custom_components.autoshutterscontrol import runtime
 from custom_components.autoshutterscontrol.engine.resolve import resolve
 from custom_components.autoshutterscontrol.engine.settings import combine
 from custom_components.autoshutterscontrol.engine.window import window_state_all
@@ -83,7 +84,7 @@ async def test_late_report_of_own_drive(
     controller = entry.runtime_data.controllers["sub_cover"]
     # The actuator reports the end position 90 s later, with its own context
     target, _sent = controller._active_drive
-    controller._active_drive = (target, runtime.monotonic_time.monotonic() - 90)
+    controller._active_drive = (target, time.monotonic() - 90)
     set_cover(hass, position=100, context=Context())
     await hass.async_block_till_done()
     assert hass.states.get(eid(hass, "binary_sensor", "manual_override")).state == "off"

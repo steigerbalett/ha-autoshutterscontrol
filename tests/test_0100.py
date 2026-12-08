@@ -102,7 +102,9 @@ async def test_command_gap(hass: HomeAssistant, noon, monkeypatch) -> None:
     async def fake_sleep(seconds: float) -> None:
         waits.append(seconds)
 
-    monkeypatch.setattr("custom_components.autoshutterscontrol.runtime.asyncio.sleep", fake_sleep)
+    monkeypatch.setattr(
+        "custom_components.autoshutterscontrol.runtime.manager.asyncio.sleep", fake_sleep
+    )
     set_cover(hass, COVER2, position=100)
     entry = await setup_entry(
         hass,

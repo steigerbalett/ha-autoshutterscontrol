@@ -15,7 +15,9 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 def no_startup_grace(request, monkeypatch):
     """Detect manual drives right away (except in the grace test)."""
     if "grace" not in request.node.name:
-        monkeypatch.setattr("custom_components.autoshutterscontrol.runtime.STARTUP_GRACE", 0)
+        monkeypatch.setattr(
+            "custom_components.autoshutterscontrol.runtime.controller.STARTUP_GRACE", 0
+        )
 
 
 @pytest.fixture(autouse=True)

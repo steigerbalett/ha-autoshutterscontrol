@@ -1,0 +1,357 @@
+"""Force, pause, external trigger, party, advent, wiggle, conditions, residents. Part of CoverController."""
+
+from __future__ import annotations
+
+from datetime import datetime, time as dt_time, timedelta
+from functools import partial
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON
+from homeassistant.core import Context, Event, State, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import (
+    condition as ha_condition,
+    config_validation as cv,
+    script as ha_script,
+)
+from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
+import voluptuous as vol
+
+from ..const import DOMAIN, SWITCH_ADVENT, SWITCH_HARDWARE_LOCK, SWITCH_SELF_DEFENSE
+from ..engine.arbiter import (
+    REASON_WIGGLE,
+    TRIGGER_EXTERNAL,
+    TRIGGER_FORCE,
+    TRIGGER_NIGHT,
+    TRIGGER_RELEASE,
+    TRIGGER_RESIDENTS,
+    TRIGGER_RESUME,
+    TRIGGER_SCHEDULE_DOWN,
+)
+from ..engine.daynight import DOWN, effective_up
+from ..engine.period import in_period, parse_day
+from ..engine.residents import SLEEPING, presence_allows, self_defense_due
+from ..engine.settings import LOCKOUT_HARD, RES_ABSENT, TYPE_AWNING, WINDOW_OPEN, WINDOW_TILTED
+from ..engine.special import advent_active, trigger_position, wiggle_target
+from ..engine.window import lockout_active
+from .common import _LOGGER, _UNUSABLE, _iso, _never, _parse
+
+if TYPE_CHECKING:
+    pass
+
+
+class SpecialMixin:
+    """Force, pause, external trigger, party, advent, wiggle, conditions, residents."""
+
+    # --- force, pause entity, external trigger ---------------------------------
+
+    def _entity_state(self, entity_id: str | None) -> str | None:
+        """State of an entity; the last known one while unavailable."""
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is not None and state.state not in _UNUSABLE:
+            self._last_states[entity_id] = state.state
+            return state.state
+        return self._last_states.get(entity_id)
+
+    def force_kind(self) -> str | None:
+        """Active force function (close, open, ventilate, shading) or None."""
+        for name in ("close", "open", "ventilate", "shading"):
+            if self._entity_state(self.cfg[f"force_{name}"]) == STATE_ON:
+                return name
+        return None
+
+    @property
+    def pause_entity_on(self) -> bool:
+        """Pause by the entity of this cover."""
+        return self._entity_state(self.cfg["pause_entity"]) == STATE_ON
+
+    def trigger_pos(self) -> int | None:
+        """Position of the external trigger, None if not active."""
+        return trigger_position(self.cfg, self._entity_state(self.cfg["trigger_entity"]))
+
+    @callback
+    def _on_special_change(self, event: Event) -> None:
+        entity_id = event.data.get("entity_id")
+        old_state: State | None = event.data.get("old_state")
+        new_state: State | None = event.data.get("new_state")
+        if entity_id == self.cfg["pause_entity"]:
+            self.notify()
+            was_on = old_state is not None and old_state.state == STATE_ON
+            if was_on and new_state is not None and new_state.state == STATE_OFF:
+                self.evaluate(TRIGGER_RESUME)
+            return
+        force = self.force_kind()
+        if force != self._force:
+            ended = force is None
+            self._force = force
+            self.notify()
+            if not ended or self.cfg["force_return"]:
+                self.evaluate(TRIGGER_FORCE)
+            return
+        position = self.trigger_pos()
+        if position != self._trigger_pos:
+            ended = position is None
+            self._trigger_pos = position
+            self.notify()
+            if not ended or self.cfg["trigger_return"]:
+                self.evaluate(TRIGGER_EXTERNAL)
+
+    # --- party, advent ------------------------------------------------------------
+
+    @property
+    def awning(self) -> bool:
+        """The cover is an awning."""
+        return self.cfg["cover_type"] == TYPE_AWNING
+
+    def summer_now(self, now: datetime | None = None) -> bool:
+        """Summer: the evening drive of this cover does not close."""
+        if not self.cfg["summer_no_close"]:
+            return False
+        start = parse_day(self.cfg["summer_start"])
+        end = parse_day(self.cfg["summer_end"])
+        if start is None or end is None:
+            return False
+        day = (now or dt_util.now(self.tz)).astimezone(self.tz).date()
+        return in_period(day, start, end)
+
+    def night_stage(self, now: datetime | None = None) -> bool:
+        """Second closing stage: night time reached or the night entity is on."""
+        if self.cfg["pos_night"] is None:
+            return False
+        now = now or dt_util.now(self.tz)
+        if self.is_day(now):
+            return False
+        if self._is_on(self.cfg["night_entity"]):
+            return True
+        start = self.cfg["night_time"]
+        if start is None:
+            return False
+        clock = now.astimezone(self.tz).time()
+        noon = dt_time(12, 0)
+        if start >= noon:
+            return clock >= start or clock < noon
+        return start <= clock < noon
+
+    def _check_night(self, now: datetime) -> None:
+        night = self.night_stage(now)
+        if self._night is not None and night and not self._night:
+            self.evaluate(TRIGGER_NIGHT, delayed=True)
+        self._night = night
+
+    def _check_close_entity(self, now: datetime) -> None:
+        """Close in the evening as soon as an entity turns on (e.g. the light)."""
+        entity = self.cfg["close_entity"]
+        if not entity or self.awning or not self._is_on(entity):
+            return
+        start = self.cfg["close_entity_from"]
+        if start is not None and now.astimezone(self.tz).time() < start:
+            return
+        today = now.astimezone(self.tz).date()
+        if self.marks_for(today).down is not None or not self.is_day(now):
+            return
+        sched = self.schedule_for(today)
+        if now < effective_up(sched, self.marks_for(today)) + timedelta(hours=1):
+            # Not right after the morning drive
+            return
+        self._set_mark(now, DOWN)
+        self._schedule_event(TRIGGER_SCHEDULE_DOWN)
+
+    def advent_now(self, now: datetime | None = None) -> bool:
+        """Advent defers the closing of this cover now."""
+        if not (self.manager.switches[SWITCH_ADVENT] and self.cfg["advent"]):
+            return False
+        day = (now or dt_util.now(self.tz)).astimezone(self.tz).date()
+        if self.state.get("advent_released") == day.isoformat():
+            return False
+        return advent_active(self.cfg, day)
+
+    @callback
+    def release_advent(self) -> None:
+        """Do the closing deferred by advent now (for today)."""
+        today = dt_util.now(self.tz).date().isoformat()
+        self.state["advent_released"] = today
+        self._save()
+        self.evaluate(TRIGGER_RELEASE)
+
+    # --- wiggle, hardware lock --------------------------------------------------
+
+    @callback
+    def wiggle(self) -> bool:
+        """Move a little and back (function check)."""
+        current = self.current_position()
+        if current is None or not self.available or self._unsub_wiggle:
+            return False
+        self._drive(wiggle_target(self.cfg, current), REASON_WIGGLE, None)
+        self._unsub_wiggle = async_call_later(
+            self.hass,
+            self.cfg["wiggle_wait"],
+            partial(self._wiggle_back, int(round(current))),
+        )
+        return True
+
+    @callback
+    def _wiggle_back(self, position: int, _now: datetime) -> None:
+        self._unsub_wiggle = None
+        self._drive(position, REASON_WIGGLE, None)
+
+    @callback
+    def apply_hardware_lock(self) -> None:
+        """Hard lock-out: lock the actuator while the door is open."""
+        entity = self.cfg["lockout_entity"]
+        if self.cfg["lockout"] != LOCKOUT_HARD or not (entity or "lockout" in self._actions):
+            return
+        want = self.manager.switches[SWITCH_HARDWARE_LOCK] and lockout_active(
+            self.cfg, self.window_state
+        )
+        if self.state.get("hardware_lock", False) == want:
+            return
+        self.state["hardware_lock"] = want
+        self._save()
+        # e.g. Homematic inhibit / blocked / protection (ASC_LockOut_Cmd)
+        self.run_action("lockout", {"locked": want})
+        if not entity:
+            return
+        domain = entity.split(".", 1)[0]
+        if domain == "lock":
+            service = "lock" if want else "unlock"
+        else:
+            service = "turn_on" if want else "turn_off"
+        self.hass.async_create_task(
+            self.hass.services.async_call(
+                domain, service, {ATTR_ENTITY_ID: entity}, blocking=False
+            ),
+            f"{DOMAIN} hardware lock {entity}",
+        )
+
+    # --- extra conditions and actions -------------------------------------------
+
+    async def async_compile(self) -> None:
+        """Prepare the extra conditions and actions of this cover."""
+        conditions: dict[str, list[Any]] = {}
+        actions: dict[str, Any] = {}
+        for name in ("all", "open", "close", "ventilate", "shading"):
+            config = self.cfg[f"condition_{name}"]
+            if not config:
+                continue
+            try:
+                validated = await ha_condition.async_validate_conditions_config(
+                    self.hass, cv.CONDITIONS_SCHEMA(list(config))
+                )
+                conditions[name] = [
+                    await ha_condition.async_from_config(self.hass, c) for c in validated
+                ]
+            except (HomeAssistantError, vol.Invalid) as err:
+                _LOGGER.warning("%s: extra condition %s invalid: %s", self.name, name, err)
+                conditions[name] = [_never]
+        for name in ("drive", "manual", "override_end", "rain_window"):
+            config = self.cfg[f"action_{name}"]
+            if not config:
+                continue
+            try:
+                validated = await ha_script.async_validate_actions_config(
+                    self.hass, cv.SCRIPT_SCHEMA(list(config))
+                )
+            except (HomeAssistantError, vol.Invalid) as err:
+                _LOGGER.warning("%s: extra action %s invalid: %s", self.name, name, err)
+                continue
+            actions[name] = ha_script.Script(
+                self.hass,
+                validated,
+                f"ASC {self.name} {name}",
+                DOMAIN,
+                script_mode=ha_script.SCRIPT_MODE_PARALLEL,
+                max_runs=10,
+            )
+        self._conditions = conditions
+        self._actions = actions
+
+    def condition_ok(self, name: str, variables: dict[str, Any]) -> bool:
+        """Extra condition of a drive kind (True if not set)."""
+        checks = self._conditions.get(name)
+        if not checks:
+            return True
+        try:
+            return all(bool(check(self.hass, variables)) for check in checks)
+        except HomeAssistantError as err:
+            _LOGGER.debug("%s: condition %s failed: %s", self.name, name, err)
+            return False
+
+    def run_action(
+        self, name: str, variables: dict[str, Any], context: Context | None = None
+    ) -> None:
+        """Run an extra action in the background."""
+        action = self._actions.get(name)
+        if action is None:
+            return
+        variables = {"cover": self.cover_entity, "name": self.name, **variables}
+        self.hass.async_create_task(
+            action.async_run(variables, context=context), f"{DOMAIN} action {name}"
+        )
+
+    # --- residents and self defense -------------------------------------------
+
+    def house_status(self, now: datetime | None = None) -> str | None:
+        """House status from the (inherited) house sources."""
+        return self.manager.residents(
+            self.cfg["residents_house"], self.cfg, now or dt_util.utcnow()
+        )
+
+    def room_status(self, now: datetime | None = None) -> str | None:
+        """Room status from the room sources of this cover."""
+        if not self.cfg["residents_room"]:
+            return None
+        return self.manager.residents(self.cfg["residents_room"], self.cfg, now or dt_util.utcnow())
+
+    def resident_status(self, now: datetime | None = None) -> str | None:
+        """Status for this cover: the room if it has sources, otherwise the house."""
+        if self.cfg["residents_room"]:
+            return self.room_status(now)
+        return self.house_status(now)
+
+    def self_defense_active(self, now: datetime | None = None) -> bool:
+        """Close because nobody is at home (with an open window, or always)."""
+        if not self.manager.switches[SWITCH_SELF_DEFENSE]:
+            return False
+        now = now or dt_util.utcnow()
+        absent_since = _parse(self.state.get("absent_since"))
+        if not self_defense_due(self.cfg, self.house_status(now), absent_since, now):
+            return False
+        return self.cfg["self_defense_all"] or self.window_state in (WINDOW_OPEN, WINDOW_TILTED)
+
+    def _residents_key(self, now: datetime) -> tuple:
+        house = self.house_status(now)
+        return (
+            self.resident_status(now) in SLEEPING,
+            self.self_defense_active(now),
+            presence_allows(self.cfg["presence_up"], house),
+            presence_allows(self.cfg["presence_down"], house),
+        )
+
+    @callback
+    def _check_residents(self, now: datetime) -> None:
+        """React to a change of sleep, self defense or presence modes."""
+        house = self.house_status(now)
+        if house == RES_ABSENT:
+            if not self.state.get("absent_since"):
+                self.state["absent_since"] = _iso(now)
+                self._save()
+        elif self.state.pop("absent_since", None):
+            self._save()
+        key = self._residents_key(now)
+        old = self._res_key
+        self._res_key = key
+        if old is None or key == old:
+            return
+        self.notify()
+        woke = old[0] and not key[0]
+        if woke and not self.cfg["wake_open"] and key[1] == old[1]:
+            return
+        self.evaluate(TRIGGER_RESIDENTS)
+
+    @callback
+    def _on_residents_change(self, _event: Event) -> None:
+        self.tick()
+        self.notify()
