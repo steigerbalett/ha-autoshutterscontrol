@@ -383,6 +383,18 @@ Sensoren auf der Seite *Sensoren*: *Regensensor* (Binärsensor, an = Regen, oder
 und *Außentemperatur*. Die Einstellungen stehen auf der Seite *Regen, Wind und Frost*. Alle Schutzfunktionen
 haben eine Hysterese und Wartezeiten in beide Richtungen; ein nicht verfügbarer Sensor behält den letzten Zustand.
 
+**Ohne eigenen Regensensor: DWD Precipitation.** Statt eines Regensensors geht auch eine Entität der
+[DWD-Precipitation-Integration](https://github.com/steigerbalett/ha-dwd-precipitation) (Regenradar des Deutschen
+Wetterdienstes) als *Regensensor*:
+- *Regenwarnung Status* (Trocken / Bald / Regen, empfohlen): Regen zählt als Regen, Trocken als trocken. Ob
+  schon *Bald* (Regen kommt gleich) schützt, stellst du je Schutz ein: *Schon bei „Regen bald“* beim Regenschutz
+  und beim Wasserschutz (Standard aus).
+- *Regenwarnung* (Binärsensor): an schon bei Regen bald und bei Regen.
+- *Niederschlagsintensität jetzt* (mm/h): Regen über *Regen ab*.
+
+Das Radar wird alle 5 Minuten aktualisiert und gilt für ein Gitter von 1 km. Eine Regenwarnung für den Ort legst du
+in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
+
 - **Wasserschutz** (Standard an): Regnet es und ist das Fenster offen, fährt der Rollladen auf *Position
   Wasserschutz* (Standard 0 %). Einmal je Regen kommt das Ereignis `autoshutterscontrol_rain_window` (und die
   Zusatzaktion *Aktion beim Wasserschutz*), z. B. für eine Benachrichtigung.

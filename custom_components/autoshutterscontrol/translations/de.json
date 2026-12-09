@@ -30,7 +30,7 @@
           "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
           "irradiance_factor": "Ein Helligkeitssensor in W/m² (Globalstrahlung) kann statt eines Lux-Sensors verwendet werden. Sein Wert mal diesem Faktor wird mit den Lux-Schwellen verglichen. Tageslicht: etwa 110 bis 125 lx je W/m².",
           "brightness_combine": "Welcher Wert zählt, wenn mehrere Sensoren eingetragen sind (auch für die Beschattung). Sensoren ohne Wert werden übergangen.",
-          "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).",
+          "rain_sensor": "Binärsensor (an = Regen), Regenmenge (mm, mm/h) oder ein Sensor mit Trocken / Bald / Regen. Mit der DWD-Precipitation-Integration z. B. „Regenwarnung Status“, „Regenwarnung“ oder „Niederschlagsintensität jetzt“.",
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
@@ -192,7 +192,7 @@
         "data_description": {
           "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.",
           "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.",
-          "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).",
+          "rain_sensor": "Binärsensor (an = Regen), Regenmenge (mm, mm/h) oder ein Sensor mit Trocken / Bald / Regen. Mit der DWD-Precipitation-Integration z. B. „Regenwarnung Status“, „Regenwarnung“ oder „Niederschlagsintensität jetzt“.",
           "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).",
           "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.",
           "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.",
@@ -756,6 +756,7 @@
         "data": {
           "rain_protection": "Regenschutz",
           "rain_threshold": "Regen ab",
+          "rain_soon": "Schon bei „Regen bald“",
           "wind_protection": "Windschutz",
           "wind_threshold": "Wind ab",
           "wind_mode": "Windschutz fährt auf",
@@ -765,6 +766,7 @@
         "data_description": {
           "rain_protection": "Fährt auf die Position Regen.",
           "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.",
+          "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.",
           "wind_protection": "Fährt auf die Position Wind.",
           "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.",
           "frost_mode": "Braucht die Außentemperatur (Seite Sensoren)."
@@ -775,6 +777,7 @@
             "data": {
               "rain_window": "Wasserschutz bei offenem Fenster",
               "rain_window_trigger": "Wasserschutz fährt",
+              "rain_window_soon": "Schon bei „Regen bald“",
               "rain_window_tilted": "Gekipptes Fenster zählt als",
               "rain_window_threshold": "Wasserschutz ab",
               "rain_window_lockout": "Bei Aussperrschutz",
@@ -784,6 +787,7 @@
             "data_description": {
               "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.",
               "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.",
+              "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.",
               "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.",
               "rain_window_threshold": "Leer = wie Regen ab.",
               "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.",
@@ -1160,7 +1164,7 @@
           "data_description": {
             "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.\n↳ {inh_workday_sensor}",
             "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
-            "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).\n↳ {inh_rain_sensor}",
+            "rain_sensor": "Binärsensor (an = Regen), Regenmenge (mm, mm/h) oder ein Sensor mit Trocken / Bald / Regen. Mit der DWD-Precipitation-Integration z. B. „Regenwarnung Status“, „Regenwarnung“ oder „Niederschlagsintensität jetzt“.\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
@@ -1753,6 +1757,7 @@
           "data": {
             "rain_protection": "Regenschutz",
             "rain_threshold": "Regen ab",
+            "rain_soon": "Schon bei „Regen bald“",
             "wind_protection": "Windschutz",
             "wind_threshold": "Wind ab",
             "wind_mode": "Windschutz fährt auf",
@@ -1762,6 +1767,7 @@
           "data_description": {
             "rain_protection": "Fährt auf die Position Regen.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
+            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
@@ -1774,6 +1780,7 @@
               "data": {
                 "rain_window": "Wasserschutz bei offenem Fenster",
                 "rain_window_trigger": "Wasserschutz fährt",
+                "rain_window_soon": "Schon bei „Regen bald“",
                 "rain_window_tilted": "Gekipptes Fenster zählt als",
                 "rain_window_threshold": "Wasserschutz ab",
                 "rain_window_lockout": "Bei Aussperrschutz",
@@ -1783,6 +1790,7 @@
               "data_description": {
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
+                "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
                 "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
@@ -2218,7 +2226,7 @@
           "data_description": {
             "workday_sensor": "Binärsensor der Integration Workday. Ohne Sensor gelten Montag bis Freitag als Arbeitstage.\n↳ {inh_workday_sensor}",
             "brightness_sensor": "Beleuchtungsstärke in lx oder Globalstrahlung in W/m² (wird umgerechnet, *Umrechnung W/m² in lx*), für die Modi Helligkeit und den Sichtschutz nach Helligkeit. Mehrere möglich, z. B. je Hausseite; welcher Wert zählt, legt *Mehrere Helligkeitssensoren* fest.\n↳ {inh_brightness_sensor}",
-            "rain_sensor": "Binärsensor (an = Regen) oder Regenmenge (mm, mm/h).\n↳ {inh_rain_sensor}",
+            "rain_sensor": "Binärsensor (an = Regen), Regenmenge (mm, mm/h) oder ein Sensor mit Trocken / Bald / Regen. Mit der DWD-Precipitation-Integration z. B. „Regenwarnung Status“, „Regenwarnung“ oder „Niederschlagsintensität jetzt“.\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (oder in der Einheit deiner Schwellen).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "Für Beschattung und Hitzeschutz.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "Für die Beschattung, meist je Rollladen oder Profil.\n↳ {inh_indoor_temperature_sensor}",
@@ -2853,6 +2861,7 @@
           "data": {
             "rain_protection": "Regenschutz",
             "rain_threshold": "Regen ab",
+            "rain_soon": "Schon bei „Regen bald“",
             "wind_protection": "Windschutz",
             "wind_threshold": "Wind ab",
             "wind_mode": "Windschutz fährt auf",
@@ -2862,6 +2871,7 @@
           "data_description": {
             "rain_protection": "Fährt auf die Position Regen.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
+            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
@@ -2874,6 +2884,7 @@
               "data": {
                 "rain_window": "Wasserschutz bei offenem Fenster",
                 "rain_window_trigger": "Wasserschutz fährt",
+                "rain_window_soon": "Schon bei „Regen bald“",
                 "rain_window_tilted": "Gekipptes Fenster zählt als",
                 "rain_window_threshold": "Wasserschutz ab",
                 "rain_window_lockout": "Bei Aussperrschutz",
@@ -2883,6 +2894,7 @@
               "data_description": {
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
+                "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
                 "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
@@ -3286,7 +3298,9 @@
         "rain_hysteresis": "Hysterese des Regens",
         "rain_delay_start": "Wartezeit vor dem Regenschutz",
         "rain_delay_end": "Wartezeit nach dem Regen",
+        "rain_soon": "Schon bei „Regen bald“",
         "rain_window": "Wasserschutz bei offenem Fenster",
+        "rain_window_soon": "Schon bei „Regen bald“",
         "rain_window_trigger": "Wasserschutz fährt",
         "rain_window_tilted": "Gekipptes Fenster zählt als",
         "rain_window_threshold": "Wasserschutz ab",
@@ -3844,6 +3858,12 @@
       },
       "manual_known": {
         "name": "Handfahrt auf bekannte Position lässt Automatik an"
+      },
+      "rain_soon": {
+        "name": "Regenschutz schon bei Regen bald"
+      },
+      "rain_window_soon": {
+        "name": "Wasserschutz schon bei Regen bald"
       }
     },
     "binary_sensor": {

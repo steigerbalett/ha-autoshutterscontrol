@@ -1118,7 +1118,10 @@ SETTINGS: tuple[Setting, ...] = (
         "rain_delay_start", INT, 0, SEC_PROTECTION, stage=4, minimum=0, maximum=120, unit="min"
     ),
     Setting("rain_delay_end", INT, 15, SEC_PROTECTION, stage=4, minimum=0, maximum=240, unit="min"),
+    # Rain sensor state "soon" (DWD rain warning status): already protect
+    Setting("rain_soon", BOOL, False, SEC_PROTECTION, stage=4),
     Setting("rain_window", BOOL, True, SEC_PROTECTION, stage=4),
+    Setting("rain_window_soon", BOOL, False, SEC_PROTECTION, stage=4),
     Setting(
         "rain_window_trigger",
         SELECT,
@@ -1685,6 +1688,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
         "water": (
             "rain_window",
             "rain_window_trigger",
+            "rain_window_soon",
             "rain_window_tilted",
             "rain_window_threshold",
             "rain_window_lockout",
@@ -1911,7 +1915,14 @@ def _rules() -> dict[str, _Rule]:
     # Switched off on the cover: the details of the function are not needed
     on = False
     add(
-        ("rain_threshold", "rain_hysteresis", "rain_delay_start", "rain_delay_end", "pos_rain"),
+        (
+            "rain_threshold",
+            "rain_hysteresis",
+            "rain_delay_start",
+            "rain_delay_end",
+            "rain_soon",
+            "pos_rain",
+        ),
         ("rain_protection",),
         lambda v: bool(v["rain_protection"]),
         on,
@@ -1919,6 +1930,7 @@ def _rules() -> dict[str, _Rule]:
     add(
         (
             "rain_window_trigger",
+            "rain_window_soon",
             "rain_window_tilted",
             "rain_window_threshold",
             "rain_window_lockout",

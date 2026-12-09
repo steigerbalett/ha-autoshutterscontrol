@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.2-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Rain source DWD Precipitation: a rain sensor with the states dry / soon / rain (e.g. *Rain warning status* of
+  the DWD Precipitation integration) can be used instead of a rain sensor. New settings *Already at "rain soon"*
+  for the rain protection and for the water protection (default off): drive already at *soon*, before the rain
+  arrives. Without them *soon* keeps the current state.
+- Documentation: which DWD entities fit (rain warning status, rain warning, precipitation intensity now).
+
 ## 2026.12.2-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

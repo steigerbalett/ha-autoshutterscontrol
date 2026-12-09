@@ -30,7 +30,7 @@
           "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
           "irradiance_factor": "A brightness sensor in W/m² (solar irradiance) can be used instead of a lux sensor. Its value times this factor is compared with the lux thresholds. Daylight: about 110 to 125 lx per W/m².",
           "brightness_combine": "Which value counts with several sensors (also for shading). Sensors without a value are skipped.",
-          "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).",
+          "rain_sensor": "Binary sensor (on = rain), rain amount (mm, mm/h) or a sensor with dry / soon / rain. With the DWD Precipitation integration e.g. \"Rain warning status\", \"Rain warning\" or \"Precipitation intensity now\".",
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
@@ -192,7 +192,7 @@
         "data_description": {
           "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.",
           "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.",
-          "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).",
+          "rain_sensor": "Binary sensor (on = rain), rain amount (mm, mm/h) or a sensor with dry / soon / rain. With the DWD Precipitation integration e.g. \"Rain warning status\", \"Rain warning\" or \"Precipitation intensity now\".",
           "wind_sensor": "Sensor in km/h (or the unit of your thresholds).",
           "outdoor_temperature_sensor": "For shading and heat protection.",
           "indoor_temperature_sensor": "For shading, usually set per cover or profile.",
@@ -756,6 +756,7 @@
         "data": {
           "rain_protection": "Rain protection",
           "rain_threshold": "Rain from",
+          "rain_soon": "Already at \"rain soon\"",
           "wind_protection": "Wind protection",
           "wind_threshold": "Wind from",
           "wind_mode": "Wind protection drives to",
@@ -765,6 +766,7 @@
         "data_description": {
           "rain_protection": "Drives to the rain position.",
           "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.",
+          "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.",
           "wind_protection": "Drives to the wind position.",
           "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.",
           "frost_mode": "Needs the outdoor temperature (page Sensors)."
@@ -775,6 +777,7 @@
             "data": {
               "rain_window": "Water protection at the open window",
               "rain_window_trigger": "Water protection drives",
+              "rain_window_soon": "Already at \"rain soon\"",
               "rain_window_tilted": "Tilted window counts as",
               "rain_window_threshold": "Water protection from",
               "rain_window_lockout": "With lock-out protection",
@@ -784,6 +787,7 @@
             "data_description": {
               "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.",
               "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.",
+              "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.",
               "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.",
               "rain_window_threshold": "Empty = the same as Rain from.",
               "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.",
@@ -1160,7 +1164,7 @@
           "data_description": {
             "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.\n↳ {inh_workday_sensor}",
             "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
-            "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).\n↳ {inh_rain_sensor}",
+            "rain_sensor": "Binary sensor (on = rain), rain amount (mm, mm/h) or a sensor with dry / soon / rain. With the DWD Precipitation integration e.g. \"Rain warning status\", \"Rain warning\" or \"Precipitation intensity now\".\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
@@ -1753,6 +1757,7 @@
           "data": {
             "rain_protection": "Rain protection",
             "rain_threshold": "Rain from",
+            "rain_soon": "Already at \"rain soon\"",
             "wind_protection": "Wind protection",
             "wind_threshold": "Wind from",
             "wind_mode": "Wind protection drives to",
@@ -1762,6 +1767,7 @@
           "data_description": {
             "rain_protection": "Drives to the rain position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
+            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
@@ -1774,6 +1780,7 @@
               "data": {
                 "rain_window": "Water protection at the open window",
                 "rain_window_trigger": "Water protection drives",
+                "rain_window_soon": "Already at \"rain soon\"",
                 "rain_window_tilted": "Tilted window counts as",
                 "rain_window_threshold": "Water protection from",
                 "rain_window_lockout": "With lock-out protection",
@@ -1783,6 +1790,7 @@
               "data_description": {
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
+                "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
                 "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
@@ -2218,7 +2226,7 @@
           "data_description": {
             "workday_sensor": "Binary sensor of the Workday integration. Without a sensor Monday to Friday are workdays.\n↳ {inh_workday_sensor}",
             "brightness_sensor": "Illuminance in lx or solar irradiance in W/m² (converted, *Conversion W/m² to lx*), for the modes Brightness and the privacy by brightness. Several possible, e.g. one per side of the house; *Several brightness sensors* sets which value counts.\n↳ {inh_brightness_sensor}",
-            "rain_sensor": "Binary sensor (on = rain) or rain amount (mm, mm/h).\n↳ {inh_rain_sensor}",
+            "rain_sensor": "Binary sensor (on = rain), rain amount (mm, mm/h) or a sensor with dry / soon / rain. With the DWD Precipitation integration e.g. \"Rain warning status\", \"Rain warning\" or \"Precipitation intensity now\".\n↳ {inh_rain_sensor}",
             "wind_sensor": "Sensor in km/h (or the unit of your thresholds).\n↳ {inh_wind_sensor}",
             "outdoor_temperature_sensor": "For shading and heat protection.\n↳ {inh_outdoor_temperature_sensor}",
             "indoor_temperature_sensor": "For shading, usually set per cover or profile.\n↳ {inh_indoor_temperature_sensor}",
@@ -2853,6 +2861,7 @@
           "data": {
             "rain_protection": "Rain protection",
             "rain_threshold": "Rain from",
+            "rain_soon": "Already at \"rain soon\"",
             "wind_protection": "Wind protection",
             "wind_threshold": "Wind from",
             "wind_mode": "Wind protection drives to",
@@ -2862,6 +2871,7 @@
           "data_description": {
             "rain_protection": "Drives to the rain position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
+            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
@@ -2874,6 +2884,7 @@
               "data": {
                 "rain_window": "Water protection at the open window",
                 "rain_window_trigger": "Water protection drives",
+                "rain_window_soon": "Already at \"rain soon\"",
                 "rain_window_tilted": "Tilted window counts as",
                 "rain_window_threshold": "Water protection from",
                 "rain_window_lockout": "With lock-out protection",
@@ -2883,6 +2894,7 @@
               "data_description": {
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
+                "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
                 "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
@@ -3286,7 +3298,9 @@
         "rain_hysteresis": "Hysteresis of the rain",
         "rain_delay_start": "Wait before rain protection",
         "rain_delay_end": "Wait after the rain",
+        "rain_soon": "Already at \"rain soon\"",
         "rain_window": "Water protection at the open window",
+        "rain_window_soon": "Already at \"rain soon\"",
         "rain_window_trigger": "Water protection drives",
         "rain_window_tilted": "Tilted window counts as",
         "rain_window_threshold": "Water protection from",
@@ -3844,6 +3858,12 @@
       },
       "manual_known": {
         "name": "Manual drive to a known position keeps the automatic"
+      },
+      "rain_soon": {
+        "name": "Rain protection already at rain soon"
+      },
+      "rain_window_soon": {
+        "name": "Water protection already at rain soon"
       }
     },
     "binary_sensor": {

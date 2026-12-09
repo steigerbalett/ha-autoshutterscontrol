@@ -377,6 +377,18 @@ Sensors on the page *Sensors*: *Rain sensor* (binary sensor, on = rain, or rain 
 *Outdoor temperature*. The settings are on the page *Rain, wind and frost*. All protections have a hysteresis
 and waits in both directions; an unavailable sensor keeps the last state.
 
+**Without an own rain sensor: DWD Precipitation.** Instead of a rain sensor an entity of the
+[DWD Precipitation integration](https://github.com/steigerbalett/ha-dwd-precipitation) (rain radar of the German
+weather service) works as *Rain sensor* too:
+- *Rain warning status* (dry / soon / rain, recommended): rain counts as rain, dry as dry. Whether *soon* (rain
+  is about to come) already protects is set per protection: *Already at "rain soon"* for the rain protection and
+  for the water protection (default off).
+- *Rain warning* (binary sensor): on already at rain soon and while it rains.
+- *Precipitation intensity now* (mm/h): rain above *Rain from*.
+
+The radar is updated every 5 minutes on a 1 km grid. A rain warning for the location is added in the DWD
+integration, and so is the lead time for *soon*.
+
 - **Water protection** (on by default): when it rains and the window is open, the cover drives to *Water
   protection position* (default 0 %). Once per rain the event `autoshutterscontrol_rain_window` fires (and the
   extra action *Action at water protection*), e.g. for a notification.

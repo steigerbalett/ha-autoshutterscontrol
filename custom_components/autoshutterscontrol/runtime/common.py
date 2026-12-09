@@ -33,7 +33,7 @@ from ..engine.arbiter import (
     TRIGGER_WINDOW,
     TRIGGER_WINDOW_CLOSED,
 )
-from ..engine.protection import RAIN, RAIN_WINDOW, WIND, above, at_least, below
+from ..engine.protection import RAIN, RAIN_SOON, RAIN_WINDOW, WIND, above, at_least, below
 from ..engine.settings import BY_KEY, ENTITIES, ENTITY, SETTINGS
 
 if TYPE_CHECKING:
@@ -102,12 +102,22 @@ def _iso(value: datetime | None) -> str | None:
 def protection_raw(
     cfg: Mapping[str, Any],
     kind: str,
-    rain: float | bool | None,
+    rain: float | bool | str | None,
     wind: float | None,
     temp: float | None,
     active: bool,
 ) -> bool | None:
-    """Raw state (threshold + hysteresis) of one protection; None = keep."""
+    """Raw state (threshold + hysteresis) of one protection; None = keep.
+
+    Rain "soon" (DWD rain warning status) counts as rain where set, else it keeps
+    the state.
+    """
+    if rain == RAIN_SOON:
+        if kind == RAIN:
+            return True if cfg["rain_soon"] else None
+        if kind == RAIN_WINDOW:
+            return True if cfg["rain_window_soon"] else None
+        rain = None
     if kind == RAIN:
         return above(rain, cfg["rain_threshold"], cfg["rain_hysteresis"], active)
     if kind == RAIN_WINDOW:

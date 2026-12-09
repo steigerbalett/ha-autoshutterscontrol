@@ -58,6 +58,8 @@ ENTITY_NAMES = {
         "rain_window_tilted": "Wasserschutz: gekippt zählt als",
         "rain_window_lockout": "Wasserschutz bei Aussperrschutz",
         "rain_window_lockout_min": "Wasserschutz bei Aussperrschutz bis",
+        "rain_soon": "Regenschutz schon bei Regen bald",
+        "rain_window_soon": "Wasserschutz schon bei Regen bald",
     },
     "en": {
         "up_mode": "Morning by",
@@ -85,6 +87,8 @@ ENTITY_NAMES = {
         "rain_window_tilted": "Water protection: tilted counts as",
         "rain_window_lockout": "Water protection with lock-out",
         "rain_window_lockout_min": "Water protection with lock-out down to",
+        "rain_soon": "Rain protection already at rain soon",
+        "rain_window_soon": "Water protection already at rain soon",
     },
 }
 

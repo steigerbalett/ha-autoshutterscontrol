@@ -18,15 +18,20 @@ WIND = "wind"
 FROST = "frost"
 PROTECTIONS = (RAIN, RAIN_WINDOW, WIND, FROST)
 
+# Rain sensor state "rain soon" (e.g. DWD rain warning status: dry / soon / rain)
+RAIN_SOON = "soon"
+
 _ON = ("on", "true", "rain", "raining", "wet")
 _OFF = ("off", "false", "dry", "clear")
 
 
-def as_value(raw: str | None) -> float | bool | None:
-    """Sensor state as number, as on/off, or None if unusable."""
+def as_value(raw: str | None) -> float | bool | str | None:
+    """Sensor state as number, as on/off, RAIN_SOON, or None if unusable."""
     if raw is None:
         return None
     text = str(raw).strip().lower()
+    if text == RAIN_SOON:
+        return RAIN_SOON
     if text in _ON:
         return True
     if text in _OFF:
