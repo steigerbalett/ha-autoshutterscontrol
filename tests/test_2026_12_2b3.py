@@ -15,15 +15,7 @@ from custom_components.autoshutterscontrol.engine.settings import BY_KEY
 from custom_components.autoshutterscontrol.runtime.common import protection_raw
 
 from .helpers import cover_subentry, setup_entry
-from .test_stage4 import (  # noqa: F401
-    RAIN as RAIN_ENTITY,
-    TIME_MODE,
-    WINDOW,
-    follow,
-    noon,
-    put,
-    reason,
-)
+from .test_stage4 import RAIN as RAIN_ENTITY, TIME_MODE, WINDOW, follow, noon, put, reason  # noqa: F401
 
 DEFAULTS = {k: s.default for k, s in BY_KEY.items()}
 
