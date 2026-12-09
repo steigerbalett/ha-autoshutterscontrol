@@ -482,12 +482,14 @@
         "title": "Privacy",
         "description": "Before the evening drive the cover goes to the privacy position, before the morning drive to the morning privacy position.",
         "data": {
+          "privacy_up_mode": "Morning: start",
           "privacy_up_minutes": "Morning: minutes before opening",
           "privacy_up_brightness": "Morning: when brighter than",
           "privacy_down_minutes": "Evening: minutes before closing",
           "privacy_brightness": "Evening: when darker than"
         },
         "data_description": {
+          "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).",
           "privacy_up_minutes": "0 = off.",
           "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).",
           "privacy_down_minutes": "0 = off.",
@@ -1445,12 +1447,14 @@
           "title": "Privacy",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
+            "privacy_up_mode": "Morning: start",
             "privacy_up_minutes": "Morning: minutes before opening",
             "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
           },
           "data_description": {
+            "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
             "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
@@ -2433,12 +2437,14 @@
           "title": "Privacy",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
+            "privacy_up_mode": "Morning: start",
             "privacy_up_minutes": "Morning: minutes before opening",
             "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
           },
           "data_description": {
+            "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
             "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
@@ -3322,6 +3328,7 @@
         "action_override_end": "Action at the end of the override",
         "action_rain_window": "Action at water protection",
         "action_lockout": "Action on hardware lock",
+        "privacy_up_mode": "Morning: start",
         "privacy_up_minutes": "Morning: minutes before opening",
         "privacy_up_brightness": "Morning: when brighter than",
         "privacy_down_minutes": "Evening: minutes before closing",
@@ -3626,6 +3633,15 @@
       "options": {
         "normal": "Normal",
         "shading_only": "Only shading"
+      }
+    },
+    "privacy_up_mode": {
+      "options": {
+        "time": "By time",
+        "brightness": "By brightness",
+        "time_and_brightness": "Time and brightness",
+        "time_or_brightness": "Time or brightness",
+        "inherit": "Global"
       }
     }
   },
@@ -4321,6 +4337,16 @@
           "limit": "Latest (morning) / earliest time (evening)",
           "time": "As mode Time",
           "astro": "As mode Sun"
+        }
+      },
+      "privacy_up_mode": {
+        "name": "Morning: start",
+        "state": {
+          "inherit": "Global",
+          "time": "By time",
+          "brightness": "By brightness",
+          "time_and_brightness": "Time and brightness",
+          "time_or_brightness": "Time or brightness"
         }
       }
     },

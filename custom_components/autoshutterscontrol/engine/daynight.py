@@ -15,6 +15,9 @@ from .settings import (
     MODE_BRIGHTNESS,
     MODE_BRIGHTNESS_ELEVATION,
     MODE_ELEVATION,
+    PRIVACY_BY_BOTH,
+    PRIVACY_BY_EITHER,
+    PRIVACY_BY_TIME,
 )
 
 UP = "up"
@@ -121,7 +124,12 @@ def privacy_times(
     up = effective_up(sched, marks)
     down = effective_down(sched, marks)
     ups = []
-    if cfg["privacy_up_minutes"]:
+    mode = cfg["privacy_up_mode"]
+    if cfg["privacy_up_minutes"] and (
+        mode in (PRIVACY_BY_TIME, PRIVACY_BY_EITHER)
+        # Both: the time alone starts it only without a brightness value
+        or (mode == PRIVACY_BY_BOTH and cfg["privacy_up_brightness"] is None)
+    ):
         ups.append(up - timedelta(minutes=cfg["privacy_up_minutes"]))
     if marks.privacy_up is not None and marks.privacy_up < up:
         ups.append(marks.privacy_up)
@@ -176,8 +184,16 @@ def privacy_up_by_brightness(
     with a brightness value).
     """
     threshold = cfg["privacy_up_brightness"]
+    mode = cfg["privacy_up_mode"]
+    if mode == PRIVACY_BY_TIME:
+        return False
     if threshold is None or brightness is None or marks.privacy_up is not None:
         return False
     if marks.up is not None:
         return False
-    return sched.up_early <= now < effective_up(sched, marks) and brightness >= threshold
+    up = effective_up(sched, marks)
+    start = sched.up_early
+    if mode == PRIVACY_BY_BOTH and cfg["privacy_up_minutes"]:
+        # Both: only within the minutes before opening
+        start = max(start, up - timedelta(minutes=cfg["privacy_up_minutes"]))
+    return start <= now < up and brightness >= threshold

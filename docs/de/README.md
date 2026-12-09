@@ -160,18 +160,23 @@ geschlossen, gekippt oder offen.
 
 ## Sichtschutz
 
+- *Morgens: Start*: *Nach Zeit* (nur die Minuten vor dem Öffnen), *Nach Helligkeit* (nur *Morgens: wenn heller
+  als*), *Zeit und Helligkeit* (Standard: innerhalb der Minuten vor dem Öffnen und hell genug, beides muss
+  erfüllt sein) oder *Zeit oder Helligkeit* (was zuerst eintritt, wie in FHEM). Ist nur einer der beiden Werte
+  eingetragen, gilt bei *Zeit und Helligkeit* dieser. Angezeigt werden nur die Felder der gewählten Art.
 - *Abends: Minuten vor dem Schließen*: so lange vor der Abendfahrt auf *Position Sichtschutz (abends)*
   (Standard 50 %).
 - *Morgens: Minuten vor dem Öffnen*: so lange vor der Morgenfahrt auf *Position Sichtschutz (morgens)*
   (leer = wie abends).
 - *Morgens: wenn heller als*: morgens ab dem frühesten Öffnen auf *Position Sichtschutz (morgens)*, sobald es
   heller als dieser Wert ist, bis zur Morgenfahrt. Mit der Morgenfahrt nach Helligkeit ergibt das zwei Stufen:
-  z. B. ab 600 lx Sichtschutz, ab 1500 lx ganz auf. Die Minuten vor dem Öffnen gelten zusätzlich, es zählt, was
-  zuerst eintritt.
+  z. B. ab 600 lx Sichtschutz, ab 1500 lx ganz auf. Wie die Minuten vor dem Öffnen dazu wirken, bestimmt
+  *Morgens: Start*.
 - *Abends: wenn dunkler als*: abends schon früher, sobald es dunkler als dieser Wert ist.
 
 Aus FHEM werden `ASC_PrivacyUpValue_beforeDayOpen` und `ASC_PrivacyDownValue_beforeNightClose` übernommen,
-auch mit Helligkeit: `1800:600` heißt 30 Minuten vor dem Öffnen oder ab 600 lx.
+auch mit Helligkeit: `1800:600` heißt 30 Minuten vor dem Öffnen oder ab 600 lx (*Zeit oder Helligkeit*),
+`1800` *Nach Zeit*, `-1:600` *Nach Helligkeit*.
 
 Der Sensor *Nächster Sichtschutz* zeigt die nächste Sichtschutzfahrt.
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026.12.1
+
+This release contains everything from 2026.12.1-beta.1 to 2026.12.1-beta.4 (details below) and a new choice
+for the morning privacy, in short:
+
+- New setting *Morning: start* for the privacy before the morning drive: *By time* (minutes before opening),
+  *By brightness* (from the earliest opening as soon as it is bright enough), *Time and brightness* (default:
+  within the minutes before opening and bright enough, both must be met) or *Time or brightness* (whichever
+  comes first, as in FHEM and as before). With only one of the two values set, *Time and brightness* uses
+  that one. Only the fields of the chosen way are shown. The FHEM import sets it from
+  `ASC_PrivacyUpValue_beforeDayOpen` (`1800` = by time, `-1:600` = by brightness, `1800:600` = time or
+  brightness).
+- Behaviour change: covers with both minutes and a brightness for the morning privacy now need both (new
+  default). Choose *Time or brightness* for the previous behaviour.
+- FHEM import checked against the FHEM module: `ASC_TempSensor` is the outdoor temperature, positions of
+  `ASC 1` shutters are converted (0 = open in FHEM), slat values (`30:75`) and the slat device, saved states
+  (`setstate`: ascEnable, controlShading, partyMode, selfDefense, sunriseTimeWeHoliday, hardLockOut,
+  ASC_Enable), weekend time, random delay, wind and rain defaults and the second external trigger.
+- Internal: the runtime is split into the folder `runtime/`.
+
 ## 2026.12.1-beta.4
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

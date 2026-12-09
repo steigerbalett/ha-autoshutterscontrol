@@ -98,6 +98,14 @@ FALLBACK_LIMIT = "limit"
 FALLBACK_TIME = "time"
 FALLBACK_ASTRO = "astro"
 FALLBACKS = (FALLBACK_LIMIT, FALLBACK_TIME, FALLBACK_ASTRO)
+
+# Morning privacy: by the minutes before opening, by brightness, both at once
+# (within the minutes and bright enough) or whichever comes first (FHEM)
+PRIVACY_BY_TIME = "time"
+PRIVACY_BY_BRIGHTNESS = "brightness"
+PRIVACY_BY_BOTH = "time_and_brightness"
+PRIVACY_BY_EITHER = "time_or_brightness"
+PRIVACY_UP_MODES = (PRIVACY_BY_TIME, PRIVACY_BY_BRIGHTNESS, PRIVACY_BY_BOTH, PRIVACY_BY_EITHER)
 # Entities that can give a time (input_datetime, time entity, timestamp sensor)
 TIME_DOMAINS = ("input_datetime", "time", "sensor")
 # Modes where the drive happens when a condition is met (between early and late)
@@ -1310,6 +1318,9 @@ SETTINGS: tuple[Setting, ...] = (
         for name in ("drive", "manual", "override_end", "rain_window", "lockout")
     ),
     # --- privacy ----------------------------------------------------------
+    Setting(
+        "privacy_up_mode", SELECT, PRIVACY_BY_BOTH, SEC_PRIVACY, stage=2, options=PRIVACY_UP_MODES
+    ),
     Setting("privacy_up_minutes", INT, 0, SEC_PRIVACY, stage=2, minimum=0, maximum=240, unit="min"),
     Setting(
         "privacy_up_brightness",
@@ -1807,6 +1818,16 @@ def _rules() -> dict[str, _Rule]:
         lambda v: bool(v["window_state_sensor"]),
     )
     # Fields of one choice
+    add(
+        ("privacy_up_minutes",),
+        ("privacy_up_mode",),
+        lambda v: v["privacy_up_mode"] != PRIVACY_BY_BRIGHTNESS,
+    )
+    add(
+        ("privacy_up_brightness",),
+        ("privacy_up_mode",),
+        lambda v: v["privacy_up_mode"] != PRIVACY_BY_TIME,
+    )
     add(("up_time_entity",), ("up_mode",), lambda v: v["up_mode"] == MODE_ENTITY)
     add(("down_time_entity",), ("down_mode",), lambda v: v["down_mode"] == MODE_ENTITY)
     add(

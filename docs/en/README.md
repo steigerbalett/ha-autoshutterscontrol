@@ -160,18 +160,23 @@ open.
 
 ## Privacy
 
+- *Morning: start*: *By time* (only the minutes before opening), *By brightness* (only *Morning: when brighter
+  than*), *Time and brightness* (default: within the minutes before opening and bright enough, both must be
+  met) or *Time or brightness* (whichever comes first, as in FHEM). With only one of the two values set, *Time
+  and brightness* uses that one. Only the fields of the chosen way are shown.
 - *Evening: minutes before closing*: that long before the evening drive to *Privacy position (evening)*
   (default 50 %).
 - *Morning: minutes before opening*: that long before the morning drive to *Privacy position (morning)*
   (empty = same as evening).
 - *Morning: when brighter than*: in the morning from the earliest opening to *Privacy position (morning)* as
   soon as it is brighter than this value, until the morning drive. With the morning drive by brightness this
-  gives two stages: e.g. privacy from 600 lx, fully open from 1500 lx. The minutes before opening apply as
-  well, whichever comes first.
+  gives two stages: e.g. privacy from 600 lx, fully open from 1500 lx. How the minutes before opening act together
+  with it is set by *Morning: start*.
 - *Evening: when darker than*: in the evening already earlier, as soon as it is darker than this value.
 
 From FHEM `ASC_PrivacyUpValue_beforeDayOpen` and `ASC_PrivacyDownValue_beforeNightClose` are imported, also with
-a brightness: `1800:600` means 30 minutes before opening or from 600 lx.
+a brightness: `1800:600` means 30 minutes before opening or from 600 lx (*Time or brightness*), `1800` *By
+time*, `-1:600` *By brightness*.
 
 The sensor *Next privacy* shows the next privacy drive.
 

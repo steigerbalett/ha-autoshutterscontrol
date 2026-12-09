@@ -40,9 +40,14 @@ def test_fhem_privacy_values() -> None:
     assert imp.shutters["R"] == {
         "privacy_up_minutes": 30,
         "privacy_up_brightness": 600,
+        "privacy_up_mode": "time_or_brightness",
         "privacy_down_minutes": 15,
     }
-    assert imp.shutters["S"] == {"privacy_up_minutes": 0, "privacy_up_brightness": 400}
+    assert imp.shutters["S"] == {
+        "privacy_up_minutes": 0,
+        "privacy_up_brightness": 400,
+        "privacy_up_mode": "brightness",
+    }
     assert imp.not_transferred == []
 
 

@@ -482,12 +482,14 @@
         "title": "Sichtschutz",
         "description": "Vor der Abendfahrt fährt der Rollladen in die Sichtschutzposition, vor der Morgenfahrt in die Sichtschutzposition morgens.",
         "data": {
+          "privacy_up_mode": "Morgens: Start",
           "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
           "privacy_up_brightness": "Morgens: wenn heller als",
           "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
           "privacy_brightness": "Abends: wenn dunkler als"
         },
         "data_description": {
+          "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).",
           "privacy_up_minutes": "0 = aus.",
           "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).",
           "privacy_down_minutes": "0 = aus.",
@@ -1445,12 +1447,14 @@
           "title": "Sichtschutz",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
+            "privacy_up_mode": "Morgens: Start",
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
             "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
           },
           "data_description": {
+            "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
             "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
@@ -2433,12 +2437,14 @@
           "title": "Sichtschutz",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
+            "privacy_up_mode": "Morgens: Start",
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
             "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
           },
           "data_description": {
+            "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
             "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
@@ -3322,6 +3328,7 @@
         "action_override_end": "Aktion am Ende der Übersteuerung",
         "action_rain_window": "Aktion beim Wasserschutz",
         "action_lockout": "Aktion bei Hardware-Sperre",
+        "privacy_up_mode": "Morgens: Start",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
         "privacy_up_brightness": "Morgens: wenn heller als",
         "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
@@ -3626,6 +3633,15 @@
       "options": {
         "normal": "Normal",
         "shading_only": "Nur Beschattung"
+      }
+    },
+    "privacy_up_mode": {
+      "options": {
+        "time": "Nach Zeit",
+        "brightness": "Nach Helligkeit",
+        "time_and_brightness": "Zeit und Helligkeit",
+        "time_or_brightness": "Zeit oder Helligkeit",
+        "inherit": "Global"
       }
     }
   },
@@ -4321,6 +4337,16 @@
           "limit": "Späteste (morgens) / früheste Zeit (abends)",
           "time": "Wie Modus Zeit",
           "astro": "Wie Modus Sonne"
+        }
+      },
+      "privacy_up_mode": {
+        "name": "Morgens: Start",
+        "state": {
+          "inherit": "Global",
+          "time": "Nach Zeit",
+          "brightness": "Nach Helligkeit",
+          "time_and_brightness": "Zeit und Helligkeit",
+          "time_or_brightness": "Zeit oder Helligkeit"
         }
       }
     },

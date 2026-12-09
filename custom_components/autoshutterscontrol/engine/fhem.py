@@ -451,6 +451,14 @@ def _convert_one(key: str, value: str, out: dict[str, Any]) -> bool:  # noqa: C9
         )
         if len(parts) == 2 and float(parts[1]) >= 0:
             out["privacy_brightness" if down else "privacy_up_brightness"] = _int(parts[1])
+        if not down:
+            # FHEM: seconds or brightness, whichever comes first
+            if len(parts) == 1 or float(parts[1]) < 0:
+                out["privacy_up_mode"] = "time"
+            elif seconds <= 0:
+                out["privacy_up_mode"] = "brightness"
+            else:
+                out["privacy_up_mode"] = "time_or_brightness"
         return True
     if key == "ASC_Shading_MinMax_Elevation":
         numbers = _numbers(value)
