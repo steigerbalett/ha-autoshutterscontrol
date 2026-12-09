@@ -25,6 +25,7 @@ from .settings import (
     LOCK_CLOSED,
     LOCK_OPEN,
     MODE_OFF,
+    RAIN_LOCKOUT_LIMITED,
     WIND_CLOSED,
     WIND_NEAREST,
     WIND_OPEN,
@@ -460,16 +461,18 @@ def force_wish(cfg: Mapping[str, Any], force: str | None) -> Wish | None:
 
 
 def rain_window_wish(cfg: Mapping[str, Any], active: bool, lockout: bool) -> Wish | None:
-    """Rain with an open or tilted window: close (water protection).
+    """Rain with an open window: close (water protection).
 
-    With lock-out protection the cover only goes down to the ventilation
-    position, unless water protection is set to win over the lock-out.
+    With lock-out protection active, the lock-out wins (no drive), or the cover
+    goes down at most to the minimum position, so nobody is locked out.
     """
     if not active:
         return None
     position = cfg["pos_rain_window"]
-    if lockout and not cfg["rain_window_over_lockout"]:
-        position = max(position, cfg["pos_ventilate"])
+    if lockout:
+        if cfg["rain_window_lockout"] != RAIN_LOCKOUT_LIMITED:
+            return None
+        position = max(position, cfg["rain_window_lockout_min"])
     return Wish(PRIO_RAIN_WINDOW, "rain_window", KIND_CLOSE, position, REASON_RAIN_WINDOW)
 
 

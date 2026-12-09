@@ -382,11 +382,19 @@ Sensoren auf der Seite *Sensoren*: *Regensensor* (Binärsensor, an = Regen, oder
 und *Außentemperatur*. Die Einstellungen stehen auf der Seite *Regen, Wind und Frost*. Alle Schutzfunktionen
 haben eine Hysterese und Wartezeiten in beide Richtungen; ein nicht verfügbarer Sensor behält den letzten Zustand.
 
-- **Wasserschutz** (Standard an): Regnet es und ist das Fenster gekippt oder offen (einstellbar), fährt der
-  Rollladen auf *Position Wasserschutz* (Standard 0 %). Mit Aussperrschutz höchstens bis zur Lüftungsposition,
-  außer *Wasserschutz schließt trotz Aussperrschutz ganz* ist an. Einmal je Regen kommt das Ereignis
-  `autoshutterscontrol_rain_window` (und die Zusatzaktion *Aktion beim Wasserschutz*), z. B. für eine
-  Benachrichtigung.
+- **Wasserschutz** (Standard an): Regnet es und ist das Fenster offen, fährt der Rollladen auf *Position
+  Wasserschutz* (Standard 0 %). Einmal je Regen kommt das Ereignis `autoshutterscontrol_rain_window` (und die
+  Zusatzaktion *Aktion beim Wasserschutz*), z. B. für eine Benachrichtigung.
+  - *Wasserschutz fährt* (Standard *Nur bei Regenbeginn*): Der Rollladen fährt nur, wenn das Fenster zu Beginn
+    des Regens offen ist. Öffnest du das Fenster später, während es regnet (z. B. zum Lüften), bleibt der
+    Rollladen, denn das ist so gewollt. Das gilt auch, wenn du das Fenster während des Regens schließt und
+    wieder öffnest. Beim nächsten Regen (nach *Wartezeit nach dem Regen*) zählt wieder der Beginn. Mit
+    *Immer* fährt er, sobald es regnet und das Fenster offen ist, egal in welcher Reihenfolge.
+  - *Gekipptes Fenster zählt als* (Standard *Offen*): Mit *Geschlossen* gibt es Wasserschutz nur bei ganz
+    offenem Fenster.
+  - *Bei Aussperrschutz* (Standard *Aussperrschutz hat Vorrang*): Ist der Aussperrschutz aktiv (Tür oder
+    Fenster offen), fährt der Wasserschutz nicht. Mit *Wasserschutz begrenzt* fährt er trotzdem, aber nicht
+    weiter zu als *Nicht weiter zu als* (Standard 20 %), damit du nicht ganz ausgesperrt wirst.
   - *Zurück nach dem Regen* (Standard *Vorherige Position*): Ist es wieder trocken (nach *Wartezeit nach dem
     Regen*) oder das Fenster zu, fährt der Rollladen auf die Position von vor dem Wasserschutz, z. B. auf die
     40 %, die du vorher von Hand eingestellt hattest.

@@ -288,7 +288,7 @@
               "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.",
               "pos_wind": "Jalousien und Markisen: meist 100 (oben).",
               "pos_rain": "Markisen: meist 100 (eingefahren).",
-              "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz höchstens bis zur Lüftungsposition.",
+              "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz siehe *Bei Aussperrschutz*.",
               "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein."
             }
           },
@@ -774,15 +774,20 @@
             "name": "Wasserschutz am offenen Fenster",
             "data": {
               "rain_window": "Wasserschutz bei offenem Fenster",
-              "rain_window_states": "Wasserschutz, wenn das Fenster ist",
+              "rain_window_trigger": "Wasserschutz fährt",
+              "rain_window_tilted": "Gekipptes Fenster zählt als",
               "rain_window_threshold": "Wasserschutz ab",
-              "rain_window_over_lockout": "Wasserschutz schließt trotz Aussperrschutz ganz",
+              "rain_window_lockout": "Bei Aussperrschutz",
+              "rain_window_lockout_min": "Nicht weiter zu als",
               "rain_window_return": "Zurück nach dem Regen"
             },
             "data_description": {
               "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.",
+              "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.",
+              "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.",
               "rain_window_threshold": "Leer = wie Regen ab.",
-              "rain_window_over_lockout": "Aus: Mit Aussperrschutz fährt der Rollladen höchstens auf die Lüftungsposition.",
+              "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.",
+              "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).",
               "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand."
             }
           },
@@ -1256,7 +1261,7 @@
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
-                "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz höchstens bis zur Lüftungsposition.\n↳ {inh_pos_rain_window}",
+                "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz siehe *Bei Aussperrschutz*.\n↳ {inh_pos_rain_window}",
                 "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
@@ -1768,16 +1773,20 @@
               "name": "Wasserschutz am offenen Fenster",
               "data": {
                 "rain_window": "Wasserschutz bei offenem Fenster",
-                "rain_window_states": "Wasserschutz, wenn das Fenster ist",
+                "rain_window_trigger": "Wasserschutz fährt",
+                "rain_window_tilted": "Gekipptes Fenster zählt als",
                 "rain_window_threshold": "Wasserschutz ab",
-                "rain_window_over_lockout": "Wasserschutz schließt trotz Aussperrschutz ganz",
+                "rain_window_lockout": "Bei Aussperrschutz",
+                "rain_window_lockout_min": "Nicht weiter zu als",
                 "rain_window_return": "Zurück nach dem Regen"
               },
               "data_description": {
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
-                "rain_window_states": "↳ {inh_rain_window_states}",
+                "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
+                "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
-                "rain_window_over_lockout": "Aus: Mit Aussperrschutz fährt der Rollladen höchstens auf die Lüftungsposition.\n↳ {inh_rain_window_over_lockout}",
+                "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
+                "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
                 "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}"
               }
             },
@@ -2169,7 +2178,7 @@
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
-                "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz höchstens bis zur Lüftungsposition.\n↳ {inh_pos_rain_window}",
+                "pos_rain_window": "Regen bei offenem Fenster. Mit Aussperrschutz siehe *Bei Aussperrschutz*.\n↳ {inh_pos_rain_window}",
                 "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
@@ -2864,16 +2873,20 @@
               "name": "Wasserschutz am offenen Fenster",
               "data": {
                 "rain_window": "Wasserschutz bei offenem Fenster",
-                "rain_window_states": "Wasserschutz, wenn das Fenster ist",
+                "rain_window_trigger": "Wasserschutz fährt",
+                "rain_window_tilted": "Gekipptes Fenster zählt als",
                 "rain_window_threshold": "Wasserschutz ab",
-                "rain_window_over_lockout": "Wasserschutz schließt trotz Aussperrschutz ganz",
+                "rain_window_lockout": "Bei Aussperrschutz",
+                "rain_window_lockout_min": "Nicht weiter zu als",
                 "rain_window_return": "Zurück nach dem Regen"
               },
               "data_description": {
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
-                "rain_window_states": "↳ {inh_rain_window_states}",
+                "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
+                "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
-                "rain_window_over_lockout": "Aus: Mit Aussperrschutz fährt der Rollladen höchstens auf die Lüftungsposition.\n↳ {inh_rain_window_over_lockout}",
+                "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
+                "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
                 "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}"
               }
             },
@@ -3274,9 +3287,11 @@
         "rain_delay_start": "Wartezeit vor dem Regenschutz",
         "rain_delay_end": "Wartezeit nach dem Regen",
         "rain_window": "Wasserschutz bei offenem Fenster",
-        "rain_window_states": "Wasserschutz, wenn das Fenster ist",
+        "rain_window_trigger": "Wasserschutz fährt",
+        "rain_window_tilted": "Gekipptes Fenster zählt als",
         "rain_window_threshold": "Wasserschutz ab",
-        "rain_window_over_lockout": "Wasserschutz schließt trotz Aussperrschutz ganz",
+        "rain_window_lockout": "Bei Aussperrschutz",
+        "rain_window_lockout_min": "Nicht weiter zu als",
         "rain_window_return": "Zurück nach dem Regen",
         "wind_protection": "Windschutz",
         "wind_threshold": "Wind ab",
@@ -3521,12 +3536,6 @@
         "inherit": "Global"
       }
     },
-    "rain_window_states": {
-      "options": {
-        "tilted": "Gekippt",
-        "open": "Offen"
-      }
-    },
     "recovery": {
       "options": {
         "off": "Nie",
@@ -3641,6 +3650,27 @@
         "brightness": "Nach Helligkeit",
         "time_and_brightness": "Zeit und Helligkeit",
         "time_or_brightness": "Zeit oder Helligkeit",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_trigger": {
+      "options": {
+        "rain_start": "Nur bei Regenbeginn",
+        "always": "Immer",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_tilted": {
+      "options": {
+        "open": "Offen",
+        "closed": "Geschlossen",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_lockout": {
+      "options": {
+        "lockout": "Aussperrschutz hat Vorrang",
+        "limited": "Wasserschutz begrenzt",
         "inherit": "Global"
       }
     }
@@ -3772,9 +3802,6 @@
       },
       "rain_window": {
         "name": "Wasserschutz bei offenem Fenster"
-      },
-      "rain_window_over_lockout": {
-        "name": "Wasserschutz schließt trotz Aussperrschutz ganz"
       },
       "wind_protection": {
         "name": "Windschutz"
@@ -4348,6 +4375,30 @@
           "time_and_brightness": "Zeit und Helligkeit",
           "time_or_brightness": "Zeit oder Helligkeit"
         }
+      },
+      "rain_window_trigger": {
+        "name": "Wasserschutz fährt",
+        "state": {
+          "inherit": "Global",
+          "rain_start": "Nur bei Regenbeginn",
+          "always": "Immer"
+        }
+      },
+      "rain_window_tilted": {
+        "name": "Wasserschutz: gekippt zählt als",
+        "state": {
+          "inherit": "Global",
+          "open": "Offen",
+          "closed": "Geschlossen"
+        }
+      },
+      "rain_window_lockout": {
+        "name": "Wasserschutz bei Aussperrschutz",
+        "state": {
+          "inherit": "Global",
+          "lockout": "Aussperrschutz hat Vorrang",
+          "limited": "Wasserschutz begrenzt"
+        }
       }
     },
     "time": {
@@ -4733,6 +4784,9 @@
       },
       "brightness_reverse_block": {
         "name": "Gegenfahrt sperren"
+      },
+      "rain_window_lockout_min": {
+        "name": "Wasserschutz bei Aussperrschutz bis"
       }
     },
     "cover": {

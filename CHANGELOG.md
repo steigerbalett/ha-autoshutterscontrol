@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.2-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Water protection: new setting *Water protection drives*: *Only at the start of the rain* (default) drives
+  only if the window is open when the rain starts; opening the window later while it rains (e.g. for airing)
+  no longer drives the cover. *Always* keeps the previous behaviour.
+- Water protection: *Tilted window counts as* *Open* (default) or *Closed* replaces the list of window
+  states.
+- Water protection: *With lock-out protection*: *Lock-out protection wins* (default, no drive) or *Water
+  protection limited* (drives, but not further down than *Not further down than*, default 20 %). Replaces
+  *Water protection closes completely despite the lock-out*.
+- Behaviour change: with the lock-out protection active the water protection no longer drives to the
+  ventilation position by default. Existing settings are taken over: tilted not in the list = *Closed*,
+  *closes completely despite the lock-out* on = *Water protection limited* with 20 %. Backups of older
+  versions are converted the same way.
+
 ## 2026.12.1
 
 This release contains everything from 2026.12.1-beta.1 to 2026.12.1-beta.4 (details below) and a new choice

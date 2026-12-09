@@ -10,6 +10,7 @@ This module has no Home Assistant imports.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import time
 from typing import Any
@@ -98,6 +99,21 @@ FALLBACK_LIMIT = "limit"
 FALLBACK_TIME = "time"
 FALLBACK_ASTRO = "astro"
 FALLBACKS = (FALLBACK_LIMIT, FALLBACK_TIME, FALLBACK_ASTRO)
+
+# Water protection at the open window: on every rain, or only if the window was
+# open when the rain started (opened later on purpose, e.g. for airing: no drive)
+RAIN_WINDOW_ALWAYS = "always"
+RAIN_WINDOW_RAIN_START = "rain_start"
+RAIN_WINDOW_TRIGGERS = (RAIN_WINDOW_RAIN_START, RAIN_WINDOW_ALWAYS)
+# Tilted counts as open or as closed for the water protection
+TILTED_OPEN = "open"
+TILTED_CLOSED = "closed"
+TILTED_COUNTS = (TILTED_OPEN, TILTED_CLOSED)
+# Lock-out protection wins (no drive) or water protection drives, but not further
+# down than a minimum position
+RAIN_LOCKOUT_WINS = "lockout"
+RAIN_LOCKOUT_LIMITED = "limited"
+RAIN_LOCKOUT_MODES = (RAIN_LOCKOUT_WINS, RAIN_LOCKOUT_LIMITED)
 
 # Morning privacy: by the minutes before opening, by brightness, both at once
 # (within the minutes and bright enough) or whichever comes first (FHEM)
@@ -1104,12 +1120,15 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("rain_delay_end", INT, 15, SEC_PROTECTION, stage=4, minimum=0, maximum=240, unit="min"),
     Setting("rain_window", BOOL, True, SEC_PROTECTION, stage=4),
     Setting(
-        "rain_window_states",
-        MULTI,
-        ("tilted", "open"),
+        "rain_window_trigger",
+        SELECT,
+        RAIN_WINDOW_RAIN_START,
         SEC_PROTECTION,
         stage=4,
-        options=("tilted", "open"),
+        options=RAIN_WINDOW_TRIGGERS,
+    ),
+    Setting(
+        "rain_window_tilted", SELECT, TILTED_OPEN, SEC_PROTECTION, stage=4, options=TILTED_COUNTS
     ),
     Setting(
         "rain_window_threshold",
@@ -1122,7 +1141,24 @@ SETTINGS: tuple[Setting, ...] = (
         step=0.1,
         unit="mm",
     ),
-    Setting("rain_window_over_lockout", BOOL, False, SEC_PROTECTION, stage=4),
+    Setting(
+        "rain_window_lockout",
+        SELECT,
+        RAIN_LOCKOUT_WINS,
+        SEC_PROTECTION,
+        stage=4,
+        options=RAIN_LOCKOUT_MODES,
+    ),
+    Setting(
+        "rain_window_lockout_min",
+        INT,
+        20,
+        SEC_PROTECTION,
+        stage=4,
+        minimum=0,
+        maximum=100,
+        unit="%",
+    ),
     Setting(
         "rain_window_return",
         SELECT,
@@ -1648,9 +1684,11 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
     SEC_PROTECTION: {
         "water": (
             "rain_window",
-            "rain_window_states",
+            "rain_window_trigger",
+            "rain_window_tilted",
             "rain_window_threshold",
-            "rain_window_over_lockout",
+            "rain_window_lockout",
+            "rain_window_lockout_min",
             "rain_window_return",
         ),
         "temperature": ("close_above_temp", "close_below_temp", "winter_temp"),
@@ -1880,14 +1918,21 @@ def _rules() -> dict[str, _Rule]:
     )
     add(
         (
-            "rain_window_states",
+            "rain_window_trigger",
+            "rain_window_tilted",
             "rain_window_threshold",
-            "rain_window_over_lockout",
+            "rain_window_lockout",
             "rain_window_return",
             "pos_rain_window",
         ),
         ("rain_window",),
         lambda v: bool(v["rain_window"]),
+        on,
+    )
+    add(
+        ("rain_window_lockout_min",),
+        ("rain_window", "rain_window_lockout"),
+        lambda v: bool(v["rain_window"]) and v["rain_window_lockout"] == RAIN_LOCKOUT_LIMITED,
         on,
     )
     add(
@@ -1940,3 +1985,21 @@ def hidden(setting: Setting, level: str, own: Any, values: Any) -> bool:
         # Set on another level (e.g. the sensor of a cover): always shown
         return False
     return not rule.test(values)
+
+
+def rain_window_values(values: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Since 2026.12.2: water protection settings of older versions.
+
+    ``rain_window_states`` without "tilted" -> tilted counts as closed;
+    ``rain_window_over_lockout`` on -> drive despite the lock-out (limited).
+    None if nothing to change.
+    """
+    if "rain_window_states" not in values and "rain_window_over_lockout" not in values:
+        return None
+    out = dict(values)
+    states = out.pop("rain_window_states", None)
+    if states is not None and WINDOW_TILTED not in states:
+        out.setdefault("rain_window_tilted", TILTED_CLOSED)
+    if out.pop("rain_window_over_lockout", None):
+        out.setdefault("rain_window_lockout", RAIN_LOCKOUT_LIMITED)
+    return out

@@ -288,7 +288,7 @@
               "pos_frost": "Soft frost protection: closing stops here. Empty = off.",
               "pos_wind": "Venetian blinds and awnings: usually 100 (up).",
               "pos_rain": "Awnings: usually 100 (retracted).",
-              "pos_rain_window": "Rain with an open window. With the lock-out protection at most the ventilation position.",
+              "pos_rain_window": "Rain with an open window. With the lock-out protection see *With lock-out protection*.",
               "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract."
             }
           },
@@ -773,16 +773,21 @@
           "water": {
             "name": "Water protection at an open window",
             "data": {
-              "rain_window": "Water protection with an open window",
-              "rain_window_states": "Water protection when the window is",
+              "rain_window": "Water protection at the open window",
+              "rain_window_trigger": "Water protection drives",
+              "rain_window_tilted": "Tilted window counts as",
               "rain_window_threshold": "Water protection from",
-              "rain_window_over_lockout": "Water protection closes completely despite the lock-out",
+              "rain_window_lockout": "With lock-out protection",
+              "rain_window_lockout_min": "Not further down than",
               "rain_window_return": "Back after the rain"
             },
             "data_description": {
               "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.",
+              "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.",
+              "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.",
               "rain_window_threshold": "Empty = the same as Rain from.",
-              "rain_window_over_lockout": "Off: with the lock-out protection the cover goes at most to the ventilation position.",
+              "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.",
+              "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).",
               "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target."
             }
           },
@@ -1256,7 +1261,7 @@
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
-                "pos_rain_window": "Rain with an open window. With the lock-out protection at most the ventilation position.\n↳ {inh_pos_rain_window}",
+                "pos_rain_window": "Rain with an open window. With the lock-out protection see *With lock-out protection*.\n↳ {inh_pos_rain_window}",
                 "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract.\n↳ {inh_pos_emergency}"
               }
             },
@@ -1767,17 +1772,21 @@
             "water": {
               "name": "Water protection at an open window",
               "data": {
-                "rain_window": "Water protection with an open window",
-                "rain_window_states": "Water protection when the window is",
+                "rain_window": "Water protection at the open window",
+                "rain_window_trigger": "Water protection drives",
+                "rain_window_tilted": "Tilted window counts as",
                 "rain_window_threshold": "Water protection from",
-                "rain_window_over_lockout": "Water protection closes completely despite the lock-out",
+                "rain_window_lockout": "With lock-out protection",
+                "rain_window_lockout_min": "Not further down than",
                 "rain_window_return": "Back after the rain"
               },
               "data_description": {
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
-                "rain_window_states": "↳ {inh_rain_window_states}",
+                "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
+                "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
-                "rain_window_over_lockout": "Off: with the lock-out protection the cover goes at most to the ventilation position.\n↳ {inh_rain_window_over_lockout}",
+                "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
+                "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
                 "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}"
               }
             },
@@ -2169,7 +2178,7 @@
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
-                "pos_rain_window": "Rain with an open window. With the lock-out protection at most the ventilation position.\n↳ {inh_pos_rain_window}",
+                "pos_rain_window": "Rain with an open window. With the lock-out protection see *With lock-out protection*.\n↳ {inh_pos_rain_window}",
                 "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract.\n↳ {inh_pos_emergency}"
               }
             },
@@ -2863,17 +2872,21 @@
             "water": {
               "name": "Water protection at an open window",
               "data": {
-                "rain_window": "Water protection with an open window",
-                "rain_window_states": "Water protection when the window is",
+                "rain_window": "Water protection at the open window",
+                "rain_window_trigger": "Water protection drives",
+                "rain_window_tilted": "Tilted window counts as",
                 "rain_window_threshold": "Water protection from",
-                "rain_window_over_lockout": "Water protection closes completely despite the lock-out",
+                "rain_window_lockout": "With lock-out protection",
+                "rain_window_lockout_min": "Not further down than",
                 "rain_window_return": "Back after the rain"
               },
               "data_description": {
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
-                "rain_window_states": "↳ {inh_rain_window_states}",
+                "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
+                "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
-                "rain_window_over_lockout": "Off: with the lock-out protection the cover goes at most to the ventilation position.\n↳ {inh_rain_window_over_lockout}",
+                "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
+                "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
                 "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}"
               }
             },
@@ -3273,10 +3286,12 @@
         "rain_hysteresis": "Hysteresis of the rain",
         "rain_delay_start": "Wait before rain protection",
         "rain_delay_end": "Wait after the rain",
-        "rain_window": "Water protection with an open window",
-        "rain_window_states": "Water protection when the window is",
+        "rain_window": "Water protection at the open window",
+        "rain_window_trigger": "Water protection drives",
+        "rain_window_tilted": "Tilted window counts as",
         "rain_window_threshold": "Water protection from",
-        "rain_window_over_lockout": "Water protection closes completely despite the lock-out",
+        "rain_window_lockout": "With lock-out protection",
+        "rain_window_lockout_min": "Not further down than",
         "rain_window_return": "Back after the rain",
         "wind_protection": "Wind protection",
         "wind_threshold": "Wind from",
@@ -3521,12 +3536,6 @@
         "inherit": "Global"
       }
     },
-    "rain_window_states": {
-      "options": {
-        "tilted": "Tilted",
-        "open": "Open"
-      }
-    },
     "recovery": {
       "options": {
         "off": "Never",
@@ -3641,6 +3650,27 @@
         "brightness": "By brightness",
         "time_and_brightness": "Time and brightness",
         "time_or_brightness": "Time or brightness",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_trigger": {
+      "options": {
+        "rain_start": "Only at the start of the rain",
+        "always": "Always",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_tilted": {
+      "options": {
+        "open": "Open",
+        "closed": "Closed",
+        "inherit": "Global"
+      }
+    },
+    "rain_window_lockout": {
+      "options": {
+        "lockout": "Lock-out protection wins",
+        "limited": "Water protection limited",
         "inherit": "Global"
       }
     }
@@ -3771,10 +3801,7 @@
         "name": "Rain protection"
       },
       "rain_window": {
-        "name": "Water protection with an open window"
-      },
-      "rain_window_over_lockout": {
-        "name": "Water protection closes completely despite the lock-out"
+        "name": "Water protection at the open window"
       },
       "wind_protection": {
         "name": "Wind protection"
@@ -4348,6 +4375,30 @@
           "time_and_brightness": "Time and brightness",
           "time_or_brightness": "Time or brightness"
         }
+      },
+      "rain_window_trigger": {
+        "name": "Water protection drives",
+        "state": {
+          "inherit": "Global",
+          "rain_start": "Only at the start of the rain",
+          "always": "Always"
+        }
+      },
+      "rain_window_tilted": {
+        "name": "Water protection: tilted counts as",
+        "state": {
+          "inherit": "Global",
+          "open": "Open",
+          "closed": "Closed"
+        }
+      },
+      "rain_window_lockout": {
+        "name": "Water protection with lock-out",
+        "state": {
+          "inherit": "Global",
+          "lockout": "Lock-out protection wins",
+          "limited": "Water protection limited"
+        }
       }
     },
     "time": {
@@ -4733,6 +4784,9 @@
       },
       "brightness_reverse_block": {
         "name": "Lock the opposite drive"
+      },
+      "rain_window_lockout_min": {
+        "name": "Water protection with lock-out down to"
       }
     },
     "cover": {

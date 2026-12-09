@@ -29,6 +29,7 @@ from .settings import (
     SELECT,
     TEXT,
     TIME,
+    rain_window_values,
     to_storage,
 )
 
@@ -159,6 +160,7 @@ def settings_from(raw: Any, level: str, where: str, skipped: list[str]) -> dict[
     """Checked settings of one level; what does not fit goes to ``skipped``."""
     if not isinstance(raw, Mapping):
         return {}
+    raw = rain_window_values(raw) or raw
     out: dict[str, Any] = {}
     for key, value in raw.items():
         if value is None:

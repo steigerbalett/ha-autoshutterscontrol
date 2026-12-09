@@ -29,7 +29,16 @@ from ..engine.protection import (
     frost_effect,
     step as protection_step,
 )
-from ..engine.settings import FROST_OFF, LOCK_HOLD, LOCK_MODES, LOCK_NONE
+from ..engine.settings import (
+    FROST_OFF,
+    LOCK_HOLD,
+    LOCK_MODES,
+    LOCK_NONE,
+    RAIN_WINDOW_ALWAYS,
+    TILTED_OPEN,
+    WINDOW_OPEN,
+    WINDOW_TILTED,
+)
 from .common import (
     TEMP_LIMIT_HYSTERESIS,
     _iso,
@@ -164,13 +173,32 @@ class ProtectionMixin:
         """Protection active (after hysteresis and waits)."""
         return bool(((self.state.get("protect") or {}).get(kind) or {}).get("active"))
 
+    def window_counts_open(self, state: str | None = None) -> bool:
+        """The window counts as open for the water protection (tilted as set)."""
+        state = self.window_state if state is None else state
+        if state == WINDOW_OPEN:
+            return True
+        return state == WINDOW_TILTED and self.cfg["rain_window_tilted"] == TILTED_OPEN
+
+    def _rain_window_armed(self) -> bool:
+        """Window open when the rain started (and not closed since)."""
+        return bool(((self.state.get("protect") or {}).get(RAIN_WINDOW) or {}).get("armed"))
+
+    def disarm_rain_window(self) -> None:
+        """The window was closed while it rains: opening it again is on purpose."""
+        data = (self.state.get("protect") or {}).get(RAIN_WINDOW)
+        if data and data.get("armed"):
+            data["armed"] = False
+            self._save()
+
     def protections(self) -> dict[str, bool]:
         """Which protections act on this cover now."""
         cfg = self.cfg
         rain_window = (
             cfg["rain_window"]
             and self.protection(RAIN_WINDOW)
-            and self.window_state in cfg["rain_window_states"]
+            and self.window_counts_open()
+            and (cfg["rain_window_trigger"] == RAIN_WINDOW_ALWAYS or self._rain_window_armed())
         )
         return {
             RAIN: bool(cfg["rain_protection"] and self.protection(RAIN)),
@@ -199,6 +227,12 @@ class ProtectionMixin:
             new = protection_step(old, raw, now, *protection_delays(cfg, kind))
             if new != old:
                 stored[kind] = {"active": new.active, "pending": _iso(new.pending_since)}
+                if kind == RAIN_WINDOW:
+                    # Start of the rain: was the window open?
+                    armed = new.active and (
+                        data.get("armed", False) if old.active else self.window_counts_open()
+                    )
+                    stored[kind]["armed"] = armed
                 changed = True
         if changed:
             self._save()

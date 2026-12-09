@@ -279,7 +279,7 @@ async def test_stage4_pages(hass: HomeAssistant) -> None:
         result["flow_id"], {"next_step_id": "protection"}
     )
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], nested({"frost_mode": "soft", "rain_window_states": ["open"]})
+        result["flow_id"], nested({"frost_mode": "soft", "rain_window_tilted": "closed"})
     )
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "extra"}
@@ -294,7 +294,7 @@ async def test_stage4_pages(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     settings = entry.options["settings"]
     assert settings["frost_mode"] == "soft"
-    assert settings["rain_window_states"] == ["open"]
+    assert settings["rain_window_tilted"] == "closed"
     # The selectors store the normalized form
     assert settings["condition_all"][0]["entity_id"] == ["input_boolean.allow"]
     assert settings["action_rain_window"][0]["action"] == "persistent_notification.create"

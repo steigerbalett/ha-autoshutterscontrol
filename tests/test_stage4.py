@@ -102,7 +102,7 @@ async def test_water_protection_with_open_window(hass: HomeAssistant, noon) -> N
     events = async_capture_events(hass, "autoshutterscontrol_rain_window")
     await setup_entry(
         hass,
-        {**TIME_MODE, "rain_sensor": RAIN, "pos_rain_window": 10},
+        {**TIME_MODE, "rain_sensor": RAIN, "pos_rain_window": 10, "rain_window_trigger": "always"},
         [cover_subentry(settings={"window_open_sensor": WINDOW, "ventilate_enabled": False})],
     )
     await put(hass, RAIN, "on")
@@ -130,8 +130,7 @@ async def test_water_protection_with_lockout(hass: HomeAssistant, noon, freezer)
     await put(hass, WINDOW, "on")
     assert calls == []
     await put(hass, RAIN, "on")
-    assert calls[-1].data["position"] == 40
-    assert reason(hass) == "rain_window"
+    assert calls == []  # default: the lock-out protection wins
 
 
 async def test_rain_protection_with_delay(hass: HomeAssistant, noon, freezer) -> None:

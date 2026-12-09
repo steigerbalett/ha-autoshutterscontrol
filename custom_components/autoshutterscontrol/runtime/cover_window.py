@@ -144,6 +144,9 @@ class WindowMixin:
         if new is None or new == old:
             return
         self.window_state = new
+        if not self.window_counts_open(new):
+            # Closed during the rain: opening it later (airing) is on purpose
+            self.disarm_rain_window()
         self.apply_hardware_lock()
         self.notify()
         if new != WINDOW_CLOSED:

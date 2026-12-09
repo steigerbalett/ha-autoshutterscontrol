@@ -376,11 +376,18 @@ Sensors on the page *Sensors*: *Rain sensor* (binary sensor, on = rain, or rain 
 *Outdoor temperature*. The settings are on the page *Rain, wind and frost*. All protections have a hysteresis
 and waits in both directions; an unavailable sensor keeps the last state.
 
-- **Water protection** (on by default): when it rains and the window is tilted or open (configurable), the
-  cover drives to *Water protection position* (default 0 %). With the lock-out protection at most to the
-  ventilation position, unless *Water protection closes completely despite the lock-out* is on. Once per rain
-  the event `autoshutterscontrol_rain_window` fires (and the extra action *Action at water protection*), e.g.
-  for a notification.
+- **Water protection** (on by default): when it rains and the window is open, the cover drives to *Water
+  protection position* (default 0 %). Once per rain the event `autoshutterscontrol_rain_window` fires (and the
+  extra action *Action at water protection*), e.g. for a notification.
+  - *Water protection drives* (default *Only at the start of the rain*): the cover only drives if the window
+    is open when the rain starts. If you open the window later while it rains (e.g. for airing), the cover
+    stays, because that is on purpose. This also applies if you close and open the window again during the
+    rain. At the next rain (after *Wait after the rain*) the start counts again. With *Always* it drives as
+    soon as it rains and the window is open, in any order.
+  - *Tilted window counts as* (default *Open*): with *Closed* only a fully open window gets water protection.
+  - *With lock-out protection* (default *Lock-out protection wins*): while the lock-out protection is active
+    (door or window open) the water protection does not drive. With *Water protection limited* it drives
+    anyway, but not further down than *Not further down than* (default 20 %), so you are not locked out.
   - *Back after the rain* (default *Previous position*): when it is dry again (after *Wait after the rain*) or
     the window is closed, the cover goes back to its position from before the water protection, e.g. to the
     40 % you had set by hand.

@@ -16,7 +16,14 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_SETTINGS, DOMAIN
 from .editor import async_setup_editor
-from .engine.settings import LEVEL_COVER, SEC_TILT, TYPE_BLIND, entity_platform, settings_for
+from .engine.settings import (
+    LEVEL_COVER,
+    SEC_TILT,
+    TYPE_BLIND,
+    entity_platform,
+    rain_window_values,
+    settings_for,
+)
 from .entity import PANEL_URL, cover_device
 from .panel import async_remove_panel, async_setup_card, async_setup_websocket, async_update_panel
 from .runtime import AscManager
@@ -52,6 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AscConfigEntry) -> bool:
     _migrate_single_entities(hass, entry)
     _migrate_window_fields(hass, entry)
     _migrate_blinds(hass, entry)
+    _migrate_rain_window(hass, entry)
     manager = AscManager(hass, entry)
     await manager.async_start()
     entry.runtime_data = manager
@@ -225,6 +233,17 @@ def _migrate_blinds(hass: HomeAssistant, entry: AscConfigEntry) -> None:
                 entry,
                 sub,
                 data={**sub.data, CONF_SETTINGS: {**values, "cover_type": TYPE_BLIND}},
+            )
+
+
+@callback
+def _migrate_rain_window(hass: HomeAssistant, entry: AscConfigEntry) -> None:
+    if (new := rain_window_values(entry.options.get(CONF_SETTINGS, {}))) is not None:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SETTINGS: new})
+    for sub in list(entry.subentries.values()):
+        if (new := rain_window_values(sub.data.get(CONF_SETTINGS, {}))) is not None:
+            hass.config_entries.async_update_subentry(
+                entry, sub, data={**sub.data, CONF_SETTINGS: new}
             )
 
 

@@ -54,6 +54,10 @@ ENTITY_NAMES = {
         "shading_brightness_start": "Beschattung Helligkeit Beginn",
         "shading_brightness_end": "Beschattung Helligkeit Ende",
         "shading_temp_out_min": "Beschattung Außentemp. ab",
+        "rain_window_trigger": "Wasserschutz fährt",
+        "rain_window_tilted": "Wasserschutz: gekippt zählt als",
+        "rain_window_lockout": "Wasserschutz bei Aussperrschutz",
+        "rain_window_lockout_min": "Wasserschutz bei Aussperrschutz bis",
     },
     "en": {
         "up_mode": "Morning by",
@@ -77,6 +81,10 @@ ENTITY_NAMES = {
         "shading_brightness_start": "Shading brightness start",
         "shading_brightness_end": "Shading brightness end",
         "shading_temp_out_min": "Shading outdoor temp. from",
+        "rain_window_trigger": "Water protection drives",
+        "rain_window_tilted": "Water protection: tilted counts as",
+        "rain_window_lockout": "Water protection with lock-out",
+        "rain_window_lockout_min": "Water protection with lock-out down to",
     },
 }
 
