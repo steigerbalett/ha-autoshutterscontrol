@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.2-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Edit covers: dropdowns no longer have an extra entry for the inherited value. The inherited value is
+  marked in its own entry, e.g. *on (default)* and *off* instead of *Default (on (default))*, *on* and
+  *off*. Choosing the marked entry removes the own value. Only when several covers with different
+  inherited values are edited together the separate entry remains.
+
 ## 2026.12.2-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

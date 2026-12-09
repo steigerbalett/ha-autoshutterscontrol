@@ -34,7 +34,8 @@ Es gibt **einen** Eintrag für das ganze Haus.
 
 Jeder Wert wird so aufgelöst: **Rollladen → Profil → global → Standard**. Auf den Seiten von Profil und
 Rollladen erbt ein leeres Feld; die Zeile `↳` unter dem Feld zeigt den geerbten Wert. In Auswahlfeldern heißt
-dieser Eintrag *Global*.
+dieser Eintrag *Global*. Unter *Rollläden bearbeiten* steht der geerbte Wert direkt an seinem Eintrag,
+z. B. *an (Standard)* und *aus*.
 
 **Sonderwert leer → allgemeiner Wert derselben Ebene**: Bleibt ein Sonderwert leer, gilt zuerst der allgemeine
 Wert derselben Ebene und erst danach der geerbte Sonderwert. Hat ein Rollladen z. B. eigene Zeiten für den

@@ -1005,21 +1005,32 @@ class AscEditor extends HTMLElement {
     const changed = key in this._edit.changes;
     const mixed = value === MIXED;
     const inh = this._inherited(key);
-    const inhText =
-      inh === MIXED
-        ? t.mixed
-        : `${this._show(field, inh[0])} (${t.from[inh[1]] || (this._field(inh[1]) ? this._label(this._field(inh[1])) : inh[1])})`;
+    const inhSource =
+      inh === MIXED ? "" : t.from[inh[1]] || (this._field(inh[1]) ? this._label(this._field(inh[1])) : inh[1]);
+    const inhText = inh === MIXED ? t.mixed : `${this._show(field, inh[0])} (${inhSource})`;
     const isSet = !mixed && value !== null && value !== undefined;
     const ro = this._data.admin ? "" : "disabled";
     let input;
+    // The inherited value is marked in its own entry ("on (default)"), no extra entry;
+    // only with different inherited values (several covers) a separate entry remains
     const selectOptions = (options, current) => {
       const out = [];
+      const empty = current === null || current === undefined;
+      const inhValue = inh === MIXED || !Array.isArray(inh) ? undefined : String(inh[0]);
+      const merged = inhValue !== undefined && options.some(([v]) => v === inhValue);
       if (mixed && !changed) out.push(`<option value="__keep" selected>${t.mixed}</option>`);
-      out.push(
-        `<option value="__inherit" ${!mixed && (current === null || current === undefined) ? "selected" : ""}>${this._inheritLabel} (${esc(inhText)})</option>`
-      );
+      if (!merged) {
+        out.push(
+          `<option value="__inherit" ${!mixed && empty ? "selected" : ""}>${this._inheritLabel} (${esc(inhText)})</option>`
+        );
+      }
       for (const [v, label] of options) {
-        out.push(`<option value="${esc(v)}" ${!mixed && same(current, v) ? "selected" : ""}>${esc(label)}</option>`);
+        if (merged && v === inhValue) {
+          const selected = !mixed && (empty || same(current, v));
+          out.push(`<option value="__inherit" ${selected ? "selected" : ""}>${esc(label)} (${esc(inhSource)})</option>`);
+        } else {
+          out.push(`<option value="${esc(v)}" ${!mixed && same(current, v) ? "selected" : ""}>${esc(label)}</option>`);
+        }
       }
       return `<select data-key="${key}" ${ro}>${out.join("")}</select>`;
     };

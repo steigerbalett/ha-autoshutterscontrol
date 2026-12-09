@@ -34,7 +34,8 @@ There is **one** entry for the whole house.
 
 Every value is resolved as **cover → profile → global → default**. On profile and cover pages
 an empty field inherits; the line `↳` below a field shows the inherited value. In selects this entry is
-called *Global*.
+called *Global*. Under *Edit covers* the inherited value is marked in its own entry, e.g. *on (default)* and
+*off*.
 
 **Empty special value → general value of the same level**: an empty special value takes the general value of
 the same level first and only then the inherited special value. If a cover has own workday times but none for
