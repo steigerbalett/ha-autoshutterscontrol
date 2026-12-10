@@ -124,6 +124,66 @@ const TEXTS = {
       holiday: "Holiday",
     },
     prot: { rain: "rain", wind: "wind", frost: "frost", rain_window: "water" },
+    brightness: "Brightness",
+    help: "Help",
+    help_page: "en/help.md",
+    tip: {
+      menu: "Show or hide the Home Assistant sidebar",
+      help: "Step-by-step help on GitHub (opens in a new tab)",
+      refresh: "Load the values again",
+      tab_overview: "All covers with their settings and current states",
+      tab_globals: "Settings that apply to all covers unless a profile or cover has its own value",
+      tab_edit: "Change the settings of one or several covers",
+      quick: "Show or hide the column with switches for automatic, pause and lock of every cover",
+      sun: "Position of the sun now: direction (azimuth, 180° = south) and height above the horizon",
+      forecast: "Highest temperature of the weather forecast for today (used for hot days and smart shading)",
+      house: "Residents status of the whole house (from the residents sensors)",
+      protections: "Protections active now: water (rain with an open window), wind, frost",
+      brightness: "Current brightness of the global brightness sensors",
+      sw: {
+        automatic: "Off: ASC does not drive any cover",
+        weekend_times: "Off: the workday times apply on every day, also at weekends and on public holidays",
+        morning: "Off: no opening in the morning",
+        evening: "Off: no closing in the evening",
+        pause: "No automatic drives; when it ends the covers drive to their target",
+        comfort: "A fully open window drives its cover to the comfort position",
+        shading: "Off: no shading for all covers",
+        self_defense: "Covers with an open window close when nobody is at home",
+        party: "Covers with Respect party mode do not drive automatically while it is on (protections do)",
+        advent: "Advent to January: the evening closing waits until it is released",
+        hardware_lock: "Off: the actuator lock at the open door (lock-out protection hard) is not used",
+        simulation: "Decisions are written to the logbook, nothing moves",
+        holiday: "Holiday: morning and evening drives shift by random minutes, counts as nobody at home",
+      },
+      cols: {
+        covers: "Name and profile of the cover; below: special states such as manual, pause or protections",
+        quick: "Switches of this cover: automatic, pause, lock",
+        next_up: "When the cover opens next",
+        next_down: "When the cover closes next",
+        up_mode: "What decides the opening: time, brightness, sun, entity or schedule",
+        down_mode: "What decides the closing: time, brightness, sun, entity or schedule",
+        presence: "What the residents status does in the morning / evening",
+        shading_mode: "When the cover shades; below: window direction and sun range",
+        party: "Party mode for this cover",
+        lockout: "Lock-out protection: the cover does not close while the door is open",
+        last: "Reason and position of the last drive",
+        position: "Current position (100 % = open); below: slats and last change",
+        target: "Where ASC wants the cover now, and why",
+        blocked: "Why the cover is not at the target",
+        shading: "Shading state; below: brightness, threshold and sun",
+        window: "Window state from the contacts",
+        residents: "Residents status for this cover and its sensors",
+        entity: "Linked entity; click for its details",
+        value: "Current state of the entity",
+        setting: "Field the entity is used in",
+        used_by: "Covers and profiles that use the entity",
+        changed: "Last change of the state",
+      },
+      q_automatic: "Off: ASC does not drive this cover",
+      q_pause: "No automatic drives of this cover for a while",
+      q_lock: "Hold the cover or force it open or closed",
+      globals_edit: "Edit the global settings",
+    },
   },
   de: {
     title: "AutoShuttersControl",
@@ -247,8 +307,71 @@ const TEXTS = {
       holiday: "Urlaub",
     },
     prot: { rain: "Regen", wind: "Wind", frost: "Frost", rain_window: "Wasser" },
+    brightness: "Helligkeit",
+    help: "Hilfe",
+    help_page: "de/hilfe.md",
+    tip: {
+      menu: "Seitenleiste von Home Assistant ein- oder ausblenden",
+      help: "Schritt-für-Schritt-Hilfe auf GitHub (öffnet einen neuen Tab)",
+      refresh: "Werte neu laden",
+      tab_overview: "Alle Rollläden mit Einstellungen und aktuellem Zustand",
+      tab_globals: "Einstellungen für alle Rollläden, solange ein Profil oder Rollladen keinen eigenen Wert hat",
+      tab_edit: "Einstellungen eines oder mehrerer Rollläden ändern",
+      quick: "Spalte mit Schaltern für Automatik, Pause und Sperre jedes Rollladens ein- oder ausblenden",
+      sun: "Sonnenstand jetzt: Richtung (Azimut, 180° = Süden) und Höhe über dem Horizont",
+      forecast: "Höchsttemperatur der Wettervorhersage für heute (für heiße Tage und die smarte Beschattung)",
+      house: "Bewohner-Status des ganzen Hauses (aus den Bewohner-Sensoren)",
+      protections: "Gerade aktive Schutzfunktionen: Wasser (Regen bei offenem Fenster), Wind, Frost",
+      brightness: "Aktuelle Helligkeit der globalen Helligkeitssensoren",
+      sw: {
+        automatic: "Aus: ASC fährt keinen Rollladen",
+        weekend_times: "Aus: an jedem Tag die Arbeitstag-Zeiten, auch am Wochenende und an Feiertagen",
+        morning: "Aus: kein Öffnen am Morgen",
+        evening: "Aus: kein Schließen am Abend",
+        pause: "Keine automatischen Fahrten; danach fahren die Rollläden in ihren Zielzustand",
+        comfort: "Ein ganz offenes Fenster fährt seinen Rollladen auf die Position Komfort",
+        shading: "Aus: keine Beschattung für alle Rollläden",
+        self_defense: "Rollläden mit offenem Fenster schließen, wenn niemand zu Hause ist",
+        party: "Rollläden mit Respect Partymode fahren nicht automatisch, solange an (Schutzfunktionen schon)",
+        advent: "Advent bis Januar: Das Schließen am Abend wartet, bis es freigegeben wird",
+        hardware_lock: "Aus: die Aktor-Sperre bei offener Tür (Aussperrschutz hart) wird nicht genutzt",
+        simulation: "Entscheidungen kommen ins Logbuch, nichts fährt",
+        holiday: "Urlaub: Morgen- und Abendfahrt verschieben sich zufällig, zählt als niemand zu Hause",
+      },
+      cols: {
+        covers: "Name und Profil des Rollladens; darunter besondere Zustände wie Hand, Pause oder Schutz",
+        quick: "Schalter dieses Rollladens: Automatik, Pause, Sperre",
+        next_up: "Wann der Rollladen als Nächstes öffnet",
+        next_down: "Wann der Rollladen als Nächstes schließt",
+        up_mode: "Was das Öffnen bestimmt: Zeit, Helligkeit, Sonne, Entität oder Zeitplan",
+        down_mode: "Was das Schließen bestimmt: Zeit, Helligkeit, Sonne, Entität oder Zeitplan",
+        presence: "Was der Bewohner-Status morgens / abends bewirkt",
+        shading_mode: "Wann der Rollladen beschattet; darunter Fensterrichtung und Sonnenbereich",
+        party: "Partymodus für diesen Rollladen",
+        lockout: "Aussperrschutz: Der Rollladen schließt nicht, solange die Tür offen ist",
+        last: "Grund und Position der letzten Fahrt",
+        position: "Aktuelle Position (100 % = offen); darunter Lamellen und letzte Änderung",
+        target: "Wo ASC den Rollladen gerade haben will, und warum",
+        blocked: "Warum der Rollladen nicht auf dem Ziel steht",
+        shading: "Beschattungszustand; darunter Helligkeit, Schwelle und Sonne",
+        window: "Fensterzustand aus den Kontakten",
+        residents: "Bewohner-Status für diesen Rollladen und seine Sensoren",
+        entity: "Verknüpfte Entität; Klick zeigt Details",
+        value: "Aktueller Zustand der Entität",
+        setting: "Feld, in dem die Entität genutzt wird",
+        used_by: "Rollläden und Profile, die die Entität nutzen",
+        changed: "Letzte Änderung des Zustands",
+      },
+      q_automatic: "Aus: ASC fährt diesen Rollladen nicht",
+      q_pause: "Eine Zeit lang keine automatischen Fahrten dieses Rollladens",
+      q_lock: "Rollladen halten oder auf bzw. zu erzwingen",
+      globals_edit: "Globale Einstellungen bearbeiten",
+    },
   },
 };
+
+// Documentation on GitHub (help, guides)
+const DOCS = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
 
 // The editor tab lives in its own file (same version as this one)
 let editorLoaded = null;
@@ -535,18 +658,18 @@ class AscSummaryPanel extends HTMLElement {
     const t = this._t;
     const ids = c.entities || {};
     const st = (id) => (id ? this._hass.states[id]?.state : undefined);
-    const box = (id, label) =>
+    const box = (id, label, tip) =>
       id && st(id) !== undefined
-        ? `<label class="q"><input type="checkbox" data-switch="${esc(id)}" ${st(id) === "on" ? "checked" : ""}> ${esc(label)}</label>`
+        ? `<label class="q" title="${esc(tip)}"><input type="checkbox" data-switch="${esc(id)}" ${st(id) === "on" ? "checked" : ""}> ${esc(label)}</label>`
         : "";
     const options = this._data.global.lock_options || [];
     const lock =
       ids.lock && st(ids.lock) !== undefined
-        ? `<label class="q">${esc(t.q_lock)} <select data-lock="${esc(ids.lock)}">${options
+        ? `<label class="q" title="${esc(t.tip.q_lock)}">${esc(t.q_lock)} <select data-lock="${esc(ids.lock)}">${options
             .map((o) => `<option value="${esc(o.value)}" ${st(ids.lock) === o.value ? "selected" : ""}>${esc(o.label)}</option>`)
             .join("")}</select></label>`
         : "";
-    return `<div class="quick">${box(ids.automatic, t.q_automatic)}${box(ids.pause, t.q_pause)}${lock}</div>`;
+    return `<div class="quick">${box(ids.automatic, t.q_automatic, t.tip.q_automatic)}${box(ids.pause, t.q_pause, t.tip.q_pause)}${lock}</div>`;
   }
 
   // Thresholds of a brightness / sun elevation mode, small below the mode
@@ -595,7 +718,7 @@ class AscSummaryPanel extends HTMLElement {
       .map(
         (sec) => `<div class="gsec"><h3>${esc(sec.title)}</h3><table><tbody>${sec.rows
           .map(
-            (r) => `<tr class="${r.own ? "own" : ""}"><td>${esc(r.label)}</td><td>${this._globalValue(r)}${
+            (r) => `<tr class="${r.own ? "own" : ""}"><td title="${esc(r.help || "")}">${esc(r.label)}</td><td>${this._globalValue(r)}${
               r.own ? "" : ` <small>(${esc(t.default_value)})</small>`
             }</td></tr>`
           )
@@ -605,7 +728,7 @@ class AscSummaryPanel extends HTMLElement {
     return `<div class="card">
         <h2>${t.globals}</h2>
         <p class="hint"><small>${esc(t.globals_hint)}</small>${
-          admin ? ` <button class="link" id="edit_globals">${esc(t.globals_edit)}</button>` : ""
+          admin ? ` <button class="link" id="edit_globals" title="${esc(t.tip.globals_edit)}">${esc(t.globals_edit)}</button>` : ""
         }</p>
         <div class="gsecs">${sections}</div>
       </div>`;
@@ -785,7 +908,7 @@ class AscSummaryPanel extends HTMLElement {
         </li>`;
       })
       .join("");
-    const base = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
+    const base = DOCS;
     return `<div class="card onboarding">
         <h2>${esc(t.title)}</h2>
         <ol>${steps}</ol>
@@ -810,9 +933,9 @@ class AscSummaryPanel extends HTMLElement {
         const id = ids[k];
         if (toggles && id && this._hass.states[id]) {
           const on = this._hass.states[id].state === "on";
-          return `<label class="chip toggle ${on ? "on" : ""}"><input type="checkbox" role="switch" data-switch="${esc(id)}" ${on ? "checked" : ""}><span class="knob"></span>${esc(t.sw[k] || k)}</label>`;
+          return `<label class="chip toggle ${on ? "on" : ""}" title="${esc(t.tip.sw[k] || "")}"><input type="checkbox" role="switch" data-switch="${esc(id)}" ${on ? "checked" : ""}><span class="knob"></span>${esc(t.sw[k] || k)}</label>`;
         }
-        return `<span class="chip ${v ? "on" : ""}">${esc(t.sw[k] || k)}: ${this._bool(v)}</span>`;
+        return `<span class="chip ${v ? "on" : ""}" title="${esc(t.tip.sw[k] || "")}">${esc(t.sw[k] || k)}: ${this._bool(v)}</span>`;
       })
       .join("");
     const prot = Object.entries(g.protections)
@@ -820,15 +943,19 @@ class AscSummaryPanel extends HTMLElement {
       .map(([k]) => t.prot[k] || k)
       .join(", ");
     return `<div class="info">
-        <span><b>${t.sun}</b> ${t.azimuth} ${this._num(g.sun_azimuth, "°")}, ${t.elevation} ${this._num(
+        <span title="${esc(t.tip.sun)}"><b>${t.sun}</b> ${t.azimuth} ${this._num(g.sun_azimuth, "°")}, ${t.elevation} ${this._num(
       g.sun_elevation,
       "°"
     )}</span>
-        <span><b>${t.forecast}</b> ${this._num(g.forecast, ` ${temperatureUnit(this._hass)}`)}${
+        <span title="${esc(t.tip.forecast)}"><b>${t.forecast}</b> ${this._num(g.forecast, ` ${temperatureUnit(this._hass)}`)}${
       g.forecast_condition ? " " + esc(g.forecast_condition) : ""
     }</span>
-        <span><b>${t.house}</b> ${esc(g.house_status ?? t.none)}</span>
-        <span><b>${t.protections}</b> ${esc(prot || t.none)}</span>
+        <span title="${esc(t.tip.house)}"><b>${t.house}</b> ${esc(g.house_status ?? t.none)}</span>${
+          g.brightness !== null && g.brightness !== undefined
+            ? `<span title="${esc(t.tip.brightness)}"><b>${t.brightness}</b> ${this._num(g.brightness, " lx")}</span>`
+            : ""
+        }
+        <span title="${esc(t.tip.protections)}"><b>${t.protections}</b> ${esc(prot || t.none)}</span>
       </div>
       <div class="chips">${switches}</div>`;
   }
@@ -848,17 +975,17 @@ class AscSummaryPanel extends HTMLElement {
         ${this._onboarding()}
         <div class="card">
           <div class="head"><h2>${t.summary}</h2>
-            <button class="link" id="toggle_quick" aria-pressed="${this._showQuick ? "true" : "false"}">${
+            <button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
               this._showQuick ? t.quick_hide : t.quick_show
             }</button></div>
           ${this._globalInfo()}
           <div class="scroll"><table class="covers">
             <thead><tr>
-              <th>${t.covers}</th>${this._showQuick ? `<th>${t.quick}</th>` : ""}<th>${t.next_up}</th><th>${t.next_down}</th>
-              <th>${t.up_mode}</th><th>${t.down_mode}</th><th>${t.presence}</th>
-              <th>${t.shading_mode}</th><th>${t.party}</th><th>${t.lockout}</th>
-              <th>${t.last}</th><th>${t.position}</th><th>${t.target}</th><th>${t.blocked}</th>
-              <th>${t.shading}</th><th>${t.window}</th><th>${t.residents}</th>
+              <th title="${esc(t.tip.cols.covers)}">${t.covers}</th>${this._showQuick ? `<th title="${esc(t.tip.cols.quick)}">${t.quick}</th>` : ""}<th title="${esc(t.tip.cols.next_up)}">${t.next_up}</th><th title="${esc(t.tip.cols.next_down)}">${t.next_down}</th>
+              <th title="${esc(t.tip.cols.up_mode)}">${t.up_mode}</th><th title="${esc(t.tip.cols.down_mode)}">${t.down_mode}</th><th title="${esc(t.tip.cols.presence)}">${t.presence}</th>
+              <th title="${esc(t.tip.cols.shading_mode)}">${t.shading_mode}</th><th title="${esc(t.tip.cols.party)}">${t.party}</th><th title="${esc(t.tip.cols.lockout)}">${t.lockout}</th>
+              <th title="${esc(t.tip.cols.last)}">${t.last}</th><th title="${esc(t.tip.cols.position)}">${t.position}</th><th title="${esc(t.tip.cols.target)}">${t.target}</th><th title="${esc(t.tip.cols.blocked)}">${t.blocked}</th>
+              <th title="${esc(t.tip.cols.shading)}">${t.shading}</th><th title="${esc(t.tip.cols.window)}">${t.window}</th><th title="${esc(t.tip.cols.residents)}">${t.residents}</th>
             </tr></thead>
             <tbody>${this._coverRows()}</tbody>
           </table></div>
@@ -867,8 +994,8 @@ class AscSummaryPanel extends HTMLElement {
           <h2>${t.linked}</h2>
           <div class="scroll"><table>
             <thead><tr>
-              <th>${t.entity}</th><th>${t.value}</th><th>${t.setting}</th><th>${t.used_by}</th>
-              <th>${t.changed}</th>
+              <th title="${esc(t.tip.cols.entity)}">${t.entity}</th><th title="${esc(t.tip.cols.value)}">${t.value}</th><th title="${esc(t.tip.cols.setting)}">${t.setting}</th><th title="${esc(t.tip.cols.used_by)}">${t.used_by}</th>
+              <th title="${esc(t.tip.cols.changed)}">${t.changed}</th>
             </tr></thead>
             <tbody>${this._entityRows()}</tbody>
           </table></div>
@@ -893,6 +1020,9 @@ class AscSummaryPanel extends HTMLElement {
         header .grow { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
         nav button { white-space: nowrap; }
+        a.help { color: inherit; font-size: 14px; padding: 8px; border-radius: 4px; text-decoration: none;
+          white-space: nowrap; align-self: center; }
+        a.help:hover { background: rgba(255,255,255,.15); }
         /* Phones: the tabs in their own row below the title, scrollable */
         @media (max-width: 700px) {
           header { padding: 0 8px; }
@@ -979,13 +1109,14 @@ class AscSummaryPanel extends HTMLElement {
         .tab.active { opacity: 1; border-bottom-color: currentColor; }
       </style>
       <header>
-        <button id="menu" title="Menu">☰</button>
+        <button id="menu" title="${esc(t.tip.menu)}">☰</button>
         <span class="grow">${t.title}</span>
+        <a class="help" href="${DOCS}${t.help_page}" target="_blank" rel="noreferrer" title="${esc(t.tip.help)}">? ${t.help}</a>
         <nav>
-          <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview">${t.tab_overview}</button>
-          <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals">${t.tab_globals}</button>
-          ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit">${t.tab_edit}</button>` : ""}
-          <button id="refresh">${t.refresh}</button>
+          <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview" title="${esc(t.tip.tab_overview)}">${t.tab_overview}</button>
+          <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals" title="${esc(t.tip.tab_globals)}">${t.tab_globals}</button>
+          ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit" title="${esc(t.tip.tab_edit)}">${t.tab_edit}</button>` : ""}
+          <button id="refresh" title="${esc(t.tip.refresh)}">${t.refresh}</button>
         </nav>
       </header>
       <main>${body}</main>`;

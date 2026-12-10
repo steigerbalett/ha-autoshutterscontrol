@@ -18,7 +18,7 @@ detect manual drives, and inherit every setting from global to profile to cover.
 It rebuilds the functions of the FHEM module AutoShuttersControl (ASC) developed by CoolTux in Python and
 replaces per-cover blueprint automations.
 
-🚀 [Getting started](docs/en/getting-started.md) · 📖 [Setup guide](docs/en/setup.md) · [User guide](docs/en/usage.md) · [Documentation](docs/en/README.md)
+❓ [Help](docs/en/help.md) · 🚀 [Getting started](docs/en/getting-started.md) · 📖 [Setup guide](docs/en/setup.md) · [User guide](docs/en/usage.md) · [Documentation](docs/en/README.md)
 
 ### Installation
 
@@ -92,7 +92,7 @@ Handfahrten erkennen und jede Einstellung von global über Profil bis zum Rollla
 Sie baut die Funktionen des von CoolTux entwickelten FHEM-Moduls AutoShuttersControl (ASC) in Python nach und
 ersetzt Blueprint-Automationen je Rollladen.
 
-🚀 [Erste Schritte](docs/de/erste-schritte.md) · 📖 [Einrichtungsanleitung](docs/de/einrichtung.md) · [Bedienungsanleitung](docs/de/bedienung.md) · [Dokumentation](docs/de/README.md)
+❓ [Hilfe](docs/de/hilfe.md) · 🚀 [Erste Schritte](docs/de/erste-schritte.md) · 📖 [Einrichtungsanleitung](docs/de/einrichtung.md) · [Bedienungsanleitung](docs/de/bedienung.md) · [Dokumentation](docs/de/README.md)
 
 ### Installation
 

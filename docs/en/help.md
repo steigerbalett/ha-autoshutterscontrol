@@ -1,0 +1,121 @@
+# Help
+
+Step-by-step guides for AutoShuttersControl (ASC). The page *AutoShuttersControl* in the Home Assistant
+sidebar links here with **Help** at the top right.
+
+**Guides**
+
+- [Getting started](getting-started.md): install, add, first covers, in 5 minutes.
+- [Setup step by step](setup.md): from the installation to profiles, recipes for typical rooms and moving
+  from FHEM.
+- [User guide](usage.md): for everyone in the household. What the covers do by themselves, how to drive them
+  by hand, why a cover moves (or not).
+- [Documentation](README.md): every setting in detail.
+
+**How do I …?**
+
+1. [Where do I change settings?](#1-where-do-i-change-settings)
+2. [Change several covers at once](#2-change-several-covers-at-once)
+3. [Remove an own value again](#3-remove-an-own-value-again)
+4. [Water protection: close the cover when it rains and the window is open](#4-water-protection-close-the-cover-when-it-rains-and-the-window-is-open)
+5. [DWD rain radar instead of a rain sensor](#5-dwd-rain-radar-instead-of-a-rain-sensor)
+6. [Lock-out protection at the patio door](#6-lock-out-protection-at-the-patio-door)
+7. [Set up shading](#7-set-up-shading)
+8. [Find out why a cover moves (or not)](#8-find-out-why-a-cover-moves-or-not)
+
+Hover over fields, column headers, switches and buttons: a tooltip explains them.
+
+## 1. Where do I change settings?
+
+Every value applies in this order: **cover → profile → global → default**. An empty field takes the value of
+the next level.
+
+- **Global** (all covers): page *AutoShuttersControl*, tab *Globals*, button *Edit*. Or *Settings → Devices &
+  services → AutoShuttersControl → Configure*.
+- **Profile** (a group, e.g. "South side"): tab *Edit covers*, at the bottom with the profiles.
+- **Cover**: tab *Edit covers*, click the name of the cover.
+
+The settings are spread over pages (Schedule, Sensors, Window contacts, Shading, Rain, wind and frost …).
+Below every field it says what it does. Changes apply only after **Save**.
+
+## 2. Change several covers at once
+
+1. Open the tab *Edit covers*.
+2. Tick the covers on the left.
+3. Click **Edit selected**.
+4. Change the value, e.g. on the page *Privacy*. Fields in which the covers have different values show
+   *different values*. They stay as they are unless you change them.
+5. **Save**.
+
+## 3. Remove an own value again
+
+- Number and time fields: empty the field.
+- Selects: choose the entry with the brackets, e.g. *on (default)* or *off (global)*. The brackets show where
+  the value comes from.
+- Or click **Global** or **Default** next to the field.
+
+Then **Save**. The cover takes the value of the profile, the global settings or the default again.
+
+## 4. Water protection: close the cover when it rains and the window is open
+
+The water protection is on from the start. It needs a rain sensor and a window contact.
+
+1. Global, page *Sensors*: choose the **Rain sensor** (binary sensor, rain amount or the DWD rain radar, see
+   [5](#5-dwd-rain-radar-instead-of-a-rain-sensor)).
+2. On the cover, page *Window contacts*: enter the **window contact**.
+3. Page *Rain, wind and frost*, section *Water protection at an open window*:
+   - **Water protection drives**: *Only at the start of the rain* (default) closes only if the window is open
+     when the rain starts. If you open it during the rain for airing, the cover stays open. *Always* closes at
+     every open window while it rains.
+   - **Tilted window counts as**: *Open* (default) or *Closed*.
+   - **With lock-out protection**: *Lock-out protection wins* (default: nothing drives at an open door) or
+     *Water protection limited* (drives, but not further down than *Not further down than*, default 20 %).
+   - **Water protection position** (page *Positions*): where it drives, default 0 % = closed.
+   - **Back after the rain**: *Previous position* (default) or *Target state*.
+4. **Save**.
+
+## 5. DWD rain radar instead of a rain sensor
+
+Without an own rain sensor you can use the rain radar of the German weather service:
+
+1. Install the integration [DWD Precipitation](https://github.com/steigerbalett/ha-dwd-precipitation) and add
+   your location.
+2. Add a **rain warning** there, e.g. "Windows". The lead time for "soon" is set there.
+3. In ASC global, page *Sensors*: choose the entity *… Rain warning status* as **Rain sensor**.
+4. Page *Rain, wind and frost*: to drive already at "rain soon", switch on **Already at "rain soon"** for the
+   rain protection and/or the water protection.
+5. **Save**.
+
+## 6. Lock-out protection at the patio door
+
+1. On the cover, page *Window contacts*: enter the **door contact**.
+2. Choose **Lock-out protection**: *Soft* (does not close while the door is open) or *Hard* (also locks the
+   actuator, with an entity under *Hardware lock*).
+3. **Save**.
+
+Rain or water protection drive at an open door only if you allow it under *With lock-out protection* (see
+[4](#4-water-protection-close-the-cover-when-it-rains-and-the-window-is-open)).
+
+## 7. Set up shading
+
+1. Global, page *Sensors*: choose **Brightness sensors** and **Outdoor temperature**.
+2. On the cover (or in the profile), page *Shading*: set **Shading** to *Always*, *Only when someone is at
+   home* or *Only when nobody is at home*, and enter the **window direction**.
+3. Check the thresholds (brightness, temperature, sun elevation). The overview shows in the column *Shading
+   info* whether the sun is on the window and which brightness applies now.
+4. **Save**.
+
+More in the recipe [South side](setup.md#south-side-shading-in-sun-and-heat).
+
+## 8. Find out why a cover moves (or not)
+
+1. Page *AutoShuttersControl*, tab *Overview*.
+2. In the row of the cover:
+   - **Target**: where ASC wants it, below the reason.
+   - **Not driven because**: why it is not there (e.g. manual, pause, lock-out protection).
+   - **Last drive**: reason and time of the last drive.
+3. The Home Assistant logbook lists every drive with its reason.
+4. To try things without driving: switch on **Simulation**.
+
+More under [Why does the cover (not) move?](usage.md#6-why-does-the-cover-not-move) and
+[When something does not work](setup.md#12-when-something-does-not-work).

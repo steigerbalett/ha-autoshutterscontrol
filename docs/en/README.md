@@ -15,7 +15,7 @@ repository to get them.
 
 New here? [Getting started](getting-started.md) takes you to your first cover in ten minutes. The
 [setup guide](setup.md) explains everything step by step, with recipes for typical rooms. For everyday use
-there is the [user guide](usage.md).
+there is the [user guide](usage.md). Short guides for common tasks are in the [help](help.md).
 
 There is **one** entry for the whole house.
 
@@ -590,7 +590,8 @@ Once every step is done, it disappears by itself. The button
 
 It shows:
 
-- on top sun azimuth and elevation, forecast today, house status, active protection and all global
+- on top sun azimuth and elevation, forecast today, house status, current brightness (with global brightness
+  sensors), active protection (water as soon as a cover has water protection, wind, frost) and all global
   switches;
 - per cover: next opening and next closing, morning/evening drive by, residents up/down, shading, party
   mode, lock-out, last drive (reason, position, time), position and slats, target with reason, not driven
@@ -607,6 +608,9 @@ It shows:
   have it in this field.
 
 On the sidebar page a click on a cover or an entity opens its dialog.
+
+Hover over column headers, switches, fields and buttons: a tooltip explains them. The link **Help** at the top
+right opens the [help](help.md) with step-by-step guides on GitHub.
 
 ### Edit covers
 

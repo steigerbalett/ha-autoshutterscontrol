@@ -54,6 +54,12 @@ const TEXTS = {
     show_buttons: "Show buttons",
     show_automatic: "Show switch Control by ASC",
     confirm_lockout: "Ask before closing at an open door",
+    tip_target: "Where AutoShuttersControl wants the cover now, and why",
+    tip_because: "Why the cover is not at the target",
+    tip_times: "Next automatic opening and closing",
+    tip_automatic: "ASC drives this cover. Click: switch off (manual)",
+    tip_manual: "ASC does not drive this cover. Click: switch on again",
+    tip_apply: "Drive to the position AutoShuttersControl wants now",
   },
   de: {
     name: "AutoShuttersControl",
@@ -94,6 +100,12 @@ const TEXTS = {
     show_buttons: "Knöpfe zeigen",
     show_automatic: "Schalter Steuerung per ASC zeigen",
     confirm_lockout: "Vor dem Schließen bei offener Tür fragen",
+    tip_target: "Wo AutoShuttersControl den Rollladen gerade haben will, und warum",
+    tip_because: "Warum der Rollladen nicht auf dem Ziel steht",
+    tip_times: "Nächstes automatisches Öffnen und Schließen",
+    tip_automatic: "ASC fährt diesen Rollladen. Klick: ausschalten (Hand)",
+    tip_manual: "ASC fährt diesen Rollladen nicht. Klick: wieder einschalten",
+    tip_apply: "Auf die Position fahren, die AutoShuttersControl gerade will",
   },
 };
 
@@ -416,12 +428,12 @@ class AscBaseCard extends HTMLElement {
         c.target_position === null || c.target_position === undefined
           ? esc(c.target)
           : `${esc(c.target)} ${formatNumber(this._hass, c.target_position, 0)} %`;
-      lines.push(`<span class="line">${t.target}: ${target}${c.target_reason ? ` · ${esc(c.target_reason)}` : ""}</span>`);
-      if (c.blocked_by) lines.push(`<span class="block">${t.because}: ${esc(c.blocked_by)}</span>`);
+      lines.push(`<span class="line" title="${esc(t.tip_target)}">${t.target}: ${target}${c.target_reason ? ` · ${esc(c.target_reason)}` : ""}</span>`);
+      if (c.blocked_by) lines.push(`<span class="block" title="${esc(t.tip_because)}">${t.because}: ${esc(c.blocked_by)}</span>`);
     }
     if (cfg.show_times && cfg.layout !== "compact") {
       lines.push(
-        `<span class="line">${t.next_up} ${this._time(c.next_up)} · ${t.next_down} ${this._time(c.next_down)}</span>`,
+        `<span class="line" title="${esc(t.tip_times)}">${t.next_up} ${this._time(c.next_up)} · ${t.next_down} ${this._time(c.next_down)}</span>`,
       );
     }
     const flags = [];
@@ -444,10 +456,10 @@ class AscBaseCard extends HTMLElement {
     if (cfg.show_automatic && auto) {
       const on = c.automatic && !c.override_until;
       controls += `<button data-act="automatic" data-id="${id}" class="${on ? "on" : ""}"
-        title="${on ? t.automatic : t.manual}">${on ? "A" : "✋"}</button>`;
+        title="${on ? t.tip_automatic : t.tip_manual}">${on ? "A" : "✋"}</button>`;
     }
     if (cfg.show_buttons && c.entities?.apply_target && cfg.layout !== "compact") {
-      controls += `<button data-act="apply" data-id="${id}" title="${t.apply}">⤓</button>`;
+      controls += `<button data-act="apply" data-id="${id}" title="${t.tip_apply}">⤓</button>`;
     }
     let confirm = "";
     if (this._confirm === c.entity_id) {

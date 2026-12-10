@@ -107,6 +107,31 @@ const TEXTS = {
     fhem_same: "already so",
     fhem_inherit: "as inherited",
     fhem_inherit_own: "inherited again (own value removed)",
+    tip: {
+      edit: "Change the settings",
+      duplicate: "Add more covers with the settings of this one",
+      remove: "Remove from AutoShuttersControl (the cover itself stays in Home Assistant)",
+      remove_yes: "Remove now",
+      remove_no: "Keep",
+      add: "Add covers that AutoShuttersControl should drive",
+      add_yes: "Add the selected covers",
+      dup_yes: "Add the selected covers with the copied settings",
+      save: "Save all changes on every page",
+      back: "Back without saving",
+      undo: "Undo the change of this field",
+      inherit: "Remove the own value: the field takes the value of the profile, the global settings or the default",
+      preset: "Fill in the values of this preset (saved only with Save)",
+      fhem: "Read the attributes of this shutter from FHEM ASC",
+      fhem_read: "Read the pasted FHEM list",
+      fhem_take: "Take over the checked values (saved only with Save)",
+      fhem_back: "Back without taking over",
+      fhem_goto: "Go to the page of this value",
+      fhem_report_hide: "Hide the report",
+      section: "Show the settings of this page",
+      edit_profile: "Change the settings of this profile",
+      drop: "Remove this entity",
+      dismiss: "Close the message",
+    },
   },
   de: {
     add: "Rollläden hinzufügen",
@@ -211,6 +236,31 @@ const TEXTS = {
     fhem_same: "schon so",
     fhem_inherit: "wie geerbt",
     fhem_inherit_own: "wieder geerbt (eigener Wert entfernt)",
+    tip: {
+      edit: "Einstellungen ändern",
+      duplicate: "Weitere Rollläden mit den Einstellungen dieses Rollladens hinzufügen",
+      remove: "Aus AutoShuttersControl entfernen (der Rollladen selbst bleibt in Home Assistant)",
+      remove_yes: "Jetzt entfernen",
+      remove_no: "Behalten",
+      add: "Rollläden hinzufügen, die AutoShuttersControl fahren soll",
+      add_yes: "Die ausgewählten Rollläden hinzufügen",
+      dup_yes: "Die ausgewählten Rollläden mit den kopierten Einstellungen hinzufügen",
+      save: "Alle Änderungen auf allen Seiten speichern",
+      back: "Zurück ohne Speichern",
+      undo: "Änderung dieses Felds zurücknehmen",
+      inherit: "Eigenen Wert entfernen: Das Feld übernimmt den Wert des Profils, der globalen Einstellungen oder den Standard",
+      preset: "Werte dieser Voreinstellung eintragen (gespeichert erst mit Speichern)",
+      fhem: "Attribute dieses Rollladens aus FHEM ASC einlesen",
+      fhem_read: "Eingefügte FHEM-Liste einlesen",
+      fhem_take: "Angehakte Werte übernehmen (gespeichert erst mit Speichern)",
+      fhem_back: "Zurück ohne Übernehmen",
+      fhem_goto: "Zur Seite dieses Werts",
+      fhem_report_hide: "Bericht ausblenden",
+      section: "Einstellungen dieser Seite zeigen",
+      edit_profile: "Einstellungen dieses Profils ändern",
+      drop: "Diese Entität entfernen",
+      dismiss: "Meldung schließen",
+    }
   },
 };
 
@@ -1106,7 +1156,7 @@ class AscEditor extends HTMLElement {
     }
     return `
       <div class="field ${changed ? "changed" : ""}" data-field="${key}">
-        <div class="label">${esc(this._label(field))}</div>
+        <div class="label" title="${esc(help)}">${esc(this._label(field))}</div>
         <div class="input">${input}</div>
         <div class="actions">${actions.join("")}</div>
         ${help ? `<div class="help">${esc(help)}</div>` : ""}
@@ -1132,6 +1182,7 @@ class AscEditor extends HTMLElement {
       if (old?.isConnected) {
         const template = document.createElement("template");
         template.innerHTML = this._fieldHtml(this._field(key));
+        this._tips(template.content);
         old.replaceWith(template.content);
       }
     } finally {
@@ -1401,7 +1452,16 @@ class AscEditor extends HTMLElement {
         }
       </style>
       ${message}${body}${busy}`;
+    this._tips(this.shadowRoot);
     this._updateButtons();
+  }
+
+  // Tooltips: every button and link by its action (unless it has its own)
+  _tips(root) {
+    const tips = this._t.tip || {};
+    for (const el of root.querySelectorAll("[data-act]")) {
+      if (!el.title && tips[el.dataset.act]) el.title = tips[el.dataset.act];
+    }
   }
 }
 

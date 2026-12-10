@@ -51,7 +51,7 @@
     "step": {
       "init": {
         "title": "Global settings",
-        "description": "These values apply to all covers unless a profile or the cover sets its own value.",
+        "description": "These values apply to all covers unless a profile or the cover sets its own value. [Help]({docs}/en/help.md)",
         "menu_options": {
           "summary": "Overview",
           "schedule": "Schedule",
@@ -1013,7 +1013,7 @@
         },
         "menu": {
           "title": "Profile {name}",
-          "description": "Only set what differs from the global settings. Empty fields inherit.",
+          "description": "Only set what differs from the global settings. Empty fields inherit. [Help]({docs}/en/help.md)",
           "menu_options": {
             "base": "Name",
             "schedule": "Schedule",
@@ -1997,7 +1997,7 @@
         },
         "menu": {
           "title": "Cover {name}",
-          "description": "Only set what differs from the profile or the global settings. Empty fields inherit.",
+          "description": "Only set what differs from the profile or the global settings. Empty fields inherit. [Help]({docs}/en/help.md)",
           "menu_options": {
             "base": "Name and profile",
             "schedule": "Schedule",

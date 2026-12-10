@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.2-beta.4
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Overview page: the header shows *water* (as soon as a cover has water protection) instead of the global rain
+  protection, and the current brightness of the global brightness sensors.
+- Tooltips: column headers, global values, switches, controls and buttons of the overview page, fields and
+  buttons of *Edit covers*, the global settings tab and the dashboard card explain themselves on hover.
+- Help: new page with step-by-step guides on GitHub (`docs/de/hilfe.md`, `docs/en/help.md`), linked as **Help**
+  in the header of the overview page, in the menus of the settings dialogs and in the README.
+
 ## 2026.12.2-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

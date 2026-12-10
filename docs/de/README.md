@@ -15,7 +15,8 @@ Repository *Beta-Versionen anzeigen* ein.
 
 Neu hier? [Erste Schritte](erste-schritte.md) bringt dich in zehn Minuten zum ersten Rollladen. Die
 [Einrichtungsanleitung](einrichtung.md) erklärt alles Schritt für Schritt, mit Rezepten für
-typische Räume. Für den Alltag gibt es die [Bedienungsanleitung](bedienung.md).
+typische Räume. Für den Alltag gibt es die [Bedienungsanleitung](bedienung.md). Kurze Anleitungen für
+häufige Aufgaben stehen in der [Hilfe](hilfe.md).
 
 Es gibt **einen** Eintrag für das ganze Haus.
 
@@ -602,8 +603,9 @@ Der Knopf *Erste Schritte zeigen* am zentralen Gerät holt sie jederzeit zurück
 
 Gezeigt werden:
 
-- oben Sonnenrichtung und Sonnenhöhe, Vorhersage heute, Haus-Status, aktive Schutzfunktionen und alle
-  globalen Schalter;
+- oben Sonnenrichtung und Sonnenhöhe, Vorhersage heute, Haus-Status, aktuelle Helligkeit (mit globalen
+  Helligkeitssensoren), aktive Schutzfunktionen (Wasser, sobald ein Rollladen Wasserschutz hat, Wind, Frost) und
+  alle globalen Schalter;
 - je Rollladen: nächste Öffnung und nächstes Schließen, Morgens/Abends fahren nach, Bewohner auf/zu,
   Beschattung, Partymodus, Aussperrschutz, letzte Fahrt (Grund, Position, Zeit), Position und Lamellen, Ziel
   mit Grund, Nicht gefahren wegen, Beschattungszustand seit, Fenster, Bewohner sowie Hinweise wie Pause,
@@ -620,6 +622,9 @@ Gezeigt werden:
   eingetragen haben.
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
+
+Fährst du mit der Maus über Spaltenköpfe, Schalter, Felder und Knöpfe, erklärt ein Tooltip sie. Der Link
+**Hilfe** oben rechts öffnet die [Hilfe](hilfe.md) mit Schritt-für-Schritt-Anleitungen auf GitHub.
 
 ### Rollläden bearbeiten
 

@@ -1,0 +1,121 @@
+# Hilfe
+
+Hier findest du Schritt-für-Schritt-Anleitungen für AutoShuttersControl (ASC). Die Seite *AutoShuttersControl*
+in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierher.
+
+**Anleitungen**
+
+- [Erste Schritte](erste-schritte.md): installieren, hinzufügen, erste Rollläden, in 5 Minuten.
+- [Einrichtung Schritt für Schritt](einrichtung.md): von der Installation bis zu Profilen, Rezepten für
+  typische Räume und dem Umstieg von FHEM.
+- [Bedienungsanleitung](bedienung.md): für alle im Haushalt. Was die Rollläden von selbst tun, wie man sie von
+  Hand fährt, warum ein Rollladen (nicht) fährt.
+- [Dokumentation](README.md): alle Einstellungen im Detail.
+
+**Wie mache ich …?**
+
+1. [Wo ändere ich Einstellungen?](#1-wo-ändere-ich-einstellungen)
+2. [Mehrere Rollläden auf einmal ändern](#2-mehrere-rollläden-auf-einmal-ändern)
+3. [Einen eigenen Wert wieder entfernen](#3-einen-eigenen-wert-wieder-entfernen)
+4. [Wasserschutz: Rollladen bei Regen und offenem Fenster schließen](#4-wasserschutz-rollladen-bei-regen-und-offenem-fenster-schließen)
+5. [Regenradar des DWD statt eines Regensensors](#5-regenradar-des-dwd-statt-eines-regensensors)
+6. [Aussperrschutz an der Terrassentür](#6-aussperrschutz-an-der-terrassentür)
+7. [Beschattung einrichten](#7-beschattung-einrichten)
+8. [Herausfinden, warum ein Rollladen (nicht) fährt](#8-herausfinden-warum-ein-rollladen-nicht-fährt)
+
+Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
+
+## 1. Wo ändere ich Einstellungen?
+
+Jeder Wert gilt in dieser Reihenfolge: **Rollladen → Profil → global → Standard**. Ein leeres Feld übernimmt
+den Wert der nächsten Ebene.
+
+- **Global** (für alle Rollläden): Seite *AutoShuttersControl*, Reiter *Global*, Knopf *Bearbeiten*. Oder
+  *Einstellungen → Geräte & Dienste → AutoShuttersControl → Konfigurieren*.
+- **Profil** (für eine Gruppe, z. B. „Südseite“): Reiter *Rollläden bearbeiten*, unten bei den Profilen.
+- **Rollladen**: Reiter *Rollläden bearbeiten*, Name des Rollladens anklicken.
+
+Die Einstellungen sind auf Seiten verteilt (Zeitplan, Sensoren, Fensterkontakte, Beschattung, Regen, Wind und
+Frost …). Unter jedem Feld steht, was es tut. Änderungen gelten erst nach **Speichern**.
+
+## 2. Mehrere Rollläden auf einmal ändern
+
+1. Reiter *Rollläden bearbeiten* öffnen.
+2. Die Rollläden links ankreuzen.
+3. **Auswahl bearbeiten** klicken.
+4. Den Wert ändern, z. B. auf der Seite *Sichtschutz*. Felder, in denen die Rollläden verschiedene Werte haben,
+   zeigen *verschiedene Werte*. Sie bleiben so, solange du sie nicht änderst.
+5. **Speichern**.
+
+## 3. Einen eigenen Wert wieder entfernen
+
+- Zahlen- und Zeitfelder: das Feld leeren.
+- Auswahlfelder: den Eintrag mit der Klammer wählen, z. B. *an (Standard)* oder *aus (global)*. Die Klammer
+  zeigt, woher der Wert kommt.
+- Oder neben dem Feld auf **Global** bzw. **Standard** klicken.
+
+Danach **Speichern**. Der Rollladen übernimmt wieder den Wert von Profil, global oder Standard.
+
+## 4. Wasserschutz: Rollladen bei Regen und offenem Fenster schließen
+
+Der Wasserschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fensterkontakt.
+
+1. Global, Seite *Sensoren*: den **Regensensor** wählen (Binärsensor, Regenmenge oder das DWD-Regenradar, siehe
+   [5](#5-regenradar-des-dwd-statt-eines-regensensors)).
+2. Am Rollladen, Seite *Fensterkontakte*: den **Fensterkontakt** eintragen.
+3. Seite *Regen, Wind und Frost*, Bereich *Wasserschutz am offenen Fenster*:
+   - **Wasserschutz fährt**: *Nur bei Regenbeginn* (Standard) schließt nur, wenn das Fenster offen ist, wenn der
+     Regen beginnt. Öffnest du es während des Regens zum Lüften, bleibt der Rollladen offen. *Immer* schließt bei
+     jedem offenen Fenster, solange es regnet.
+   - **Gekipptes Fenster zählt als**: *Offen* (Standard) oder *Geschlossen*.
+   - **Bei Aussperrschutz**: *Aussperrschutz hat Vorrang* (Standard: an einer offenen Tür fährt nichts) oder
+     *Wasserschutz begrenzt* (fährt, aber nicht weiter zu als *Nicht weiter zu als*, Standard 20 %).
+   - **Position Wasserschutz** (Seite *Positionen*): wohin er fährt, Standard 0 % = zu.
+   - **Zurück nach dem Regen**: *Vorherige Position* (Standard) oder *Zielzustand*.
+4. **Speichern**.
+
+## 5. Regenradar des DWD statt eines Regensensors
+
+Ohne eigenen Regensensor nimmst du das Regenradar des Deutschen Wetterdienstes:
+
+1. Die Integration [DWD Precipitation](https://github.com/steigerbalett/ha-dwd-precipitation) installieren und
+   deinen Ort hinzufügen.
+2. Dort eine **Regenwarnung** anlegen, z. B. „Fenster“. Die Vorlaufzeit für „Bald“ stellst du dort ein.
+3. In ASC global, Seite *Sensoren*: als **Regensensor** die Entität *… Regenwarnung Status* wählen.
+4. Seite *Regen, Wind und Frost*: Soll schon bei „Regen bald“ gefahren werden, **Schon bei „Regen bald“**
+   einschalten, beim Regenschutz und/oder beim Wasserschutz.
+5. **Speichern**.
+
+## 6. Aussperrschutz an der Terrassentür
+
+1. Am Rollladen, Seite *Fensterkontakte*: den **Türkontakt** eintragen.
+2. **Aussperrschutz** wählen: *Weich* (schließt nicht, solange die Tür offen ist) oder *Hart* (zusätzlich wird
+   der Aktor gesperrt, mit einer Entität unter *Hardware-Sperre*).
+3. **Speichern**.
+
+Der Regen- oder Wasserschutz fährt bei offener Tür nur, wenn du das unter *Bei Aussperrschutz* erlaubst
+(siehe [4](#4-wasserschutz-rollladen-bei-regen-und-offenem-fenster-schließen)).
+
+## 7. Beschattung einrichten
+
+1. Global, Seite *Sensoren*: **Helligkeitssensoren** und **Außentemperatur** wählen.
+2. Am Rollladen (oder im Profil), Seite *Beschattung*: **Beschattung** auf *Immer*, *Nur wenn jemand zu Hause ist* oder *Nur wenn
+   niemand zu Hause ist* stellen und die **Fensterrichtung** eintragen.
+3. Schwellen prüfen (Helligkeit, Temperatur, Sonnenhöhe). Die Übersicht zeigt in der Spalte *Beschattung Info*,
+   ob die Sonne auf das Fenster scheint und welche Helligkeit gerade gilt.
+4. **Speichern**.
+
+Mehr dazu im Rezept [Südseite](einrichtung.md#südseite-beschattung-bei-sonne-und-wärme).
+
+## 8. Herausfinden, warum ein Rollladen (nicht) fährt
+
+1. Seite *AutoShuttersControl*, Reiter *Übersicht*.
+2. In der Zeile des Rollladens:
+   - **Ziel**: wo ASC ihn haben will, darunter der Grund.
+   - **Nicht gefahren wegen**: warum er nicht dort steht (z. B. Hand, Pause, Aussperrschutz).
+   - **Letzte Fahrt**: Grund und Zeit der letzten Fahrt.
+3. Im Logbuch von Home Assistant steht jede Fahrt mit Grund.
+4. Zum Ausprobieren ohne Fahren: den Schalter **Simulation** einschalten.
+
+Weiteres unter [Warum fährt der Rollladen (nicht)?](bedienung.md#6-warum-fährt-der-rollladen-nicht) und
+[Wenn etwas nicht klappt](einrichtung.md#12-wenn-etwas-nicht-klappt).

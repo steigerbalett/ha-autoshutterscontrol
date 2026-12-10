@@ -82,3 +82,27 @@ async def test_dwd_intensity(hass: HomeAssistant, noon) -> None:  # noqa: F811
     )
     await put(hass, RAIN_ENTITY, "0.6")
     assert calls[-1].data["position"] == 30
+
+
+async def test_header_water_and_brightness(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    """2026.12.2-beta.4: header shows water instead of rain, and the brightness."""
+    hass.states.async_set(RAIN_ENTITY, "rain")
+    hass.states.async_set("sensor.lux", "12345.4", {"unit_of_measurement": "lx"})
+    hass.states.async_set("sensor.wm2", "100", {"unit_of_measurement": "W/m²"})
+    await setup_entry(
+        hass,
+        {
+            **TIME_MODE,
+            "rain_sensor": RAIN_ENTITY,
+            "brightness_sensor": ["sensor.lux", "sensor.wm2"],
+        },
+        [cover_subentry(settings={"window_open_sensor": WINDOW})],
+    )
+    manager = hass.config_entries.async_loaded_entries("autoshutterscontrol")[0].runtime_data
+    head = manager.summary()["global"]
+    assert "rain" not in head["protections"]
+    assert head["protections"]["rain_window"] is False
+    assert head["brightness"] == 12345
+    rows = {r["key"]: r for s in manager.globals_summary() for r in s["rows"]}
+    assert rows["rain_window"]["help"]
+    assert "{" not in rows["rain_sensor"]["help"]

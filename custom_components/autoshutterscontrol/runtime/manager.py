@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Callable, Mapping
 from datetime import date, datetime, time as dt_time, timedelta
 import random
+import re
 import time as monotonic_time
 from typing import Any
 
@@ -81,6 +82,7 @@ from ..engine.protection import (
     FROST,
     PROTECTIONS,
     RAIN,
+    RAIN_WINDOW,
     WIND,
     Protection,
     as_value,
@@ -103,6 +105,7 @@ from ..engine.settings import (
     TWILIGHT_REAL,
     TYPE_BLIND,
     WINDOW_CLOSED,
+    combine,
     hidden as setting_hidden,
     sections_for,
     settings_for,
@@ -123,6 +126,7 @@ from .common import (
     _number,
     _parse,
     _state_value,
+    is_irradiance,
     link_targets,
     protection_delays,
     protection_raw,
@@ -891,6 +895,16 @@ class AscManager:
                 return text
         return key
 
+    def help_text(self, key: str, texts: Mapping[str, str] | None = None) -> str:
+        """Translated description of a setting (tooltip), without placeholders."""
+        texts = self.texts if texts is None else texts
+        step = text_step(key)
+        text = texts.get(f"options.step.{step}.data_description.{key}") or texts.get(
+            f"config_subentries.cover.step.{step}.data_description.{key}", ""
+        )
+        lines = [line for line in text.split("\n") if not line.strip().startswith("↳")]
+        return re.sub(r"\{[^}]*\}", "", " ".join(lines)).strip()
+
     def option_text(self, key: str, value: Any, texts: Mapping[str, str] | None = None) -> Any:
         """Translated option of a select setting."""
         if value is None:
@@ -1094,6 +1108,7 @@ class AscManager:
         return {
             "key": key,
             "label": self.label(key, texts),
+            "help": self.help_text(key, texts),
             "kind": kind,
             "unit": setting.unit,
             "value": value,
@@ -1127,7 +1142,14 @@ class AscManager:
                 "sun_elevation": round(self.sun.elevation(now), 1),
                 "forecast": temp,
                 "forecast_condition": condition,
-                "protections": {k: v.active for k, v in self.global_protect.items()},
+                # Header: water protection (any cover) instead of the rain protection
+                "protections": {
+                    RAIN_WINDOW: any(
+                        c.protections()[RAIN_WINDOW] for c in self.controllers.values()
+                    ),
+                    **{k: v.active for k, v in self.global_protect.items() if k != RAIN},
+                },
+                "brightness": self.global_brightness(),
             },
             "covers": [
                 c.summary(texts) for c in sorted(self.controllers.values(), key=lambda c: c.name)
@@ -1135,6 +1157,25 @@ class AscManager:
             "entities": self.linked_entities(texts),
             "onboarding": self.onboarding(),
         }
+
+    def global_brightness(self) -> int | None:
+        """Current brightness (lx) of the global brightness sensors, if any.
+
+        W/m² sensors count with the irradiance factor, several sensors are combined
+        as set (highest, lowest or average).
+        """
+        cfg = self.global_cfg
+        values = []
+        for entity_id in cfg["brightness_sensor"] or ():
+            value = _number(self.hass, entity_id)
+            if value is None:
+                continue
+            state = self.hass.states.get(entity_id)
+            if state is not None and is_irradiance(state):
+                value *= cfg["irradiance_factor"]
+            values.append(value)
+        result = combine(values, cfg["brightness_combine"])
+        return None if result is None else round(result)
 
     def _switch_entities(self) -> dict[str, str | None]:
         """Entity ids of the global switches (toggles on the overview page)."""

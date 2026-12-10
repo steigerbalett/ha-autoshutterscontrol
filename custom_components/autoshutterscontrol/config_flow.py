@@ -510,6 +510,7 @@ class AscOptionsFlow(OptionsFlow):
                 STEP_RESET,
                 STEP_SAVE,
             ],
+            description_placeholders={"docs": DOCS_URL},
         )
 
     async def async_step_summary(self, user_input=None) -> ConfigFlowResult:
@@ -1164,7 +1165,7 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
         return self.async_show_menu(
             step_id="menu",
             menu_options=[STEP_BASE, *self._sections(), *extra, STEP_RESET, STEP_SAVE],
-            description_placeholders={"name": self._title or ""},
+            description_placeholders={"name": self._title or "", "docs": DOCS_URL},
         )
 
     async def async_step_menu(self, user_input=None) -> SubentryFlowResult:
