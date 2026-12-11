@@ -67,7 +67,8 @@ The water protection is on from the start. It needs a rain sensor and a window c
    - **Water protection drives**: *Only at the start of the rain* (default) closes only if the window is open
      when the rain starts. If you open it during the rain for airing, the cover stays open. *Always* closes at
      every open window while it rains.
-   - **Tilted window counts as**: *Open* (default) or *Closed*.
+   - **Tilted window counts as**: *Half (50 %)* (default: only half the way, covers the upper, wider open
+     part), *Open* or *Closed*.
    - **With lock-out protection**: *Lock-out protection wins* (default: nothing drives at an open door) or
      *Water protection limited* (drives, but not further down than *Not further down than*, default 20 %).
    - **Water protection position** (page *Positions*): where it drives, default 0 % = closed.

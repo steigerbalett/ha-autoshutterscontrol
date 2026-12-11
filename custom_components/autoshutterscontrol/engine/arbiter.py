@@ -460,15 +460,28 @@ def force_wish(cfg: Mapping[str, Any], force: str | None) -> Wish | None:
     return Wish(PRIO_FORCE, "force", kind, cfg[key], REASON_FORCE, bypass_rules=True)
 
 
-def rain_window_wish(cfg: Mapping[str, Any], active: bool, lockout: bool) -> Wish | None:
+def rain_window_wish(
+    cfg: Mapping[str, Any],
+    active: bool,
+    lockout: bool,
+    half: bool = False,
+    wanted: float | None = None,
+) -> Wish | None:
     """Rain with an open window: close (water protection).
 
-    With lock-out protection active, the lock-out wins (no drive), or the cover
-    goes down at most to the minimum position, so nobody is locked out.
+    ``half`` (tilted window, setting "50 %"): only half the way to the water
+    protection position, enough to cover the upper, wider open part. The water
+    protection never opens a cover further than the functions below want
+    (``wanted``). With lock-out protection active, the lock-out wins (no drive),
+    or the cover goes down at most to the minimum position, so nobody is locked out.
     """
     if not active:
         return None
     position = cfg["pos_rain_window"]
+    if half:
+        position = round(100 - (100 - position) / 2)
+    if wanted is not None:
+        position = min(position, round(wanted))
     if lockout:
         if cfg["rain_window_lockout"] != RAIN_LOCKOUT_LIMITED:
             return None
@@ -551,6 +564,7 @@ def build_wishes(
     hot_day: bool = False,
     force: str | None = None,
     rain_window: bool = False,
+    rain_window_half: bool = False,
     wind: bool = False,
     rain: bool = False,
     lockout: bool = False,
@@ -607,7 +621,7 @@ def build_wishes(
     top = [
         emergency_wish(cfg, emergency),
         force_wish(cfg, force),
-        rain_window_wish(cfg, rain_window, lockout),
+        rain_window_wish(cfg, rain_window, lockout, rain_window_half, wanted),
         *weather_wishes(cfg, wind, rain, wanted),
         locked,
         defense,

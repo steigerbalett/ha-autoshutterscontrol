@@ -125,6 +125,8 @@ const TEXTS = {
     },
     prot: { rain: "rain", wind: "wind", frost: "frost", rain_window: "water" },
     brightness: "Brightness",
+    columns: "Columns",
+    columns_default: "Default",
     help: "Help",
     help_page: "en/help.md",
     tip: {
@@ -134,6 +136,7 @@ const TEXTS = {
       tab_overview: "All covers with their settings and current states",
       tab_globals: "Settings that apply to all covers unless a profile or cover has its own value",
       tab_edit: "Change the settings of one or several covers",
+      columns: "Choose the columns of the table (stored in this browser)",
       quick: "Show or hide the column with switches for automatic, pause and lock of every cover",
       sun: "Position of the sun now: direction (azimuth, 180° = south) and height above the horizon",
       forecast: "Highest temperature of the weather forecast for today (used for hot days and smart shading)",
@@ -308,6 +311,8 @@ const TEXTS = {
     },
     prot: { rain: "Regen", wind: "Wind", frost: "Frost", rain_window: "Wasser" },
     brightness: "Helligkeit",
+    columns: "Spalten",
+    columns_default: "Standard",
     help: "Hilfe",
     help_page: "de/hilfe.md",
     tip: {
@@ -317,6 +322,7 @@ const TEXTS = {
       tab_overview: "Alle Rollläden mit Einstellungen und aktuellem Zustand",
       tab_globals: "Einstellungen für alle Rollläden, solange ein Profil oder Rollladen keinen eigenen Wert hat",
       tab_edit: "Einstellungen eines oder mehrerer Rollläden ändern",
+      columns: "Spalten der Tabelle auswählen (in diesem Browser gespeichert)",
       quick: "Spalte mit Schaltern für Automatik, Pause und Sperre jedes Rollladens ein- oder ausblenden",
       sun: "Sonnenstand jetzt: Richtung (Azimut, 180° = Süden) und Höhe über dem Horizont",
       forecast: "Höchsttemperatur der Wettervorhersage für heute (für heiße Tage und die smarte Beschattung)",
@@ -369,6 +375,14 @@ const TEXTS = {
     },
   },
 };
+
+// Columns of the cover table that can be switched off (the name is always shown)
+const COLUMNS = [
+  "next_up", "next_down", "up_mode", "down_mode", "presence", "shading_mode", "party", "lockout",
+  "last", "position", "target", "blocked", "shading", "window", "residents",
+];
+const COLUMNS_DEFAULT = COLUMNS.filter((k) => k !== "party" && k !== "residents");
+const COLUMNS_KEY = "autoshutterscontrol-columns";
 
 // Documentation on GitHub (help, guides)
 const DOCS = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
@@ -472,6 +486,10 @@ class AscSummaryPanel extends HTMLElement {
 
   _change(ev) {
     const el = ev.target;
+    if (el.dataset.column) {
+      this._setColumn(el.dataset.column, el.checked);
+      return;
+    }
     if (el.dataset.switch) {
       this._hass
         .callService("switch", el.checked ? "turn_on" : "turn_off", { entity_id: el.dataset.switch })
@@ -572,12 +590,64 @@ class AscSummaryPanel extends HTMLElement {
     this._render();
   }
 
+  // Columns of the cover table: chosen per browser (default all but party mode and residents)
+  _columns() {
+    if (!this._cols) {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(COLUMNS_KEY) || "null");
+      } catch (_err) {
+        saved = null;
+      }
+      this._cols = Array.isArray(saved) ? saved.filter((k) => COLUMNS.includes(k)) : COLUMNS_DEFAULT;
+    }
+    return COLUMNS.filter((k) => this._cols.includes(k));
+  }
+
+  _setColumn(key, on) {
+    const cols = new Set(this._columns());
+    if (on) cols.add(key);
+    else cols.delete(key);
+    this._cols = COLUMNS.filter((k) => cols.has(k));
+    try {
+      localStorage.setItem(COLUMNS_KEY, JSON.stringify(this._cols));
+    } catch (_err) {
+      // Private mode: the choice lasts until the page is reloaded
+    }
+    this._render();
+  }
+
+  _columnBox() {
+    const t = this._t;
+    const shown = new Set(this._columns());
+    return `<div class="colbox">${COLUMNS.map(
+      (k) => `<label class="q" title="${esc(t.tip.cols[k])}"><input type="checkbox" data-column="${k}" ${
+        shown.has(k) ? "checked" : ""
+      }> ${esc(t[k])}</label>`
+    ).join("")}<button class="link" id="cols_default">${esc(t.columns_default)}</button></div>`;
+  }
+
   _click(ev) {
     const target = ev.target.closest("[data-entity]");
     if (target) {
       const event = new Event("hass-more-info", { bubbles: true, composed: true });
       event.detail = { entityId: target.dataset.entity };
       this.dispatchEvent(event);
+      return;
+    }
+    if (ev.target.closest("#toggle_cols")) {
+      this._showCols = !this._showCols;
+      this._render();
+      return;
+    }
+    if (ev.target.closest("#cols_default")) {
+      this._cols = COLUMNS_DEFAULT;
+      try {
+        localStorage.removeItem(COLUMNS_KEY);
+      } catch (_err) {
+        // nothing stored
+      }
+      this._render();
       return;
     }
     if (ev.target.closest("#toggle_quick")) {
@@ -811,28 +881,33 @@ class AscSummaryPanel extends HTMLElement {
         const target = `${esc(c.target ?? t.none)} ${this._num(c.target_position, " %")}<br><small>${esc(
           c.target_reason ?? ""
         )}</small>`;
+        const cells = {
+          next_up: this._time(c.next_up),
+          next_down: this._time(c.next_down),
+          up_mode: `${esc(c.up_mode)}${this._light(c.up_light, "≥")}`,
+          down_mode: `${esc(c.down_mode)}${this._light(c.down_light, "≤")}`,
+          presence: `${esc(c.presence_up)} / ${esc(c.presence_down)}`,
+          shading_mode: `${esc(c.shading_mode)}${this._direction(c.window_direction)}`,
+          party: this._bool(c.party),
+          lockout: esc(c.lockout),
+          last,
+          position: `${this._num(c.position, " %")}${
+            c.tilt !== null && c.tilt !== undefined ? `<br><small>${this._num(c.tilt, " %")}</small>` : ""
+          }${c.position_changed ? sub(this._time(c.position_changed)) : ""}`,
+          target,
+          blocked,
+          shading,
+          window: window_,
+          residents,
+        };
         return `<tr>
           <td class="name">${this._entity(c.entity_id, c.name)}${
           c.profile ? `<br><small>${esc(c.profile)}</small>` : ""
         }${flags.length ? `<br><span class="flags">${esc(flags.join(", "))}</span>` : ""}</td>
           ${this._showQuick ? `<td>${this._quick(c)}</td>` : ""}
-          <td>${this._time(c.next_up)}</td>
-          <td>${this._time(c.next_down)}</td>
-          <td>${esc(c.up_mode)}${this._light(c.up_light, "≥")}</td>
-          <td>${esc(c.down_mode)}${this._light(c.down_light, "≤")}</td>
-          <td>${esc(c.presence_up)} / ${esc(c.presence_down)}</td>
-          <td>${esc(c.shading_mode)}${this._direction(c.window_direction)}</td>
-          <td>${this._bool(c.party)}</td>
-          <td>${esc(c.lockout)}</td>
-          <td>${last}</td>
-          <td>${this._num(c.position, " %")}${
-          c.tilt !== null && c.tilt !== undefined ? `<br><small>${this._num(c.tilt, " %")}</small>` : ""
-        }${c.position_changed ? sub(this._time(c.position_changed)) : ""}</td>
-          <td>${target}</td>
-          <td>${blocked}</td>
-          <td>${shading}</td>
-          <td>${window_}</td>
-          <td>${residents}</td>
+          ${this._columns()
+            .map((k) => `<td>${cells[k]}</td>`)
+            .join("")}
         </tr>`;
       })
       .join("");
@@ -975,17 +1050,18 @@ class AscSummaryPanel extends HTMLElement {
         ${this._onboarding()}
         <div class="card">
           <div class="head"><h2>${t.summary}</h2>
-            <button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
+            <span><button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
               this._showQuick ? t.quick_hide : t.quick_show
-            }</button></div>
+            }</button><button class="link" id="toggle_cols" title="${esc(t.tip.columns)}" aria-pressed="${
+              this._showCols ? "true" : "false"
+            }">${t.columns}</button></span></div>
+          ${this._showCols ? this._columnBox() : ""}
           ${this._globalInfo()}
           <div class="scroll"><table class="covers">
             <thead><tr>
-              <th title="${esc(t.tip.cols.covers)}">${t.covers}</th>${this._showQuick ? `<th title="${esc(t.tip.cols.quick)}">${t.quick}</th>` : ""}<th title="${esc(t.tip.cols.next_up)}">${t.next_up}</th><th title="${esc(t.tip.cols.next_down)}">${t.next_down}</th>
-              <th title="${esc(t.tip.cols.up_mode)}">${t.up_mode}</th><th title="${esc(t.tip.cols.down_mode)}">${t.down_mode}</th><th title="${esc(t.tip.cols.presence)}">${t.presence}</th>
-              <th title="${esc(t.tip.cols.shading_mode)}">${t.shading_mode}</th><th title="${esc(t.tip.cols.party)}">${t.party}</th><th title="${esc(t.tip.cols.lockout)}">${t.lockout}</th>
-              <th title="${esc(t.tip.cols.last)}">${t.last}</th><th title="${esc(t.tip.cols.position)}">${t.position}</th><th title="${esc(t.tip.cols.target)}">${t.target}</th><th title="${esc(t.tip.cols.blocked)}">${t.blocked}</th>
-              <th title="${esc(t.tip.cols.shading)}">${t.shading}</th><th title="${esc(t.tip.cols.window)}">${t.window}</th><th title="${esc(t.tip.cols.residents)}">${t.residents}</th>
+              <th title="${esc(t.tip.cols.covers)}">${t.covers}</th>${this._showQuick ? `<th title="${esc(t.tip.cols.quick)}">${t.quick}</th>` : ""}${this._columns()
+                .map((k) => `<th title="${esc(t.tip.cols[k])}">${t[k]}</th>`)
+                .join("")}
             </tr></thead>
             <tbody>${this._coverRows()}</tbody>
           </table></div>
@@ -1091,6 +1167,9 @@ class AscSummaryPanel extends HTMLElement {
         button.link { color: var(--primary-color); padding: 4px 8px; }
         .quick { display: grid; gap: 2px; font-size: 12px; }
         .q { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .colbox { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: 13px;
+          padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
+        .colbox .q { font-size: 13px; }
         select.link-field { font: inherit; font-size: 13px; padding: 1px 2px; max-width: 100%;
           background: var(--card-background-color); color: var(--primary-text-color);
           border: 1px solid var(--divider-color); border-radius: 4px; }

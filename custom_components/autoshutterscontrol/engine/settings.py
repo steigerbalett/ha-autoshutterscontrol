@@ -108,7 +108,9 @@ RAIN_WINDOW_TRIGGERS = (RAIN_WINDOW_RAIN_START, RAIN_WINDOW_ALWAYS)
 # Tilted counts as open or as closed for the water protection
 TILTED_OPEN = "open"
 TILTED_CLOSED = "closed"
-TILTED_COUNTS = (TILTED_OPEN, TILTED_CLOSED)
+# Tilted window: water protection only half way (covers the upper, wider open part)
+TILTED_HALF = "half"
+TILTED_COUNTS = (TILTED_HALF, TILTED_OPEN, TILTED_CLOSED)
 # Lock-out protection wins (no drive) or water protection drives, but not further
 # down than a minimum position
 RAIN_LOCKOUT_WINS = "lockout"
@@ -1131,7 +1133,7 @@ SETTINGS: tuple[Setting, ...] = (
         options=RAIN_WINDOW_TRIGGERS,
     ),
     Setting(
-        "rain_window_tilted", SELECT, TILTED_OPEN, SEC_PROTECTION, stage=4, options=TILTED_COUNTS
+        "rain_window_tilted", SELECT, TILTED_HALF, SEC_PROTECTION, stage=4, options=TILTED_COUNTS
     ),
     Setting(
         "rain_window_threshold",

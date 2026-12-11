@@ -788,7 +788,7 @@
               "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.",
               "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.",
               "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.",
-              "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.",
+              "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.",
               "rain_window_threshold": "Leer = wie Regen ab.",
               "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.",
               "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).",
@@ -1791,7 +1791,7 @@
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
                 "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
-                "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
+                "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
                 "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
@@ -2895,7 +2895,7 @@
                 "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
                 "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
-                "rain_window_tilted": "Offen: Auch ein gekipptes Fenster bekommt Wasserschutz. Geschlossen: nur ein ganz offenes Fenster.\n↳ {inh_rain_window_tilted}",
+                "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
                 "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
@@ -3676,6 +3676,7 @@
     },
     "rain_window_tilted": {
       "options": {
+        "half": "Halb (50 %)",
         "open": "Offen",
         "closed": "Geschlossen",
         "inherit": "Global"
@@ -4408,6 +4409,7 @@
         "name": "Wasserschutz: gekippt zählt als",
         "state": {
           "inherit": "Global",
+          "half": "Halb (50 %)",
           "open": "Offen",
           "closed": "Geschlossen"
         }

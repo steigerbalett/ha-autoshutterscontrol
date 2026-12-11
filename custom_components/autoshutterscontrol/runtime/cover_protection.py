@@ -35,7 +35,8 @@ from ..engine.settings import (
     LOCK_MODES,
     LOCK_NONE,
     RAIN_WINDOW_ALWAYS,
-    TILTED_OPEN,
+    TILTED_CLOSED,
+    TILTED_HALF,
     WINDOW_OPEN,
     WINDOW_TILTED,
 )
@@ -178,7 +179,11 @@ class ProtectionMixin:
         state = self.window_state if state is None else state
         if state == WINDOW_OPEN:
             return True
-        return state == WINDOW_TILTED and self.cfg["rain_window_tilted"] == TILTED_OPEN
+        return state == WINDOW_TILTED and self.cfg["rain_window_tilted"] != TILTED_CLOSED
+
+    def rain_window_half(self) -> bool:
+        """Tilted window with the setting "50 %": water protection only half way."""
+        return self.window_state == WINDOW_TILTED and self.cfg["rain_window_tilted"] == TILTED_HALF
 
     def _rain_window_armed(self) -> bool:
         """Window open when the rain started (and not closed since)."""

@@ -17,7 +17,7 @@ DEFAULTS = {k: s.default for k, s in BY_KEY.items()}
 
 def test_defaults() -> None:
     assert DEFAULTS["rain_window_trigger"] == "rain_start"
-    assert DEFAULTS["rain_window_tilted"] == "open"
+    assert DEFAULTS["rain_window_tilted"] == "half"
     assert DEFAULTS["rain_window_lockout"] == "lockout"
     assert DEFAULTS["rain_window_lockout_min"] == 20
     assert "rain_window_states" not in BY_KEY

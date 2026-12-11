@@ -404,8 +404,10 @@ in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
     Rollladen, denn das ist so gewollt. Das gilt auch, wenn du das Fenster während des Regens schließt und
     wieder öffnest. Beim nächsten Regen (nach *Wartezeit nach dem Regen*) zählt wieder der Beginn. Mit
     *Immer* fährt er, sobald es regnet und das Fenster offen ist, egal in welcher Reihenfolge.
-  - *Gekipptes Fenster zählt als* (Standard *Offen*): Mit *Geschlossen* gibt es Wasserschutz nur bei ganz
-    offenem Fenster.
+  - *Gekipptes Fenster zählt als* (Standard *Halb (50 %)*): Bei gekipptem Fenster fährt der Rollladen nur den
+    halben Weg zur *Position Wasserschutz* (bei 0 % also auf 50 %) und verdeckt den oberen, weiter offenen Teil.
+    *Offen*: wie ein offenes Fenster. *Geschlossen*: Wasserschutz nur bei ganz offenem Fenster. Der
+    Wasserschutz öffnet einen Rollladen nie weiter, als er ohne ihn stünde (z. B. nachts).
   - *Bei Aussperrschutz* (Standard *Aussperrschutz hat Vorrang*): Ist der Aussperrschutz aktiv (Tür oder
     Fenster offen), fährt der Wasserschutz nicht. Mit *Wasserschutz begrenzt* fährt er trotzdem, aber nicht
     weiter zu als *Nicht weiter zu als* (Standard 20 %), damit du nicht ganz ausgesperrt wirst.
@@ -622,6 +624,9 @@ Gezeigt werden:
   eingetragen haben.
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
+
+Mit **Spalten** wählst du per Häkchen, welche Spalten der Tabelle zu sehen sind (Standard: alle außer
+*Partymodus* und *Bewohner*). Die Auswahl gilt für diesen Browser, *Standard* stellt sie zurück.
 
 Fährst du mit der Maus über Spaltenköpfe, Schalter, Felder und Knöpfe, erklärt ein Tooltip sie. Der Link
 **Hilfe** oben rechts öffnet die [Hilfe](hilfe.md) mit Schritt-für-Schritt-Anleitungen auf GitHub.

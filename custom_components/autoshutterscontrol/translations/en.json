@@ -788,7 +788,7 @@
               "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.",
               "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.",
               "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.",
-              "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.",
+              "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.",
               "rain_window_threshold": "Empty = the same as Rain from.",
               "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.",
               "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).",
@@ -1791,7 +1791,7 @@
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
                 "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
-                "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
+                "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
                 "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
@@ -2895,7 +2895,7 @@
                 "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
                 "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
                 "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
-                "rain_window_tilted": "Open: a tilted window gets water protection. Closed: only a fully open window.\n↳ {inh_rain_window_tilted}",
+                "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.\n↳ {inh_rain_window_tilted}",
                 "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
                 "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
                 "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
@@ -3676,6 +3676,7 @@
     },
     "rain_window_tilted": {
       "options": {
+        "half": "Half (50 %)",
         "open": "Open",
         "closed": "Closed",
         "inherit": "Global"
@@ -4408,6 +4409,7 @@
         "name": "Water protection: tilted counts as",
         "state": {
           "inherit": "Global",
+          "half": "Half (50 %)",
           "open": "Open",
           "closed": "Closed"
         }

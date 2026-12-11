@@ -67,7 +67,8 @@ Der Wasserschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fe
    - **Wasserschutz fährt**: *Nur bei Regenbeginn* (Standard) schließt nur, wenn das Fenster offen ist, wenn der
      Regen beginnt. Öffnest du es während des Regens zum Lüften, bleibt der Rollladen offen. *Immer* schließt bei
      jedem offenen Fenster, solange es regnet.
-   - **Gekipptes Fenster zählt als**: *Offen* (Standard) oder *Geschlossen*.
+   - **Gekipptes Fenster zählt als**: *Halb (50 %)* (Standard: nur den halben Weg, verdeckt den oberen, weiter
+     offenen Teil), *Offen* oder *Geschlossen*.
    - **Bei Aussperrschutz**: *Aussperrschutz hat Vorrang* (Standard: an einer offenen Tür fährt nichts) oder
      *Wasserschutz begrenzt* (fährt, aber nicht weiter zu als *Nicht weiter zu als*, Standard 20 %).
    - **Position Wasserschutz** (Seite *Positionen*): wohin er fährt, Standard 0 % = zu.

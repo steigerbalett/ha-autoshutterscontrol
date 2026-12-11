@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.2-beta.5
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Water protection: *Tilted window counts as* has the new choice *Half (50 %)*, now the default. With a tilted
+  window the cover drives only half the way to *Water protection position* (with 0 %: to 50 %) and covers
+  the upper, wider open part. *Open* gives the previous behaviour.
+- Water protection never opens a cover further than it would be without it (e.g. a cover closed for the
+  night stays closed).
+- Overview page: **Columns** chooses the columns of the cover table by check box (default all but *Party
+  mode* and *Residents*), stored in the browser.
+
 ## 2026.12.2-beta.4
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

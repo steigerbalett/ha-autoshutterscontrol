@@ -206,6 +206,7 @@ class DecisionMixin:
             emergency=self.manager.emergency,
             night_stage=self.night_stage(now),
             solar_gain=self.solar_gain,
+            rain_window_half=self.rain_window_half(),
             **{k: v for k, v in self.protections().items() if k != FROST},
         )
         wishes = build()

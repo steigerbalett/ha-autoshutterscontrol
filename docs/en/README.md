@@ -397,7 +397,10 @@ integration, and so is the lead time for *soon*.
     stays, because that is on purpose. This also applies if you close and open the window again during the
     rain. At the next rain (after *Wait after the rain*) the start counts again. With *Always* it drives as
     soon as it rains and the window is open, in any order.
-  - *Tilted window counts as* (default *Open*): with *Closed* only a fully open window gets water protection.
+  - *Tilted window counts as* (default *Half (50 %)*): with a tilted window the cover drives only half the way to
+    *Water protection position* (with 0 %: to 50 %) and covers the upper, wider open part. *Open*: as an open
+    window. *Closed*: only a fully open window gets water protection. The water protection never opens a cover
+    further than it would be without it (e.g. at night).
   - *With lock-out protection* (default *Lock-out protection wins*): while the lock-out protection is active
     (door or window open) the water protection does not drive. With *Water protection limited* it drives
     anyway, but not further down than *Not further down than* (default 20 %), so you are not locked out.
@@ -608,6 +611,9 @@ It shows:
   have it in this field.
 
 On the sidebar page a click on a cover or an entity opens its dialog.
+
+With **Columns** you tick which columns of the table are shown (default: all but *Party mode* and
+*Residents*). The choice applies to this browser, *Default* resets it.
 
 Hover over column headers, switches, fields and buttons: a tooltip explains them. The link **Help** at the top
 right opens the [help](help.md) with step-by-step guides on GitHub.
