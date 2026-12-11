@@ -625,6 +625,12 @@ Gezeigt werden:
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
 
+Mit **Leiste** wählst du per Häkchen die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
+an), dazu auf Wunsch die Art des Tages (Arbeitstag, frei, Ferientag, Urlaub), die Saison (Winter mit
+24-Stunden-Mittel, Rollläden im Alternativprofil) und die Sonnenzeiten. Mit *Steuern einblenden* gibt es
+Knöpfe für alle Rollläden: *Alle zum Ziel*, *Alle Übersteuerungen beenden* (nur solange ein Rollladen von Hand
+übersteuert ist), *Aufgeschobene Fahrten freigeben* (nur solange der Schalter *Advent* an ist) und *Pause 1 h*.
+
 Mit **Spalten** wählst du per Häkchen, welche Spalten der Tabelle zu sehen sind (Standard: alle außer
 *Partymodus* und *Bewohner*). Die Auswahl gilt für diesen Browser, *Standard* stellt sie zurück.
 

@@ -26,6 +26,7 @@ WWW = Path(__file__).parent / "www"
 WS_SUMMARY = f"{DOMAIN}/summary"
 WS_ONBOARDING = f"{DOMAIN}/onboarding"
 WS_GLOBALS = f"{DOMAIN}/globals"
+WS_PAUSE = f"{DOMAIN}/pause"
 CARD_TYPES = (f"custom:{DOMAIN}-card", f"custom:{DOMAIN}-cover-card")
 
 
@@ -35,6 +36,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_summary)
     websocket_api.async_register_command(hass, ws_onboarding)
     websocket_api.async_register_command(hass, ws_globals)
+    websocket_api.async_register_command(hass, ws_pause)
 
 
 def _has_card(config: Any) -> bool:
@@ -108,6 +110,26 @@ def ws_onboarding(
         connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
         return
     entries[0].runtime_data.onboarding_flag("view", msg["view"])
+    connection.send_result(msg["id"], {})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_PAUSE,
+        vol.Required("minutes"): vol.All(vol.Coerce(int), vol.Range(min=1, max=24 * 60)),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_pause(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Global pause for a number of minutes (quick choice on the overview page)."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_loaded", "AutoShuttersControl is not loaded")
+        return
+    entries[0].runtime_data.pause_for(msg["minutes"])
     connection.send_result(msg["id"], {})
 
 

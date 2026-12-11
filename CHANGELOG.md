@@ -11,6 +11,13 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   night stays closed).
 - Overview page: **Columns** chooses the columns of the cover table by check box (default all but *Party
   mode* and *Residents*), stored in the browser.
+- Overview page: **Info bar** chooses the values above the table by check box, stored in the browser. New:
+  outdoor temperature, wind and rain (shown by default, each can be hidden), kind of today (workday, day off,
+  calendar holiday, Holiday), season (winter with the 24 hour mean, covers on their alternative profile) and
+  sun times (these three on request).
+- Overview page, with *Show control*: buttons *All to target*, *End all overrides* (only while a cover has a
+  manual override), *Release deferred drives* (only while the switch Advent is on) and *Pause 1 h* (new
+  websocket command `autoshutterscontrol/pause`).
 
 ## 2026.12.2-beta.4
 

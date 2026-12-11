@@ -127,6 +127,24 @@ const TEXTS = {
     brightness: "Brightness",
     columns: "Columns",
     columns_default: "Default",
+    bar: "Info bar",
+    temperature: "Outside",
+    wind: "Wind",
+    rain: "Rain",
+    day: "Today",
+    season: "Season",
+    sun_times: "Sun times",
+    sunrise: "sunrise",
+    sunset: "sunset",
+    winter_on: "winter",
+    winter_off: "no winter",
+    paused_until: "Pause until",
+    act_apply: "All to target",
+    act_override: "End all overrides",
+    act_advent: "Release deferred drives",
+    act_pause: "Pause 1 h",
+    rain_state: { on: "rain", rain: "rain", off: "dry", dry: "dry", soon: "soon" },
+    day_type: { workday: "workday", free: "day off", holiday: "calendar holiday", vacation: "Holiday" },
     help: "Help",
     help_page: "en/help.md",
     tip: {
@@ -137,6 +155,17 @@ const TEXTS = {
       tab_globals: "Settings that apply to all covers unless a profile or cover has its own value",
       tab_edit: "Change the settings of one or several covers",
       columns: "Choose the columns of the table (stored in this browser)",
+      bar: "Choose the values of the info bar (stored in this browser)",
+      temperature: "Outdoor temperature now",
+      wind: "Wind speed now",
+      rain: "Rain sensor now",
+      day: "Kind of today: workday, day off (weekend or public holiday), calendar holiday or Holiday (switch)",
+      season: "Winter (24 hour mean below the winter limit) and covers on their alternative profile",
+      sun_times: "Sunrise and sunset today",
+      act_apply: "Drive every cover to its target now",
+      act_override: "End the manual override of every cover; they drive to their target",
+      act_advent: "Advent: do the deferred evening drives now",
+      act_pause: "Pause all automatic drives for one hour",
       quick: "Show or hide the column with switches for automatic, pause and lock of every cover",
       sun: "Position of the sun now: direction (azimuth, 180° = south) and height above the horizon",
       forecast: "Highest temperature of the weather forecast for today (used for hot days and smart shading)",
@@ -313,6 +342,24 @@ const TEXTS = {
     brightness: "Helligkeit",
     columns: "Spalten",
     columns_default: "Standard",
+    bar: "Leiste",
+    temperature: "Außen",
+    wind: "Wind",
+    rain: "Regen",
+    day: "Heute",
+    season: "Saison",
+    sun_times: "Sonnenzeiten",
+    sunrise: "Aufgang",
+    sunset: "Untergang",
+    winter_on: "Winter",
+    winter_off: "kein Winter",
+    paused_until: "Pause bis",
+    act_apply: "Alle zum Ziel",
+    act_override: "Alle Übersteuerungen beenden",
+    act_advent: "Aufgeschobene Fahrten freigeben",
+    act_pause: "Pause 1 h",
+    rain_state: { on: "Regen", rain: "Regen", off: "trocken", dry: "trocken", soon: "bald" },
+    day_type: { workday: "Arbeitstag", free: "frei", holiday: "Ferientag", vacation: "Urlaub" },
     help: "Hilfe",
     help_page: "de/hilfe.md",
     tip: {
@@ -323,6 +370,17 @@ const TEXTS = {
       tab_globals: "Einstellungen für alle Rollläden, solange ein Profil oder Rollladen keinen eigenen Wert hat",
       tab_edit: "Einstellungen eines oder mehrerer Rollläden ändern",
       columns: "Spalten der Tabelle auswählen (in diesem Browser gespeichert)",
+      bar: "Werte der Leiste auswählen (in diesem Browser gespeichert)",
+      temperature: "Außentemperatur jetzt",
+      wind: "Windgeschwindigkeit jetzt",
+      rain: "Regensensor jetzt",
+      day: "Art des Tages: Arbeitstag, frei (Wochenende oder Feiertag), Ferientag (Kalender) oder Urlaub (Schalter)",
+      season: "Winter (24-Stunden-Mittel unter der Wintergrenze) und Rollläden im Alternativprofil",
+      sun_times: "Sonnenaufgang und -untergang heute",
+      act_apply: "Alle Rollläden jetzt auf ihr Ziel fahren",
+      act_override: "Handübersteuerung aller Rollläden beenden; sie fahren auf ihr Ziel",
+      act_advent: "Advent: die aufgeschobenen Abendfahrten jetzt fahren",
+      act_pause: "Alle automatischen Fahrten eine Stunde pausieren",
       quick: "Spalte mit Schaltern für Automatik, Pause und Sperre jedes Rollladens ein- oder ausblenden",
       sun: "Sonnenstand jetzt: Richtung (Azimut, 180° = Süden) und Höhe über dem Horizont",
       forecast: "Höchsttemperatur der Wettervorhersage für heute (für heiße Tage und die smarte Beschattung)",
@@ -383,6 +441,14 @@ const COLUMNS = [
 ];
 const COLUMNS_DEFAULT = COLUMNS.filter((k) => k !== "party" && k !== "residents");
 const COLUMNS_KEY = "autoshutterscontrol-columns";
+
+// Items of the info bar above the table; day, season and sun times only on request
+const BAR_ITEMS = [
+  "sun", "forecast", "house", "brightness", "protections", "temperature", "wind", "rain",
+  "day", "season", "sun_times",
+];
+const BAR_DEFAULT = BAR_ITEMS.filter((k) => !["day", "season", "sun_times"].includes(k));
+const BAR_KEY = "autoshutterscontrol-bar";
 
 // Documentation on GitHub (help, guides)
 const DOCS = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
@@ -486,6 +552,19 @@ class AscSummaryPanel extends HTMLElement {
 
   _change(ev) {
     const el = ev.target;
+    if (el.dataset.bar) {
+      const items = new Set(this._barItems());
+      if (el.checked) items.add(el.dataset.bar);
+      else items.delete(el.dataset.bar);
+      this._bar = BAR_ITEMS.filter((k) => items.has(k));
+      try {
+        localStorage.setItem(BAR_KEY, JSON.stringify(this._bar));
+      } catch (_err) {
+        // Private mode: the choice lasts until the page is reloaded
+      }
+      this._render();
+      return;
+    }
     if (el.dataset.column) {
       this._setColumn(el.dataset.column, el.checked);
       return;
@@ -627,12 +706,117 @@ class AscSummaryPanel extends HTMLElement {
     ).join("")}<button class="link" id="cols_default">${esc(t.columns_default)}</button></div>`;
   }
 
+  // Items of the info bar: chosen per browser (default: weather on, day, season, sun times off)
+  _barItems() {
+    if (!this._bar) {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(BAR_KEY) || "null");
+      } catch (_err) {
+        saved = null;
+      }
+      this._bar = Array.isArray(saved) ? saved.filter((k) => BAR_ITEMS.includes(k)) : BAR_DEFAULT;
+    }
+    return BAR_ITEMS.filter((k) => this._bar.includes(k));
+  }
+
+  _barBox() {
+    const t = this._t;
+    const shown = new Set(this._barItems());
+    return `<div class="colbox">${BAR_ITEMS.map(
+      (k) => `<label class="q" title="${esc(t.tip[k])}"><input type="checkbox" data-bar="${k}" ${
+        shown.has(k) ? "checked" : ""
+      }> ${esc(t[k])}</label>`
+    ).join("")}<button class="link" id="bar_default">${esc(t.columns_default)}</button></div>`;
+  }
+
+  // A sensor of the header: number with unit, or rain as text (rain / soon / dry)
+  _reading(r, rain = false) {
+    if (!r) return null;
+    const t = this._t;
+    if (r.state === null || r.state === undefined) return `<span class="missing">${esc(t.missing)}</span>`;
+    const text = String(r.state).toLowerCase();
+    if (rain && t.rain_state[text]) return esc(t.rain_state[text]);
+    if (!isNaN(Number(r.state)) && r.state !== "") return this._num(r.state, r.unit ? ` ${r.unit}` : "");
+    return esc(r.state);
+  }
+
+  _season(g) {
+    const t = this._t;
+    const parts = [];
+    if (g.winter) {
+      parts.push(
+        `${g.winter.active ? t.winter_on : t.winter_off}${
+          g.winter.mean !== null && g.winter.mean !== undefined
+            ? ` (Ø ${this._num(g.winter.mean, ` ${temperatureUnit(this._hass)}`)})`
+            : ""
+        }`
+      );
+    }
+    for (const a of g.alt_profiles || []) parts.push(`${esc(a.cover)}: ${esc(a.profile || "")}`);
+    return parts.length ? parts.join(" · ") : null;
+  }
+
+  // Buttons for all covers (with "Show control"): only when they have something to do
+  _actions() {
+    const t = this._t;
+    const g = this._data.global;
+    const out = [`<button class="act" data-action="apply_target" title="${esc(t.tip.act_apply)}">${esc(t.act_apply)}</button>`];
+    if (this._data.covers.some((c) => c.override_until)) {
+      out.push(`<button class="act" data-action="clear_override" title="${esc(t.tip.act_override)}">${esc(t.act_override)}</button>`);
+    }
+    if (g.switches?.advent) {
+      out.push(`<button class="act" data-action="release_deferred" title="${esc(t.tip.act_advent)}">${esc(t.act_advent)}</button>`);
+    }
+    if (!g.switches?.pause) {
+      out.push(`<button class="act" data-pause="60" title="${esc(t.tip.act_pause)}">${esc(t.act_pause)}</button>`);
+    } else if (g.pause_until) {
+      out.push(`<span class="chip">${esc(t.paused_until)} ${this._time(g.pause_until, false)}</span>`);
+    }
+    return out.join("");
+  }
+
   _click(ev) {
     const target = ev.target.closest("[data-entity]");
     if (target) {
       const event = new Event("hass-more-info", { bubbles: true, composed: true });
       event.detail = { entityId: target.dataset.entity };
       this.dispatchEvent(event);
+      return;
+    }
+    const action = ev.target.closest("[data-action]");
+    if (action) {
+      this._hass
+        .callService("autoshutterscontrol", action.dataset.action, {})
+        .catch((err) => {
+          this._error = err?.message || String(err);
+        })
+        .finally(() => window.setTimeout(() => this._load(), 500));
+      return;
+    }
+    const pause = ev.target.closest("[data-pause]");
+    if (pause) {
+      this._hass
+        .callWS({ type: "autoshutterscontrol/pause", minutes: Number(pause.dataset.pause) })
+        .catch((err) => {
+          this._error = err?.message || String(err);
+        })
+        .finally(() => this._load());
+      return;
+    }
+    if (ev.target.closest("#toggle_bar")) {
+      this._showBar = !this._showBar;
+      this._render();
+      return;
+    }
+    if (ev.target.closest("#bar_default")) {
+      this._bar = BAR_DEFAULT;
+      try {
+        localStorage.removeItem(BAR_KEY);
+      } catch (_err) {
+        // nothing stored
+      }
+      this._render();
       return;
     }
     if (ev.target.closest("#toggle_cols")) {
@@ -1017,22 +1201,30 @@ class AscSummaryPanel extends HTMLElement {
       .filter(([, v]) => v)
       .map(([k]) => t.prot[k] || k)
       .join(", ");
-    return `<div class="info">
-        <span title="${esc(t.tip.sun)}"><b>${t.sun}</b> ${t.azimuth} ${this._num(g.sun_azimuth, "°")}, ${t.elevation} ${this._num(
-      g.sun_elevation,
-      "°"
-    )}</span>
-        <span title="${esc(t.tip.forecast)}"><b>${t.forecast}</b> ${this._num(g.forecast, ` ${temperatureUnit(this._hass)}`)}${
-      g.forecast_condition ? " " + esc(g.forecast_condition) : ""
-    }</span>
-        <span title="${esc(t.tip.house)}"><b>${t.house}</b> ${esc(g.house_status ?? t.none)}</span>${
-          g.brightness !== null && g.brightness !== undefined
-            ? `<span title="${esc(t.tip.brightness)}"><b>${t.brightness}</b> ${this._num(g.brightness, " lx")}</span>`
-            : ""
-        }
-        <span title="${esc(t.tip.protections)}"><b>${t.protections}</b> ${esc(prot || t.none)}</span>
-      </div>
-      <div class="chips">${switches}</div>`;
+    const items = {
+      sun: `${t.azimuth} ${this._num(g.sun_azimuth, "°")}, ${t.elevation} ${this._num(g.sun_elevation, "°")}`,
+      forecast: `${this._num(g.forecast, ` ${temperatureUnit(this._hass)}`)}${
+        g.forecast_condition ? " " + esc(g.forecast_condition) : ""
+      }`,
+      house: esc(g.house_status ?? t.none),
+      brightness: g.brightness !== null && g.brightness !== undefined ? this._num(g.brightness, " lx") : null,
+      protections: esc(prot || t.none),
+      temperature: this._reading(g.weather?.temperature),
+      wind: this._reading(g.weather?.wind),
+      rain: this._reading(g.weather?.rain, true),
+      day: g.day ? esc(t.day_type[g.day] || g.day) : null,
+      season: this._season(g),
+      sun_times: g.sun_times
+        ? `${t.sunrise} ${this._time(g.sun_times.rise, false)} · ${t.sunset} ${this._time(g.sun_times.set, false)}`
+        : null,
+    };
+    const shown = new Set(this._barItems());
+    const info = BAR_ITEMS.filter((k) => shown.has(k) && items[k] !== null && items[k] !== undefined)
+      .map((k) => `<span title="${esc(t.tip[k])}"><b>${t[k]}</b> ${items[k]}</span>`)
+      .join("");
+    return `<div class="info">${info}</div>
+      ${this._showBar ? this._barBox() : ""}
+      <div class="chips">${switches}${toggles ? this._actions() : ""}</div>`;
   }
 
   _render() {
@@ -1054,7 +1246,9 @@ class AscSummaryPanel extends HTMLElement {
               this._showQuick ? t.quick_hide : t.quick_show
             }</button><button class="link" id="toggle_cols" title="${esc(t.tip.columns)}" aria-pressed="${
               this._showCols ? "true" : "false"
-            }">${t.columns}</button></span></div>
+            }">${t.columns}</button><button class="link" id="toggle_bar" title="${esc(t.tip.bar)}" aria-pressed="${
+              this._showBar ? "true" : "false"
+            }">${t.bar}</button></span></div>
           ${this._showCols ? this._columnBox() : ""}
           ${this._globalInfo()}
           <div class="scroll"><table class="covers">
@@ -1170,6 +1364,8 @@ class AscSummaryPanel extends HTMLElement {
         .colbox { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: 13px;
           padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
         .colbox .q { font-size: 13px; }
+        button.act { font-size: 12px; padding: 4px 10px; border: 1px solid var(--primary-color); border-radius: 12px;
+          color: var(--primary-color); }
         select.link-field { font: inherit; font-size: 13px; padding: 1px 2px; max-width: 100%;
           background: var(--card-background-color); color: var(--primary-text-color);
           border: 1px solid var(--divider-color); border-radius: 4px; }

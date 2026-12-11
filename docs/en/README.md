@@ -612,6 +612,12 @@ It shows:
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 
+With **Info bar** you tick the values above the table: outdoor temperature, wind and rain (on by default),
+and on request the kind of today (workday, day off, calendar holiday, Holiday), the season (winter with the
+24 hour mean, covers on their alternative profile) and the sun times. With *Show control* there are buttons
+for all covers: *All to target*, *End all overrides* (only while a cover has a manual override), *Release
+deferred drives* (only while the switch *Advent* is on) and *Pause 1 h*.
+
 With **Columns** you tick which columns of the table are shown (default: all but *Party mode* and
 *Residents*). The choice applies to this browser, *Default* resets it.
 

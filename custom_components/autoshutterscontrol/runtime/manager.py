@@ -1150,6 +1150,20 @@ class AscManager:
                     **{k: v.active for k, v in self.global_protect.items() if k != RAIN},
                 },
                 "brightness": self.global_brightness(),
+                "weather": {
+                    "temperature": self._reading(cfg["outdoor_temperature_sensor"]),
+                    "wind": self._reading(cfg["wind_sensor"]),
+                    "rain": self._reading(cfg["rain_sensor"]),
+                },
+                "day": self.day_type(now),
+                "winter": (
+                    None
+                    if cfg["winter_temp"] is None
+                    else {"active": self.winter, "mean": self.winter_mean()}
+                ),
+                "alt_profiles": self.alt_profiles(),
+                "sun_times": self.sun_times(now),
+                "pause_until": _iso(self.pause_until),
             },
             "covers": [
                 c.summary(texts) for c in sorted(self.controllers.values(), key=lambda c: c.name)
@@ -1157,6 +1171,56 @@ class AscManager:
             "entities": self.linked_entities(texts),
             "onboarding": self.onboarding(),
         }
+
+    def _reading(self, entity_id: str | None) -> dict[str, Any] | None:
+        """State and unit of a sensor for the header of the overview page."""
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in _UNUSABLE:
+            return {"entity_id": entity_id, "state": None, "unit": None}
+        return {
+            "entity_id": entity_id,
+            "state": state.state,
+            "unit": state.attributes.get("unit_of_measurement"),
+        }
+
+    def day_type(self, now: datetime) -> str:
+        """Kind of today: vacation (switch Holiday), holiday (calendar), workday or free."""
+        if self.switches[SWITCH_HOLIDAY]:
+            return "vacation"
+        today = now.astimezone(self.tz).date()
+        if any(c.is_holiday(today) for c in self.controllers.values()):
+            return "holiday"
+        sensor = self.global_cfg["workday_sensor"]
+        state = self.hass.states.get(sensor) if sensor else None
+        if state is not None and state.state in ("on", "off"):
+            return "workday" if state.state == "on" else "free"
+        return "workday" if today.weekday() < 5 else "free"
+
+    def alt_profiles(self) -> list[dict[str, str | None]]:
+        """Covers that use their alternative profile now."""
+        out = []
+        for c in sorted(self.controllers.values(), key=lambda c: c.name):
+            data = self.entry.subentries[c.subentry_id].data
+            if c.profile and c.profile != data.get(CONF_PROFILE):
+                out.append({"cover": c.name, "profile": c.profile_name})
+        return out
+
+    def sun_times(self, now: datetime) -> dict[str, str | None]:
+        """Sunrise and sunset today."""
+        today = now.astimezone(self.tz).date()
+        return {
+            "rise": _iso(self.sun.morning(today, TWILIGHT_REAL)),
+            "set": _iso(self.sun.evening(today, TWILIGHT_REAL)),
+        }
+
+    def pause_for(self, minutes: int) -> None:
+        """Switch the global pause on for a number of minutes."""
+        self.set_switch(SWITCH_PAUSE, True)
+        self.data["global"]["pause_until"] = _iso(dt_util.utcnow() + timedelta(minutes=minutes))
+        self.save()
+        async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
 
     def global_brightness(self) -> int | None:
         """Current brightness (lx) of the global brightness sensors, if any.
