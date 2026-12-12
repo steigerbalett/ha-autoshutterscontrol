@@ -72,6 +72,9 @@ SECTIONS = (
 )
 
 # Option values
+VIEW_EASY = "easy"
+VIEW_EXPERT = "expert"
+VIEW_MODES = (VIEW_EASY, VIEW_EXPERT)
 MODE_TIME = "time"
 MODE_ASTRO = "astro"
 MODE_BRIGHTNESS = "brightness"
@@ -1417,6 +1420,9 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("drive_check", BOOL, True, SEC_DRIVE, stage=5),
     Setting("panel", BOOL, False, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
     Setting(
+        "view_mode", SELECT, VIEW_EASY, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY, options=VIEW_MODES
+    ),
+    Setting(
         "drive_stagger",
         INT,
         0,
@@ -1769,6 +1775,100 @@ def grouped(level: str, section: str) -> list[tuple[str | None, list[Setting]]]:
         if members:
             out.append((group, members))
     return out
+
+
+# --- easy view: only the basic settings ------------------------------------
+
+# Shown in the easy view; every other setting only when it has an own value
+BASIC: frozenset[str] = frozenset(
+    {
+        # schedule
+        "up_mode",
+        "down_mode",
+        "time_up_early_workday",
+        "time_up_late_workday",
+        "time_up_early_free",
+        "time_up_late_free",
+        "time_down_early_workday",
+        "time_down_late_workday",
+        "time_down_early_free",
+        "time_down_late_free",
+        "offset_up",
+        "offset_down",
+        # sensors
+        "workday_sensor",
+        "brightness_sensor",
+        "rain_sensor",
+        "wind_sensor",
+        "outdoor_temperature_sensor",
+        # brightness
+        "brightness_up",
+        "brightness_down",
+        # positions
+        "cover_type",
+        "pos_open",
+        "pos_closed",
+        "pos_ventilate",
+        "pos_shading",
+        "pos_privacy",
+        # window
+        "window_open_sensor",
+        "window_tilted_sensor",
+        "ventilate_enabled",
+        "lockout",
+        # privacy
+        "privacy_down_minutes",
+        "privacy_up_minutes",
+        "privacy_up_workday",
+        # shading
+        "shading_mode",
+        "shading_azimuth_start",
+        "shading_azimuth_end",
+        "shading_brightness_start",
+        "shading_brightness_end",
+        "shading_temp_out_min",
+        # protection
+        "rain_window",
+        "rain_protection",
+        "wind_protection",
+        "wind_threshold",
+        "frost_mode",
+        # manual override
+        "override_reset",
+        "override_minutes",
+        # overview
+        "panel",
+    }
+)
+
+
+def view_easy(global_settings: Mapping[str, Any] | None) -> bool:
+    """True while the easy view is on (stored in the global settings)."""
+    return (global_settings or {}).get("view_mode", VIEW_EASY) != VIEW_EXPERT
+
+
+def has_own(setting: Setting, level: str, own: Mapping[str, Any]) -> bool:
+    """The level has an own value (on the global level: other than the default)."""
+    value = own.get(setting.key)
+    if value in (None, "", [], ()):
+        return False
+    if level == LEVEL_GLOBAL:
+        return value != to_storage(setting, setting.default)
+    return True
+
+
+def expert_only(setting: Setting, level: str, own: Mapping[str, Any]) -> bool:
+    """Not shown in the easy view: no basic setting and nothing of its own set."""
+    return setting.key not in BASIC and not has_own(setting, level, own)
+
+
+def easy_sections(level: str, sections: list[str], own: Mapping[str, Any]) -> list[str]:
+    """Pages that still have fields in the easy view."""
+    return [
+        sec
+        for sec in sections
+        if any(not expert_only(s, level, own) for s in settings_for(level, sec))
+    ]
 
 
 # --- serialisation ---------------------------------------------------------

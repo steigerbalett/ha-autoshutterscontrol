@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.2-beta.7
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- New **easy view** (default) and **expert view**. The easy view shows only 46 main settings on nine pages
+  (schedule, brightness, sensors, positions, window, shading, privacy, rain/wind/frost, manual override).
+  Everything that differs from the default or has an own value on a profile or cover stays visible, hidden
+  values stay as they are. Switch in the dialog with the menu entry *Switch to the expert view* / *Switch to
+  the easy view* (for all dialogs), and in the tab *Edit covers* with the button *Expert view* / *Easy view*
+  (remembered in the browser).
+- The expert view shows every page and field as before, also *Import from FHEM*.
+
 ## 2026.12.2-beta.6
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

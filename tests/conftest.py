@@ -54,3 +54,13 @@ def all_entities_enabled(request):
         Entity, "entity_registry_enabled_default", new_callable=PropertyMock, return_value=True
     ):
         yield
+
+
+@pytest.fixture(autouse=True)
+def expert_view(request, monkeypatch):
+    """The older flow tests walk every page: the expert view unless a test sets "easy"."""
+    if "easy" not in request.node.name:
+        monkeypatch.setattr(
+            "custom_components.autoshutterscontrol.config_flow.view_easy",
+            lambda settings: (settings or {}).get("view_mode") == "easy",
+        )

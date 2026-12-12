@@ -68,6 +68,8 @@
           "drive": "Fahrverhalten",
           "override": "Manuelle Übersteuerung",
           "extra": "Zusatzbedingungen und -aktionen",
+          "view_expert": "Experten-Ansicht einschalten",
+          "view_easy": "Einfache Ansicht einschalten",
           "fhem_import": "Aus FHEM übernehmen",
           "export": "Exportieren",
           "import": "Importieren",
@@ -79,7 +81,9 @@
           "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
           "save": "Jede Seite wird schon mit *Absenden* gespeichert. Das hier schließt nur den Dialog.",
           "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
-          "import": "Einen exportierten Text einlesen"
+          "import": "Einen exportierten Text einlesen",
+          "view_expert": "Alle Seiten und Felder zeigen, auch FHEM-Übernahme und Feinheiten",
+          "view_easy": "Nur die wichtigsten Einstellungen zeigen. Geänderte Werte bleiben sichtbar."
         }
       },
       "schedule": {
@@ -967,10 +971,12 @@
         "title": "Übersicht",
         "description": "**{panel}**\n\nSonne {azimuth}° / {elevation}° · Vorhersage heute {forecast} °C · Haus-Status {house} · Stand {time} (zum Aktualisieren neu öffnen)\n\n### Rollläden\n\n{covers}\n\n### Verknüpfte Sensoren\n\n{entities}",
         "data": {
-          "panel": "Übersicht in der Seitenleiste"
+          "panel": "Übersicht in der Seitenleiste",
+          "view_mode": "Ansicht"
         },
         "data_description": {
-          "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Gespeichert mit *Absenden*."
+          "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Gespeichert mit *Absenden*.",
+          "view_mode": "*Einfach* zeigt nur die wichtigsten Einstellungen. Alles, was schon vom Standard abweicht, bleibt sichtbar. *Experte* zeigt alle Seiten und Felder."
         }
       },
       "export": {
@@ -1032,6 +1038,8 @@
             "drive": "Fahrverhalten",
             "override": "Manuelle Übersteuerung",
             "extra": "Zusatzbedingungen und -aktionen",
+            "view_expert": "Experten-Ansicht einschalten",
+            "view_easy": "Einfache Ansicht einschalten",
             "export": "Exportieren",
             "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
@@ -1040,7 +1048,9 @@
           "menu_option_descriptions": {
             "save": "Bei einem vorhandenen Eintrag wird jede Seite mit *Absenden* gespeichert. Ein neuer wird hier angelegt.",
             "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
-            "import": "Einen exportierten Text einlesen"
+            "import": "Einen exportierten Text einlesen",
+            "view_expert": "Alle Seiten und Felder zeigen, auch FHEM-Übernahme und Feinheiten",
+            "view_easy": "Nur die wichtigsten Einstellungen zeigen. Geänderte Werte bleiben sichtbar."
           }
         },
         "reset": {
@@ -2018,6 +2028,8 @@
             "drive": "Fahrverhalten",
             "override": "Manuelle Übersteuerung",
             "extra": "Zusatzbedingungen und -aktionen",
+            "view_expert": "Experten-Ansicht einschalten",
+            "view_easy": "Einfache Ansicht einschalten",
             "export": "Exportieren",
             "import": "Importieren",
             "reset": "Auf geerbten Wert zurücksetzen",
@@ -2028,7 +2040,9 @@
             "save": "Bei einem vorhandenen Eintrag wird jede Seite mit *Absenden* gespeichert. Ein neuer wird hier angelegt.",
             "fhem_import": "Einstellungen aus ASC in FHEM einlesen",
             "export": "Alle Einstellungen als Text zum Sichern oder Übertragen",
-            "import": "Einen exportierten Text einlesen"
+            "import": "Einen exportierten Text einlesen",
+            "view_expert": "Alle Seiten und Felder zeigen, auch FHEM-Übernahme und Feinheiten",
+            "view_easy": "Nur die wichtigsten Einstellungen zeigen. Geänderte Werte bleiben sichtbar."
           }
         },
         "schedule": {
@@ -3382,6 +3396,7 @@
         "logbook": "Logbuch-Einträge",
         "drive_check": "Jede Fahrt prüfen",
         "panel": "Übersicht in der Seitenleiste",
+        "view_mode": "Ansicht",
         "drive_stagger": "Gestaffelt fahren",
         "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
         "block_before_down": "Vor dem Schließen nicht öffnen (Minuten)",
@@ -3693,6 +3708,13 @@
       "options": {
         "lockout": "Aussperrschutz hat Vorrang",
         "limited": "Wasserschutz begrenzt",
+        "inherit": "Global"
+      }
+    },
+    "view_mode": {
+      "options": {
+        "easy": "Einfach",
+        "expert": "Experte",
         "inherit": "Global"
       }
     }

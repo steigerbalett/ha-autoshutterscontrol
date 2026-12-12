@@ -30,6 +30,20 @@ There is **one** entry for the whole house.
    with the cover's *Reconfigure* button.
 5. Every page is saved with *Submit*. **✔ Done** closes the dialog. Only a new profile or cover is created with **✔ Done**.
 
+### Easy view and expert view
+
+At first ASC shows the **easy view**: only the main settings (times, positions, window contact, brightness,
+shading, water, rain, wind and frost protection, manual override) on nine pages. Everything that already
+differs from the default or is set on a profile or cover stays visible. Hidden values stay as they are.
+
+- In the dialog: menu entry **Switch to the expert view** or **Switch to the easy view**. It applies to all
+  dialogs (global, profiles, covers).
+- In the tab *Edit covers*: button **Expert view** / **Easy view** at the top. The browser remembers the
+  choice.
+
+The expert view adds residents and self defense, slats, special functions, drive behaviour, extra conditions
+and actions and *Import from FHEM*, and all the fine-tuning of the other pages.
+
 ### Inheritance
 
 Every value is resolved as **cover → profile → global → default**. On profile and cover pages

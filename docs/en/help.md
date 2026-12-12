@@ -38,6 +38,9 @@ the next level.
 The settings are spread over pages (Schedule, Sensors, Window contacts, Shading, Rain, wind and frost …).
 Below every field it says what it does. Changes apply only after **Save**.
 
+Can't find a setting? At first ASC shows the main ones only. Switch on the **expert view**: in the dialog
+with the menu entry *Switch to the expert view*, in the tab *Edit covers* with the button *Expert view*.
+
 ## 2. Change several covers at once
 
 1. Open the tab *Edit covers*.

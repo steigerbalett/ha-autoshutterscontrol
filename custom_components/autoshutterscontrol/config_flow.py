@@ -64,12 +64,17 @@ from .engine.settings import (
     TEXT,
     TIME,
     TYPE_BLIND,
+    VIEW_EASY,
+    VIEW_EXPERT,
     Setting,
+    easy_sections,
+    expert_only,
     grouped,
     hidden,
     sections_for,
     settings_for,
     to_storage,
+    view_easy,
 )
 from .fhem_entities import fhem_candidates
 
@@ -88,6 +93,9 @@ QUICK_PRESET = "setup_preset"  # loads SETUP_PRESETS as own values of the new co
 PRESET_NORMAL = "normal"
 STEP_FHEM = "fhem_import"
 STEP_SUMMARY = "summary"
+# Menu entries that switch between the easy and the expert view
+STEP_VIEW_EXPERT = "view_expert"
+STEP_VIEW_EASY = "view_easy"
 # The guides on GitHub (links in texts are placeholders, see hassfest)
 DOCS_URL = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs"
 CONF_FHEM_CFG = "fhem_cfg"
@@ -261,12 +269,14 @@ def build_schema(
     values: Mapping[str, Any] | None = None,
     *,
     groups: bool = True,
+    easy: bool = False,
 ) -> vol.Schema:
     """Schema of one section on one level (without the fields not needed).
 
     The basics are at the top, the other fields in collapsed groups. A group
     opens by itself when one of its fields has an own value on a profile or
-    cover, so nothing set there is hidden.
+    cover, so nothing set there is hidden. The easy view shows only the basic
+    fields and those with an own value, with the groups open.
     """
     fields: dict[Any, Any] = {}
     parts = grouped(level, section) if groups else [(None, settings_for(level, section))]
@@ -276,6 +286,8 @@ def build_schema(
         for setting in members:
             if hidden(setting, level, current, values):
                 continue
+            if easy and expert_only(setting, level, current):
+                continue
             key, field = _field(setting, level, current)
             target[key] = field
             own = own or current.get(setting.key) not in (None, "", [], ())
@@ -284,7 +296,7 @@ def build_schema(
         if group is None:
             fields.update(target)
         else:
-            collapsed = level == LEVEL_GLOBAL or not own
+            collapsed = not easy and (level == LEVEL_GLOBAL or not own)
             fields[vol.Optional(group)] = form_section(vol.Schema(target), {"collapsed": collapsed})
     return vol.Schema(fields)
 
@@ -306,13 +318,17 @@ def apply_section(
     current: Mapping[str, Any],
     user_input: Mapping[str, Any],
     values: Mapping[str, Any] | None = None,
+    *,
+    easy: bool = False,
 ) -> dict[str, Any]:
     """Merge the input of a section into the stored settings."""
     inherit = level != LEVEL_GLOBAL
     user_input = flat_input(user_input)
     result = dict(current)
     for setting in settings_for(level, section):
-        if hidden(setting, level, current, values):
+        if hidden(setting, level, current, values) or (
+            easy and expert_only(setting, level, current)
+        ):
             # Not in the form: stays as it is
             continue
         value = _stored_value(setting, user_input.get(setting.key), inherit)
@@ -499,19 +515,34 @@ class AscOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Menu (every page returns here, so its changes are stored first)."""
         self._persist()
+        sections = sections_for(LEVEL_GLOBAL)
+        if self.easy:
+            menu = [
+                STEP_SUMMARY,
+                *easy_sections(LEVEL_GLOBAL, sections, self.settings),
+                STEP_VIEW_EXPERT,
+            ]
+        else:
+            menu = [STEP_SUMMARY, *sections, STEP_FHEM, STEP_VIEW_EASY]
         return self.async_show_menu(
             step_id="init",
-            menu_options=[
-                STEP_SUMMARY,
-                *sections_for(LEVEL_GLOBAL),
-                STEP_FHEM,
-                STEP_EXPORT,
-                STEP_IMPORT,
-                STEP_RESET,
-                STEP_SAVE,
-            ],
+            menu_options=[*menu, STEP_EXPORT, STEP_IMPORT, STEP_RESET, STEP_SAVE],
             description_placeholders={"docs": DOCS_URL},
         )
+
+    @property
+    def easy(self) -> bool:
+        return view_easy(self.settings)
+
+    async def async_step_view_expert(self, user_input=None) -> ConfigFlowResult:
+        """Show every setting."""
+        self.settings["view_mode"] = VIEW_EXPERT
+        return await self.async_step_init()
+
+    async def async_step_view_easy(self, user_input=None) -> ConfigFlowResult:
+        """Show the basic settings only."""
+        self.settings["view_mode"] = VIEW_EASY
+        return await self.async_step_init()
 
     async def async_step_summary(self, user_input=None) -> ConfigFlowResult:
         """Overview of all covers and linked sensors, and the switch for the sidebar page."""
@@ -548,12 +579,19 @@ class AscOptionsFlow(OptionsFlow):
     async def _section(self, section: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         if user_input is not None:
             self._settings = apply_section(
-                LEVEL_GLOBAL, section, self.settings, user_input, resolve(self.settings)
+                LEVEL_GLOBAL,
+                section,
+                self.settings,
+                user_input,
+                resolve(self.settings),
+                easy=self.easy,
             )
             return await self.async_step_init()
         return self.async_show_form(
             step_id=section,
-            data_schema=build_schema(LEVEL_GLOBAL, section, self.settings, resolve(self.settings)),
+            data_schema=build_schema(
+                LEVEL_GLOBAL, section, self.settings, resolve(self.settings), easy=self.easy
+            ),
         )
 
     async def async_step_schedule(self, user_input=None) -> ConfigFlowResult:
@@ -1162,14 +1200,39 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
     def _menu(self) -> SubentryFlowResult:
         self._persist()
         extra = list(self.extra_menu) if self.source != "user" else []
+        if self.easy:
+            extra = [e for e in extra if e != STEP_FHEM]
+        view = STEP_VIEW_EXPERT if self.easy else STEP_VIEW_EASY
         return self.async_show_menu(
             step_id="menu",
-            menu_options=[STEP_BASE, *self._sections(), *extra, STEP_RESET, STEP_SAVE],
+            menu_options=[STEP_BASE, *self._sections(), view, *extra, STEP_RESET, STEP_SAVE],
             description_placeholders={"name": self._title or "", "docs": DOCS_URL},
         )
 
     async def async_step_menu(self, user_input=None) -> SubentryFlowResult:
         """Menu."""
+        return self._menu()
+
+    @property
+    def easy(self) -> bool:
+        return view_easy(self._get_entry().options.get(CONF_SETTINGS, {}))
+
+    def _set_view(self, mode: str) -> None:
+        """The view is one global setting for all dialogs."""
+        entry = self._get_entry()
+        settings = {**entry.options.get(CONF_SETTINGS, {}), "view_mode": mode}
+        self.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_SETTINGS: settings}
+        )
+
+    async def async_step_view_expert(self, user_input=None) -> SubentryFlowResult:
+        """Show every setting."""
+        self._set_view(VIEW_EXPERT)
+        return self._menu()
+
+    async def async_step_view_easy(self, user_input=None) -> SubentryFlowResult:
+        """Show the basic settings only."""
+        self._set_view(VIEW_EASY)
         return self._menu()
 
     def _effective(self) -> Mapping[str, Any]:
@@ -1184,18 +1247,22 @@ class _SettingsSubentryFlow(ConfigSubentryFlow):
         sections = sections_for(self.level)
         if self.level == LEVEL_COVER and self.settings.get("cover_type") != TYPE_BLIND:
             sections = [s for s in sections if s != SEC_TILT]
+        if self.easy:
+            sections = easy_sections(self.level, sections, self.settings)
         return sections
 
     async def _section(self, section: str, user_input: dict[str, Any] | None) -> SubentryFlowResult:
         if user_input is not None:
             self._data[CONF_SETTINGS] = apply_section(
-                self.level, section, self.settings, user_input, self._effective()
+                self.level, section, self.settings, user_input, self._effective(), easy=self.easy
             )
             return self._menu()
         entry = self._get_entry()
         return self.async_show_form(
             step_id=section,
-            data_schema=build_schema(self.level, section, self.settings, self._effective()),
+            data_schema=build_schema(
+                self.level, section, self.settings, self._effective(), easy=self.easy
+            ),
             description_placeholders=inherited_placeholders(
                 self.level,
                 section,

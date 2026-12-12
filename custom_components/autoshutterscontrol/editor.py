@@ -28,6 +28,7 @@ from .engine import fhem
 from .engine.resolve import inherited_value, resolve
 from .engine.settings import (
     ACTION,
+    BASIC,
     BOOL,
     BY_KEY,
     CONDITION,
@@ -44,12 +45,15 @@ from .engine.settings import (
     SETUP_PRESETS,
     TEXT,
     TIME,
+    VIEW_EASY,
+    VIEW_EXPERT,
     Setting,
     parse_time,
     sections_for,
     settings_for,
     text_step,
     to_storage,
+    view_easy,
 )
 from .fhem_entities import fhem_candidates
 
@@ -202,6 +206,7 @@ def _fields(level: str) -> list[dict[str, Any]]:
             "unit": s.unit,
             "domains": list(s.domains),
             "default": _json(s.default),
+            "basic": s.key in BASIC,
         }
         for s in editable(level)
     ]
@@ -268,6 +273,7 @@ def editor_data(entry: ConfigEntry) -> dict[str, Any]:
     return {
         "sections": _sections(LEVEL_COVER),
         "fields": fields,
+        "view": VIEW_EASY if view_easy(global_settings) else VIEW_EXPERT,
         # Presets the page can load into the fields (saved with Submit)
         "presets": {name: dict(values) for name, values in SETUP_PRESETS.items()},
         "profiles": [

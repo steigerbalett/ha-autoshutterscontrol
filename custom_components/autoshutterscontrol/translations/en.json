@@ -68,6 +68,8 @@
           "drive": "Drive behaviour",
           "override": "Manual override",
           "extra": "Extra conditions and actions",
+          "view_expert": "Switch to the expert view",
+          "view_easy": "Switch to the easy view",
           "fhem_import": "Import from FHEM",
           "export": "Export",
           "import": "Import",
@@ -79,7 +81,9 @@
           "fhem_import": "Read the settings of ASC in FHEM",
           "save": "Every page is saved as soon as you click *Submit*. This only closes the dialog.",
           "export": "All settings as text, to keep or to move",
-          "import": "Read an exported text"
+          "import": "Read an exported text",
+          "view_expert": "Show every page and field, also the FHEM import and the fine-tuning",
+          "view_easy": "Show the main settings only. Changed values stay visible."
         }
       },
       "schedule": {
@@ -967,10 +971,12 @@
         "title": "Overview",
         "description": "**{panel}**\n\nSun {azimuth}° / {elevation}° · forecast today {forecast} °C · house status {house} · as of {time} (open again to refresh)\n\n### Covers\n\n{covers}\n\n### Linked sensors\n\n{entities}",
         "data": {
-          "panel": "Overview in the sidebar"
+          "panel": "Overview in the sidebar",
+          "view_mode": "View"
         },
         "data_description": {
-          "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*."
+          "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*.",
+          "view_mode": "*Easy* shows the main settings only. Everything that already differs from the default stays visible. *Expert* shows every page and field."
         }
       },
       "export": {
@@ -1032,6 +1038,8 @@
             "drive": "Drive behaviour",
             "override": "Manual override",
             "extra": "Extra conditions and actions",
+            "view_expert": "Switch to the expert view",
+            "view_easy": "Switch to the easy view",
             "export": "Export",
             "import": "Import",
             "reset": "Back to the inherited value",
@@ -1040,7 +1048,9 @@
           "menu_option_descriptions": {
             "save": "Pages of an existing entry are saved with *Submit*. A new one is created here.",
             "export": "All settings as text, to keep or to move",
-            "import": "Read an exported text"
+            "import": "Read an exported text",
+            "view_expert": "Show every page and field, also the FHEM import and the fine-tuning",
+            "view_easy": "Show the main settings only. Changed values stay visible."
           }
         },
         "reset": {
@@ -2018,6 +2028,8 @@
             "drive": "Drive behaviour",
             "override": "Manual override",
             "extra": "Extra conditions and actions",
+            "view_expert": "Switch to the expert view",
+            "view_easy": "Switch to the easy view",
             "export": "Export",
             "import": "Import",
             "reset": "Back to the inherited value",
@@ -2028,7 +2040,9 @@
             "save": "Pages of an existing entry are saved with *Submit*. A new one is created here.",
             "fhem_import": "Read the settings of ASC in FHEM",
             "export": "All settings as text, to keep or to move",
-            "import": "Read an exported text"
+            "import": "Read an exported text",
+            "view_expert": "Show every page and field, also the FHEM import and the fine-tuning",
+            "view_easy": "Show the main settings only. Changed values stay visible."
           }
         },
         "schedule": {
@@ -3382,6 +3396,7 @@
         "logbook": "Logbook entries",
         "drive_check": "Check every drive",
         "panel": "Overview in the sidebar",
+        "view_mode": "View",
         "drive_stagger": "Staggered drives",
         "block_before_up": "Do not close before opening (minutes)",
         "block_before_down": "Do not open before closing (minutes)",
@@ -3693,6 +3708,13 @@
       "options": {
         "lockout": "Lock-out protection wins",
         "limited": "Water protection limited",
+        "inherit": "Global"
+      }
+    },
+    "view_mode": {
+      "options": {
+        "easy": "Easy",
+        "expert": "Expert",
         "inherit": "Global"
       }
     }

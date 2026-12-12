@@ -38,6 +38,10 @@ den Wert der nächsten Ebene.
 Die Einstellungen sind auf Seiten verteilt (Zeitplan, Sensoren, Fensterkontakte, Beschattung, Regen, Wind und
 Frost …). Unter jedem Feld steht, was es tut. Änderungen gelten erst nach **Speichern**.
 
+Du findest eine Einstellung nicht? Am Anfang zeigt ASC nur die wichtigsten. Schalte die **Experten-Ansicht**
+ein: im Dialog mit dem Menüpunkt *Experten-Ansicht einschalten*, im Reiter *Rollläden bearbeiten* mit dem
+Knopf *Experten-Ansicht*.
+
 ## 2. Mehrere Rollläden auf einmal ändern
 
 1. Reiter *Rollläden bearbeiten* öffnen.

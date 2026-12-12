@@ -71,6 +71,9 @@ const TEXTS = {
     no_profiles: "No profiles yet. Create them on the page of the integration (Add profile).",
     fhem: "Import from FHEM",
     preset_shading_only: "Preset: only shading",
+    view_to_expert: "Expert view",
+    view_to_easy: "Easy view",
+    easy_more: "{n} more settings on this page in the expert view.",
     preset: "Preset",
     preset_normal: "Normal",
     preset_shading_only_name: "Only shading",
@@ -121,6 +124,7 @@ const TEXTS = {
       undo: "Undo the change of this field",
       inherit: "Remove the own value: the field takes the value of the profile, the global settings or the default",
       preset: "Fill in the values of this preset (saved only with Save)",
+      view: "Easy: only the main settings and everything already changed. Expert: every page and field. Remembered in this browser.",
       fhem: "Read the attributes of this shutter from FHEM ASC",
       fhem_read: "Read the pasted FHEM list",
       fhem_take: "Take over the checked values (saved only with Save)",
@@ -200,6 +204,9 @@ const TEXTS = {
     no_profiles: "Noch keine Profile. Du legst sie auf der Seite der Integration an (Profil hinzufügen).",
     fhem: "Aus FHEM importieren",
     preset_shading_only: "Voreinstellung: Nur Beschattung",
+    view_to_expert: "Experten-Ansicht",
+    view_to_easy: "Einfache Ansicht",
+    easy_more: "{n} weitere Einstellungen auf dieser Seite in der Experten-Ansicht.",
     preset: "Voreinstellung",
     preset_normal: "Normal",
     preset_shading_only_name: "Nur Beschattung",
@@ -250,6 +257,7 @@ const TEXTS = {
       undo: "Änderung dieses Felds zurücknehmen",
       inherit: "Eigenen Wert entfernen: Das Feld übernimmt den Wert des Profils, der globalen Einstellungen oder den Standard",
       preset: "Werte dieser Voreinstellung eintragen (gespeichert erst mit Speichern)",
+      view: "Einfach: nur die wichtigsten Einstellungen und alles schon Geänderte. Experte: alle Seiten und Felder. Gemerkt in diesem Browser.",
       fhem: "Attribute dieses Rollladens aus FHEM ASC einlesen",
       fhem_read: "Eingefügte FHEM-Liste einlesen",
       fhem_take: "Angehakte Werte übernehmen (gespeichert erst mit Speichern)",
@@ -277,6 +285,11 @@ const count = (t, n) => (n === 1 ? t.cover1 : fmt(t.coverN, { n }));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 const MIXED = Symbol("mixed");
+// Easy or expert view of the edit form (per browser, else the global setting)
+const VIEW_KEY = "autoshutterscontrol-view";
+const empty = (v) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
+// Stored times have seconds, the defaults not
+const norm = (v) => (typeof v === "string" && /^\d\d:\d\d:\d\d$/.test(v) ? v.slice(0, 5) : v);
 
 class AscEditor extends HTMLElement {
   constructor() {
@@ -449,6 +462,26 @@ class AscEditor extends HTMLElement {
     return this._fields.find((f) => f.key === key);
   }
 
+  get _easy() {
+    let stored = null;
+    try {
+      stored = localStorage.getItem(VIEW_KEY);
+    } catch (_err) {
+      stored = null;
+    }
+    return (stored || this._data?.view || "easy") === "easy";
+  }
+
+  // Field in the form: in the easy view only the basic ones and those with an own value
+  _shown(field) {
+    if (!this._easy || field.basic || field.key in this._edit.changes) return true;
+    const global = this._edit.level?.level === "global";
+    return this._editCovers().some((c) => {
+      const v = c.settings[field.key];
+      return !empty(v) && !(global && same(norm(v), field.default));
+    });
+  }
+
   _editCovers() {
     if (this._edit.level) return [this._edit.level];
     return this._edit.ids.map((id) => this._cover(id)).filter(Boolean);
@@ -580,6 +613,14 @@ class AscEditor extends HTMLElement {
         break;
       case "section":
         this._edit.section = el.dataset.section;
+        this._render();
+        break;
+      case "view":
+        try {
+          localStorage.setItem(VIEW_KEY, this._easy ? "expert" : "easy");
+        } catch (_err) {
+          // private mode: stays as it is
+        }
         this._render();
         break;
       case "inherit":
@@ -1266,8 +1307,12 @@ class AscEditor extends HTMLElement {
     const type = "cover_type" in e.changes ? e.changes.cover_type : null;
     const blind =
       !!level || type === "blind" || (type === null && this._editCovers().some((c) => c.settings.cover_type === "blind"));
-    const tabs = this._sections
+    const easy = this._easy;
+    const sections = this._sections
       .filter((sec) => sec !== "tilt" || blind)
+      .filter((sec) => !easy || this._fields.some((f) => f.section === sec && this._shown(f)));
+    if (sections.length && !sections.includes(e.section)) e.section = sections[0];
+    const tabs = sections
       .map(
         (sec) =>
           `<button class="sec ${sec === e.section ? "active" : ""}" data-act="section" data-section="${sec}">${esc(this._section(sec))}${
@@ -1275,12 +1320,15 @@ class AscEditor extends HTMLElement {
           }</button>`
       )
       .join("");
-    const fields = this._fields.filter((f) => f.section === e.section).map((f) => this._fieldHtml(f));
+    const page = this._fields.filter((f) => f.section === e.section);
+    const fields = page.filter((f) => this._shown(f)).map((f) => this._fieldHtml(f));
+    const more = page.length - fields.length;
     return `
       <div class="card">
         <div class="bar"><button data-act="back">← ${t.back}</button><h2>${head}</h2>
           ${!level && this._data.admin && this._data.presets?.shading_only ? `<button class="right" data-act="preset" data-preset="shading_only">${t.preset_shading_only}</button>` : ""}
-          ${single && this._data.admin ? `<button class="right" data-act="fhem">${t.fhem}</button>` : ""}</div>
+          ${single && this._data.admin && !easy ? `<button class="right" data-act="fhem">${t.fhem}</button>` : ""}
+          <button class="right" data-act="view">${easy ? t.view_to_expert : t.view_to_easy}</button></div>
         ${
           level
             ? `<p class="hint">${esc(level.level === "global" ? t.global_hint : t.profile_hint)}</p>`
@@ -1293,7 +1341,8 @@ class AscEditor extends HTMLElement {
         ${this._fhemReportHtml(single ? covers[0] : null)}
         <div class="tabs">${tabs}</div>
         <div class="fields">${fields.join("")}</div>
-        <p class="dim">${t.condition_hint}</p>
+        ${easy && more ? `<p class="dim">${esc(fmt(t.easy_more, { n: more }))}</p>` : ""}
+        ${easy ? "" : `<p class="dim">${t.condition_hint}</p>`}
         <div class="bar sticky">
           <button class="primary" data-act="save" ${this._data.admin ? "" : "disabled"}>${t.save}</button>
           <button data-act="back">${t.cancel}</button>

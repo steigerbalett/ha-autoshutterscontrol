@@ -31,6 +31,21 @@ Es gibt **einen** Eintrag für das ganze Haus.
    trägst du über *Neu konfigurieren* am Rollladen ein.
 5. Jede Seite wird mit *Absenden* gespeichert. **✔ Fertig** schließt den Dialog. Nur ein neues Profil oder ein neuer Rollladen wird erst mit **✔ Fertig** angelegt.
 
+### Einfache Ansicht und Experten-Ansicht
+
+Am Anfang zeigt ASC die **einfache Ansicht**: nur die wichtigsten Einstellungen (Zeiten, Positionen,
+Fensterkontakt, Helligkeit, Beschattung, Wasser-, Regen-, Wind- und Frostschutz, Übersteuerung) auf neun
+Seiten. Alles, was schon vom Standard abweicht oder an einem Profil oder Rollladen eigens gesetzt ist, bleibt
+sichtbar. Ausgeblendete Werte bleiben, wie sie sind.
+
+- Im Dialog: Menüpunkt **Experten-Ansicht einschalten** bzw. **Einfache Ansicht einschalten**. Das gilt für
+  alle Dialoge (global, Profile, Rollläden).
+- Im Reiter *Rollläden bearbeiten*: Knopf **Experten-Ansicht** / **Einfache Ansicht** oben. Der Browser merkt
+  sich die Wahl.
+
+Die Experten-Ansicht zeigt zusätzlich Bewohner und Selbstschutz, Lamellen, Sonderfunktionen, Fahrverhalten,
+Zusatzbedingungen und *Aus FHEM übernehmen* sowie alle Feinheiten der übrigen Seiten.
+
 ### Erben
 
 Jeder Wert wird so aufgelöst: **Rollladen → Profil → global → Standard**. Auf den Seiten von Profil und
