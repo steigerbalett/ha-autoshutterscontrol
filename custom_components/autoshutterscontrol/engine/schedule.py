@@ -56,6 +56,10 @@ class DaySchedule:
     down_late: datetime
     up_dynamic: bool = False
     down_dynamic: bool = False
+    # Day off with "morning privacy at the workday time": morning drive and earliest
+    # opening as on a workday (the privacy starts then)
+    workday_up: datetime | None = None
+    workday_up_early: datetime | None = None
 
     def is_day(self, now: datetime) -> bool:
         """Return True between the planned morning and evening drive."""
@@ -184,6 +188,11 @@ def day_schedule(
     if down <= up:
         # Misconfiguration (evening before morning): keep the order
         down = up + timedelta(minutes=1)
+    workday_up = workday_up_early = None
+    if not up_wd and cfg.get("privacy_up_workday"):
+        workday_up_early, late = _window(cfg, "up", day, True, tz, win)
+        workday_up = _drive_time(cfg, "up", day, workday_up_early, late, sun, tz, entity_time)
+        workday_up_early = min(workday_up_early, workday_up)
     return DaySchedule(
         day,
         up,
@@ -196,6 +205,8 @@ def day_schedule(
         down_late,
         cfg["up_mode"] in DYNAMIC_MODES,
         cfg["down_mode"] in DYNAMIC_MODES,
+        workday_up,
+        workday_up_early,
     )
 
 

@@ -484,6 +484,7 @@
         "data": {
           "privacy_up_mode": "Morning: start",
           "privacy_up_minutes": "Morning: minutes before opening",
+          "privacy_up_workday": "On days off from the workday time",
           "privacy_up_brightness": "Morning: when brighter than",
           "privacy_down_minutes": "Evening: minutes before closing",
           "privacy_brightness": "Evening: when darker than"
@@ -491,6 +492,7 @@
         "data_description": {
           "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).",
           "privacy_up_minutes": "0 = off.",
+          "privacy_up_workday": "On days off (weekend, public holiday) the morning privacy starts as on workdays: the cover drives to the privacy position at the same time as during the week and stays there until the morning drive of the day off. Off: privacy before the morning drive of the day off.",
           "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).",
           "privacy_down_minutes": "0 = off.",
           "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark."
@@ -1458,6 +1460,7 @@
           "data": {
             "privacy_up_mode": "Morning: start",
             "privacy_up_minutes": "Morning: minutes before opening",
+            "privacy_up_workday": "On days off from the workday time",
             "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
@@ -1465,6 +1468,7 @@
           "data_description": {
             "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_workday": "On days off (weekend, public holiday) the morning privacy starts as on workdays: the cover drives to the privacy position at the same time as during the week and stays there until the morning drive of the day off. Off: privacy before the morning drive of the day off.\n↳ {inh_privacy_up_workday}",
             "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark.\n↳ {inh_privacy_brightness}"
@@ -2456,6 +2460,7 @@
           "data": {
             "privacy_up_mode": "Morning: start",
             "privacy_up_minutes": "Morning: minutes before opening",
+            "privacy_up_workday": "On days off from the workday time",
             "privacy_up_brightness": "Morning: when brighter than",
             "privacy_down_minutes": "Evening: minutes before closing",
             "privacy_brightness": "Evening: when darker than"
@@ -2463,6 +2468,7 @@
           "data_description": {
             "privacy_up_mode": "Time: the minutes before opening. Brightness: from the earliest opening as soon as it is bright enough. Time and brightness: within the minutes before opening and bright enough (both must be met). Time or brightness: whichever comes first (as in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = off.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_workday": "On days off (weekend, public holiday) the morning privacy starts as on workdays: the cover drives to the privacy position at the same time as during the week and stays there until the morning drive of the day off. Off: privacy before the morning drive of the day off.\n↳ {inh_privacy_up_workday}",
             "privacy_up_brightness": "Empty = off. Starts the morning privacy from the earliest opening as soon as it is this bright, and keeps it until the morning drive. Works well with the morning drive by brightness: the value is then below the threshold for opening. From FHEM: the second value of ASC_PrivacyUpValue_beforeDayOpen (e.g. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = off.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Empty = off. Starts the evening privacy after the earliest closing time as soon as it is this dark.\n↳ {inh_privacy_brightness}"
@@ -3359,6 +3365,7 @@
         "action_lockout": "Action on hardware lock",
         "privacy_up_mode": "Morning: start",
         "privacy_up_minutes": "Morning: minutes before opening",
+        "privacy_up_workday": "On days off from the workday time",
         "privacy_up_brightness": "Morning: when brighter than",
         "privacy_down_minutes": "Evening: minutes before closing",
         "privacy_brightness": "Evening: when darker than",
@@ -3865,6 +3872,9 @@
       },
       "rain_window_soon": {
         "name": "Water protection already at rain soon"
+      },
+      "privacy_up_workday": {
+        "name": "Privacy on days off from workday time"
       }
     },
     "binary_sensor": {

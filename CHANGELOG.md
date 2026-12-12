@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.2-beta.6
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Privacy: new setting *On days off from the workday time* (default off). On days off the morning privacy
+  starts at the time of a workday, and the cover stays in the privacy position until the morning drive of the
+  day off.
+- Overview page: the choice of info bar values and columns is shown with *Show control* (no extra buttons).
+
 ## 2026.12.2-beta.5
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

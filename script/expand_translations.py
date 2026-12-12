@@ -59,6 +59,7 @@ ENTITY_NAMES = {
         "rain_window_lockout": "Wasserschutz bei Aussperrschutz",
         "rain_window_lockout_min": "Wasserschutz bei Aussperrschutz bis",
         "rain_soon": "Regenschutz schon bei Regen bald",
+        "privacy_up_workday": "Sichtschutz am freien Tag ab Arbeitstag-Zeit",
         "rain_window_soon": "Wasserschutz schon bei Regen bald",
     },
     "en": {
@@ -88,6 +89,7 @@ ENTITY_NAMES = {
         "rain_window_lockout": "Water protection with lock-out",
         "rain_window_lockout_min": "Water protection with lock-out down to",
         "rain_soon": "Rain protection already at rain soon",
+        "privacy_up_workday": "Privacy on days off from workday time",
         "rain_window_soon": "Water protection already at rain soon",
     },
 }

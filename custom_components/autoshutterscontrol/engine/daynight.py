@@ -116,6 +116,18 @@ def is_day(sched: DaySchedule, marks: DayMarks, now: datetime) -> bool:
     return effective_up(sched, marks) <= now < effective_down(sched, marks)
 
 
+def _privacy_up_ref(sched: DaySchedule, up: datetime) -> tuple[datetime, datetime]:
+    """Reference of the morning privacy: (opening time, earliest opening).
+
+    On a day off with "morning privacy at the workday time" the workday times,
+    while the cover still opens at the time of the day off.
+    """
+    if sched.workday_up is not None and sched.workday_up < up:
+        early = min(sched.up_early, sched.workday_up_early or sched.up_early)
+        return sched.workday_up, early
+    return up, sched.up_early
+
+
 def privacy_times(
     cfg: Mapping[str, Any], sched: DaySchedule, marks: DayMarks
 ) -> dict[str, datetime]:
@@ -125,12 +137,13 @@ def privacy_times(
     down = effective_down(sched, marks)
     ups = []
     mode = cfg["privacy_up_mode"]
+    ref, _early = _privacy_up_ref(sched, up)
     if cfg["privacy_up_minutes"] and (
         mode in (PRIVACY_BY_TIME, PRIVACY_BY_EITHER)
         # Both: the time alone starts it only without a brightness value
         or (mode == PRIVACY_BY_BOTH and cfg["privacy_up_brightness"] is None)
     ):
-        ups.append(up - timedelta(minutes=cfg["privacy_up_minutes"]))
+        ups.append(ref - timedelta(minutes=cfg["privacy_up_minutes"]))
     if marks.privacy_up is not None and marks.privacy_up < up:
         ups.append(marks.privacy_up)
     if ups:
@@ -192,8 +205,8 @@ def privacy_up_by_brightness(
     if marks.up is not None:
         return False
     up = effective_up(sched, marks)
-    start = sched.up_early
+    ref, start = _privacy_up_ref(sched, up)
     if mode == PRIVACY_BY_BOTH and cfg["privacy_up_minutes"]:
         # Both: only within the minutes before opening
-        start = max(start, up - timedelta(minutes=cfg["privacy_up_minutes"]))
+        start = max(start, ref - timedelta(minutes=cfg["privacy_up_minutes"]))
     return start <= now < up and brightness >= threshold

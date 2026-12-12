@@ -1363,6 +1363,8 @@ SETTINGS: tuple[Setting, ...] = (
         "privacy_up_mode", SELECT, PRIVACY_BY_BOTH, SEC_PRIVACY, stage=2, options=PRIVACY_UP_MODES
     ),
     Setting("privacy_up_minutes", INT, 0, SEC_PRIVACY, stage=2, minimum=0, maximum=240, unit="min"),
+    # Day off: morning privacy from the workday time on, until the morning drive of the day off
+    Setting("privacy_up_workday", BOOL, False, SEC_PRIVACY, stage=2),
     Setting(
         "privacy_up_brightness",
         INT,

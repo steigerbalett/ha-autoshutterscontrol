@@ -484,6 +484,7 @@
         "data": {
           "privacy_up_mode": "Morgens: Start",
           "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+          "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
           "privacy_up_brightness": "Morgens: wenn heller als",
           "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
           "privacy_brightness": "Abends: wenn dunkler als"
@@ -491,6 +492,7 @@
         "data_description": {
           "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).",
           "privacy_up_minutes": "0 = aus.",
+          "privacy_up_workday": "An freien Tagen (Wochenende, Feiertag) beginnt der Sichtschutz morgens wie an Arbeitstagen: Der Rollladen fährt zur gleichen Zeit wie unter der Woche auf die Sichtschutz-Position und bleibt dort, bis die Morgenfahrt des freien Tags kommt. Aus: Sichtschutz vor der Morgenfahrt des freien Tags.",
           "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).",
           "privacy_down_minutes": "0 = aus.",
           "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist."
@@ -1458,6 +1460,7 @@
           "data": {
             "privacy_up_mode": "Morgens: Start",
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+            "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
             "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
@@ -1465,6 +1468,7 @@
           "data_description": {
             "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_workday": "An freien Tagen (Wochenende, Feiertag) beginnt der Sichtschutz morgens wie an Arbeitstagen: Der Rollladen fährt zur gleichen Zeit wie unter der Woche auf die Sichtschutz-Position und bleibt dort, bis die Morgenfahrt des freien Tags kommt. Aus: Sichtschutz vor der Morgenfahrt des freien Tags.\n↳ {inh_privacy_up_workday}",
             "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist.\n↳ {inh_privacy_brightness}"
@@ -2456,6 +2460,7 @@
           "data": {
             "privacy_up_mode": "Morgens: Start",
             "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+            "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
             "privacy_up_brightness": "Morgens: wenn heller als",
             "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
             "privacy_brightness": "Abends: wenn dunkler als"
@@ -2463,6 +2468,7 @@
           "data_description": {
             "privacy_up_mode": "Zeit: die Minuten vor dem Öffnen. Helligkeit: ab dem frühesten Öffnen, sobald es hell genug ist. Zeit und Helligkeit: innerhalb der Minuten vor dem Öffnen und hell genug (beides muss erfüllt sein). Zeit oder Helligkeit: was zuerst eintritt (wie in FHEM).\n↳ {inh_privacy_up_mode}",
             "privacy_up_minutes": "0 = aus.\n↳ {inh_privacy_up_minutes}",
+            "privacy_up_workday": "An freien Tagen (Wochenende, Feiertag) beginnt der Sichtschutz morgens wie an Arbeitstagen: Der Rollladen fährt zur gleichen Zeit wie unter der Woche auf die Sichtschutz-Position und bleibt dort, bis die Morgenfahrt des freien Tags kommt. Aus: Sichtschutz vor der Morgenfahrt des freien Tags.\n↳ {inh_privacy_up_workday}",
             "privacy_up_brightness": "Leer = aus. Startet den Sichtschutz morgens ab dem frühesten Öffnen, sobald es so hell ist, und hält ihn bis zur Morgenfahrt. Gut zusammen mit der Morgenfahrt nach Helligkeit: Der Wert liegt dann unter der Schwelle fürs Öffnen. Aus FHEM: der zweite Wert von ASC_PrivacyUpValue_beforeDayOpen (z. B. 1800:600).\n↳ {inh_privacy_up_brightness}",
             "privacy_down_minutes": "0 = aus.\n↳ {inh_privacy_down_minutes}",
             "privacy_brightness": "Leer = aus. Startet den Sichtschutz abends nach dem frühesten Schließen, sobald es so dunkel ist.\n↳ {inh_privacy_brightness}"
@@ -3359,6 +3365,7 @@
         "action_lockout": "Aktion bei Hardware-Sperre",
         "privacy_up_mode": "Morgens: Start",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
+        "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
         "privacy_up_brightness": "Morgens: wenn heller als",
         "privacy_down_minutes": "Abends: Minuten vor dem Schließen",
         "privacy_brightness": "Abends: wenn dunkler als",
@@ -3865,6 +3872,9 @@
       },
       "rain_window_soon": {
         "name": "Wasserschutz schon bei Regen bald"
+      },
+      "privacy_up_workday": {
+        "name": "Sichtschutz am freien Tag ab Arbeitstag-Zeit"
       }
     },
     "binary_sensor": {

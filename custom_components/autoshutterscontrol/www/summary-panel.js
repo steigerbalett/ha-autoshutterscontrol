@@ -166,7 +166,7 @@ const TEXTS = {
       act_override: "End the manual override of every cover; they drive to their target",
       act_advent: "Advent: do the deferred evening drives now",
       act_pause: "Pause all automatic drives for one hour",
-      quick: "Show or hide the column with switches for automatic, pause and lock of every cover",
+      quick: "Show or hide the switches of every cover, the buttons for all covers and the choice of columns and info bar",
       sun: "Position of the sun now: direction (azimuth, 180° = south) and height above the horizon",
       forecast: "Highest temperature of the weather forecast for today (used for hot days and smart shading)",
       house: "Residents status of the whole house (from the residents sensors)",
@@ -381,7 +381,7 @@ const TEXTS = {
       act_override: "Handübersteuerung aller Rollläden beenden; sie fahren auf ihr Ziel",
       act_advent: "Advent: die aufgeschobenen Abendfahrten jetzt fahren",
       act_pause: "Alle automatischen Fahrten eine Stunde pausieren",
-      quick: "Spalte mit Schaltern für Automatik, Pause und Sperre jedes Rollladens ein- oder ausblenden",
+      quick: "Schalter jedes Rollladens, Knöpfe für alle Rollläden und die Auswahl von Spalten und Leiste ein- oder ausblenden",
       sun: "Sonnenstand jetzt: Richtung (Azimut, 180° = Süden) und Höhe über dem Horizont",
       forecast: "Höchsttemperatur der Wettervorhersage für heute (für heiße Tage und die smarte Beschattung)",
       house: "Bewohner-Status des ganzen Hauses (aus den Bewohner-Sensoren)",
@@ -699,7 +699,7 @@ class AscSummaryPanel extends HTMLElement {
   _columnBox() {
     const t = this._t;
     const shown = new Set(this._columns());
-    return `<div class="colbox">${COLUMNS.map(
+    return `<div class="colbox" title="${esc(t.tip.columns)}"><b>${esc(t.columns)}</b>${COLUMNS.map(
       (k) => `<label class="q" title="${esc(t.tip.cols[k])}"><input type="checkbox" data-column="${k}" ${
         shown.has(k) ? "checked" : ""
       }> ${esc(t[k])}</label>`
@@ -723,7 +723,7 @@ class AscSummaryPanel extends HTMLElement {
   _barBox() {
     const t = this._t;
     const shown = new Set(this._barItems());
-    return `<div class="colbox">${BAR_ITEMS.map(
+    return `<div class="colbox" title="${esc(t.tip.bar)}"><b>${esc(t.bar)}</b>${BAR_ITEMS.map(
       (k) => `<label class="q" title="${esc(t.tip[k])}"><input type="checkbox" data-bar="${k}" ${
         shown.has(k) ? "checked" : ""
       }> ${esc(t[k])}</label>`
@@ -804,11 +804,6 @@ class AscSummaryPanel extends HTMLElement {
         .finally(() => this._load());
       return;
     }
-    if (ev.target.closest("#toggle_bar")) {
-      this._showBar = !this._showBar;
-      this._render();
-      return;
-    }
     if (ev.target.closest("#bar_default")) {
       this._bar = BAR_DEFAULT;
       try {
@@ -816,11 +811,6 @@ class AscSummaryPanel extends HTMLElement {
       } catch (_err) {
         // nothing stored
       }
-      this._render();
-      return;
-    }
-    if (ev.target.closest("#toggle_cols")) {
-      this._showCols = !this._showCols;
       this._render();
       return;
     }
@@ -1223,7 +1213,7 @@ class AscSummaryPanel extends HTMLElement {
       .map((k) => `<span title="${esc(t.tip[k])}"><b>${t[k]}</b> ${items[k]}</span>`)
       .join("");
     return `<div class="info">${info}</div>
-      ${this._showBar ? this._barBox() : ""}
+      ${this._showQuick ? `<div class="choose">${this._barBox()}${this._columnBox()}</div>` : ""}
       <div class="chips">${switches}${toggles ? this._actions() : ""}</div>`;
   }
 
@@ -1244,12 +1234,7 @@ class AscSummaryPanel extends HTMLElement {
           <div class="head"><h2>${t.summary}</h2>
             <span><button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
               this._showQuick ? t.quick_hide : t.quick_show
-            }</button><button class="link" id="toggle_cols" title="${esc(t.tip.columns)}" aria-pressed="${
-              this._showCols ? "true" : "false"
-            }">${t.columns}</button><button class="link" id="toggle_bar" title="${esc(t.tip.bar)}" aria-pressed="${
-              this._showBar ? "true" : "false"
-            }">${t.bar}</button></span></div>
-          ${this._showCols ? this._columnBox() : ""}
+            }</button></span></div>
           ${this._globalInfo()}
           <div class="scroll"><table class="covers">
             <thead><tr>
@@ -1364,6 +1349,8 @@ class AscSummaryPanel extends HTMLElement {
         .colbox { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: 13px;
           padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
         .colbox .q { font-size: 13px; }
+        .colbox b { font-weight: 500; margin-right: 4px; }
+        .choose { margin: 4px 0 8px; }
         button.act { font-size: 12px; padding: 4px 10px; border: 1px solid var(--primary-color); border-radius: 12px;
           color: var(--primary-color); }
         select.link-field { font: inherit; font-size: 13px; padding: 1px 2px; max-width: 100%;

@@ -170,6 +170,10 @@ geschlossen, gekippt oder offen.
   (Standard 50 %).
 - *Morgens: Minuten vor dem Öffnen*: so lange vor der Morgenfahrt auf *Position Sichtschutz (morgens)*
   (leer = wie abends).
+- *Am freien Tag ab der Arbeitstag-Zeit* (Standard aus): An freien Tagen (Wochenende, Feiertag) beginnt der
+  Sichtschutz morgens zur gleichen Zeit wie an Arbeitstagen. Der Rollladen bleibt auf *Position Sichtschutz
+  (morgens)*, bis die Morgenfahrt des freien Tags kommt. Mit *Nach Helligkeit* zählt dann das früheste Öffnen
+  des Arbeitstags.
 - *Morgens: wenn heller als*: morgens ab dem frühesten Öffnen auf *Position Sichtschutz (morgens)*, sobald es
   heller als dieser Wert ist, bis zur Morgenfahrt. Mit der Morgenfahrt nach Helligkeit ergibt das zwei Stufen:
   z. B. ab 600 lx Sichtschutz, ab 1500 lx ganz auf. Wie die Minuten vor dem Öffnen dazu wirken, bestimmt
@@ -625,14 +629,15 @@ Gezeigt werden:
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
 
-Mit **Leiste** wählst du per Häkchen die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
+Mit *Steuern einblenden* erscheinen über der Tabelle zwei Häkchenreihen. **Leiste** wählt die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
 an), dazu auf Wunsch die Art des Tages (Arbeitstag, frei, Ferientag, Urlaub), die Saison (Winter mit
-24-Stunden-Mittel, Rollläden im Alternativprofil) und die Sonnenzeiten. Mit *Steuern einblenden* gibt es
-Knöpfe für alle Rollläden: *Alle zum Ziel*, *Alle Übersteuerungen beenden* (nur solange ein Rollladen von Hand
+24-Stunden-Mittel, Rollläden im Alternativprofil) und die Sonnenzeiten. Außerdem gibt es Knöpfe für alle
+Rollläden: *Alle zum Ziel*, *Alle Übersteuerungen beenden* (nur solange ein Rollladen von Hand
 übersteuert ist), *Aufgeschobene Fahrten freigeben* (nur solange der Schalter *Advent* an ist) und *Pause 1 h*.
 
-Mit **Spalten** wählst du per Häkchen, welche Spalten der Tabelle zu sehen sind (Standard: alle außer
-*Partymodus* und *Bewohner*). Die Auswahl gilt für diesen Browser, *Standard* stellt sie zurück.
+**Spalten** wählt, welche Spalten der Tabelle zu sehen sind (Standard: alle außer
+*Partymodus* und *Bewohner*). Beide Auswahlen gelten für diesen Browser, *Standard* stellt sie
+zurück.
 
 Fährst du mit der Maus über Spaltenköpfe, Schalter, Felder und Knöpfe, erklärt ein Tooltip sie. Der Link
 **Hilfe** oben rechts öffnet die [Hilfe](hilfe.md) mit Schritt-für-Schritt-Anleitungen auf GitHub.

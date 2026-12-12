@@ -169,6 +169,9 @@ open.
   (default 50 %).
 - *Morning: minutes before opening*: that long before the morning drive to *Privacy position (morning)*
   (empty = same as evening).
+- *On days off from the workday time* (default off): on days off (weekend, public holiday) the morning privacy
+  starts at the same time as on workdays. The cover stays on *Privacy position (morning)* until the morning
+  drive of the day off. With *By brightness* the earliest opening of the workday counts.
 - *Morning: when brighter than*: in the morning from the earliest opening to *Privacy position (morning)* as
   soon as it is brighter than this value, until the morning drive. With the morning drive by brightness this
   gives two stages: e.g. privacy from 600 lx, fully open from 1500 lx. How the minutes before opening act together
@@ -612,14 +615,14 @@ It shows:
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 
-With **Info bar** you tick the values above the table: outdoor temperature, wind and rain (on by default),
+With *Show control* two rows of check boxes appear above the table. **Info bar** chooses the values above the table: outdoor temperature, wind and rain (on by default),
 and on request the kind of today (workday, day off, calendar holiday, Holiday), the season (winter with the
-24 hour mean, covers on their alternative profile) and the sun times. With *Show control* there are buttons
-for all covers: *All to target*, *End all overrides* (only while a cover has a manual override), *Release
+24 hour mean, covers on their alternative profile) and the sun times. There are also buttons for all
+covers: *All to target*, *End all overrides* (only while a cover has a manual override), *Release
 deferred drives* (only while the switch *Advent* is on) and *Pause 1 h*.
 
-With **Columns** you tick which columns of the table are shown (default: all but *Party mode* and
-*Residents*). The choice applies to this browser, *Default* resets it.
+**Columns** chooses which columns of the table are shown (default: all but *Party mode* and
+*Residents*). Both choices apply to this browser, *Default* resets them.
 
 Hover over column headers, switches, fields and buttons: a tooltip explains them. The link **Help** at the top
 right opens the [help](help.md) with step-by-step guides on GitHub.
