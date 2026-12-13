@@ -9,7 +9,7 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   Only the texts change, every setting keeps its value.
 - **Page Rain, wind and frost**: the rain protection at the open window is at the top (no longer in a folded
   group), then wind, frost and waterdrop protection. Same order on the page Positions and in the overview.
-- **Debug log** (page *Overview* of the settings, off by default): writes why ASC drives or does not drive
+- **Debug log** (page *Overview* of the settings, on by default in beta versions, off in releases): writes why ASC drives or does not drive
   (sensor values, protections with their waits, window changes, decisions, drive commands) into the Home
   Assistant log and the last 1000 lines into *Download diagnostics*.
 - **Integration page**: the covers are folded when the page opens (each cover brings a dozen devices, the

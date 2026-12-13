@@ -13,9 +13,24 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import time
+import json
+from pathlib import Path
 from typing import Any
 
 ACTIVE_STAGE = 5
+
+
+def _prerelease() -> bool:
+    """The installed version is a beta (alpha, rc): version with a suffix like -beta.1."""
+    try:
+        manifest = json.loads((Path(__file__).parent.parent / "manifest.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return False
+    return "-" in str(manifest.get("version", ""))
+
+
+# Betas: debug log on by default (to find errors early), releases: off
+PRERELEASE = _prerelease()
 
 LEVEL_GLOBAL = "global"
 LEVEL_PROFILE = "profile"
@@ -1422,7 +1437,7 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("drive_check", BOOL, True, SEC_DRIVE, stage=5),
     Setting("panel", BOOL, False, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
     # Debug log: why ASC does what it does, into the log and the diagnostics
-    Setting("debug_log", BOOL, False, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
+    Setting("debug_log", BOOL, PRERELEASE, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
     Setting(
         "view_mode", SELECT, VIEW_EASY, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY, options=VIEW_MODES
     ),

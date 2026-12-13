@@ -19,6 +19,7 @@ from custom_components.autoshutterscontrol.engine.settings import (
     GROUP_NAMES,
     LEVEL_COVER,
     LEVEL_GLOBAL,
+    PRERELEASE,
     grouped,
 )
 
@@ -87,7 +88,13 @@ def test_debug_log_buffer() -> None:
     assert logger.level == before
     log.log("cover.x", "ignored")
     assert log.as_list()[-1]["event"] == "debug_log_off"
-    assert BY_KEY["debug_log"].default is False
+    assert BY_KEY["debug_log"].default is PRERELEASE
+
+
+def test_debug_log_default_by_version() -> None:
+    """On by default in betas, off in releases (by the version in the manifest)."""
+    manifest = json.loads((COMPONENT / "manifest.json").read_text("utf-8"))
+    assert PRERELEASE is ("-" in manifest["version"])
 
 
 async def _setup(hass: HomeAssistant, debug: bool):
@@ -97,7 +104,7 @@ async def _setup(hass: HomeAssistant, debug: bool):
             **TIME_MODE,
             "rain_sensor": RAIN,
             "pos_rain_window": 10,
-            **({"debug_log": True} if debug else {}),
+            "debug_log": debug,
         },
         [cover_subentry(settings={"window_open_sensor": WINDOW, "ventilate_enabled": False})],
     )
@@ -170,7 +177,7 @@ async def test_summary_switches_debug_log(hass: HomeAssistant, noon) -> None:  #
     )
     assert result["type"] is FlowResultType.MENU
     await hass.async_block_till_done()
-    assert entry.options["settings"]["debug_log"] is True
+    assert entry.options["settings"].get("debug_log", PRERELEASE) is True
     assert entry.runtime_data.debug.enabled
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"next_step_id": "summary"}
@@ -179,7 +186,8 @@ async def test_summary_switches_debug_log(hass: HomeAssistant, noon) -> None:  #
         result["flow_id"], {"panel": False, "debug_log": False}
     )
     await hass.async_block_till_done()
-    assert "debug_log" not in entry.options["settings"]
+    # Off differs from the default in betas: stored as off
+    assert entry.options["settings"].get("debug_log", False) is False
     assert not entry.runtime_data.debug.enabled
 
 

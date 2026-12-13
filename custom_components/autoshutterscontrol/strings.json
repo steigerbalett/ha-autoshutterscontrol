@@ -971,7 +971,7 @@
         "data_description": {
           "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*.",
           "view_mode": "*Easy* shows the main settings only. Everything that already differs from the default stays visible. *Expert* shows every page and field.",
-          "debug_log": "Records why ASC drives or does not drive: sensor values, rain, wind and frost protection with their waits, window changes, decisions and drive commands. The lines go to the Home Assistant log (debug level, only for ASC) and the last 1000 into *Download diagnostics* of the integration. Switch it on to track down a problem, then off again. Saved with *Submit*."
+          "debug_log": "Records why ASC drives or does not drive: sensor values, rain, wind and frost protection with their waits, window changes, decisions and drive commands. The lines go to the Home Assistant log (debug level, only for ASC) and the last 1000 into *Download diagnostics* of the integration. Switch it on to track down a problem, then off again. On by default in beta versions, off in releases. Saved with *Submit*."
         }
       },
       "export": {

@@ -971,7 +971,7 @@
         "data_description": {
           "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Gespeichert mit *Absenden*.",
           "view_mode": "*Einfach* zeigt nur die wichtigsten Einstellungen. Alles, was schon vom Standard abweicht, bleibt sichtbar. *Experte* zeigt alle Seiten und Felder.",
-          "debug_log": "Schreibt auf, warum ASC fährt oder nicht fährt: Sensorwerte, Regen-, Wind- und Frostschutz mit ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle. Die Zeilen stehen im Protokoll von Home Assistant (Stufe Debug, nur für ASC) und die letzten 1000 in *Diagnosedaten herunterladen* der Integration. Zum Eingrenzen eines Fehlers einschalten, danach wieder aus. Gespeichert mit *Absenden*."
+          "debug_log": "Schreibt auf, warum ASC fährt oder nicht fährt: Sensorwerte, Regen-, Wind- und Frostschutz mit ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle. Die Zeilen stehen im Protokoll von Home Assistant (Stufe Debug, nur für ASC) und die letzten 1000 in *Diagnosedaten herunterladen* der Integration. Zum Eingrenzen eines Fehlers einschalten, danach wieder aus. In Beta-Versionen standardmäßig an, in Releases aus. Gespeichert mit *Absenden*."
         }
       },
       "export": {

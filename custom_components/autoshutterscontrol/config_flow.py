@@ -576,10 +576,12 @@ class AscOptionsFlow(OptionsFlow):
         """Overview of all covers and linked sensors, the sidebar page and the debug log."""
         if user_input is not None:
             for key in ("panel", "debug_log"):
-                if user_input.get(key):
-                    self.settings[key] = True
-                else:
+                value = bool(user_input.get(key))
+                if value == BY_KEY[key].default:
+                    # Default (debug log: on in betas, off in releases)
                     self.settings.pop(key, None)
+                else:
+                    self.settings[key] = value
             return await self.async_step_init()
         manager = getattr(self.config_entry, "runtime_data", None)
         if manager is None:
