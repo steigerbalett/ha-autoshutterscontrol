@@ -14,6 +14,10 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   Assistant log and the last 1000 lines into *Download diagnostics*.
 - **Integration page**: the covers are folded when the page opens (each cover brings a dozen devices, the
   open list made the page long and slow). The arrow in front of a cover opens it.
+- **Easy view simpler**: no *Export*, *Import* and *Reset* in the menu (expert view only); the times of
+  days off only once they differ from the default (easy view: 42 main settings); details of a function that no
+  profile or cover uses (e.g. *Wind from* and the wind sensor without wind protection, *Frost below* without
+  frost protection) stay hidden in the global settings. Values already set stay visible and keep their value.
 - Fix: the settings dialog no longer overwrites values that were saved meanwhile elsewhere (view switched in
   a cover dialog, overview page).
 

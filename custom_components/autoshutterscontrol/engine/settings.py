@@ -1797,12 +1797,9 @@ BASIC: frozenset[str] = frozenset(
         "down_mode",
         "time_up_early_workday",
         "time_up_late_workday",
-        "time_up_early_free",
-        "time_up_late_free",
         "time_down_early_workday",
         "time_down_late_workday",
-        "time_down_early_free",
-        "time_down_late_free",
+        # the times of days off only once they differ from the default
         "offset_up",
         "offset_down",
         # sensors
@@ -2074,6 +2071,8 @@ def _rules() -> dict[str, _Rule]:
         lambda v: bool(v["wind_protection"]),
         on,
     )
+    # The wind sensor only serves the wind protection
+    add(("wind_sensor",), ("wind_protection",), lambda v: bool(v["wind_protection"]), on)
     add(
         ("frost_temp", "frost_hysteresis", "pos_frost"),
         ("frost_mode",),
@@ -2100,13 +2099,23 @@ def _rules() -> dict[str, _Rule]:
 VISIBILITY: dict[str, _Rule] = _rules()
 
 
-def hidden(setting: Setting, level: str, own: Any, values: Any) -> bool:
-    """The field is not needed: shown again as soon as it has an own value."""
+def hidden(setting: Setting, level: str, own: Any, values: Any, others: Any = None) -> bool:
+    """The field is not needed: shown again as soon as it has an own value.
+
+    The details of a function that is off (wind threshold with the wind
+    protection off) are hidden on the cover only: a profile or cover may switch
+    the function on and use the global value. ``others`` (easy view of the
+    global settings): the resolved values of every profile and cover; the
+    details are hidden globally too while none of them uses the function.
+    """
     rule = VISIBILITY.get(setting.key)
     if rule is None or values is None or own.get(setting.key) not in (None, "", [], ()):
         return False
     if not rule.everywhere and level != LEVEL_COVER:
-        return False
+        if others is None or level != LEVEL_GLOBAL:
+            return False
+        if any(rule.test(other) for other in others):
+            return False
     if any(level not in BY_KEY[dep].levels for dep in rule.deps):
         # Set on another level (e.g. the sensor of a cover): always shown
         return False

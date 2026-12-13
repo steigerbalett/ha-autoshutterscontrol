@@ -34,7 +34,7 @@ EASY_PAGES = [
 
 
 def test_easy_view_registry() -> None:
-    assert len(BASIC) == 46
+    assert len(BASIC) == 42
     assert BASIC <= set(BY_KEY)
     assert view_easy({}) is True
     assert view_easy({"view_mode": "expert"}) is False

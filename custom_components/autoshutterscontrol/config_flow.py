@@ -270,6 +270,7 @@ def build_schema(
     *,
     groups: bool = True,
     easy: bool = False,
+    others: list[Mapping[str, Any]] | None = None,
 ) -> vol.Schema:
     """Schema of one section on one level (without the fields not needed).
 
@@ -284,7 +285,7 @@ def build_schema(
         target: dict[Any, Any] = {}
         own = False
         for setting in members:
-            if hidden(setting, level, current, values):
+            if hidden(setting, level, current, values, others):
                 continue
             if easy and expert_only(setting, level, current):
                 continue
@@ -320,13 +321,14 @@ def apply_section(
     values: Mapping[str, Any] | None = None,
     *,
     easy: bool = False,
+    others: list[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Merge the input of a section into the stored settings."""
     inherit = level != LEVEL_GLOBAL
     user_input = flat_input(user_input)
     result = dict(current)
     for setting in settings_for(level, section):
-        if hidden(setting, level, current, values) or (
+        if hidden(setting, level, current, values, others) or (
             easy and expert_only(setting, level, current)
         ):
             # Not in the form: stays as it is
@@ -552,9 +554,11 @@ class AscOptionsFlow(OptionsFlow):
             ]
         else:
             menu = [STEP_SUMMARY, *sections, STEP_FHEM, STEP_VIEW_EASY]
+        # Export, import and reset only in the expert view
+        tools = [] if self.easy else [STEP_EXPORT, STEP_IMPORT, STEP_RESET]
         return self.async_show_menu(
             step_id="init",
-            menu_options=[*menu, STEP_EXPORT, STEP_IMPORT, STEP_RESET, STEP_SAVE],
+            menu_options=[*menu, *tools, STEP_SAVE],
             description_placeholders={"docs": DOCS_URL},
         )
 
@@ -613,6 +617,29 @@ class AscOptionsFlow(OptionsFlow):
             description_placeholders=placeholders,
         )
 
+    def _others(self) -> list[Mapping[str, Any]] | None:
+        """Easy view: the values of every profile and cover (None in the expert view).
+
+        The details of a function stay hidden globally while no profile or
+        cover switches it on.
+        """
+        if not self.easy:
+            return None
+        entry = self.config_entry
+        profiles = {
+            sub_id: sub.data.get(CONF_SETTINGS) or {}
+            for sub_id, sub in entry.subentries.items()
+            if sub.subentry_type == SUBENTRY_PROFILE
+        }
+        out: list[Mapping[str, Any]] = [resolve(self.settings, p) for p in profiles.values()]
+        for sub in entry.subentries.values():
+            if sub.subentry_type != SUBENTRY_COVER:
+                continue
+            own = sub.data.get(CONF_SETTINGS) or {}
+            for key in (CONF_PROFILE, CONF_PROFILE_ALT):
+                out.append(resolve(self.settings, profiles.get(sub.data.get(key) or ""), own))
+        return out
+
     async def _section(self, section: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         if user_input is not None:
             self._settings = apply_section(
@@ -622,12 +649,18 @@ class AscOptionsFlow(OptionsFlow):
                 user_input,
                 resolve(self.settings),
                 easy=self.easy,
+                others=self._others(),
             )
             return await self.async_step_init()
         return self.async_show_form(
             step_id=section,
             data_schema=build_schema(
-                LEVEL_GLOBAL, section, self.settings, resolve(self.settings), easy=self.easy
+                LEVEL_GLOBAL,
+                section,
+                self.settings,
+                resolve(self.settings),
+                easy=self.easy,
+                others=self._others(),
             ),
         )
 

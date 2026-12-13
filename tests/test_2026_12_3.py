@@ -217,3 +217,66 @@ async def test_options_keep_values_saved_meanwhile(hass: HomeAssistant, noon) ->
     result = await hass.config_entries.options.async_configure(flow, {"next_step_id": "save"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["settings"]["pos_open"] == 90
+
+
+# --- easy view simpler (2026.12.3-beta.2) -----------------------------------
+
+
+def _easy_keys(section: str, own: dict, others: list | None) -> set[str]:
+    from .helpers import schema_keys
+
+    return schema_keys(
+        build_schema(LEVEL_GLOBAL, section, own, resolve(own), easy=True, others=others)
+    )
+
+
+def test_easy_free_day_times_only_when_changed() -> None:
+    keys = _easy_keys("schedule", {}, [])
+    assert "time_up_early_workday" in keys and "time_down_late_workday" in keys
+    assert "time_up_early_free" not in keys and "time_down_late_free" not in keys
+    keys = _easy_keys("schedule", {"time_up_early_free": "08:30:00"}, [])
+    assert "time_up_early_free" in keys
+
+
+def test_easy_details_hidden_while_no_cover_uses_them() -> None:
+    off = [resolve({})]
+    keys = _easy_keys("protection", {}, off)
+    assert "wind_threshold" not in keys and "frost_temp" not in keys
+    assert "wind_protection" in keys
+    assert "wind_sensor" not in _easy_keys("sensors", {}, off)
+    # A cover with wind protection: the global threshold and sensor are needed
+    on = [resolve({}, None, {"wind_protection": True})]
+    assert "wind_threshold" in _easy_keys("protection", {}, on)
+    assert "wind_sensor" in _easy_keys("sensors", {}, on)
+    # Expert view (others None): shown as before
+    keys = {str(k) for k in build_schema(LEVEL_GLOBAL, "sensors", {}, resolve({})).schema}
+    assert "wind_sensor" in keys
+
+
+async def test_easy_menu_without_tools(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    entry = await _setup(hass, debug=False)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert not {"export", "import", "reset"} & set(result["menu_options"])
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "view_expert"}
+    )
+    assert {"export", "import", "reset"} <= set(result["menu_options"])
+
+
+async def test_easy_hidden_details_keep_their_value(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    entry = await _setup(hass, debug=False)
+    hass.config_entries.async_update_entry(
+        entry, options={"settings": {**entry.options["settings"], "frost_temp": 3.0}}
+    )
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "protection"}
+    )
+    keys = {str(k) for k in result["data_schema"].schema}
+    # frost_temp has an own value: shown; wind threshold not (no wind protection anywhere)
+    assert "frost_temp" in keys and "wind_threshold" not in keys
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"rain_window": True, "frost_mode": "off", "frost_temp": 3.0}
+    )
+    assert entry.options["settings"]["frost_temp"] == 3.0
