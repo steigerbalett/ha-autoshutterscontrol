@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.3-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Debug log** on by default in beta versions, off in releases (as before: page *Overview* of the settings).
+- **Easy view simpler**: no *Export*, *Import* and *Reset* in the menu (expert view only); the times of
+  days off only once they differ from the default (easy view: 42 main settings); details of a function that no
+  profile or cover uses (e.g. *Wind from* and the wind sensor without wind protection, *Frost below* without
+  frost protection) stay hidden in the global settings. Values already set stay visible and keep their value.
+
 ## 2026.12.3-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
@@ -9,15 +19,11 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   Only the texts change, every setting keeps its value.
 - **Page Rain, wind and frost**: the rain protection at the open window is at the top (no longer in a folded
   group), then wind, frost and waterdrop protection. Same order on the page Positions and in the overview.
-- **Debug log** (page *Overview* of the settings, on by default in beta versions, off in releases): writes why ASC drives or does not drive
+- **Debug log** (page *Overview* of the settings, off by default): writes why ASC drives or does not drive
   (sensor values, protections with their waits, window changes, decisions, drive commands) into the Home
   Assistant log and the last 1000 lines into *Download diagnostics*.
 - **Integration page**: the covers are folded when the page opens (each cover brings a dozen devices, the
   open list made the page long and slow). The arrow in front of a cover opens it.
-- **Easy view simpler**: no *Export*, *Import* and *Reset* in the menu (expert view only); the times of
-  days off only once they differ from the default (easy view: 42 main settings); details of a function that no
-  profile or cover uses (e.g. *Wind from* and the wind sensor without wind protection, *Frost below* without
-  frost protection) stay hidden in the global settings. Values already set stay visible and keep their value.
 - Fix: the settings dialog no longer overwrites values that were saved meanwhile elsewhere (view switched in
   a cover dialog, overview page).
 
