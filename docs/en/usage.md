@@ -130,7 +130,7 @@ Some drives go before manual drives and the schedules. Which of them are active 
 
 - **Emergency** (e.g. smoke detector): all covers open, awnings retract, also during a pause, a lock or with
   *Control by ASC* off. This stays until someone presses *Reset emergency* on the central device.
-- **Water at the window** (on by default): when it rains while the window is tilted or open, the cover closes,
+- **Rain at the window** (on by default): when it rains while the window is tilted or open, the cover closes,
   at a door with lock-out protection only to the ventilation position. When it is dry again or the window is
   closed, it drives back.
 - **Rain** (awnings, roof windows): awnings retract, roof window covers close.

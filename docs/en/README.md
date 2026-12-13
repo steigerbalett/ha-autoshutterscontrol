@@ -33,7 +33,7 @@ There is **one** entry for the whole house.
 ### Easy view and expert view
 
 At first ASC shows the **easy view**: only the main settings (times, positions, window contact, brightness,
-shading, water, rain, wind and frost protection, manual override) on nine pages. Everything that already
+shading, rain, waterdrop, wind and frost protection, manual override) on nine pages. Everything that already
 differs from the default or is set on a profile or cover stays visible. Hidden values stay as they are.
 
 - In the dialog: menu entry **Switch to the expert view** or **Switch to the easy view**. It applies to all
@@ -236,7 +236,7 @@ boolean (`home` or on = guest present). The switch **Guest present** at the cove
 - *No morning drive*: the cover does not open in the morning (not for shading or privacy either); closing,
   ventilation and protection stay.
 - *No morning and evening drive*: the schedule does not drive at all.
-- *Only manual drives*: no automatic drives except force and protection (rain, wind, water, frost, self
+- *Only manual drives*: no automatic drives except force and protection (rain, waterdrop, wind, frost, self
   defense); *Not driven because* shows *Guest*.
 
 When the guest is gone or the switch is off, the cover goes to its target at once (the morning opening is
@@ -398,37 +398,37 @@ and waits in both directions; an unavailable sensor keeps the last state.
 [DWD Precipitation integration](https://github.com/steigerbalett/ha-dwd-precipitation) (rain radar of the German
 weather service) works as *Rain sensor* too:
 - *Rain warning status* (dry / soon / rain, recommended): rain counts as rain, dry as dry. Whether *soon* (rain
-  is about to come) already protects is set per protection: *Already at "rain soon"* for the rain protection and
-  for the water protection (default off).
+  is about to come) already protects is set per protection: *Already at "rain soon"* for the waterdrop protection and
+  for the rain protection (default off).
 - *Rain warning* (binary sensor): on already at rain soon and while it rains.
 - *Precipitation intensity now* (mm/h): rain above *Rain from*.
 
 The radar is updated every 5 minutes on a 1 km grid. A rain warning for the location is added in the DWD
 integration, and so is the lead time for *soon*.
 
-- **Water protection** (on by default): when it rains and the window is open, the cover drives to *Water
+- **Rain protection** (on by default): when it rains and the window is open, the cover drives to *Rain
   protection position* (default 0 %). Once per rain the event `autoshutterscontrol_rain_window` fires (and the
-  extra action *Action at water protection*), e.g. for a notification.
-  - *Water protection drives* (default *Only at the start of the rain*): the cover only drives if the window
+  extra action *Action at rain protection*), e.g. for a notification.
+  - *Rain protection drives* (default *Only at the start of the rain*): the cover only drives if the window
     is open when the rain starts. If you open the window later while it rains (e.g. for airing), the cover
     stays, because that is on purpose. This also applies if you close and open the window again during the
     rain. At the next rain (after *Wait after the rain*) the start counts again. With *Always* it drives as
     soon as it rains and the window is open, in any order.
   - *Tilted window counts as* (default *Half (50 %)*): with a tilted window the cover drives only half the way to
-    *Water protection position* (with 0 %: to 50 %) and covers the upper, wider open part. *Open*: as an open
-    window. *Closed*: only a fully open window gets water protection. The water protection never opens a cover
+    *Rain protection position* (with 0 %: to 50 %) and covers the upper, wider open part. *Open*: as an open
+    window. *Closed*: only a fully open window gets rain protection. The rain protection never opens a cover
     further than it would be without it (e.g. at night).
   - *With lock-out protection* (default *Lock-out protection wins*): while the lock-out protection is active
-    (door or window open) the water protection does not drive. With *Water protection limited* it drives
+    (door or window open) the rain protection does not drive. With *Rain protection limited* it drives
     anyway, but not further down than *Not further down than* (default 20 %), so you are not locked out.
   - *Back after the rain* (default *Previous position*): when it is dry again (after *Wait after the rain*) or
-    the window is closed, the cover goes back to its position from before the water protection, e.g. to the
+    the window is closed, the cover goes back to its position from before the rain protection, e.g. to the
     40 % you had set by hand.
   - If something else applies by now, it goes to the new target instead: the evening or morning drive was due
     in the meantime, shading started or ended, a manual override started or ended (also by a manual drive
     during the rain) or the positions changed.
   - With *Target state* it always goes to the current target (behaviour up to 0.6.0).
-- **Rain protection** (off by default, for awnings): drives to *Rain position* when it rains, back after
+- **Waterdrop protection** (off by default, for awnings): drives to *Waterdrop protection position* when it rains, back after
   *Wait after the rain* (default 15 min).
 - **Wind protection** (off by default, for venetian blinds and awnings): from *Wind from* (default 50 km/h)
   to *Wind position*; ends below threshold minus hysteresis (default 20) and after the wait (default 10 min).
@@ -451,7 +451,7 @@ Rain and wind protection win over manual override, self defence and all schedule
 hard* also makes rain and wind protection wait until the door is closed.
 
 On the central device the binary sensors *Rain*, *Wind* and *Frost* show the global sensors; per cover
-*Protection: rain*, *Protection: water at the window*, *Protection: wind* and *Protection: frost* show what
+*Protection: waterdrops*, *Protection: rain at the window*, *Protection: wind* and *Protection: frost* show what
 acts now.
 
 ## Special functions
@@ -498,7 +498,7 @@ Page *Special functions*; fields with entities exist only on the cover.
 - **Lock**: select *Lock* per cover or the action `autoshutterscontrol.set_lock` with `mode` (`hold`,
   `open`, `closed`, `none`) and optionally `duration` in minutes, e.g. *Force closed* for 120 minutes on a
   movie night. *Hold*: no automatic drives except force and protection. *Force open/closed*: fully open or
-  fully closed. Water, rain, wind and frost protection win. The lock ends after the duration, with *None*, with
+  fully closed. Rain, waterdrop, wind and frost protection win. The lock ends after the duration, with *None*, with
   a manual drive or with the button *End manual override*; then the cover goes to its target. It survives a
   restart.
 - **Hardware lock**: with *Lock-out protection hard* and an entity in *Hardware lock* (switch, lock, input
@@ -516,7 +516,7 @@ the cover yourself (source `type`); a preset on the page *Window contacts* goes 
 |---|---|
 | Window (default) | nothing, as set |
 | Window ground floor | self defense also with the window closed |
-| Roof window | rain protection on |
+| Roof window | waterdrop protection on |
 | Awning | see below |
 | Blind | the page *Slats* (only for blinds) |
 | Door | like the preset *Terrace door*: lockout protection, ventilate = fully open |
@@ -556,7 +556,7 @@ Page *Extra conditions and actions*, with the editors of Home Assistant:
   the drive is skipped; *Drive to target* catches up. Force and protections are not affected. An invalid
   condition counts as false (warning in the log).
 - Actions at each drive (variables `cover`, `position`, `reason`, `trigger`), at a manual drive
-  (`position`), at the end of the override and at water protection.
+  (`position`), at the end of the override and at rain protection.
 
 ## Catching up after a restart or a failure
 
@@ -575,7 +575,7 @@ is kept in the storage of Home Assistant and survives every restart.
 
 - **Plausibility check**: at the start and after every change AutoShuttersControl checks the effective
   settings of every cover and reports mistakes under *Settings → Repairs*, e.g. earliest time after the
-  latest, 0:00 as latest closing time, swapped thresholds, rain protection without rain sensor, or entities
+  latest, 0:00 as latest closing time, swapped thresholds, waterdrop protection without rain sensor, or entities
   that do not exist. When fixed, the issue disappears.
 - **Minimum interval between automatic drives** (page *Drive*, default 0 = off): after a drive the next
   automatic drive (schedule, shading, residents …) waits at least this many minutes and follows afterwards if it
@@ -611,12 +611,12 @@ Once every step is done, it disappears by itself. The button
 It shows:
 
 - on top sun azimuth and elevation, forecast today, house status, current brightness (with global brightness
-  sensors), active protection (water as soon as a cover has water protection, wind, frost) and all global
+  sensors), active protection (rain as soon as a cover has rain protection, wind, frost) and all global
   switches;
 - per cover: next opening and next closing, morning/evening drive by, residents up/down, shading, party
   mode, lock-out, last drive (reason, position, time), position and slats, target with reason, not driven
   because, shading state since, window, residents, and notes such as pause, simulation, manual until, quiet
-  hours, hot day, rain/wind/water/frost;
+  hours, hot day, rain/waterdrop/wind/frost;
 - **Linked sensors and values** (as the monitored devices, NOTIFYDEV, in FHEM): every entity of the
   settings with its current value and unit (e.g. brightness sensor 23000 lx, rain, wind, temperatures,
   window contacts, residents), the setting, who uses it (global and/or covers) and when it last changed. A
@@ -775,13 +775,13 @@ drive to a known position keeps the automatic*. The import from FHEM sets it up 
 - Delay: fixed plus random seconds before a scheduled drive (FHEM `ASC_Drive_DelayStart` and `ASC_Drive_Delay`,
   global `ASC_shuttersDriveDelay`).
 - *Staggered drives* (global only, default 0): covers that are due at the same time start one after the
-  other, the set number of seconds apart (radio, power). Force, rain, wind and water protection always drive
+  other, the set number of seconds apart (radio, power). Force, waterdrop, wind and rain protection always drive
   at once.
 - *Minimum gap between commands* (global only, default 0 = off): between two commands to any cover there are
   at least this many seconds, also for groups and protection drives. Helps with radio such as Homematic or
   Somfy when many commands at once get lost.
 - *Quiet hours from/until* (page *Drive behaviour*, a fixed time or from an `input_datetime`/time entity,
-  also across midnight): no automatic drives, except force, rain, wind, water and frost protection and self
+  also across midnight): no automatic drives, except force, rain, waterdrop, wind and frost protection and self
   defense. *Ventilate in the quiet hours* (default on) still moves the cover to the ventilation position for
   an opened window. At the end of the quiet hours the cover goes to its target. Binary sensor *Quiet hours*
   per cover.
@@ -826,7 +826,7 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
 - Numbers, times and texts show the effective value: with nothing set on the cover, the one from the profile or
   the global settings (attribute `source`). A value you set here applies to this cover only. An empty text
   field takes the inherited value again.
-- Sensors: binary sensors Day, Manual override, Self defense, Protection: rain, Protection: water at the window,
+- Sensors: binary sensors Day, Manual override, Self defense, Protection: waterdrops, Protection: rain at the window,
   Protection: wind, Protection: frost, Force function, Hot day, Quiet hours, Guest, Glare protection and
   (diagnostic) Stuck. Sensors Next morning drive, Next night drive, Next privacy, Last drive
   reason, Target, Not driven because, Window, Residents, Shading, Simulated drive.

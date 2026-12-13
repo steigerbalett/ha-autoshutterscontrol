@@ -282,10 +282,10 @@
           "protect": {
             "name": "Protection positions",
             "data": {
-              "pos_rain_window": "Water protection position",
+              "pos_rain_window": "Rain protection position",
               "pos_wind": "Wind position",
               "pos_frost": "Frost position",
-              "pos_rain": "Rain position",
+              "pos_rain": "Waterdrop protection position",
               "pos_emergency": "Emergency position"
             },
             "data_description": {
@@ -370,7 +370,7 @@
             },
             "data_description": {
               "drive_min_interval": "After a drive the next automatic drive (schedule, shading, residents …) waits at least this long; it follows afterwards if it still applies. Protects the motor when clouds come and go. Protections, windows and own commands are never held back. 0 = off.",
-              "drive_stagger": "Seconds between the start of covers that are due at the same time (radio, power). Not for force, rain, wind and water protection. 0 = all at once.",
+              "drive_stagger": "Seconds between the start of covers that are due at the same time (radio, power). Not for force, waterdrop, wind and rain protection. 0 = all at once.",
               "command_gap": "All commands to covers are sent one after the other with this gap, e.g. 1 s for the duty cycle of Homematic IP. 0 = off.",
               "drive_check": "After the drive time the cover must be at its position (± tolerance). If not, the command is sent once more; if that does not arrive either, the sensor Stuck turns on and a repair issue appears.",
               "logbook": "An entry at the cover for every drive and every drive deliberately not done, with the reason."
@@ -758,13 +758,13 @@
       },
       "protection": {
         "title": "Rain, wind and frost",
-        "description": "Sensors are on the page Sensors. Rain and wind protection are off by default; switch them on in the profile of the covers that need them (awnings, venetian blinds).",
+        "description": "Sensors are on the page Sensors. Waterdrop and wind protection are off by default; switch them on in the profile of the covers that need them (awnings, venetian blinds).",
         "data": {
-          "rain_window": "Water protection at the open window",
-          "rain_window_trigger": "Water protection drives",
+          "rain_window": "Rain protection at the open window",
+          "rain_window_trigger": "Rain protection drives",
           "rain_window_soon": "Already at \"rain soon\"",
           "rain_window_tilted": "Tilted window counts as",
-          "rain_window_threshold": "Water protection from",
+          "rain_window_threshold": "Rain protection from",
           "rain_window_lockout": "With lock-out protection",
           "rain_window_lockout_min": "Not further down than",
           "rain_window_return": "Back after the rain",
@@ -773,25 +773,25 @@
           "wind_mode": "Wind protection drives to",
           "frost_mode": "Frost protection",
           "frost_temp": "Frost below",
-          "rain_protection": "Rain protection",
+          "rain_protection": "Waterdrop protection",
           "rain_threshold": "Rain from",
           "rain_soon": "Already at \"rain soon\""
         },
         "data_description": {
-          "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.",
+          "rain_window": "Closes the cover to the rain protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.",
           "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.",
-          "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.",
-          "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.",
+          "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.",
+          "rain_window_tilted": "Half (default): with a tilted window the rain protection drives only half the way to the rain protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no rain protection at a tilted window.",
           "rain_window_threshold": "Empty = the same as Rain from.",
-          "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.",
-          "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).",
-          "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.",
+          "rain_window_lockout": "Lock-out protection wins: with the door or window open the rain protection does not drive. Rain protection limited: it drives, but not further down than the position below, so nobody is locked out.",
+          "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).",
+          "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.",
           "wind_protection": "Drives to the wind position.",
           "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.",
           "frost_mode": "Needs the outdoor temperature (page Sensors).",
-          "rain_protection": "Drives to the rain position.",
+          "rain_protection": "Drives to the waterdrop protection position.",
           "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.",
-          "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing."
+          "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing."
         },
         "sections": {
           "temperature": {
@@ -817,7 +817,7 @@
               "wind_delay_start": "Wait before wind protection",
               "wind_delay_end": "Wait after the wind",
               "frost_hysteresis": "Hysteresis of the frost",
-              "rain_delay_start": "Wait before rain protection"
+              "rain_delay_start": "Wait before waterdrop protection"
             },
             "data_description": {
               "rain_hysteresis": "Rain ends only at or below the threshold minus this value.",
@@ -921,7 +921,7 @@
               "action_drive": "Action at each drive",
               "action_manual": "Action at a manual drive",
               "action_override_end": "Action at the end of the override",
-              "action_rain_window": "Action at water protection",
+              "action_rain_window": "Action at rain protection",
               "action_lockout": "Action on hardware lock"
             },
             "data_description": {
@@ -1260,10 +1260,10 @@
             "protect": {
               "name": "Protection positions",
               "data": {
-                "pos_rain_window": "Water protection position",
+                "pos_rain_window": "Rain protection position",
                 "pos_wind": "Wind position",
                 "pos_frost": "Frost position",
-                "pos_rain": "Rain position",
+                "pos_rain": "Waterdrop protection position",
                 "pos_emergency": "Emergency position"
               },
               "data_description": {
@@ -1762,11 +1762,11 @@
           "title": "Rain, wind and frost",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
-            "rain_window": "Water protection at the open window",
-            "rain_window_trigger": "Water protection drives",
+            "rain_window": "Rain protection at the open window",
+            "rain_window_trigger": "Rain protection drives",
             "rain_window_soon": "Already at \"rain soon\"",
             "rain_window_tilted": "Tilted window counts as",
-            "rain_window_threshold": "Water protection from",
+            "rain_window_threshold": "Rain protection from",
             "rain_window_lockout": "With lock-out protection",
             "rain_window_lockout_min": "Not further down than",
             "rain_window_return": "Back after the rain",
@@ -1775,27 +1775,27 @@
             "wind_mode": "Wind protection drives to",
             "frost_mode": "Frost protection",
             "frost_temp": "Frost below",
-            "rain_protection": "Rain protection",
+            "rain_protection": "Waterdrop protection",
             "rain_threshold": "Rain from",
             "rain_soon": "Already at \"rain soon\""
           },
           "data_description": {
-            "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
+            "rain_window": "Closes the cover to the rain protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
             "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
-            "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
-            "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.\n↳ {inh_rain_window_tilted}",
+            "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
+            "rain_window_tilted": "Half (default): with a tilted window the rain protection drives only half the way to the rain protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no rain protection at a tilted window.\n↳ {inh_rain_window_tilted}",
             "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
-            "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
-            "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
-            "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
+            "rain_window_lockout": "Lock-out protection wins: with the door or window open the rain protection does not drive. Rain protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
+            "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
+            "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
             "frost_mode": "Needs the outdoor temperature (page Sensors).\n↳ {inh_frost_mode}",
             "frost_temp": "↳ {inh_frost_temp}",
-            "rain_protection": "Drives to the rain position.\n↳ {inh_rain_protection}",
+            "rain_protection": "Drives to the waterdrop protection position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
-            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
+            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
           },
           "sections": {
             "temperature": {
@@ -1819,7 +1819,7 @@
                 "wind_delay_start": "Wait before wind protection",
                 "wind_delay_end": "Wait after the wind",
                 "frost_hysteresis": "Hysteresis of the frost",
-                "rain_delay_start": "Wait before rain protection"
+                "rain_delay_start": "Wait before waterdrop protection"
               },
               "data_description": {
                 "rain_hysteresis": "Rain ends only at or below the threshold minus this value.\n↳ {inh_rain_hysteresis}",
@@ -1913,7 +1913,7 @@
                 "action_drive": "Action at each drive",
                 "action_manual": "Action at a manual drive",
                 "action_override_end": "Action at the end of the override",
-                "action_rain_window": "Action at water protection",
+                "action_rain_window": "Action at rain protection",
                 "action_lockout": "Action on hardware lock"
               },
               "data_description": {
@@ -2148,7 +2148,7 @@
             "pos_sleep": "While residents sleep. Empty: “Closed position” of the same level, then the inherited value.\n↳ {inh_pos_sleep}",
             "pos_ventilate": "↳ {inh_pos_ventilate}",
             "pos_shading": "↳ {inh_pos_shading}",
-            "cover_type": "Brings matching values, as long as you do not set them on the cover yourself:\n- Window: as set.\n- Window / Door ground floor: self defense also with the window closed.\n- Roof window: rain protection.\n- Door / Door ground floor: like the preset Terrace door (lockout protection, ventilate = fully open).\n- Blind: only here there is the page Slats.\n- Awning: extends for shading and retracts otherwise, at night, with wind, rain and frost; in no group.\n- Curtain: no rain, wind, frost and self defense.\n↳ {inh_cover_type}",
+            "cover_type": "Brings matching values, as long as you do not set them on the cover yourself:\n- Window: as set.\n- Window / Door ground floor: self defense also with the window closed.\n- Roof window: waterdrop and rain protection.\n- Door / Door ground floor: like the preset Terrace door (lockout protection, ventilate = fully open).\n- Blind: only here there is the page Slats.\n- Awning: extends for shading and retracts otherwise, at night, with wind, rain and frost; in no group.\n- Curtain: no rain, waterdrop, wind, frost and self defense.\n↳ {inh_cover_type}",
             "invert": "For covers that report 0 % as open.\n↳ {inh_invert}"
           },
           "title": "Positions",
@@ -2180,10 +2180,10 @@
             "protect": {
               "name": "Protection positions",
               "data": {
-                "pos_rain_window": "Water protection position",
+                "pos_rain_window": "Rain protection position",
                 "pos_wind": "Wind position",
                 "pos_frost": "Frost position",
-                "pos_rain": "Rain position",
+                "pos_rain": "Waterdrop protection position",
                 "pos_emergency": "Emergency position"
               },
               "data_description": {
@@ -2865,11 +2865,11 @@
           "title": "Rain, wind and frost",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
           "data": {
-            "rain_window": "Water protection at the open window",
-            "rain_window_trigger": "Water protection drives",
+            "rain_window": "Rain protection at the open window",
+            "rain_window_trigger": "Rain protection drives",
             "rain_window_soon": "Already at \"rain soon\"",
             "rain_window_tilted": "Tilted window counts as",
-            "rain_window_threshold": "Water protection from",
+            "rain_window_threshold": "Rain protection from",
             "rain_window_lockout": "With lock-out protection",
             "rain_window_lockout_min": "Not further down than",
             "rain_window_return": "Back after the rain",
@@ -2878,27 +2878,27 @@
             "wind_mode": "Wind protection drives to",
             "frost_mode": "Frost protection",
             "frost_temp": "Frost below",
-            "rain_protection": "Rain protection",
+            "rain_protection": "Waterdrop protection",
             "rain_threshold": "Rain from",
             "rain_soon": "Already at \"rain soon\""
           },
           "data_description": {
-            "rain_window": "Closes the cover to the water protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
+            "rain_window": "Closes the cover to the rain protection position when it rains and the window is open. Fires the event autoshutterscontrol_rain_window.\n↳ {inh_rain_window}",
             "rain_window_trigger": "Only at the start of the rain: only if the window is open when the rain starts. Opened later while it rains (e.g. for airing) is on purpose, the cover stays. Always: whenever it rains and the window is open.\n↳ {inh_rain_window_trigger}",
-            "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the water protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
-            "rain_window_tilted": "Half (default): with a tilted window the water protection drives only half the way to the water protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no water protection at a tilted window.\n↳ {inh_rain_window_tilted}",
+            "rain_window_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\". With \"Only at the start of the rain\" the start of \"soon\" counts.\n↳ {inh_rain_window_soon}",
+            "rain_window_tilted": "Half (default): with a tilted window the rain protection drives only half the way to the rain protection position (so 50 % with 0 %), covering the upper, wider open part. Open: as an open window. Closed: no rain protection at a tilted window.\n↳ {inh_rain_window_tilted}",
             "rain_window_threshold": "Empty = the same as Rain from.\n↳ {inh_rain_window_threshold}",
-            "rain_window_lockout": "Lock-out protection wins: with the door or window open the water protection does not drive. Water protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
-            "rain_window_lockout_min": "Lowest position of the water protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
-            "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the water protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
+            "rain_window_lockout": "Lock-out protection wins: with the door or window open the rain protection does not drive. Rain protection limited: it drives, but not further down than the position below, so nobody is locked out.\n↳ {inh_rain_window_lockout}",
+            "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
+            "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
             "frost_mode": "Needs the outdoor temperature (page Sensors).\n↳ {inh_frost_mode}",
             "frost_temp": "↳ {inh_frost_temp}",
-            "rain_protection": "Drives to the rain position.\n↳ {inh_rain_protection}",
+            "rain_protection": "Drives to the waterdrop protection position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
-            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the rain protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
+            "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
           },
           "sections": {
             "temperature": {
@@ -2922,7 +2922,7 @@
                 "wind_delay_start": "Wait before wind protection",
                 "wind_delay_end": "Wait after the wind",
                 "frost_hysteresis": "Hysteresis of the frost",
-                "rain_delay_start": "Wait before rain protection"
+                "rain_delay_start": "Wait before waterdrop protection"
               },
               "data_description": {
                 "rain_hysteresis": "Rain ends only at or below the threshold minus this value.\n↳ {inh_rain_hysteresis}",
@@ -2960,7 +2960,7 @@
                 "action_drive": "Action at each drive",
                 "action_manual": "Action at a manual drive",
                 "action_override_end": "Action at the end of the override",
-                "action_rain_window": "Action at water protection",
+                "action_rain_window": "Action at rain protection",
                 "action_lockout": "Action on hardware lock"
               },
               "data_description": {
@@ -3195,10 +3195,10 @@
         "pos_glare": "Glare position",
         "pos_privacy": "Privacy position (evening)",
         "pos_privacy_up": "Privacy position (morning)",
-        "pos_rain_window": "Water protection position",
+        "pos_rain_window": "Rain protection position",
         "pos_wind": "Wind position",
         "pos_frost": "Frost position",
-        "pos_rain": "Rain position",
+        "pos_rain": "Waterdrop protection position",
         "pos_night": "Night position (2nd stage)",
         "pos_advent": "Advent position",
         "pos_emergency": "Emergency position",
@@ -3292,11 +3292,11 @@
         "tilt_close_first": "Close the slats before a new setting",
         "tilt_tolerance": "Tolerance of the slats",
         "tilt_look_through": "Look through after",
-        "rain_window": "Water protection at the open window",
-        "rain_window_trigger": "Water protection drives",
+        "rain_window": "Rain protection at the open window",
+        "rain_window_trigger": "Rain protection drives",
         "rain_window_soon": "Already at \"rain soon\"",
         "rain_window_tilted": "Tilted window counts as",
-        "rain_window_threshold": "Water protection from",
+        "rain_window_threshold": "Rain protection from",
         "rain_window_lockout": "With lock-out protection",
         "rain_window_lockout_min": "Not further down than",
         "rain_window_return": "Back after the rain",
@@ -3309,11 +3309,11 @@
         "frost_mode": "Frost protection",
         "frost_temp": "Frost below",
         "frost_hysteresis": "Hysteresis of the frost",
-        "rain_protection": "Rain protection",
+        "rain_protection": "Waterdrop protection",
         "rain_threshold": "Rain from",
         "rain_soon": "Already at \"rain soon\"",
         "rain_hysteresis": "Hysteresis of the rain",
-        "rain_delay_start": "Wait before rain protection",
+        "rain_delay_start": "Wait before waterdrop protection",
         "rain_delay_end": "Wait after the rain",
         "close_above_temp": "Close above outdoor temperature",
         "close_below_temp": "Close below outdoor temperature",
@@ -3354,7 +3354,7 @@
         "action_drive": "Action at each drive",
         "action_manual": "Action at a manual drive",
         "action_override_end": "Action at the end of the override",
-        "action_rain_window": "Action at water protection",
+        "action_rain_window": "Action at rain protection",
         "action_lockout": "Action on hardware lock",
         "privacy_up_mode": "Morning: start",
         "privacy_up_minutes": "Morning: minutes before opening",
@@ -3686,7 +3686,7 @@
     "rain_window_lockout": {
       "options": {
         "lockout": "Lock-out protection wins",
-        "limited": "Water protection limited",
+        "limited": "Rain protection limited",
         "inherit": "Global"
       }
     },
@@ -3821,10 +3821,10 @@
         "name": "Close the slats before a new setting"
       },
       "rain_protection": {
-        "name": "Rain protection"
+        "name": "Waterdrop protection"
       },
       "rain_window": {
-        "name": "Water protection at the open window"
+        "name": "Rain protection at the open window"
       },
       "wind_protection": {
         "name": "Wind protection"
@@ -3869,10 +3869,10 @@
         "name": "Manual drive to a known position keeps the automatic"
       },
       "rain_soon": {
-        "name": "Rain protection already at rain soon"
+        "name": "Waterdrop protection already at rain soon"
       },
       "rain_window_soon": {
-        "name": "Water protection already at rain soon"
+        "name": "Rain protection already at rain soon"
       },
       "privacy_up_workday": {
         "name": "Privacy on days off from workday time"
@@ -3898,10 +3898,10 @@
         "name": "Weather: frost"
       },
       "protection_rain": {
-        "name": "Protection: rain"
+        "name": "Protection: waterdrops"
       },
       "protection_rain_window": {
-        "name": "Protection: water at the window"
+        "name": "Protection: rain at the window"
       },
       "protection_wind": {
         "name": "Protection: wind"
@@ -3965,8 +3965,8 @@
           "shading": "Shading",
           "heat": "Heat protection",
           "force": "Force function",
-          "rain": "Rain protection",
-          "rain_window": "Water protection",
+          "rain": "Waterdrop protection",
+          "rain_window": "Rain protection",
           "wind": "Wind protection",
           "trigger": "External trigger",
           "wiggle": "Wiggle",
@@ -4409,7 +4409,7 @@
         }
       },
       "rain_window_trigger": {
-        "name": "Water protection drives",
+        "name": "Rain protection drives",
         "state": {
           "inherit": "Global",
           "rain_start": "Only at the start of the rain",
@@ -4417,7 +4417,7 @@
         }
       },
       "rain_window_tilted": {
-        "name": "Water protection: tilted counts as",
+        "name": "Rain protection: tilted counts as",
         "state": {
           "inherit": "Global",
           "half": "Half (50 %)",
@@ -4426,11 +4426,11 @@
         }
       },
       "rain_window_lockout": {
-        "name": "Water protection with lock-out",
+        "name": "Rain protection with lock-out",
         "state": {
           "inherit": "Global",
           "lockout": "Lock-out protection wins",
-          "limited": "Water protection limited"
+          "limited": "Rain protection limited"
         }
       }
     },
@@ -4576,10 +4576,10 @@
         "name": "Wind position"
       },
       "pos_rain": {
-        "name": "Rain position"
+        "name": "Waterdrop protection position"
       },
       "pos_rain_window": {
-        "name": "Water protection position"
+        "name": "Rain protection position"
       },
       "pos_night": {
         "name": "Night position (2nd stage)"
@@ -4726,13 +4726,13 @@
         "name": "Hysteresis of the rain"
       },
       "rain_delay_start": {
-        "name": "Wait before rain protection"
+        "name": "Wait before waterdrop protection"
       },
       "rain_delay_end": {
         "name": "Wait after the rain"
       },
       "rain_window_threshold": {
-        "name": "Water protection from"
+        "name": "Rain protection from"
       },
       "wind_threshold": {
         "name": "Wind from"
@@ -4819,7 +4819,7 @@
         "name": "Lock the opposite drive"
       },
       "rain_window_lockout_min": {
-        "name": "Water protection with lock-out down to"
+        "name": "Rain protection with lock-out down to"
       }
     },
     "cover": {
@@ -5117,7 +5117,7 @@
     },
     "check_missing_rain": {
       "title": "{name}: rain sensor missing",
-      "description": "Rain protection is on, but no rain sensor is set (page Sensors)."
+      "description": "Waterdrop protection is on, but no rain sensor is set (page Sensors)."
     },
     "check_missing_wind": {
       "title": "{name}: wind sensor missing",

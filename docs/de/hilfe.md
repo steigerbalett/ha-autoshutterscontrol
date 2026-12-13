@@ -17,7 +17,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 1. [Wo ändere ich Einstellungen?](#1-wo-ändere-ich-einstellungen)
 2. [Mehrere Rollläden auf einmal ändern](#2-mehrere-rollläden-auf-einmal-ändern)
 3. [Einen eigenen Wert wieder entfernen](#3-einen-eigenen-wert-wieder-entfernen)
-4. [Wasserschutz: Rollladen bei Regen und offenem Fenster schließen](#4-wasserschutz-rollladen-bei-regen-und-offenem-fenster-schließen)
+4. [Regenschutz: Rollladen bei Regen und offenem Fenster schließen](#4-regenschutz-rollladen-bei-regen-und-offenem-fenster-schließen)
 5. [Regenradar des DWD statt eines Regensensors](#5-regenradar-des-dwd-statt-eines-regensensors)
 6. [Aussperrschutz an der Terrassentür](#6-aussperrschutz-an-der-terrassentür)
 7. [Beschattung einrichten](#7-beschattung-einrichten)
@@ -60,22 +60,22 @@ Knopf *Experten-Ansicht*.
 
 Danach **Speichern**. Der Rollladen übernimmt wieder den Wert von Profil, global oder Standard.
 
-## 4. Wasserschutz: Rollladen bei Regen und offenem Fenster schließen
+## 4. Regenschutz: Rollladen bei Regen und offenem Fenster schließen
 
-Der Wasserschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fensterkontakt.
+Der Regenschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fensterkontakt.
 
 1. Global, Seite *Sensoren*: den **Regensensor** wählen (Binärsensor, Regenmenge oder das DWD-Regenradar, siehe
    [5](#5-regenradar-des-dwd-statt-eines-regensensors)).
 2. Am Rollladen, Seite *Fensterkontakte*: den **Fensterkontakt** eintragen.
-3. Seite *Regen, Wind und Frost*, Bereich *Wasserschutz am offenen Fenster*:
-   - **Wasserschutz fährt**: *Nur bei Regenbeginn* (Standard) schließt nur, wenn das Fenster offen ist, wenn der
+3. Seite *Regen, Wind und Frost*, ganz oben:
+   - **Regenschutz fährt**: *Nur bei Regenbeginn* (Standard) schließt nur, wenn das Fenster offen ist, wenn der
      Regen beginnt. Öffnest du es während des Regens zum Lüften, bleibt der Rollladen offen. *Immer* schließt bei
      jedem offenen Fenster, solange es regnet.
    - **Gekipptes Fenster zählt als**: *Halb (50 %)* (Standard: nur den halben Weg, verdeckt den oberen, weiter
      offenen Teil), *Offen* oder *Geschlossen*.
    - **Bei Aussperrschutz**: *Aussperrschutz hat Vorrang* (Standard: an einer offenen Tür fährt nichts) oder
-     *Wasserschutz begrenzt* (fährt, aber nicht weiter zu als *Nicht weiter zu als*, Standard 20 %).
-   - **Position Wasserschutz** (Seite *Positionen*): wohin er fährt, Standard 0 % = zu.
+     *Regenschutz begrenzt* (fährt, aber nicht weiter zu als *Nicht weiter zu als*, Standard 20 %).
+   - **Position Regenschutz** (Seite *Positionen*): wohin er fährt, Standard 0 % = zu.
    - **Zurück nach dem Regen**: *Vorherige Position* (Standard) oder *Zielzustand*.
 4. **Speichern**.
 
@@ -88,7 +88,7 @@ Ohne eigenen Regensensor nimmst du das Regenradar des Deutschen Wetterdienstes:
 2. Dort eine **Regenwarnung** anlegen, z. B. „Fenster“. Die Vorlaufzeit für „Bald“ stellst du dort ein.
 3. In ASC global, Seite *Sensoren*: als **Regensensor** die Entität *… Regenwarnung Status* wählen.
 4. Seite *Regen, Wind und Frost*: Soll schon bei „Regen bald“ gefahren werden, **Schon bei „Regen bald“**
-   einschalten, beim Regenschutz und/oder beim Wasserschutz.
+   einschalten, beim Wassertropfenschutz und/oder beim Regenschutz.
 5. **Speichern**.
 
 ## 6. Aussperrschutz an der Terrassentür
@@ -98,8 +98,8 @@ Ohne eigenen Regensensor nimmst du das Regenradar des Deutschen Wetterdienstes:
    der Aktor gesperrt, mit einer Entität unter *Hardware-Sperre*).
 3. **Speichern**.
 
-Der Regen- oder Wasserschutz fährt bei offener Tür nur, wenn du das unter *Bei Aussperrschutz* erlaubst
-(siehe [4](#4-wasserschutz-rollladen-bei-regen-und-offenem-fenster-schließen)).
+Der Wassertropfen- oder Regenschutz fährt bei offener Tür nur, wenn du das unter *Bei Aussperrschutz* erlaubst
+(siehe [4](#4-regenschutz-rollladen-bei-regen-und-offenem-fenster-schließen)).
 
 ## 7. Beschattung einrichten
 

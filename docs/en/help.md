@@ -17,7 +17,7 @@ sidebar links here with **Help** at the top right.
 1. [Where do I change settings?](#1-where-do-i-change-settings)
 2. [Change several covers at once](#2-change-several-covers-at-once)
 3. [Remove an own value again](#3-remove-an-own-value-again)
-4. [Water protection: close the cover when it rains and the window is open](#4-water-protection-close-the-cover-when-it-rains-and-the-window-is-open)
+4. [Rain protection: close the cover when it rains and the window is open](#4-rain-protection-close-the-cover-when-it-rains-and-the-window-is-open)
 5. [DWD rain radar instead of a rain sensor](#5-dwd-rain-radar-instead-of-a-rain-sensor)
 6. [Lock-out protection at the patio door](#6-lock-out-protection-at-the-patio-door)
 7. [Set up shading](#7-set-up-shading)
@@ -59,22 +59,22 @@ with the menu entry *Switch to the expert view*, in the tab *Edit covers* with t
 
 Then **Save**. The cover takes the value of the profile, the global settings or the default again.
 
-## 4. Water protection: close the cover when it rains and the window is open
+## 4. Rain protection: close the cover when it rains and the window is open
 
-The water protection is on from the start. It needs a rain sensor and a window contact.
+The rain protection is on from the start. It needs a rain sensor and a window contact.
 
 1. Global, page *Sensors*: choose the **Rain sensor** (binary sensor, rain amount or the DWD rain radar, see
    [5](#5-dwd-rain-radar-instead-of-a-rain-sensor)).
 2. On the cover, page *Window contacts*: enter the **window contact**.
-3. Page *Rain, wind and frost*, section *Water protection at an open window*:
-   - **Water protection drives**: *Only at the start of the rain* (default) closes only if the window is open
+3. Page *Rain, wind and frost*, at the top:
+   - **Rain protection drives**: *Only at the start of the rain* (default) closes only if the window is open
      when the rain starts. If you open it during the rain for airing, the cover stays open. *Always* closes at
      every open window while it rains.
    - **Tilted window counts as**: *Half (50 %)* (default: only half the way, covers the upper, wider open
      part), *Open* or *Closed*.
    - **With lock-out protection**: *Lock-out protection wins* (default: nothing drives at an open door) or
-     *Water protection limited* (drives, but not further down than *Not further down than*, default 20 %).
-   - **Water protection position** (page *Positions*): where it drives, default 0 % = closed.
+     *Rain protection limited* (drives, but not further down than *Not further down than*, default 20 %).
+   - **Rain protection position** (page *Positions*): where it drives, default 0 % = closed.
    - **Back after the rain**: *Previous position* (default) or *Target state*.
 4. **Save**.
 
@@ -87,7 +87,7 @@ Without an own rain sensor you can use the rain radar of the German weather serv
 2. Add a **rain warning** there, e.g. "Windows". The lead time for "soon" is set there.
 3. In ASC global, page *Sensors*: choose the entity *… Rain warning status* as **Rain sensor**.
 4. Page *Rain, wind and frost*: to drive already at "rain soon", switch on **Already at "rain soon"** for the
-   rain protection and/or the water protection.
+   waterdrop protection and/or the rain protection.
 5. **Save**.
 
 ## 6. Lock-out protection at the patio door
@@ -97,8 +97,8 @@ Without an own rain sensor you can use the rain radar of the German weather serv
    actuator, with an entity under *Hardware lock*).
 3. **Save**.
 
-Rain or water protection drive at an open door only if you allow it under *With lock-out protection* (see
-[4](#4-water-protection-close-the-cover-when-it-rains-and-the-window-is-open)).
+Waterdrop or rain protection drive at an open door only if you allow it under *With lock-out protection* (see
+[4](#4-rain-protection-close-the-cover-when-it-rains-and-the-window-is-open)).
 
 ## 7. Set up shading
 

@@ -132,7 +132,7 @@ Einrichtung ab:
 
 - **Notfall** (z. B. Rauchmelder): Alle Rollläden fahren auf, Markisen ein, auch bei Pause, Sperre oder
   *Steuerung per ASC* aus. Das bleibt so, bis jemand am zentralen Gerät *Notfall zurücksetzen* drückt.
-- **Wasser am Fenster** (Standard an): Regnet es bei gekipptem oder offenem Fenster, fährt der Rollladen zu,
+- **Regen am Fenster** (Standard an): Regnet es bei gekipptem oder offenem Fenster, fährt der Rollladen zu,
   bei einer Tür mit Aussperrschutz nur bis zur Lüftungsposition. Ist es wieder trocken oder das Fenster zu,
   fährt er zurück.
 - **Regen** (Markisen, Dachfenster): Markisen fahren ein, Dachfenster-Rollläden schließen.

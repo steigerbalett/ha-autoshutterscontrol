@@ -282,10 +282,10 @@
           "protect": {
             "name": "Schutzpositionen",
             "data": {
-              "pos_rain_window": "Position Wasserschutz",
+              "pos_rain_window": "Position Regenschutz",
               "pos_wind": "Position Wind",
               "pos_frost": "Position Frost",
-              "pos_rain": "Position Regen",
+              "pos_rain": "Position Wassertropfenschutz",
               "pos_emergency": "Notfall-Position"
             },
             "data_description": {
@@ -370,7 +370,7 @@
             },
             "data_description": {
               "drive_min_interval": "Nach einer Fahrt wartet die nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so lange; sie folgt danach, wenn sie dann noch gilt. Schutz bei wechselnder Bewölkung. Schutzfunktionen, Fenster und eigene Befehle sind nie betroffen. 0 = aus.",
-              "drive_stagger": "Sekunden zwischen dem Start von Rollläden, die zur gleichen Zeit fahren sollen (Funk, Strom). Nicht bei Zwang, Regen-, Wind- und Wasserschutz. 0 = alle gleichzeitig.",
+              "drive_stagger": "Sekunden zwischen dem Start von Rollläden, die zur gleichen Zeit fahren sollen (Funk, Strom). Nicht bei Zwang, Wassertropfen-, Wind- und Regenschutz. 0 = alle gleichzeitig.",
               "command_gap": "Alle Befehle an Rollläden gehen mit diesem Abstand nacheinander raus, z. B. 1 s für den Duty-Cycle von Homematic IP. 0 = aus.",
               "drive_check": "Nach der Fahrzeit muss der Rollladen auf seiner Position stehen (± Toleranz). Sonst wird der Befehl einmal neu gesendet; kommt er auch dann nicht an, geht der Sensor Hängt an und ein Reparatur-Hinweis erscheint.",
               "logbook": "Ein Eintrag am Rollladen für jede Fahrt und jede bewusst unterlassene Fahrt, mit Grund."
@@ -758,13 +758,13 @@
       },
       "protection": {
         "title": "Regen, Wind und Frost",
-        "description": "Die Sensoren stehen auf der Seite Sensoren. Regen- und Windschutz sind standardmäßig aus; im Profil der Rollläden einschalten, die sie brauchen (Markisen, Jalousien).",
+        "description": "Die Sensoren stehen auf der Seite Sensoren. Wassertropfen- und Windschutz sind standardmäßig aus; im Profil der Rollläden einschalten, die sie brauchen (Markisen, Jalousien).",
         "data": {
-          "rain_window": "Wasserschutz bei offenem Fenster",
-          "rain_window_trigger": "Wasserschutz fährt",
+          "rain_window": "Regenschutz bei offenem Fenster",
+          "rain_window_trigger": "Regenschutz fährt",
           "rain_window_soon": "Schon bei „Regen bald“",
           "rain_window_tilted": "Gekipptes Fenster zählt als",
-          "rain_window_threshold": "Wasserschutz ab",
+          "rain_window_threshold": "Regenschutz ab",
           "rain_window_lockout": "Bei Aussperrschutz",
           "rain_window_lockout_min": "Nicht weiter zu als",
           "rain_window_return": "Zurück nach dem Regen",
@@ -773,25 +773,25 @@
           "wind_mode": "Windschutz fährt auf",
           "frost_mode": "Frostschutz",
           "frost_temp": "Frost unter",
-          "rain_protection": "Regenschutz",
+          "rain_protection": "Wassertropfenschutz",
           "rain_threshold": "Regen ab",
           "rain_soon": "Schon bei „Regen bald“"
         },
         "data_description": {
-          "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.",
+          "rain_window": "Schließt den Rollladen auf die Position Regenschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.",
           "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.",
-          "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.",
-          "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.",
+          "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.",
+          "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Regenschutz nur den halben Weg zur Position Regenschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Regenschutz bei gekipptem Fenster.",
           "rain_window_threshold": "Leer = wie Regen ab.",
-          "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.",
-          "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).",
-          "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.",
+          "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Regenschutz nicht. Regenschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.",
+          "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).",
+          "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.",
           "wind_protection": "Fährt auf die Position Wind.",
           "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.",
           "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).",
-          "rain_protection": "Fährt auf die Position Regen.",
+          "rain_protection": "Fährt auf die Position Wassertropfenschutz.",
           "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.",
-          "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts."
+          "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts."
         },
         "sections": {
           "temperature": {
@@ -817,7 +817,7 @@
               "wind_delay_start": "Wartezeit vor dem Windschutz",
               "wind_delay_end": "Wartezeit nach dem Wind",
               "frost_hysteresis": "Hysterese des Frosts",
-              "rain_delay_start": "Wartezeit vor dem Regenschutz"
+              "rain_delay_start": "Wartezeit vor dem Wassertropfenschutz"
             },
             "data_description": {
               "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.",
@@ -921,7 +921,7 @@
               "action_drive": "Aktion bei jeder Fahrt",
               "action_manual": "Aktion bei einer Handfahrt",
               "action_override_end": "Aktion am Ende der Übersteuerung",
-              "action_rain_window": "Aktion beim Wasserschutz",
+              "action_rain_window": "Aktion beim Regenschutz",
               "action_lockout": "Aktion bei Hardware-Sperre"
             },
             "data_description": {
@@ -1260,10 +1260,10 @@
             "protect": {
               "name": "Schutzpositionen",
               "data": {
-                "pos_rain_window": "Position Wasserschutz",
+                "pos_rain_window": "Position Regenschutz",
                 "pos_wind": "Position Wind",
                 "pos_frost": "Position Frost",
-                "pos_rain": "Position Regen",
+                "pos_rain": "Position Wassertropfenschutz",
                 "pos_emergency": "Notfall-Position"
               },
               "data_description": {
@@ -1762,11 +1762,11 @@
           "title": "Regen, Wind und Frost",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
-            "rain_window": "Wasserschutz bei offenem Fenster",
-            "rain_window_trigger": "Wasserschutz fährt",
+            "rain_window": "Regenschutz bei offenem Fenster",
+            "rain_window_trigger": "Regenschutz fährt",
             "rain_window_soon": "Schon bei „Regen bald“",
             "rain_window_tilted": "Gekipptes Fenster zählt als",
-            "rain_window_threshold": "Wasserschutz ab",
+            "rain_window_threshold": "Regenschutz ab",
             "rain_window_lockout": "Bei Aussperrschutz",
             "rain_window_lockout_min": "Nicht weiter zu als",
             "rain_window_return": "Zurück nach dem Regen",
@@ -1775,27 +1775,27 @@
             "wind_mode": "Windschutz fährt auf",
             "frost_mode": "Frostschutz",
             "frost_temp": "Frost unter",
-            "rain_protection": "Regenschutz",
+            "rain_protection": "Wassertropfenschutz",
             "rain_threshold": "Regen ab",
             "rain_soon": "Schon bei „Regen bald“"
           },
           "data_description": {
-            "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
+            "rain_window": "Schließt den Rollladen auf die Position Regenschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
             "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
-            "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
-            "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
+            "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
+            "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Regenschutz nur den halben Weg zur Position Regenschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Regenschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
             "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
-            "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
-            "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
-            "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
+            "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Regenschutz nicht. Regenschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
+            "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
+            "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
             "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).\n↳ {inh_frost_mode}",
             "frost_temp": "↳ {inh_frost_temp}",
-            "rain_protection": "Fährt auf die Position Regen.\n↳ {inh_rain_protection}",
+            "rain_protection": "Fährt auf die Position Wassertropfenschutz.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
-            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
+            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
           },
           "sections": {
             "temperature": {
@@ -1819,7 +1819,7 @@
                 "wind_delay_start": "Wartezeit vor dem Windschutz",
                 "wind_delay_end": "Wartezeit nach dem Wind",
                 "frost_hysteresis": "Hysterese des Frosts",
-                "rain_delay_start": "Wartezeit vor dem Regenschutz"
+                "rain_delay_start": "Wartezeit vor dem Wassertropfenschutz"
               },
               "data_description": {
                 "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.\n↳ {inh_rain_hysteresis}",
@@ -1913,7 +1913,7 @@
                 "action_drive": "Aktion bei jeder Fahrt",
                 "action_manual": "Aktion bei einer Handfahrt",
                 "action_override_end": "Aktion am Ende der Übersteuerung",
-                "action_rain_window": "Aktion beim Wasserschutz",
+                "action_rain_window": "Aktion beim Regenschutz",
                 "action_lockout": "Aktion bei Hardware-Sperre"
               },
               "data_description": {
@@ -2148,7 +2148,7 @@
             "pos_sleep": "Solange die Bewohner schlafen. Leer: „Position geschlossen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_sleep}",
             "pos_ventilate": "↳ {inh_pos_ventilate}",
             "pos_shading": "↳ {inh_pos_shading}",
-            "cover_type": "Bringt passende Werte mit, solange du sie am Rollladen nicht selbst einträgst:\n- Fenster: wie eingestellt.\n- Fenster EG / Tür EG: Selbstschutz auch bei geschlossenem Fenster.\n- Dachfenster: Schutz bei Regen.\n- Tür / Tür EG: wie die Vorlage Terrassentür (Aussperrschutz, Lüften = ganz offen).\n- Jalousie: nur hier gibt es die Seite Lamellen.\n- Markise: fährt bei Beschattung aus und sonst, nachts, bei Wind, Regen und Frost ein; gehört zu keiner Gruppe.\n- Vorhang: kein Regen-, Wind-, Frost- und Selbstschutz.\n↳ {inh_cover_type}",
+            "cover_type": "Bringt passende Werte mit, solange du sie am Rollladen nicht selbst einträgst:\n- Fenster: wie eingestellt.\n- Fenster EG / Tür EG: Selbstschutz auch bei geschlossenem Fenster.\n- Dachfenster: Schutz bei Regen.\n- Tür / Tür EG: wie die Vorlage Terrassentür (Aussperrschutz, Lüften = ganz offen).\n- Jalousie: nur hier gibt es die Seite Lamellen.\n- Markise: fährt bei Beschattung aus und sonst, nachts, bei Wind, Regen und Frost ein; gehört zu keiner Gruppe.\n- Vorhang: kein Regen-, Wassertropfen-, Wind-, Frost- und Selbstschutz.\n↳ {inh_cover_type}",
             "invert": "Für Rollläden, die 0 % als offen melden.\n↳ {inh_invert}"
           },
           "title": "Positionen",
@@ -2180,10 +2180,10 @@
             "protect": {
               "name": "Schutzpositionen",
               "data": {
-                "pos_rain_window": "Position Wasserschutz",
+                "pos_rain_window": "Position Regenschutz",
                 "pos_wind": "Position Wind",
                 "pos_frost": "Position Frost",
-                "pos_rain": "Position Regen",
+                "pos_rain": "Position Wassertropfenschutz",
                 "pos_emergency": "Notfall-Position"
               },
               "data_description": {
@@ -2865,11 +2865,11 @@
           "title": "Regen, Wind und Frost",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
           "data": {
-            "rain_window": "Wasserschutz bei offenem Fenster",
-            "rain_window_trigger": "Wasserschutz fährt",
+            "rain_window": "Regenschutz bei offenem Fenster",
+            "rain_window_trigger": "Regenschutz fährt",
             "rain_window_soon": "Schon bei „Regen bald“",
             "rain_window_tilted": "Gekipptes Fenster zählt als",
-            "rain_window_threshold": "Wasserschutz ab",
+            "rain_window_threshold": "Regenschutz ab",
             "rain_window_lockout": "Bei Aussperrschutz",
             "rain_window_lockout_min": "Nicht weiter zu als",
             "rain_window_return": "Zurück nach dem Regen",
@@ -2878,27 +2878,27 @@
             "wind_mode": "Windschutz fährt auf",
             "frost_mode": "Frostschutz",
             "frost_temp": "Frost unter",
-            "rain_protection": "Regenschutz",
+            "rain_protection": "Wassertropfenschutz",
             "rain_threshold": "Regen ab",
             "rain_soon": "Schon bei „Regen bald“"
           },
           "data_description": {
-            "rain_window": "Schließt den Rollladen auf die Position Wasserschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
+            "rain_window": "Schließt den Rollladen auf die Position Regenschutz, wenn es regnet und das Fenster offen ist. Löst das Ereignis autoshutterscontrol_rain_window aus.\n↳ {inh_rain_window}",
             "rain_window_trigger": "Nur bei Regenbeginn: nur wenn das Fenster offen ist, wenn der Regen beginnt. Wird es während des Regens geöffnet (z. B. zum Lüften), ist das gewollt, der Rollladen bleibt. Immer: immer, wenn es regnet und das Fenster offen ist.\n↳ {inh_rain_window_trigger}",
-            "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wasserschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
-            "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Wasserschutz nur den halben Weg zur Position Wasserschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Wasserschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
+            "rain_window_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“. Bei „Nur bei Regenbeginn“ zählt dann der Beginn von „Bald“.\n↳ {inh_rain_window_soon}",
+            "rain_window_tilted": "Halb (Standard): Bei gekipptem Fenster fährt der Regenschutz nur den halben Weg zur Position Regenschutz (bei 0 % also auf 50 %) und verdeckt so den oberen, weiter offenen Teil. Offen: wie ein offenes Fenster. Geschlossen: kein Regenschutz bei gekipptem Fenster.\n↳ {inh_rain_window_tilted}",
             "rain_window_threshold": "Leer = wie Regen ab.\n↳ {inh_rain_window_threshold}",
-            "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Wasserschutz nicht. Wasserschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
-            "rain_window_lockout_min": "Tiefste Position des Wasserschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
-            "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Wasserschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
+            "rain_window_lockout": "Aussperrschutz hat Vorrang: Bei offener Tür bzw. offenem Fenster fährt der Regenschutz nicht. Regenschutz begrenzt: Er fährt, aber nicht weiter zu als die Position darunter, damit man nicht ausgesperrt wird.\n↳ {inh_rain_window_lockout}",
+            "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
+            "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
             "wind_threshold": "↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
             "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).\n↳ {inh_frost_mode}",
             "frost_temp": "↳ {inh_frost_temp}",
-            "rain_protection": "Fährt auf die Position Regen.\n↳ {inh_rain_protection}",
+            "rain_protection": "Fährt auf die Position Wassertropfenschutz.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
-            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Regenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
+            "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
           },
           "sections": {
             "temperature": {
@@ -2922,7 +2922,7 @@
                 "wind_delay_start": "Wartezeit vor dem Windschutz",
                 "wind_delay_end": "Wartezeit nach dem Wind",
                 "frost_hysteresis": "Hysterese des Frosts",
-                "rain_delay_start": "Wartezeit vor dem Regenschutz"
+                "rain_delay_start": "Wartezeit vor dem Wassertropfenschutz"
               },
               "data_description": {
                 "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.\n↳ {inh_rain_hysteresis}",
@@ -2960,7 +2960,7 @@
                 "action_drive": "Aktion bei jeder Fahrt",
                 "action_manual": "Aktion bei einer Handfahrt",
                 "action_override_end": "Aktion am Ende der Übersteuerung",
-                "action_rain_window": "Aktion beim Wasserschutz",
+                "action_rain_window": "Aktion beim Regenschutz",
                 "action_lockout": "Aktion bei Hardware-Sperre"
               },
               "data_description": {
@@ -3195,10 +3195,10 @@
         "pos_glare": "Blendschutz-Position",
         "pos_privacy": "Position Sichtschutz (abends)",
         "pos_privacy_up": "Position Sichtschutz (morgens)",
-        "pos_rain_window": "Position Wasserschutz",
+        "pos_rain_window": "Position Regenschutz",
         "pos_wind": "Position Wind",
         "pos_frost": "Position Frost",
-        "pos_rain": "Position Regen",
+        "pos_rain": "Position Wassertropfenschutz",
         "pos_night": "Nachtposition (2. Stufe)",
         "pos_advent": "Position im Advent",
         "pos_emergency": "Notfall-Position",
@@ -3292,11 +3292,11 @@
         "tilt_close_first": "Lamellen vor neuer Einstellung erst schließen",
         "tilt_tolerance": "Toleranz der Lamellen",
         "tilt_look_through": "Durchsicht nach",
-        "rain_window": "Wasserschutz bei offenem Fenster",
-        "rain_window_trigger": "Wasserschutz fährt",
+        "rain_window": "Regenschutz bei offenem Fenster",
+        "rain_window_trigger": "Regenschutz fährt",
         "rain_window_soon": "Schon bei „Regen bald“",
         "rain_window_tilted": "Gekipptes Fenster zählt als",
-        "rain_window_threshold": "Wasserschutz ab",
+        "rain_window_threshold": "Regenschutz ab",
         "rain_window_lockout": "Bei Aussperrschutz",
         "rain_window_lockout_min": "Nicht weiter zu als",
         "rain_window_return": "Zurück nach dem Regen",
@@ -3309,11 +3309,11 @@
         "frost_mode": "Frostschutz",
         "frost_temp": "Frost unter",
         "frost_hysteresis": "Hysterese des Frosts",
-        "rain_protection": "Regenschutz",
+        "rain_protection": "Wassertropfenschutz",
         "rain_threshold": "Regen ab",
         "rain_soon": "Schon bei „Regen bald“",
         "rain_hysteresis": "Hysterese des Regens",
-        "rain_delay_start": "Wartezeit vor dem Regenschutz",
+        "rain_delay_start": "Wartezeit vor dem Wassertropfenschutz",
         "rain_delay_end": "Wartezeit nach dem Regen",
         "close_above_temp": "Schließen über Außentemperatur",
         "close_below_temp": "Schließen unter Außentemperatur",
@@ -3354,7 +3354,7 @@
         "action_drive": "Aktion bei jeder Fahrt",
         "action_manual": "Aktion bei einer Handfahrt",
         "action_override_end": "Aktion am Ende der Übersteuerung",
-        "action_rain_window": "Aktion beim Wasserschutz",
+        "action_rain_window": "Aktion beim Regenschutz",
         "action_lockout": "Aktion bei Hardware-Sperre",
         "privacy_up_mode": "Morgens: Start",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
@@ -3686,7 +3686,7 @@
     "rain_window_lockout": {
       "options": {
         "lockout": "Aussperrschutz hat Vorrang",
-        "limited": "Wasserschutz begrenzt",
+        "limited": "Regenschutz begrenzt",
         "inherit": "Global"
       }
     },
@@ -3821,10 +3821,10 @@
         "name": "Lamellen vor neuer Einstellung erst schließen"
       },
       "rain_protection": {
-        "name": "Regenschutz"
+        "name": "Wassertropfenschutz"
       },
       "rain_window": {
-        "name": "Wasserschutz bei offenem Fenster"
+        "name": "Regenschutz bei offenem Fenster"
       },
       "wind_protection": {
         "name": "Windschutz"
@@ -3869,10 +3869,10 @@
         "name": "Handfahrt auf bekannte Position lässt Automatik an"
       },
       "rain_soon": {
-        "name": "Regenschutz schon bei Regen bald"
+        "name": "Wassertropfenschutz schon bei Regen bald"
       },
       "rain_window_soon": {
-        "name": "Wasserschutz schon bei Regen bald"
+        "name": "Regenschutz schon bei Regen bald"
       },
       "privacy_up_workday": {
         "name": "Sichtschutz am freien Tag ab Arbeitstag-Zeit"
@@ -3898,10 +3898,10 @@
         "name": "Wetter: Frost"
       },
       "protection_rain": {
-        "name": "Schutz: Regen"
+        "name": "Schutz: Wassertropfen"
       },
       "protection_rain_window": {
-        "name": "Schutz: Wasser am Fenster"
+        "name": "Schutz: Regen am Fenster"
       },
       "protection_wind": {
         "name": "Schutz: Wind"
@@ -3965,8 +3965,8 @@
           "shading": "Beschattung",
           "heat": "Hitzeschutz",
           "force": "Zwangsfunktion",
-          "rain": "Regenschutz",
-          "rain_window": "Wasserschutz",
+          "rain": "Wassertropfenschutz",
+          "rain_window": "Regenschutz",
           "wind": "Windschutz",
           "trigger": "Externer Trigger",
           "wiggle": "Wackeln",
@@ -4409,7 +4409,7 @@
         }
       },
       "rain_window_trigger": {
-        "name": "Wasserschutz fährt",
+        "name": "Regenschutz fährt",
         "state": {
           "inherit": "Global",
           "rain_start": "Nur bei Regenbeginn",
@@ -4417,7 +4417,7 @@
         }
       },
       "rain_window_tilted": {
-        "name": "Wasserschutz: gekippt zählt als",
+        "name": "Regenschutz: gekippt zählt als",
         "state": {
           "inherit": "Global",
           "half": "Halb (50 %)",
@@ -4426,11 +4426,11 @@
         }
       },
       "rain_window_lockout": {
-        "name": "Wasserschutz bei Aussperrschutz",
+        "name": "Regenschutz bei Aussperrschutz",
         "state": {
           "inherit": "Global",
           "lockout": "Aussperrschutz hat Vorrang",
-          "limited": "Wasserschutz begrenzt"
+          "limited": "Regenschutz begrenzt"
         }
       }
     },
@@ -4576,10 +4576,10 @@
         "name": "Position Wind"
       },
       "pos_rain": {
-        "name": "Position Regen"
+        "name": "Position Wassertropfenschutz"
       },
       "pos_rain_window": {
-        "name": "Position Wasserschutz"
+        "name": "Position Regenschutz"
       },
       "pos_night": {
         "name": "Nachtposition (2. Stufe)"
@@ -4726,13 +4726,13 @@
         "name": "Hysterese des Regens"
       },
       "rain_delay_start": {
-        "name": "Wartezeit vor dem Regenschutz"
+        "name": "Wartezeit vor dem Wassertropfenschutz"
       },
       "rain_delay_end": {
         "name": "Wartezeit nach dem Regen"
       },
       "rain_window_threshold": {
-        "name": "Wasserschutz ab"
+        "name": "Regenschutz ab"
       },
       "wind_threshold": {
         "name": "Wind ab"
@@ -4819,7 +4819,7 @@
         "name": "Gegenfahrt sperren"
       },
       "rain_window_lockout_min": {
-        "name": "Wasserschutz bei Aussperrschutz bis"
+        "name": "Regenschutz bei Aussperrschutz bis"
       }
     },
     "cover": {
@@ -5117,7 +5117,7 @@
     },
     "check_missing_rain": {
       "title": "{name}: Regensensor fehlt",
-      "description": "Der Regenschutz ist an, aber kein Regensensor gesetzt (Seite Sensoren)."
+      "description": "Der Wassertropfenschutz ist an, aber kein Regensensor gesetzt (Seite Sensoren)."
     },
     "check_missing_wind": {
       "title": "{name}: Windsensor fehlt",

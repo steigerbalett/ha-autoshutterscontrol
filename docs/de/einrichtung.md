@@ -40,7 +40,7 @@ Nötig ist nur ein Rollladen in Home Assistant, der seine Position kennt (eine `
 | **Fensterkontakte** | Lüften, Aussperrschutz an der Terrassentür | keine Fensterfunktionen |
 | **Personen** oder ein Schlafmodus | nur öffnen, wenn jemand wach ist | Fahrten nach Zeit und Sonne |
 | **Außentemperatur**, Wetter | Beschattung bei Hitze, Frostschutz | Beschattung nur nach Sonne und Helligkeit |
-| Regen- und Windsensor | Regen- und Windschutz | kein Wetterschutz |
+| Regen- und Windsensor | Wassertropfen- und Windschutz | kein Wetterschutz |
 
 Tipp: Lege die Workday-Integration zweimal an, einmal für heute und einmal mit einem Tag Versatz für morgen.
 Dann weiß AutoShuttersControl abends schon, ob morgen ausgeschlafen wird.
@@ -181,7 +181,7 @@ Nachbarhaus verschwindet. Dann weiß AutoShuttersControl, wo der Horizont dieses
 
 1. Am Rollladen, Seite *Fensterkontakte*: den Türkontakt eintragen.
 2. *Aussperrschutz* = **Weich**: Solange die Tür offen ist, fährt der Rollladen nicht nach unten. Die Fahrt
-   wird nachgeholt, sobald die Tür zu ist. **Hart** lässt zusätzlich Regen- und Windschutz warten.
+   wird nachgeholt, sobald die Tür zu ist. **Hart** lässt zusätzlich Wassertropfen- und Windschutz warten.
 
 ### Winter: andere Zeiten, sobald es kalt ist
 

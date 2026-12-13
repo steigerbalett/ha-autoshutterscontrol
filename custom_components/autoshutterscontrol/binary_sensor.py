@@ -28,7 +28,7 @@ async def async_setup_entry(
     manager = entry.runtime_data
     async_add_entities(
         [
-            *(GlobalProtectionBinarySensor(manager, kind) for kind in (RAIN, WIND, FROST)),
+            *(GlobalProtectionBinarySensor(manager, kind) for kind in (WIND, FROST, RAIN)),
             SunnyBinarySensor(manager),
             GlobalHotBinarySensor(manager),
             WinterBinarySensor(manager),
@@ -45,7 +45,7 @@ async def async_setup_entry(
                 SelfDefenseBinarySensor(controller),
                 *(
                     ProtectionBinarySensor(controller, kind)
-                    for kind in (RAIN, RAIN_WINDOW, WIND, FROST)
+                    for kind in (RAIN_WINDOW, WIND, FROST, RAIN)
                 ),
                 ForceBinarySensor(controller),
                 HotDayBinarySensor(controller),

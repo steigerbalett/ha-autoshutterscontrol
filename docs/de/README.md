@@ -34,7 +34,7 @@ Es gibt **einen** Eintrag für das ganze Haus.
 ### Einfache Ansicht und Experten-Ansicht
 
 Am Anfang zeigt ASC die **einfache Ansicht**: nur die wichtigsten Einstellungen (Zeiten, Positionen,
-Fensterkontakt, Helligkeit, Beschattung, Wasser-, Regen-, Wind- und Frostschutz, Übersteuerung) auf neun
+Fensterkontakt, Helligkeit, Beschattung, Regen-, Wassertropfen-, Wind- und Frostschutz, Übersteuerung) auf neun
 Seiten. Alles, was schon vom Standard abweicht oder an einem Profil oder Rollladen eigens gesetzt ist, bleibt
 sichtbar. Ausgeblendete Werte bleiben, wie sie sind.
 
@@ -164,7 +164,7 @@ geschlossen, gekippt oder offen.
 - **Verzögerung beim Öffnen / Schließen**: so viele Sekunden muss der Zustand bestehen.
 - **Aussperrschutz**: *Weich* oder *hart*: Solange die Tür offen ist (gekippt nur mit *Aussperrschutz auch bei gekippt*), fährt
   der Rollladen nicht nach unten. Eine gesperrte Fahrt wird nachgeholt, sobald die Tür zu ist. *Hart* lässt
-  zusätzlich Regen- und Windschutz warten und kann den Aktor sperren (siehe *Hardware-Sperre*).
+  zusätzlich Wassertropfen- und Windschutz warten und kann den Aktor sperren (siehe *Hardware-Sperre*).
 - **Vorlage** (Profil und Rollladen): setzt die passenden Felder dieser Seite auf einmal.
   - *Terrassentür*: Lüften an, nur nach oben, beim Lüften ganz öffnen, Aussperrschutz weich, auch bei gekippt.
   - *Lüftungsfenster*: Lüften auf die Lüftungsposition, kein Aussperrschutz.
@@ -240,7 +240,7 @@ Rollladen den Gast hart an. *Bei Gast* (Standard *Keine Morgenfahrt*):
 - *Keine Morgenfahrt*: der Rollladen öffnet morgens nicht (auch nicht für Beschattung oder Sichtschutz);
   Schließen, Lüften und Schutzfunktionen bleiben.
 - *Keine Morgen- und Abendfahrt*: der Zeitplan fährt gar nicht.
-- *Nur manuelle Fahrten*: keine automatischen Fahrten außer Zwang und Schutz (Regen, Wind, Wasser, Frost,
+- *Nur manuelle Fahrten*: keine automatischen Fahrten außer Zwang und Schutz (Regen, Wassertropfen, Wind, Frost,
   Selbstschutz); *Nicht gefahren wegen* zeigt *Gast*.
 
 Ist der Gast weg bzw. der Schalter aus, fährt der Rollladen sofort in seinen Zielzustand (die Morgenfahrt
@@ -407,38 +407,38 @@ haben eine Hysterese und Wartezeiten in beide Richtungen; ein nicht verfügbarer
 [DWD-Precipitation-Integration](https://github.com/steigerbalett/ha-dwd-precipitation) (Regenradar des Deutschen
 Wetterdienstes) als *Regensensor*:
 - *Regenwarnung Status* (Trocken / Bald / Regen, empfohlen): Regen zählt als Regen, Trocken als trocken. Ob
-  schon *Bald* (Regen kommt gleich) schützt, stellst du je Schutz ein: *Schon bei „Regen bald“* beim Regenschutz
-  und beim Wasserschutz (Standard aus).
+  schon *Bald* (Regen kommt gleich) schützt, stellst du je Schutz ein: *Schon bei „Regen bald“* beim Wassertropfenschutz
+  und beim Regenschutz (Standard aus).
 - *Regenwarnung* (Binärsensor): an schon bei Regen bald und bei Regen.
 - *Niederschlagsintensität jetzt* (mm/h): Regen über *Regen ab*.
 
 Das Radar wird alle 5 Minuten aktualisiert und gilt für ein Gitter von 1 km. Eine Regenwarnung für den Ort legst du
 in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
 
-- **Wasserschutz** (Standard an): Regnet es und ist das Fenster offen, fährt der Rollladen auf *Position
-  Wasserschutz* (Standard 0 %). Einmal je Regen kommt das Ereignis `autoshutterscontrol_rain_window` (und die
-  Zusatzaktion *Aktion beim Wasserschutz*), z. B. für eine Benachrichtigung.
-  - *Wasserschutz fährt* (Standard *Nur bei Regenbeginn*): Der Rollladen fährt nur, wenn das Fenster zu Beginn
+- **Regenschutz** (Standard an): Regnet es und ist das Fenster offen, fährt der Rollladen auf *Position
+  Regenschutz* (Standard 0 %). Einmal je Regen kommt das Ereignis `autoshutterscontrol_rain_window` (und die
+  Zusatzaktion *Aktion beim Regenschutz*), z. B. für eine Benachrichtigung.
+  - *Regenschutz fährt* (Standard *Nur bei Regenbeginn*): Der Rollladen fährt nur, wenn das Fenster zu Beginn
     des Regens offen ist. Öffnest du das Fenster später, während es regnet (z. B. zum Lüften), bleibt der
     Rollladen, denn das ist so gewollt. Das gilt auch, wenn du das Fenster während des Regens schließt und
     wieder öffnest. Beim nächsten Regen (nach *Wartezeit nach dem Regen*) zählt wieder der Beginn. Mit
     *Immer* fährt er, sobald es regnet und das Fenster offen ist, egal in welcher Reihenfolge.
   - *Gekipptes Fenster zählt als* (Standard *Halb (50 %)*): Bei gekipptem Fenster fährt der Rollladen nur den
-    halben Weg zur *Position Wasserschutz* (bei 0 % also auf 50 %) und verdeckt den oberen, weiter offenen Teil.
-    *Offen*: wie ein offenes Fenster. *Geschlossen*: Wasserschutz nur bei ganz offenem Fenster. Der
-    Wasserschutz öffnet einen Rollladen nie weiter, als er ohne ihn stünde (z. B. nachts).
+    halben Weg zur *Position Regenschutz* (bei 0 % also auf 50 %) und verdeckt den oberen, weiter offenen Teil.
+    *Offen*: wie ein offenes Fenster. *Geschlossen*: Regenschutz nur bei ganz offenem Fenster. Der
+    Regenschutz öffnet einen Rollladen nie weiter, als er ohne ihn stünde (z. B. nachts).
   - *Bei Aussperrschutz* (Standard *Aussperrschutz hat Vorrang*): Ist der Aussperrschutz aktiv (Tür oder
-    Fenster offen), fährt der Wasserschutz nicht. Mit *Wasserschutz begrenzt* fährt er trotzdem, aber nicht
+    Fenster offen), fährt der Regenschutz nicht. Mit *Regenschutz begrenzt* fährt er trotzdem, aber nicht
     weiter zu als *Nicht weiter zu als* (Standard 20 %), damit du nicht ganz ausgesperrt wirst.
   - *Zurück nach dem Regen* (Standard *Vorherige Position*): Ist es wieder trocken (nach *Wartezeit nach dem
-    Regen*) oder das Fenster zu, fährt der Rollladen auf die Position von vor dem Wasserschutz, z. B. auf die
+    Regen*) oder das Fenster zu, fährt der Rollladen auf die Position von vor dem Regenschutz, z. B. auf die
     40 %, die du vorher von Hand eingestellt hattest.
   - Gilt inzwischen etwas anderes, fährt er stattdessen in den neuen Zielzustand. Das ist der Fall, wenn
     seitdem die Abend- oder Morgenfahrt fällig war, die Beschattung begonnen oder geendet hat, eine Übersteuerung
     begonnen oder geendet hat (auch durch eine Handfahrt während des Regens) oder sich die Positionen geändert
     haben.
   - Mit *Zielzustand* geht es immer in den aktuellen Zielzustand (Verhalten bis 0.6.0).
-- **Regenschutz** (Standard aus, für Markisen): fährt bei Regen auf *Position Regen*, nach *Wartezeit nach dem
+- **Wassertropfenschutz** (Standard aus, für Markisen): fährt bei Regen auf *Position Wassertropfenschutz*, nach *Wartezeit nach dem
   Regen* (Standard 15 min) zurück.
 - **Windschutz** (Standard aus, für Jalousien und Markisen): ab *Wind ab* (Standard 50 km/h) auf *Position Wind*;
   endet unter Schwelle minus Hysterese (Standard 20) und nach der Wartezeit (Standard 10 min).
@@ -457,11 +457,11 @@ in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
   letzten 24 Stunden unter *Winter unter* liegt (Standard 12 °C, 1 °C Hysterese, Attribut `mean_24h`). Als
   *Entität für das alternative Profil* eingetragen, schaltet er z. B. ein Profil *Winter* automatisch.
 
-Regen- und Windschutz gehen vor Übersteuerung, Selbstschutz und allen Fahrplänen. *Aussperrschutz hart*
-lässt auch Regen- und Windschutz warten, bis die Tür zu ist.
+Wassertropfen- und Windschutz gehen vor Übersteuerung, Selbstschutz und allen Fahrplänen. *Aussperrschutz hart*
+lässt auch Wassertropfen- und Windschutz warten, bis die Tür zu ist.
 
 Am zentralen Gerät zeigen die Binärsensoren *Regen*, *Wind* und *Frost* die globalen Sensoren, je Rollladen
-*Schutz: Regen*, *Schutz: Wasser am Fenster*, *Schutz: Wind* und *Schutz: Frost*, was gerade wirkt.
+*Schutz: Wassertropfen*, *Schutz: Regen am Fenster*, *Schutz: Wind* und *Schutz: Frost*, was gerade wirkt.
 
 ## Sonderfunktionen
 
@@ -507,7 +507,7 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
 - **Sperre**: Auswahl *Sperre* je Rollladen oder Aktion `autoshutterscontrol.set_lock` mit `mode` (`hold`,
   `open`, `closed`, `none`) und optional `duration` in Minuten, z. B. *Zu erzwingen* für 120 Minuten beim
   Filmabend. *Halten*: keine automatischen Fahrten außer Zwang und Schutz. *Auf/Zu erzwingen*: ganz auf bzw.
-  ganz zu. Wasser-, Regen-, Wind- und Frostschutz gehen vor. Die Sperre endet nach der Dauer, mit *Keine*, mit
+  ganz zu. Regen-, Wassertropfen-, Wind- und Frostschutz gehen vor. Die Sperre endet nach der Dauer, mit *Keine*, mit
   einer Handfahrt oder mit dem Knopf *Übersteuerung beenden*; danach fährt der Rollladen in den Zielzustand.
   Sie übersteht einen Neustart.
 - **Hardware-Sperre**: Mit *Aussperrschutz hart* und einer Entität unter *Hardware-Sperre* (Schalter,
@@ -526,12 +526,12 @@ Rollladen nicht selbst einträgst (Herkunft `type`); eine Vorlage auf der Seite 
 |---|---|
 | Fenster (Standard) | nichts, wie eingestellt |
 | Fenster EG | Selbstschutz auch bei geschlossenem Fenster |
-| Dachfenster | Regenschutz an |
+| Dachfenster | Wassertropfenschutz an |
 | Markise | siehe unten |
 | Jalousie | die Seite *Lamellen* (nur bei Jalousien) |
 | Tür | wie die Vorlage *Terrassentür*: Aussperrschutz, Lüften = ganz offen |
 | Tür EG | wie Tür, dazu Selbstschutz auch bei geschlossener Tür |
-| Vorhang | kein Regen-, Wind-, Frost- und Selbstschutz |
+| Vorhang | kein Regen-, Wassertropfen-, Wind-, Frost- und Selbstschutz |
 
 Rollläden aus älteren Versionen mit eigenen Lamellen-Einstellungen werden beim Update zur Jalousie. Aus FHEM
 wird `ASC_ShuttersPlace` übernommen (`EG_window` → Fenster EG, `terrace` → Tür, `awning` → Markise), ein
@@ -568,7 +568,7 @@ Seite *Zusatzbedingungen und -aktionen*, mit den Editoren von Home Assistant:
   nicht erfüllt, entfällt die Fahrt; *Zielzustand anfahren* holt sie nach. Zwang und Schutzfunktionen sind nicht
   betroffen. Eine ungültige Bedingung gilt als nicht erfüllt (Warnung im Log).
 - Aktionen bei jeder Fahrt (Variablen `cover`, `position`, `reason`, `trigger`), bei einer Handfahrt
-  (`position`), am Ende der Übersteuerung und beim Wasserschutz.
+  (`position`), am Ende der Übersteuerung und beim Regenschutz.
 
 ## Nachholen nach Neustart oder Ausfall
 
@@ -587,7 +587,7 @@ erledigte Fahrten, Schutzfunktionen) liegt im Speicher von Home Assistant und ü
 
 - **Plausibilitätsprüfung**: Beim Start und nach jeder Änderung prüft AutoShuttersControl die wirksamen
   Einstellungen jedes Rollladens und meldet Fehler unter *Einstellungen → Reparaturen*, z. B. früheste Zeit nach
-  der spätesten, 0:00 als späteste Schließzeit, vertauschte Schwellen, Regenschutz ohne Regensensor oder
+  der spätesten, 0:00 als späteste Schließzeit, vertauschte Schwellen, Wassertropfenschutz ohne Regensensor oder
   eingetragene Entitäten, die es nicht gibt. Ist der Fehler behoben, verschwindet der Hinweis.
 - **Mindestabstand zwischen Automatikfahrten** (Seite *Fahren*, Standard 0 = aus): Nach einer Fahrt wartet die
   nächste automatische Fahrt (Zeitplan, Beschattung, Bewohner …) mindestens so viele Minuten und folgt danach, wenn
@@ -625,12 +625,12 @@ Der Knopf *Erste Schritte zeigen* am zentralen Gerät holt sie jederzeit zurück
 Gezeigt werden:
 
 - oben Sonnenrichtung und Sonnenhöhe, Vorhersage heute, Haus-Status, aktuelle Helligkeit (mit globalen
-  Helligkeitssensoren), aktive Schutzfunktionen (Wasser, sobald ein Rollladen Wasserschutz hat, Wind, Frost) und
+  Helligkeitssensoren), aktive Schutzfunktionen (Regen, sobald ein Rollladen Regenschutz hat, Wind, Frost) und
   alle globalen Schalter;
 - je Rollladen: nächste Öffnung und nächstes Schließen, Morgens/Abends fahren nach, Bewohner auf/zu,
   Beschattung, Partymodus, Aussperrschutz, letzte Fahrt (Grund, Position, Zeit), Position und Lamellen, Ziel
   mit Grund, Nicht gefahren wegen, Beschattungszustand seit, Fenster, Bewohner sowie Hinweise wie Pause,
-  Simulation, Übersteuerung bis, Ruhezeit, heißer Tag, Regen/Wind/Wasser/Frost;
+  Simulation, Übersteuerung bis, Ruhezeit, heißer Tag, Regen/Wassertropfen/Wind/Frost;
 - **Verknüpfte Sensoren und Werte** (wie die überwachten Geräte, NOTIFYDEV, in FHEM): jede Entität aus den
   Einstellungen mit aktuellem Wert und Einheit (z. B. Helligkeitssensor 23000 lx, Regen, Wind,
   Temperaturen, Fensterkontakte, Bewohner), der Einstellung, wer sie nutzt (Global und/oder Rollläden) und
@@ -794,13 +794,13 @@ Schließen, Lüften, Beschattung), *Die Übersteuerung endet* = nach einer Dauer
 - Verzögerung: feste plus zufällige Sekunden vor einer geplanten Fahrt (FHEM `ASC_Drive_DelayStart` und
   `ASC_Drive_Delay`, global `ASC_shuttersDriveDelay`).
 - *Gestaffelt fahren* (nur global, Standard 0): Rollläden, die zur gleichen Zeit fahren sollen, starten
-  nacheinander im eingestellten Abstand in Sekunden (Funk, Strom). Zwang, Regen-, Wind- und Wasserschutz
+  nacheinander im eingestellten Abstand in Sekunden (Funk, Strom). Zwang, Wassertropfen-, Wind- und Regenschutz
   fahren immer sofort.
 - *Mindestabstand zwischen Fahrbefehlen* (nur global, Standard 0 = aus): zwischen zwei Befehlen an irgendeinen
   Rollladen liegen mindestens so viele Sekunden, auch bei Gruppen und Schutzfahrten. Hilft bei Funk wie
   Homematic oder Somfy, wenn viele Befehle auf einmal verloren gehen.
 - *Ruhezeit von/bis* (Seite *Fahrverhalten*, feste Zeit oder aus einem `input_datetime`/einer Zeit-Entität,
-  auch über Mitternacht): keine automatischen Fahrten, außer Zwang, Regen-, Wind-, Wasser-, Frostschutz und
+  auch über Mitternacht): keine automatischen Fahrten, außer Zwang, Regen-, Wassertropfen-, Wind-, Frostschutz und
   Selbstschutz. *Lüften in der Ruhezeit* (Standard an) lässt ein geöffnetes Fenster weiter auf die
   Lüftungsposition fahren. Am Ende der Ruhezeit fährt der Rollladen in seinen Zielzustand. Binärsensor
   *Ruhezeit* je Rollladen.
@@ -847,7 +847,7 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
 - Zahlen, Zeiten und Texte zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem Profil
   oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
   Rollladen. Ein leeres Textfeld nimmt wieder den geerbten Wert.
-- Sensoren: Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz, Schutz: Regen, Schutz: Wasser am Fenster,
+- Sensoren: Binärsensoren Tag, Manuelle Übersteuerung, Selbstschutz, Schutz: Wassertropfen, Schutz: Regen am Fenster,
   Schutz: Wind, Schutz: Frost, Zwangsfunktion, Heißer Tag, Ruhezeit, Gast, Blendschutz und (Diagnose) Hängt.
   Sensoren Nächstes Öffnen, Nächstes Schließen, Nächster Sichtschutz, Letzter Fahrgrund, Zielzustand,
   Nicht gefahren wegen, Fenster, Bewohner, Beschattung, Simulierte Fahrt.

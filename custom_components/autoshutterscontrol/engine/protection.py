@@ -16,7 +16,9 @@ RAIN = "rain"
 RAIN_WINDOW = "rain_window"
 WIND = "wind"
 FROST = "frost"
-PROTECTIONS = (RAIN, RAIN_WINDOW, WIND, FROST)
+# Order of importance (also the order on the pages): rain at the open window,
+# wind, frost, waterdrops
+PROTECTIONS = (RAIN_WINDOW, WIND, FROST, RAIN)
 
 # Rain sensor state "rain soon" (e.g. DWD rain warning status: dry / soon / rain)
 RAIN_SOON = "soon"
