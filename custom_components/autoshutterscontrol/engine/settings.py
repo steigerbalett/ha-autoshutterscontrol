@@ -661,10 +661,10 @@ SETTINGS: tuple[Setting, ...] = (
     _pos("pos_glare", 40, 5),
     _pos("pos_privacy", 50, 2),
     _pos("pos_privacy_up", None, 2),
-    _pos("pos_frost", None, 4),
-    _pos("pos_wind", 0, 4),
-    _pos("pos_rain", 0, 4),
     _pos("pos_rain_window", 0, 4),
+    _pos("pos_wind", 0, 4),
+    _pos("pos_frost", None, 4),
+    _pos("pos_rain", 0, 4),
     _pos("pos_night", None, 5),
     _pos("pos_advent", None, 5),
     _pos("pos_emergency", 100, 5),
@@ -1096,37 +1096,9 @@ SETTINGS: tuple[Setting, ...] = (
     # Look through: slats horizontal this long after the end of the shading began
     Setting("tilt_look_through", INT, None, SEC_TILT, stage=5, minimum=0, maximum=240, unit="min"),
     # --- weather protection ----------------------------------------------
-    Setting("rain_protection", BOOL, False, SEC_PROTECTION, stage=4),
-    Setting(
-        "rain_threshold",
-        FLOAT,
-        0.0,
-        SEC_PROTECTION,
-        stage=4,
-        minimum=0,
-        maximum=100,
-        step=0.1,
-        unit="mm",
-    ),
-    Setting(
-        "rain_hysteresis",
-        FLOAT,
-        0.0,
-        SEC_PROTECTION,
-        stage=4,
-        minimum=0,
-        maximum=100,
-        step=0.1,
-        unit="mm",
-    ),
-    Setting(
-        "rain_delay_start", INT, 0, SEC_PROTECTION, stage=4, minimum=0, maximum=120, unit="min"
-    ),
-    Setting("rain_delay_end", INT, 15, SEC_PROTECTION, stage=4, minimum=0, maximum=240, unit="min"),
-    # Rain sensor state "soon" (DWD rain warning status): already protect
-    Setting("rain_soon", BOOL, False, SEC_PROTECTION, stage=4),
+    # Order of the page: rain at the open window (the most important), wind,
+    # frost, then waterdrops (rain protection without a window)
     Setting("rain_window", BOOL, True, SEC_PROTECTION, stage=4),
-    Setting("rain_window_soon", BOOL, False, SEC_PROTECTION, stage=4),
     Setting(
         "rain_window_trigger",
         SELECT,
@@ -1135,6 +1107,7 @@ SETTINGS: tuple[Setting, ...] = (
         stage=4,
         options=RAIN_WINDOW_TRIGGERS,
     ),
+    Setting("rain_window_soon", BOOL, False, SEC_PROTECTION, stage=4),
     Setting(
         "rain_window_tilted", SELECT, TILTED_HALF, SEC_PROTECTION, stage=4, options=TILTED_COUNTS
     ),
@@ -1187,6 +1160,7 @@ SETTINGS: tuple[Setting, ...] = (
         step=1,
         unit="km/h",
     ),
+    Setting("wind_mode", SELECT, WIND_POSITION, SEC_PROTECTION, stage=5, options=WIND_MODES),
     Setting(
         "wind_hysteresis",
         FLOAT,
@@ -1199,7 +1173,6 @@ SETTINGS: tuple[Setting, ...] = (
         unit="km/h",
     ),
     Setting("wind_delay_start", INT, 0, SEC_PROTECTION, stage=4, minimum=0, maximum=60, unit="min"),
-    Setting("wind_mode", SELECT, WIND_POSITION, SEC_PROTECTION, stage=5, options=WIND_MODES),
     Setting("wind_delay_end", INT, 10, SEC_PROTECTION, stage=4, minimum=0, maximum=240, unit="min"),
     Setting("frost_mode", SELECT, FROST_OFF, SEC_PROTECTION, stage=4, options=FROST_MODES),
     Setting(
@@ -1224,6 +1197,35 @@ SETTINGS: tuple[Setting, ...] = (
         step=0.5,
         unit="K",
     ),
+    Setting("rain_protection", BOOL, False, SEC_PROTECTION, stage=4),
+    Setting(
+        "rain_threshold",
+        FLOAT,
+        0.0,
+        SEC_PROTECTION,
+        stage=4,
+        minimum=0,
+        maximum=100,
+        step=0.1,
+        unit="mm",
+    ),
+    # Rain sensor state "soon" (DWD rain warning status): already protect
+    Setting("rain_soon", BOOL, False, SEC_PROTECTION, stage=4),
+    Setting(
+        "rain_hysteresis",
+        FLOAT,
+        0.0,
+        SEC_PROTECTION,
+        stage=4,
+        minimum=0,
+        maximum=100,
+        step=0.1,
+        unit="mm",
+    ),
+    Setting(
+        "rain_delay_start", INT, 0, SEC_PROTECTION, stage=4, minimum=0, maximum=120, unit="min"
+    ),
+    Setting("rain_delay_end", INT, 15, SEC_PROTECTION, stage=4, minimum=0, maximum=240, unit="min"),
     Setting(
         "close_above_temp",
         FLOAT,
@@ -1582,7 +1584,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "pos_advent",
             "pos_awning",
         ),
-        "protect": ("pos_frost", "pos_wind", "pos_rain", "pos_rain_window", "pos_emergency"),
+        "protect": ("pos_rain_window", "pos_wind", "pos_frost", "pos_rain", "pos_emergency"),
         GROUP_EXPERT: ("tolerance", "position_entity"),
     },
     SEC_DRIVE: {
@@ -1695,25 +1697,16 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
         ),
     },
     SEC_PROTECTION: {
-        "water": (
-            "rain_window",
-            "rain_window_trigger",
-            "rain_window_soon",
-            "rain_window_tilted",
-            "rain_window_threshold",
-            "rain_window_lockout",
-            "rain_window_lockout_min",
-            "rain_window_return",
-        ),
+        # Rain at the open window, wind, frost and waterdrops at the top of the page
         "temperature": ("close_above_temp", "close_below_temp", "winter_temp"),
         GROUP_EXPERT: (
             "rain_hysteresis",
-            "rain_delay_start",
             "rain_delay_end",
             "wind_hysteresis",
             "wind_delay_start",
             "wind_delay_end",
             "frost_hysteresis",
+            "rain_delay_start",
         ),
     },
     SEC_SPECIAL: {
