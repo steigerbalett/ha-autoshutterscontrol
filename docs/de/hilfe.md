@@ -22,6 +22,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 6. [Aussperrschutz an der Terrassentür](#6-aussperrschutz-an-der-terrassentür)
 7. [Beschattung einrichten](#7-beschattung-einrichten)
 8. [Herausfinden, warum ein Rollladen (nicht) fährt](#8-herausfinden-warum-ein-rollladen-nicht-fährt)
+9. [Debug-Log: Fehler nachverfolgen](#9-debug-log-fehler-nachverfolgen)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -40,7 +41,8 @@ Frost …). Unter jedem Feld steht, was es tut. Änderungen gelten erst nach **S
 
 Du findest eine Einstellung nicht? Am Anfang zeigt ASC nur die wichtigsten. Schalte die **Experten-Ansicht**
 ein: im Dialog mit dem Menüpunkt *Experten-Ansicht einschalten*, im Reiter *Rollläden bearbeiten* mit dem
-Knopf *Experten-Ansicht*.
+Knopf *Experten-Ansicht*. Auch *Exportieren*, *Importieren* und *Felder auf Standard zurücksetzen* stehen nur in
+der Experten-Ansicht im Menü.
 
 ## 2. Mehrere Rollläden auf einmal ändern
 
@@ -67,7 +69,8 @@ Der Regenschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fen
 1. Global, Seite *Sensoren*: den **Regensensor** wählen (Binärsensor, Regenmenge oder das DWD-Regenradar, siehe
    [5](#5-regenradar-des-dwd-statt-eines-regensensors)).
 2. Am Rollladen, Seite *Fensterkontakte*: den **Fensterkontakt** eintragen.
-3. Seite *Regen, Wind und Frost*, ganz oben:
+3. Seite *Regen, Wind und Frost*, ganz oben. In der einfachen Ansicht steht dort nur der Schalter; die Felder
+   darunter zeigt die Experten-Ansicht (siehe [1](#1-wo-ändere-ich-einstellungen)):
    - **Regenschutz fährt**: *Nur bei Regenbeginn* (Standard) schließt nur, wenn das Fenster offen ist, wenn der
      Regen beginnt. Öffnest du es während des Regens zum Lüften, bleibt der Rollladen offen. *Immer* schließt bei
      jedem offenen Fenster, solange es regnet.
@@ -77,6 +80,9 @@ Der Regenschutz ist von Anfang an an. Er braucht einen Regensensor und einen Fen
      *Regenschutz begrenzt* (fährt, aber nicht weiter zu als *Nicht weiter zu als*, Standard 20 %).
    - **Position Regenschutz** (Seite *Positionen*): wohin er fährt, Standard 0 % = zu.
    - **Zurück nach dem Regen**: *Vorherige Position* (Standard) oder *Zielzustand*.
+   - **Wartezeit nach dem Regen** (Gruppe *Experten*): so lange muss der Regensensor trocken melden, bis der
+     Regen als vorbei gilt (Standard 15 min). Öffnest du das Fenster danach, zählt neuer Regen als
+     Regenbeginn, und der Rollladen fährt. Meldet dein Sensor in Regenpausen kurz „trocken“, erhöhe den Wert.
 4. **Speichern**.
 
 ## 5. Regenradar des DWD statt eines Regensensors
@@ -88,7 +94,7 @@ Ohne eigenen Regensensor nimmst du das Regenradar des Deutschen Wetterdienstes:
 2. Dort eine **Regenwarnung** anlegen, z. B. „Fenster“. Die Vorlaufzeit für „Bald“ stellst du dort ein.
 3. In ASC global, Seite *Sensoren*: als **Regensensor** die Entität *… Regenwarnung Status* wählen.
 4. Seite *Regen, Wind und Frost*: Soll schon bei „Regen bald“ gefahren werden, **Schon bei „Regen bald“**
-   einschalten, beim Wassertropfenschutz und/oder beim Regenschutz.
+   (Experten-Ansicht) einschalten, beim Wassertropfenschutz und/oder beim Regenschutz.
 5. **Speichern**.
 
 ## 6. Aussperrschutz an der Terrassentür
@@ -98,8 +104,9 @@ Ohne eigenen Regensensor nimmst du das Regenradar des Deutschen Wetterdienstes:
    der Aktor gesperrt, mit einer Entität unter *Hardware-Sperre*).
 3. **Speichern**.
 
-Der Wassertropfen- oder Regenschutz fährt bei offener Tür nur, wenn du das unter *Bei Aussperrschutz* erlaubst
-(siehe [4](#4-regenschutz-rollladen-bei-regen-und-offenem-fenster-schließen)).
+Der Regenschutz fährt bei offener Tür nur, wenn du das unter *Bei Aussperrschutz* erlaubst (siehe
+[4](#4-regenschutz-rollladen-bei-regen-und-offenem-fenster-schließen)). Wassertropfen- und Windschutz fahren
+auch bei offener Tür, außer bei Aussperrschutz *Hart*.
 
 ## 7. Beschattung einrichten
 
@@ -124,3 +131,16 @@ Mehr dazu im Rezept [Südseite](einrichtung.md#südseite-beschattung-bei-sonne-u
 
 Weiteres unter [Warum fährt der Rollladen (nicht)?](bedienung.md#6-warum-fährt-der-rollladen-nicht) und
 [Wenn etwas nicht klappt](einrichtung.md#12-wenn-etwas-nicht-klappt).
+
+## 9. Debug-Log: Fehler nachverfolgen
+
+Der Debug-Log schreibt auf, warum ASC fährt oder nicht fährt: Sensorwerte, Regen-, Wind- und Frostschutz mit
+ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle.
+
+1. *Einstellungen → Geräte & Dienste → AutoShuttersControl → Konfigurieren*, Seite *Übersicht*.
+2. **Debug-Log** einschalten und **Absenden**. In Beta-Versionen ist er schon an, in Releases aus.
+3. Wenn der Fehler wieder auftritt: *Einstellungen → System → Protokolle* (Einträge von
+   `custom_components.autoshutterscontrol`) oder auf der Seite der Integration über die drei Punkte
+   **Diagnosedaten herunterladen**. Dort stehen unter `debug_log` die letzten 1000 Zeilen.
+4. Die Datei an ein [Issue](https://github.com/steigerbalett/ha-autoshutterscontrol/issues) hängen.
+5. Danach den Debug-Log wieder ausschalten.

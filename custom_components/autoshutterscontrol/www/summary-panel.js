@@ -1378,7 +1378,7 @@ class AscSummaryPanel extends HTMLElement {
       <header>
         <button id="menu" title="${esc(t.tip.menu)}">☰</button>
         <span class="grow">${t.title}</span>
-        <a class="help" href="${DOCS}${t.help_page}" target="_blank" rel="noreferrer" title="${esc(t.tip.help)}">? ${t.help}</a>
+        <a class="help" href="${DOCS}${userLang(this._hass).toLowerCase().startsWith("fr") ? "fr/aide.md" : t.help_page}" target="_blank" rel="noreferrer" title="${esc(t.tip.help)}">? ${t.help}</a>
         <nav>
           <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview" title="${esc(t.tip.tab_overview)}">${t.tab_overview}</button>
           <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals" title="${esc(t.tip.tab_globals)}">${t.tab_globals}</button>

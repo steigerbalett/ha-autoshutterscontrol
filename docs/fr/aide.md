@@ -1,0 +1,155 @@
+# Aide
+
+Guides pas à pas pour AutoShuttersControl (ASC). La page *AutoShuttersControl* dans la barre latérale de Home
+Assistant renvoie ici avec **Help** en haut à droite.
+
+L'interface d'ASC n'existe qu'en anglais et en allemand : avec Home Assistant en français, elle s'affiche en
+anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en italique*.
+
+**Guides** (en anglais)
+
+- [Getting started](../en/getting-started.md) : installer, ajouter, premiers volets, en 5 minutes.
+- [Setup step by step](../en/setup.md) : de l'installation aux profils, recettes pour les pièces typiques et
+  passage depuis FHEM.
+- [User guide](../en/usage.md) : pour tout le foyer. Ce que les volets font seuls, comment les piloter à la
+  main, pourquoi un volet bouge (ou non).
+- [Documentation](../en/README.md) : tous les réglages en détail.
+
+**Comment faire … ?**
+
+1. [Où modifier les réglages ?](#1-où-modifier-les-réglages-)
+2. [Modifier plusieurs volets à la fois](#2-modifier-plusieurs-volets-à-la-fois)
+3. [Supprimer une valeur propre](#3-supprimer-une-valeur-propre)
+4. [Protection pluie : fermer le volet quand il pleut et que la fenêtre est ouverte](#4-protection-pluie--fermer-le-volet-quand-il-pleut-et-que-la-fenêtre-est-ouverte)
+5. [Radar de pluie du DWD au lieu d'un capteur de pluie](#5-radar-de-pluie-du-dwd-au-lieu-dun-capteur-de-pluie)
+6. [Protection anti-blocage à la porte-fenêtre](#6-protection-anti-blocage-à-la-porte-fenêtre)
+7. [Configurer l'ombrage](#7-configurer-lombrage)
+8. [Savoir pourquoi un volet bouge (ou non)](#8-savoir-pourquoi-un-volet-bouge-ou-non)
+9. [Journal de débogage : suivre une erreur](#9-journal-de-débogage--suivre-une-erreur)
+
+Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
+explique.
+
+## 1. Où modifier les réglages ?
+
+Chaque valeur s'applique dans cet ordre : **volet → profil → global → défaut**. Un champ vide reprend la valeur
+du niveau suivant.
+
+- **Global** (tous les volets) : page *AutoShuttersControl*, onglet *Globals*, bouton *Edit*. Ou *Paramètres →
+  Appareils et services → AutoShuttersControl → Configurer*.
+- **Profil** (un groupe, p. ex. « Côté sud ») : onglet *Edit covers*, en bas avec les profils.
+- **Volet** : onglet *Edit covers*, cliquer sur le nom du volet.
+
+Les réglages sont répartis sur des pages (*Schedule*, *Sensors*, *Window contacts*, *Shading*, *Rain, wind and
+frost* …). Sous chaque champ, un texte explique son rôle. Les modifications ne s'appliquent qu'après **Save**.
+
+Un réglage introuvable ? Au début, ASC n'affiche que les principaux. Activez la **vue expert** : dans la boîte
+de dialogue avec l'entrée de menu *Switch to the expert view*, dans l'onglet *Edit covers* avec le bouton
+*Expert view*. *Export*, *Import* et *Reset fields to the default* ne figurent que dans le menu de la vue
+expert.
+
+## 2. Modifier plusieurs volets à la fois
+
+1. Ouvrir l'onglet *Edit covers*.
+2. Cocher les volets à gauche.
+3. Cliquer sur **Edit selected**.
+4. Modifier la valeur, p. ex. sur la page *Privacy*. Les champs où les volets ont des valeurs différentes
+   affichent *different values*. Ils restent ainsi tant que vous ne les modifiez pas.
+5. **Save**.
+
+## 3. Supprimer une valeur propre
+
+- Champs de nombre et d'heure : vider le champ.
+- Listes de choix : choisir l'entrée entre parenthèses, p. ex. *on (default)* ou *off (global)*. La parenthèse
+  indique d'où vient la valeur.
+- Ou cliquer sur **Global** ou **Default** à côté du champ.
+
+Puis **Save**. Le volet reprend la valeur du profil, des réglages globaux ou du défaut.
+
+## 4. Protection pluie : fermer le volet quand il pleut et que la fenêtre est ouverte
+
+La protection pluie (*Rain protection*) est active dès le départ. Elle a besoin d'un capteur de pluie et d'un
+contact de fenêtre.
+
+1. Global, page *Sensors* : choisir le **capteur de pluie** (*Rain sensor* : capteur binaire, quantité de pluie
+   ou le radar de pluie du DWD, voir [5](#5-radar-de-pluie-du-dwd-au-lieu-dun-capteur-de-pluie)).
+2. Sur le volet, page *Window contacts* : saisir le **contact de fenêtre**.
+3. Page *Rain, wind and frost*, tout en haut. La vue simple n'y affiche que l'interrupteur ; les champs
+   ci-dessous sont dans la vue expert (voir [1](#1-où-modifier-les-réglages-)) :
+   - *Rain protection drives* : *Only at the start of the rain* (défaut) ne ferme que si la fenêtre est ouverte
+     au début de la pluie. Si vous l'ouvrez pendant la pluie pour aérer, le volet reste ouvert. *Always* ferme
+     à chaque fenêtre ouverte tant qu'il pleut.
+   - *Tilted window counts as* : *Half (50 %)* (défaut : seulement la moitié du chemin, couvre la partie
+     supérieure, plus ouverte), *Open* ou *Closed*.
+   - *With lock-out protection* : *Lock-out protection wins* (défaut : rien ne bouge à une porte ouverte) ou
+     *Rain protection limited* (descend, mais pas plus bas que *Not further down than*, défaut 20 %).
+   - *Rain protection position* (page *Positions*) : position cible, défaut 0 % = fermé.
+   - *Back after the rain* : *Previous position* (défaut) ou *Target state*.
+   - *Wait after the rain* (groupe *Expert*) : durée pendant laquelle le capteur doit signaler « sec » avant que
+     la pluie soit considérée comme terminée (défaut 15 min). Si vous ouvrez la fenêtre ensuite, une nouvelle
+     pluie compte comme début de pluie et le volet se ferme. Si votre capteur signale brièvement « sec »
+     pendant les pauses de pluie, augmentez la valeur.
+4. **Save**.
+
+## 5. Radar de pluie du DWD au lieu d'un capteur de pluie
+
+Sans capteur de pluie, vous pouvez utiliser le radar de pluie du service météorologique allemand (DWD,
+uniquement pour l'Allemagne) :
+
+1. Installer l'intégration [DWD Precipitation](https://github.com/steigerbalett/ha-dwd-precipitation) et
+   ajouter votre lieu.
+2. Y créer une **alerte pluie**, p. ex. « Fenêtres ». Le délai pour « bientôt » se règle là-bas.
+3. Dans ASC, global, page *Sensors* : choisir l'entité *… Rain warning status* comme *Rain sensor*.
+4. Page *Rain, wind and frost* : pour agir dès « pluie bientôt », activer *Already at "rain soon"* (vue expert)
+   pour la protection gouttes d'eau (*Waterdrop protection*) et/ou la protection pluie.
+5. **Save**.
+
+## 6. Protection anti-blocage à la porte-fenêtre
+
+1. Sur le volet, page *Window contacts* : saisir le **contact de porte**.
+2. Choisir *Lock-out protection* : *Soft* (ne ferme pas tant que la porte est ouverte) ou *Hard* (bloque en
+   plus l'actionneur, avec une entité sous *Hardware lock*).
+3. **Save**.
+
+La protection pluie ne descend à porte ouverte que si vous l'autorisez sous *With lock-out protection* (voir
+[4](#4-protection-pluie--fermer-le-volet-quand-il-pleut-et-que-la-fenêtre-est-ouverte)). Les protections
+gouttes d'eau et vent agissent aussi à porte ouverte, sauf avec la protection anti-blocage *Hard*.
+
+## 7. Configurer l'ombrage
+
+1. Global, page *Sensors* : choisir les **capteurs de luminosité** (*Brightness sensors*) et la **température
+   extérieure** (*Outdoor temperature*).
+2. Sur le volet (ou dans le profil), page *Shading* : régler *Shading* sur *Always*, *Only when someone is at
+   home* ou *Only when nobody is at home*, et saisir l'**orientation de la fenêtre** (*Window direction*).
+3. Vérifier les seuils (luminosité, température, hauteur du soleil). La vue d'ensemble montre dans la colonne
+   *Shading info* si le soleil donne sur la fenêtre et quelle luminosité s'applique.
+4. **Save**.
+
+Plus de détails dans la recette [South side](../en/setup.md#south-side-shading-in-sun-and-heat) (en anglais).
+
+## 8. Savoir pourquoi un volet bouge (ou non)
+
+1. Page *AutoShuttersControl*, onglet *Overview*.
+2. Dans la ligne du volet :
+   - *Target* : où ASC veut le volet, avec la raison en dessous.
+   - *Not driven because* : pourquoi il n'y est pas (p. ex. manuel, pause, protection anti-blocage).
+   - *Last drive* : raison et heure du dernier mouvement.
+3. Le journal de bord (logbook) de Home Assistant liste chaque mouvement avec sa raison.
+4. Pour essayer sans faire bouger les volets : activer l'interrupteur *Simulation*.
+
+Plus d'informations (en anglais) : [Why does the cover (not) move?](../en/usage.md#6-why-does-the-cover-not-move)
+et [When something does not work](../en/setup.md#12-when-something-does-not-work).
+
+## 9. Journal de débogage : suivre une erreur
+
+Le journal de débogage (*Debug log*) note pourquoi ASC bouge ou ne bouge pas un volet : valeurs des capteurs,
+protections pluie, vent et gel avec leurs délais, changements de fenêtre, décisions et commandes.
+
+1. *Paramètres → Appareils et services → AutoShuttersControl → Configurer*, page *Overview*.
+2. Activer *Debug log* et **Submit**. Dans les versions bêta, il est déjà actif ; dans les versions finales,
+   il est désactivé.
+3. Quand l'erreur se reproduit : *Paramètres → Système → Journaux* (entrées de
+   `custom_components.autoshutterscontrol`) ou, sur la page de l'intégration, les trois points →
+   **Télécharger les diagnostics**. Les 1000 dernières lignes figurent sous `debug_log`.
+4. Joindre le fichier à un [ticket](https://github.com/steigerbalett/ha-autoshutterscontrol/issues).
+5. Désactiver ensuite le journal de débogage.

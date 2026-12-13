@@ -9,7 +9,7 @@
 [![Validate](https://github.com/steigerbalett/ha-autoshutterscontrol/actions/workflows/validate.yml/badge.svg)](https://github.com/steigerbalett/ha-autoshutterscontrol/actions/workflows/validate.yml)
 [![License GPL-2.0-or-later](https://img.shields.io/github/license/steigerbalett/ha-autoshutterscontrol)](LICENSE)
 
-🇬🇧 [English](#english) · 🇩🇪 [Deutsch](#deutsch)
+🇬🇧 [English](#english) · 🇩🇪 [Deutsch](#deutsch) · 🇫🇷 [Aide en français](docs/fr/aide.md)
 
 ## English
 

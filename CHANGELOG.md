@@ -9,6 +9,10 @@ Beta: HACS offers it once *Show beta versions* is switched on for the repository
   days off only once they differ from the default (easy view: 42 main settings); details of a function that no
   profile or cover uses (e.g. *Wind from* and the wind sensor without wind protection, *Frost below* without
   frost protection) stay hidden in the global settings. Values already set stay visible and keep their value.
+- **Help** checked and updated (German, English): expert-view fields marked, *Wait after the rain* explained,
+  lock-out protection and waterdrop/wind protection corrected, new section *Debug log*.
+- **Help in French** (`docs/fr/aide.md`), linked in the README and as **Help** on the overview page when Home
+  Assistant runs in French.
 
 ## 2026.12.3-beta.1
 

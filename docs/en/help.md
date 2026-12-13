@@ -22,6 +22,7 @@ sidebar links here with **Help** at the top right.
 6. [Lock-out protection at the patio door](#6-lock-out-protection-at-the-patio-door)
 7. [Set up shading](#7-set-up-shading)
 8. [Find out why a cover moves (or not)](#8-find-out-why-a-cover-moves-or-not)
+9. [Debug log: track down errors](#9-debug-log-track-down-errors)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -39,7 +40,8 @@ The settings are spread over pages (Schedule, Sensors, Window contacts, Shading,
 Below every field it says what it does. Changes apply only after **Save**.
 
 Can't find a setting? At first ASC shows the main ones only. Switch on the **expert view**: in the dialog
-with the menu entry *Switch to the expert view*, in the tab *Edit covers* with the button *Expert view*.
+with the menu entry *Switch to the expert view*, in the tab *Edit covers* with the button *Expert view*. *Export*, *Import* and *Reset fields
+to the default* are in the menu of the expert view only.
 
 ## 2. Change several covers at once
 
@@ -66,7 +68,8 @@ The rain protection is on from the start. It needs a rain sensor and a window co
 1. Global, page *Sensors*: choose the **Rain sensor** (binary sensor, rain amount or the DWD rain radar, see
    [5](#5-dwd-rain-radar-instead-of-a-rain-sensor)).
 2. On the cover, page *Window contacts*: enter the **window contact**.
-3. Page *Rain, wind and frost*, at the top:
+3. Page *Rain, wind and frost*, at the top. The easy view shows only the switch there; the fields below are in
+   the expert view (see [1](#1-where-do-i-change-settings)):
    - **Rain protection drives**: *Only at the start of the rain* (default) closes only if the window is open
      when the rain starts. If you open it during the rain for airing, the cover stays open. *Always* closes at
      every open window while it rains.
@@ -76,6 +79,9 @@ The rain protection is on from the start. It needs a rain sensor and a window co
      *Rain protection limited* (drives, but not further down than *Not further down than*, default 20 %).
    - **Rain protection position** (page *Positions*): where it drives, default 0 % = closed.
    - **Back after the rain**: *Previous position* (default) or *Target state*.
+   - **Wait after the rain** (group *Expert*): how long the rain sensor must report dry before the rain counts
+     as over (default 15 min). If you open the window after that, new rain counts as the start of the rain and
+     the cover drives. If your sensor briefly reports "dry" in rain pauses, raise the value.
 4. **Save**.
 
 ## 5. DWD rain radar instead of a rain sensor
@@ -86,8 +92,8 @@ Without an own rain sensor you can use the rain radar of the German weather serv
    your location.
 2. Add a **rain warning** there, e.g. "Windows". The lead time for "soon" is set there.
 3. In ASC global, page *Sensors*: choose the entity *… Rain warning status* as **Rain sensor**.
-4. Page *Rain, wind and frost*: to drive already at "rain soon", switch on **Already at "rain soon"** for the
-   waterdrop protection and/or the rain protection.
+4. Page *Rain, wind and frost*: to drive already at "rain soon", switch on **Already at "rain soon"** (expert
+   view) for the waterdrop protection and/or the rain protection.
 5. **Save**.
 
 ## 6. Lock-out protection at the patio door
@@ -97,8 +103,9 @@ Without an own rain sensor you can use the rain radar of the German weather serv
    actuator, with an entity under *Hardware lock*).
 3. **Save**.
 
-Waterdrop or rain protection drive at an open door only if you allow it under *With lock-out protection* (see
-[4](#4-rain-protection-close-the-cover-when-it-rains-and-the-window-is-open)).
+The rain protection drives at an open door only if you allow it under *With lock-out protection* (see
+[4](#4-rain-protection-close-the-cover-when-it-rains-and-the-window-is-open)). Waterdrop and wind protection
+drive at an open door too, except with lock-out protection *Hard*.
 
 ## 7. Set up shading
 
@@ -123,3 +130,16 @@ More in the recipe [South side](setup.md#south-side-shading-in-sun-and-heat).
 
 More under [Why does the cover (not) move?](usage.md#6-why-does-the-cover-not-move) and
 [When something does not work](setup.md#12-when-something-does-not-work).
+
+## 9. Debug log: track down errors
+
+The debug log records why ASC drives or does not drive: sensor values, rain, wind and frost protection with
+their waits, window changes, decisions and drive commands.
+
+1. *Settings → Devices & services → AutoShuttersControl → Configure*, page *Overview*.
+2. Switch on **Debug log** and **Submit**. In beta versions it is already on, in releases off.
+3. When the error happens again: *Settings → System → Logs* (entries of `custom_components.autoshutterscontrol`)
+   or, on the page of the integration, the three dots → **Download diagnostics**. The last 1000 lines are under
+   `debug_log`.
+4. Attach the file to an [issue](https://github.com/steigerbalett/ha-autoshutterscontrol/issues).
+5. Switch the debug log off again afterwards.
