@@ -489,6 +489,9 @@ class AscOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         self._settings: dict[str, Any] | None = None
+        # What was stored when the flow read the settings (to keep changes made
+        # meanwhile elsewhere, e.g. on the overview page)
+        self._loaded: dict[str, Any] = {}
         self._fhem: fhem.FhemImport | None = None
         self._fhem_covers: dict[str, str | None] = {}
         self._fhem_plan: fhem.Plan | None = None
@@ -499,17 +502,42 @@ class AscOptionsFlow(OptionsFlow):
     def settings(self) -> dict[str, Any]:
         if self._settings is None:
             self._settings = dict(self.config_entry.options.get(CONF_SETTINGS, {}))
+            self._loaded = dict(self._settings)
         return self._settings
+
+    def _merged(self) -> dict[str, Any]:
+        """The changes of this dialog on top of what is stored now.
+
+        Only the values changed here are written: a value saved meanwhile
+        elsewhere (overview page, a second dialog) is not overwritten with the
+        old copy of this dialog.
+        """
+        stored = dict(self.config_entry.options.get(CONF_SETTINGS, {}))
+        if self._settings is None:
+            return stored
+        missing = object()
+        for key in set(self._loaded) | set(self._settings):
+            value = self._settings.get(key, missing)
+            if value == self._loaded.get(key, missing):
+                continue
+            if value is missing:
+                stored.pop(key, None)
+            else:
+                stored[key] = value
+        return stored
 
     def _persist(self) -> None:
         """Store the settings at once, so a page is not lost when the dialog is closed."""
         if self._settings is None:
             return
-        if self.config_entry.options.get(CONF_SETTINGS, {}) == self._settings:
+        merged = self._merged()
+        self._settings = merged
+        self._loaded = dict(merged)
+        if self.config_entry.options.get(CONF_SETTINGS, {}) == merged:
             return
         self.hass.config_entries.async_update_entry(
             self.config_entry,
-            options={**self.config_entry.options, CONF_SETTINGS: dict(self._settings)},
+            options={**self.config_entry.options, CONF_SETTINGS: dict(merged)},
         )
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -670,7 +698,7 @@ class AscOptionsFlow(OptionsFlow):
     async def async_step_save(self, user_input=None) -> ConfigFlowResult:
         """Close (every page is already stored)."""
         return self.async_create_entry(
-            data={**self.config_entry.options, CONF_SETTINGS: dict(self.settings)}
+            data={**self.config_entry.options, CONF_SETTINGS: self._merged()}
         )
 
     # --- export and import ----------------------------------------------------

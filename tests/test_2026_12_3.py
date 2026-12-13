@@ -181,3 +181,31 @@ async def test_summary_switches_debug_log(hass: HomeAssistant, noon) -> None:  #
     await hass.async_block_till_done()
     assert "debug_log" not in entry.options["settings"]
     assert not entry.runtime_data.debug.enabled
+
+
+async def test_options_keep_values_saved_meanwhile(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    """A value saved elsewhere while the dialog is open is not overwritten."""
+    entry = await _setup(hass, debug=False)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = result["flow_id"]
+    result = await hass.config_entries.options.async_configure(flow, {"next_step_id": "summary"})
+    # Meanwhile: the view is switched in a cover dialog, a value set on the overview page
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            "settings": {**entry.options["settings"], "view_mode": "expert", "pos_open": 90},
+        },
+    )
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_configure(
+        flow, {"panel": True, "debug_log": False}
+    )
+    assert result["type"] is FlowResultType.MENU
+    settings = entry.options["settings"]
+    assert settings["panel"] is True
+    assert settings["view_mode"] == "expert"
+    assert settings["pos_open"] == 90
+    result = await hass.config_entries.options.async_configure(flow, {"next_step_id": "save"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["settings"]["pos_open"] == 90
