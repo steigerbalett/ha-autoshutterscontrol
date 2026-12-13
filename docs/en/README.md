@@ -620,7 +620,7 @@ It shows:
 - **Linked sensors and values** (as the monitored devices, NOTIFYDEV, in FHEM): every entity of the
   settings with its current value and unit (e.g. brightness sensor 23000 lx, rain, wind, temperatures,
   window contacts, residents), the setting, who uses it (global and/or covers) and when it last changed. A
-  missing entity shows *missing*. With *Show control* the global switches above the table (Automatic,
+  missing entity shows *missing*. At the bottom left is the time of the data, at the bottom right the installed version of ASC. With *Show control* the global switches above the table (Automatic,
   Weekend times, Pause, Shading …) also become toggles. With *Show control* (administrators only) the setting
   becomes a select:
   the entity can be moved to another fitting field of the same page (e.g. from *Contacts open* to *Contacts

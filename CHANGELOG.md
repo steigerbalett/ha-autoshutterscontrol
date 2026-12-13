@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.12.2
+
+This release contains everything from 2026.12.2-beta.1 to 2026.12.2-beta.7 (details below), in short:
+
+- **Easy view** (new default) and **expert view** of the settings: the easy view shows 46 main settings on
+  nine pages, everything already changed stays visible. Switch in the dialog menu or in *Edit covers*.
+- **Water protection**: drives only at the start of the rain (default), tilted window counts as *Half (50 %)*
+  (new default), *Open* or *Closed*, choice for the lock-out protection, never opens a cover further than
+  it would be without it.
+- **DWD Precipitation** as rain source, optionally already at "rain soon".
+- **Privacy**: optional *On days off from the workday time*.
+- **Overview page**: water and brightness in the header, choosable columns and info bar values (weather, kind
+  of day, season, sun times) with *Show control*, buttons *All to target*, *End all overrides*, *Release
+  deferred drives*, *Pause 1 h*, and the installed version at the bottom right of *Linked sensors and
+  values*.
+- **Help**: tooltips everywhere and a help page with step-by-step guides.
+- Edit covers: no extra dropdown entry for the inherited value.
+- Behaviour changes: water protection no longer drives when the window is opened during the rain and, with the
+  lock-out protection active, no longer drives by default (choose *Always* / *Water protection limited* for
+  the previous behaviour). Existing settings are converted.
+
 ## 2026.12.2-beta.7
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

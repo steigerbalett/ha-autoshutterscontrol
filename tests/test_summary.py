@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.core import HomeAssistant
@@ -49,6 +51,9 @@ async def test_summary(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) 
     data = msg["result"]
     names = [c["name"] for c in data["covers"]]
     assert names == ["kitchen", "living_room"]
+    # Installed version, shown at the bottom right of the linked sensors
+    manifest = Path(__file__).parent.parent / "custom_components/autoshutterscontrol/manifest.json"
+    assert data["version"] == json.loads(manifest.read_text())["version"]
     living = data["covers"][1]
     assert living["entity_id"] == COVER
     assert living["up_mode"] == "Zeit"

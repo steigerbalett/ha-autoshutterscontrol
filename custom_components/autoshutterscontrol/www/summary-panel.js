@@ -148,6 +148,7 @@ const TEXTS = {
     help: "Help",
     help_page: "en/help.md",
     tip: {
+      version: "Installed version of AutoShuttersControl",
       menu: "Show or hide the Home Assistant sidebar",
       help: "Step-by-step help on GitHub (opens in a new tab)",
       refresh: "Load the values again",
@@ -363,6 +364,7 @@ const TEXTS = {
     help: "Hilfe",
     help_page: "de/hilfe.md",
     tip: {
+      version: "Installierte Version von AutoShuttersControl",
       menu: "Seitenleiste von Home Assistant ein- oder ausblenden",
       help: "Schritt-für-Schritt-Hilfe auf GitHub (öffnet einen neuen Tab)",
       refresh: "Werte neu laden",
@@ -1254,7 +1256,9 @@ class AscSummaryPanel extends HTMLElement {
             </tr></thead>
             <tbody>${this._entityRows()}</tbody>
           </table></div>
-          <p class="updated">${t.updated}: ${this._time(this._data.time)}</p>
+          <p class="updated foot"><span>${t.updated}: ${this._time(this._data.time)}</span>${
+            this._data.version ? `<span title="${esc(t.tip.version)}">ASC ${esc(this._data.version)}</span>` : ""
+          }</p>
         </div>`;
     }
     // Editing the covers is for administrators only
@@ -1310,6 +1314,7 @@ class AscSummaryPanel extends HTMLElement {
           var(--table-row-alternative-background-color, rgba(127,127,127,.06)),
           var(--table-row-alternative-background-color, rgba(127,127,127,.06))), var(--card-background-color, #fff); }
         small, .updated { color: var(--secondary-text-color); }
+        .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .entity { color: var(--primary-color); cursor: pointer; }
         .flags { color: var(--warning-color, #db7c00); font-size: 12px; }
         small.shading-off { color: var(--warning-color, #db7c00); }

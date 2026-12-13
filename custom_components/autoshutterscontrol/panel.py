@@ -93,7 +93,10 @@ async def ws_summary(
         # The card is on a dashboard that was not opened since
         manager.onboarding_flag("card")
     texts = await manager.async_texts(msg.get("language"))
-    connection.send_result(msg["id"], manager.summary(texts))
+    result = manager.summary(texts)
+    # Shown at the bottom right of the overview
+    result["version"] = str((await async_get_integration(hass, DOMAIN)).version or "")
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command(
