@@ -70,6 +70,7 @@ from ..const import (
     SWITCH_WEEKEND_TIMES,
     TICK_SECONDS,
 )
+from ..debuglog import DebugLog
 from ..engine.arbiter import (
     REASON_MANUAL,
     TRIGGER_EMERGENCY,
@@ -168,6 +169,8 @@ class AscManager:
         self._forecast_pending: set[str] = set()
         # Rain / wind / frost of the global sensors (central device)
         self.global_protect: dict[str, Protection] = {k: Protection() for k in PROTECTIONS}
+        # Optional debug log (global setting debug_log)
+        self.debug = DebugLog()
         self.previous_alive: datetime | None = None
         self._alive_saved: float = 0.0
         # Last usable state of the entities that switch profiles
@@ -528,6 +531,7 @@ class AscManager:
 
     async def async_start(self) -> None:
         """Load state and start all controllers."""
+        self.debug.set_enabled(self.global_cfg["debug_log"])
         device = dr.async_get(self.hass).async_get_or_create(
             config_entry_id=self.entry.entry_id,
             identifiers={(DOMAIN, self.entry.entry_id)},
@@ -636,6 +640,19 @@ class AscManager:
             new = protection_step(old, raw, now, *protection_delays(cfg, kind))
             if new.active != old.active:
                 changed = True
+            if new != old:
+                self.debug.log(
+                    "asc",
+                    f"global_{kind}",
+                    sensor_rain=rain,
+                    sensor_wind=wind,
+                    sensor_temp=temp,
+                    raw=raw,
+                    active_before=old.active,
+                    active=new.active,
+                    pending_since=new.pending_since,
+                    delays=protection_delays(cfg, kind),
+                )
             self.global_protect[kind] = new
         if changed:
             async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
@@ -753,6 +770,7 @@ class AscManager:
 
     async def async_stop(self) -> None:
         """Stop everything and save."""
+        self.debug.set_enabled(False)
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
@@ -811,6 +829,8 @@ class AscManager:
         Only covers whose settings, profile, name or entity changed are set up
         again: with many covers that keeps saving one value quick.
         """
+        self.debug.set_enabled(self.global_cfg["debug_log"])
+        changed: list[str] = []
         for controller in self.controllers.values():
             sub = self.entry.subentries[controller.subentry_id]
             if (
@@ -821,12 +841,14 @@ class AscManager:
             ):
                 continue
             controller.name = sub.title
+            changed.append(controller.cover_entity)
             controller.async_reconfigure(sub.data[CONF_COVER_ENTITY])
             self.entry.async_create_background_task(
                 self.hass, controller.async_compile(), f"{DOMAIN} compile {controller.cover_entity}"
             )
         self._subscribe_residents()
         self._subscribe_emergency()
+        self.debug.log("asc", "settings_changed", covers_set_up_again=changed)
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
 
     async def async_load_texts(self) -> None:

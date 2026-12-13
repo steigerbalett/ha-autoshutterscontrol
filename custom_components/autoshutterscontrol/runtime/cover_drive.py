@@ -101,6 +101,15 @@ class DriveMixin:
         state = self.cover_state
         if state is None:
             return
+        self.debug(
+            "drive",
+            position=position,
+            reason=reason,
+            trigger=trigger,
+            source=source,
+            current=self.current_position(),
+            simulation=bool(self.simulation and reason != REASON_SERVICE),
+        )
         if self.simulation and reason != REASON_SERVICE:
             self._simulate(position, reason, trigger)
             return

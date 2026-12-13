@@ -695,4 +695,38 @@ window.customCards = window.customCards || [];
   }
 }
 
+// Integration page (Settings > Devices & services > ASC): every cover brings a
+// dozen devices (one per settings page). Home Assistant shows each cover open,
+// which makes the page long and slow. Fold the covers when the page opens; the
+// arrow in front of a cover opens it as usual. Only touches rows of this
+// integration and does nothing if the element of Home Assistant changes.
+const COLLAPSED = new WeakSet();
+customElements
+  .whenDefined("ha-config-sub-entry-row")
+  .then(() => {
+    const cls = customElements.get("ha-config-sub-entry-row");
+    const proto = cls && cls.prototype;
+    if (!proto || proto.__ascCollapse) return;
+    proto.__ascCollapse = true;
+    const original = proto.willUpdate;
+    proto.willUpdate = function (changed) {
+      try {
+        if (!COLLAPSED.has(this) && this.entry && this.data) {
+          COLLAPSED.add(this);
+          if (
+            this.entry.domain === "autoshutterscontrol" &&
+            this.data.subEntry?.subentry_type === "cover" &&
+            this._expanded === true
+          ) {
+            this._expanded = false;
+          }
+        }
+      } catch (_err) {
+        // never break the page of Home Assistant
+      }
+      if (original) original.call(this, changed);
+    };
+  })
+  .catch(() => {});
+
 console.info(`%c AutoShuttersControl card %c ${VERSION} `, "background:#03a9f4;color:#fff", "");

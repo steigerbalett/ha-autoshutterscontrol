@@ -181,6 +181,13 @@ class CoverController(
         self._guest = self.guest_present()
         self._protection_tick(dt_util.utcnow(), evaluate=False)
         self._restore_lock()
+        self.debug(
+            "start",
+            window=self.window_state,
+            position=self.current_position(),
+            protect=self.state.get("protect"),
+            override=self.state.get("override"),
+        )
         self._unsub_started = async_at_started(self.hass, self._on_started)
 
     @callback
@@ -577,6 +584,10 @@ class CoverController(
         self.evaluate(TRIGGER_RESUME)
 
     @callback
+    def debug(self, event: str, **data: Any) -> None:
+        """One line of the optional debug log (nothing while it is off)."""
+        self.manager.debug.log(self.cover_entity, event, **data)
+
     def notify(self) -> None:
         """Tell the entities to update."""
         async_dispatcher_send(self.hass, SIGNAL_COVER_UPDATE.format(self.subentry_id))

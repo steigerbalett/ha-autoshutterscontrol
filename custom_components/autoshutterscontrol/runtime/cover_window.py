@@ -126,6 +126,7 @@ class WindowMixin:
             if new == WINDOW_CLOSED
             else self.cfg["window_open_delay"]
         )
+        self.debug("window_contact", window_before=self.window_state, window=new, delay_s=delay)
         if delay:
             self._unsub_window_delay = async_call_later(self.hass, delay, self._window_settled)
         else:
@@ -144,6 +145,12 @@ class WindowMixin:
         if new is None or new == old:
             return
         self.window_state = new
+        self.debug(
+            "window_changed",
+            window_before=old,
+            window=new,
+            counts_open_for_rain=self.window_counts_open(new),
+        )
         if not self.window_counts_open(new):
             # Closed during the rain: opening it later (airing) is on purpose
             self.disarm_rain_window()

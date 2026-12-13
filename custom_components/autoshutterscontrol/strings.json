@@ -965,11 +965,13 @@
         "description": "**{panel}**\n\nSun {azimuth}° / {elevation}° · forecast today {forecast} °C · house status {house} · as of {time} (open again to refresh)\n\n### Covers\n\n{covers}\n\n### Linked sensors\n\n{entities}",
         "data": {
           "panel": "Overview in the sidebar",
-          "view_mode": "View"
+          "view_mode": "View",
+          "debug_log": "Debug log"
         },
         "data_description": {
           "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*.",
-          "view_mode": "*Easy* shows the main settings only. Everything that already differs from the default stays visible. *Expert* shows every page and field."
+          "view_mode": "*Easy* shows the main settings only. Everything that already differs from the default stays visible. *Expert* shows every page and field.",
+          "debug_log": "Records why ASC drives or does not drive: sensor values, rain, wind and frost protection with their waits, window changes, decisions and drive commands. The lines go to the Home Assistant log (debug level, only for ASC) and the last 1000 into *Download diagnostics* of the integration. Switch it on to track down a problem, then off again. Saved with *Submit*."
         }
       },
       "export": {
@@ -3375,6 +3377,7 @@
         "logbook": "Logbook entries",
         "drive_check": "Check every drive",
         "panel": "Overview in the sidebar",
+        "debug_log": "Debug log",
         "view_mode": "View",
         "drive_stagger": "Staggered drives",
         "block_before_up": "Do not close before opening (minutes)",

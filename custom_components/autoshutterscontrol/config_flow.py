@@ -545,12 +545,13 @@ class AscOptionsFlow(OptionsFlow):
         return await self.async_step_init()
 
     async def async_step_summary(self, user_input=None) -> ConfigFlowResult:
-        """Overview of all covers and linked sensors, and the switch for the sidebar page."""
+        """Overview of all covers and linked sensors, the sidebar page and the debug log."""
         if user_input is not None:
-            if user_input.get("panel"):
-                self.settings["panel"] = True
-            else:
-                self.settings.pop("panel", None)
+            for key in ("panel", "debug_log"):
+                if user_input.get(key):
+                    self.settings[key] = True
+                else:
+                    self.settings.pop(key, None)
             return await self.async_step_init()
         manager = getattr(self.config_entry, "runtime_data", None)
         if manager is None:
@@ -570,9 +571,15 @@ class AscOptionsFlow(OptionsFlow):
         else:
             placeholders = manager.summary_markdown()
         panel = bool(self.settings.get("panel", BY_KEY["panel"].default))
+        debug_log = bool(self.settings.get("debug_log", BY_KEY["debug_log"].default))
         return self.async_show_form(
             step_id=STEP_SUMMARY,
-            data_schema=vol.Schema({vol.Optional("panel", default=panel): bool}),
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("panel", default=panel): bool,
+                    vol.Optional("debug_log", default=debug_log): bool,
+                }
+            ),
             description_placeholders=placeholders,
         )
 

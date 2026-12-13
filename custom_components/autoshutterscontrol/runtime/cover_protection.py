@@ -106,6 +106,7 @@ class ProtectionMixin:
             # A manual drive ends a lock
             self._cancel_lock_timer()
         until = override_until(self.cfg, now, self.tz)
+        self.debug("manual_override", until=until, position=self.current_position(), detail=detail)
         self.state["override"] = {"since": _iso(now), "until": _iso(until)}
         self._schedule_override_end(until)
         position = self.current_position()
@@ -194,6 +195,7 @@ class ProtectionMixin:
         data = (self.state.get("protect") or {}).get(RAIN_WINDOW)
         if data and data.get("armed"):
             data["armed"] = False
+            self.debug("rain_window_disarmed", window=self.window_state)
             self._save()
 
     def protections(self) -> dict[str, bool]:
@@ -239,10 +241,31 @@ class ProtectionMixin:
                     )
                     stored[kind]["armed"] = armed
                 changed = True
+                self.debug(
+                    f"protection_{kind}",
+                    sensor_rain=rain,
+                    sensor_wind=wind,
+                    sensor_temp=temp,
+                    raw=raw,
+                    active_before=old.active,
+                    active=new.active,
+                    pending_since=new.pending_since,
+                    delays=protection_delays(cfg, kind),
+                    window=self.window_state,
+                    armed=stored[kind].get("armed"),
+                )
         if changed:
             self._save()
             self.notify()
         after = self.protections()
+        if after != before:
+            self.debug(
+                "protections_acting",
+                before=[k for k, v in before.items() if v],
+                now=[k for k, v in after.items() if v],
+                window=self.window_state,
+                rain_window_trigger=cfg["rain_window_trigger"],
+            )
         frost = self._frost_now(now)
         frost_changed = frost != self._frost_effect
         self._frost_effect = frost

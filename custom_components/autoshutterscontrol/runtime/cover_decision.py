@@ -295,6 +295,15 @@ class DecisionMixin:
         """Ask the arbiter and drive if it says so."""
         decision = self._rain_return(self.target(trigger))
         self._record(decision)
+        if self.manager.debug.enabled:
+            self.debug(
+                "decision",
+                **decision.as_dict(),
+                current=self.current_position(),
+                window=self.window_state,
+                protections=[k for k, v in self.protections().items() if v],
+                override=self.override_active,
+            )
         if decision.blocked_by == BLOCK_UNAVAILABLE and decision.position is not None:
             # Remember for catching up when the cover is back
             if not self.state.get("missed"):

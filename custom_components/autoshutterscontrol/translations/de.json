@@ -965,11 +965,13 @@
         "description": "**{panel}**\n\nSonne {azimuth}° / {elevation}° · Vorhersage heute {forecast} °C · Haus-Status {house} · Stand {time} (zum Aktualisieren neu öffnen)\n\n### Rollläden\n\n{covers}\n\n### Verknüpfte Sensoren\n\n{entities}",
         "data": {
           "panel": "Übersicht in der Seitenleiste",
-          "view_mode": "Ansicht"
+          "view_mode": "Ansicht",
+          "debug_log": "Debug-Log"
         },
         "data_description": {
           "panel": "Seite AutoShuttersControl in der Seitenleiste mit allen Rollläden und Sensoren, mehr Platz als hier, und dem Reiter *Rollläden bearbeiten*. Gespeichert mit *Absenden*.",
-          "view_mode": "*Einfach* zeigt nur die wichtigsten Einstellungen. Alles, was schon vom Standard abweicht, bleibt sichtbar. *Experte* zeigt alle Seiten und Felder."
+          "view_mode": "*Einfach* zeigt nur die wichtigsten Einstellungen. Alles, was schon vom Standard abweicht, bleibt sichtbar. *Experte* zeigt alle Seiten und Felder.",
+          "debug_log": "Schreibt auf, warum ASC fährt oder nicht fährt: Sensorwerte, Regen-, Wind- und Frostschutz mit ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle. Die Zeilen stehen im Protokoll von Home Assistant (Stufe Debug, nur für ASC) und die letzten 1000 in *Diagnosedaten herunterladen* der Integration. Zum Eingrenzen eines Fehlers einschalten, danach wieder aus. Gespeichert mit *Absenden*."
         }
       },
       "export": {
@@ -3375,6 +3377,7 @@
         "logbook": "Logbuch-Einträge",
         "drive_check": "Jede Fahrt prüfen",
         "panel": "Übersicht in der Seitenleiste",
+        "debug_log": "Debug-Log",
         "view_mode": "Ansicht",
         "drive_stagger": "Gestaffelt fahren",
         "block_before_up": "Vor dem Öffnen nicht schließen (Minuten)",
