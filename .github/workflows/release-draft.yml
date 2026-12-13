@@ -6,6 +6,7 @@ name: Release draft
 # that commit. Publishing stays a manual step.
 
 on:
+  # zizmor: ignore[dangerous-triggers] the job only runs for pushes to main of this repository (see "if" below)
   workflow_run:
     workflows:
       - "Tests"
