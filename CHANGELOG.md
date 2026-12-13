@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.3-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **New names**: the protection at the open window (formerly *water protection*) is now the **rain
+  protection**, the former *rain protection* (for awnings, without a window) is the **waterdrop protection**.
+  Only the texts change, every setting keeps its value.
+- **Page Rain, wind and frost**: the rain protection at the open window is at the top (no longer in a folded
+  group), then wind, frost and waterdrop protection. Same order on the page Positions and in the overview.
+- **Debug log** (page *Overview* of the settings, off by default): writes why ASC drives or does not drive
+  (sensor values, protections with their waits, window changes, decisions, drive commands) into the Home
+  Assistant log and the last 1000 lines into *Download diagnostics*.
+- **Integration page**: the covers are folded when the page opens (each cover brings a dozen devices, the
+  open list made the page long and slow). The arrow in front of a cover opens it.
+- Fix: the settings dialog no longer overwrites values that were saved meanwhile elsewhere (view switched in
+  a cover dialog, overview page).
+
 ## 2026.12.2
 
 This release contains everything from 2026.12.2-beta.1 to 2026.12.2-beta.7 (details below), in short:
