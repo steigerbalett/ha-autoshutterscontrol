@@ -65,17 +65,27 @@ def cover_device(hass: HomeAssistant, cover_entity: str) -> dr.DeviceEntry | Non
     return device if isinstance(device, dr.DeviceEntry) else None
 
 
+def _own_device_values(controller: CoverController) -> dict[str, Any]:
+    """Values of the own ASC device of a cover (for DeviceInfo and the device registry).
+
+    A plain dict: since Home Assistant 2026.12 DeviceInfo is a dataclass, unpacking
+    it or setting keys is deprecated (removed in 2027.12). Up to 2026.11 it is a
+    TypedDict; building it from keyword arguments works with both.
+    """
+    return {
+        "identifiers": {(DOMAIN, controller.subentry_id)},
+        "name": f"ASC {controller.name}",
+        "manufacturer": "AutoShuttersControl for HA (ASC)",
+        "model": "Cover",
+        "entry_type": DeviceEntryType.SERVICE,
+        "via_device_id": controller.manager.central_device_id,
+        "configuration_url": edit_url(controller.subentry_id),
+    }
+
+
 def _own_device(controller: CoverController) -> DeviceInfo:
     """Own ASC device of a cover that has no device of its own."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, controller.subentry_id)},
-        name=f"ASC {controller.name}",
-        manufacturer="AutoShuttersControl for HA (ASC)",
-        model="Cover",
-        entry_type=DeviceEntryType.SERVICE,
-        via_device_id=controller.manager.central_device_id,
-        configuration_url=edit_url(controller.subentry_id),
-    )
+    return DeviceInfo(**_own_device_values(controller))
 
 
 class AscCoverEntity(Entity):
@@ -92,7 +102,12 @@ class AscCoverEntity(Entity):
         if section is not None:
             # One device per settings page below the cover, so the device page
             # of the cover stays short
-            info = DeviceInfo(
+            parent = device or dr.async_get(controller.hass).async_get_or_create(
+                config_entry_id=controller.manager.entry.entry_id,
+                config_subentry_id=controller.subentry_id,
+                **_own_device_values(controller),
+            )
+            self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{controller.subentry_id}_{section}")},
                 translation_key=f"section_{section}",
                 translation_placeholders={"cover": controller.name},
@@ -100,14 +115,8 @@ class AscCoverEntity(Entity):
                 model="Settings",
                 entry_type=DeviceEntryType.SERVICE,
                 configuration_url=edit_url(controller.subentry_id),
+                via_device_id=parent.id,
             )
-            parent = device or dr.async_get(controller.hass).async_get_or_create(
-                config_entry_id=controller.manager.entry.entry_id,
-                config_subentry_id=controller.subentry_id,
-                **_own_device(controller),
-            )
-            info["via_device_id"] = parent.id  # type: ignore[typeddict-unknown-key]
-            self._attr_device_info = info
             return
         if device is not None:
             # Like the helpers of Home Assistant: link to the device of the cover

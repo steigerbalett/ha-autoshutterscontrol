@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.3-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- Home Assistant 2026.12: no more deprecation warnings about `DeviceInfo` in the log (`DeviceInfo.keys()` /
+  unpacking and setting `DeviceInfo['via_device_id']`, which stop working in 2027.12). The devices are built from
+  keyword arguments, which works from Home Assistant 2026.10 on as before.
+
 ## 2026.12.3-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
