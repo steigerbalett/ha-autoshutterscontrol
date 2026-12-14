@@ -6,6 +6,7 @@ from pathlib import Path
 import threading
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.script import SCRIPT_MODE_PARALLEL, SCRIPT_MODE_QUEUED
 import pytest
 from pytest_homeassistant_custom_component.common import async_mock_service
 
@@ -85,3 +86,40 @@ async def test_fhem_matching_in_executor(hass: HomeAssistant, monkeypatch) -> No
     assert result == {"Fenster_Kueche": "binary_sensor.fenster_kueche", "nichts": None}
     assert threads and threads[0] is not threading.main_thread()
     assert await fhem_entities.async_suggest(hass, []) == {}
+
+
+async def test_lockout_action_queued(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    """Lock and unlock run one after the other, the other actions in parallel."""
+    action = [{"action": "test.lockout", "data": {"locked": "{{ locked }}"}}]
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "action_drive": action},
+        [
+            cover_subentry(
+                settings={"window_open_sensor": WINDOW, "lockout": "hard", "action_lockout": action}
+            )
+        ],
+    )
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    assert controller._actions["lockout"].script_mode == SCRIPT_MODE_QUEUED
+    assert controller._actions["drive"].script_mode == SCRIPT_MODE_PARALLEL
+
+
+async def test_actions_stop_on_unload(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    action = [{"delay": {"minutes": 30}}]
+    entry = await setup_entry(
+        hass,
+        TIME_MODE,
+        [
+            cover_subentry(
+                settings={"window_open_sensor": WINDOW, "lockout": "hard", "action_lockout": action}
+            )
+        ],
+    )
+    await put(hass, WINDOW, "on")
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    script = controller._actions["lockout"]
+    assert script.is_running
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not script.is_running

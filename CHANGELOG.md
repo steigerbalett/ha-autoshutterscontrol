@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.3-beta.5
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+Own review before the next submission (rights, escaping, event loop, settings against the code):
+
+- **Lock-out action** runs queued: lock and unlock come one after the other, a quick open and close of the door
+  can no longer end with the actuator locked (with a slower lock command the unlock could overtake it).
+- **Extra actions** run as background tasks with their own context: an action that waits (delay, wait for a
+  trigger) no longer holds up the start or stop of Home Assistant, no warning "Running script requires passing
+  in a context" in the log, and actions that still run are stopped when ASC is unloaded.
+
 ## 2026.12.3-beta.4
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

@@ -262,7 +262,13 @@ class SpecialMixin:
                 validated,
                 f"ASC {self.name} {name}",
                 DOMAIN,
-                script_mode=ha_script.SCRIPT_MODE_PARALLEL,
+                # Lock and unlock one after the other: in parallel, a quick door
+                # open/close could end with the unlock done before the lock
+                script_mode=(
+                    ha_script.SCRIPT_MODE_QUEUED
+                    if name == "lockout"
+                    else ha_script.SCRIPT_MODE_PARALLEL
+                ),
                 max_runs=10,
             )
         self._conditions = conditions
@@ -279,6 +285,13 @@ class SpecialMixin:
             _LOGGER.debug("%s: condition %s failed: %s", self.name, name, err)
             return False
 
+    @callback
+    def stop_actions(self) -> None:
+        """Stop extra actions that still run (unload, Home Assistant stops)."""
+        for name, action in self._actions.items():
+            if action.is_running:
+                self.hass.async_create_task(action.async_stop(), f"{DOMAIN} stop action {name}")
+
     def run_action(
         self, name: str, variables: dict[str, Any], context: Context | None = None
     ) -> None:
@@ -287,7 +300,11 @@ class SpecialMixin:
         if action is None:
             return
         variables = {"cover": self.cover_entity, "name": self.name, **variables}
-        self.hass.async_create_task(
+        # Without a context the script logs a warning at every run
+        context = context or Context()
+        # In the background: an action may wait (delay, wait_for_trigger) and must
+        # not hold up the start or the stop of Home Assistant
+        self.hass.async_create_background_task(
             action.async_run(variables, context=context), f"{DOMAIN} action {name}"
         )
 

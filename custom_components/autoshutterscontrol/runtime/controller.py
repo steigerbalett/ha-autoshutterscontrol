@@ -194,6 +194,7 @@ class CoverController(
     def async_stop(self) -> None:
         """Cancel everything."""
         self._unsubscribe()
+        self.stop_actions()
         for name in (
             "_unsub_up",
             "_unsub_down",
