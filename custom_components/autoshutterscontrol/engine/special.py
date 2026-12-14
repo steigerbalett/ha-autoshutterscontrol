@@ -108,3 +108,25 @@ def tv_dark(cfg: Mapping[str, Any], brightness: float | None, elevation: float |
     if brightness is not None:
         return brightness <= cfg["tv_brightness"]
     return elevation is not None and elevation < TV_SUN_ELEVATION
+
+
+# Inputs that report a press (their state is the time of the last press)
+PRESS_DOMAINS = frozenset({"button", "input_button", "event"})
+
+
+def alarm_entity_on(domain: str, state: str | None) -> bool:
+    """Smoke alarm or panic input on (an alarm panel counts when triggered)."""
+    if state is None:
+        return False
+    value = str(state).strip().lower()
+    if domain == "alarm_control_panel":
+        return value == "triggered"
+    if domain in PRESS_DOMAINS:
+        return False
+    return value == "on"
+
+
+def pressed(old: str | None, new: str | None) -> bool:
+    """A button, input button or event entity was pressed (not restored, not unavailable)."""
+    unusable = (None, "unavailable", "unknown")
+    return old not in unusable and new not in unusable and old != new

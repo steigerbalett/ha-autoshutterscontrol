@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Mapping
 from datetime import date, datetime, time as dt_time, timedelta
+from functools import partial
 import random
 import re
 import time as monotonic_time
@@ -28,6 +29,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_state_change_event,
     async_track_time_change,
     async_track_time_interval,
@@ -74,6 +76,7 @@ from ..debuglog import DebugLog
 from ..engine.arbiter import (
     REASON_MANUAL,
     TRIGGER_EMERGENCY,
+    TRIGGER_PANIC,
     TRIGGER_RESUME,
     TRIGGER_SHADING,
     TRIGGER_WINDOW,
@@ -112,6 +115,7 @@ from ..engine.settings import (
     settings_for,
     text_step,
 )
+from ..engine.special import PRESS_DOMAINS, alarm_entity_on, pressed
 from ..engine.sun import Location, SunCalculator
 from .common import (
     _LOGGER,
@@ -134,6 +138,12 @@ from .common import (
     schedule_plan,
 )
 from .controller import CoverController
+
+# Emergency inputs: kind -> (entities, delay in minutes)
+_ALARM_KINDS = {
+    "emergency": ("emergency_entities", "emergency_delay"),
+    "smoke": ("smoke_entities", "smoke_delay"),
+}
 
 
 class AscManager:
@@ -180,7 +190,12 @@ class AscManager:
         self._cmd_lock = asyncio.Lock()
         self._last_cmd = 0.0
         self._unsub_emergency: CALLBACK_TYPE | None = None
+        # Per input kind (emergency / alarm, smoke): delay timer, due time, stayed on long enough
+        self._alarm_unsub: dict[str, CALLBACK_TYPE | None] = {}
+        self._alarm_due: dict[str, datetime | None] = {}
+        self._alarm_confirmed: dict[str, bool] = {}
         self._emergency_input = False
+        self._panic_input = False
 
     # --- configuration ----------------------------------------------------
 
@@ -312,34 +327,105 @@ class AscManager:
             finally:
                 self._last_cmd = monotonic_time.monotonic()
 
-    # --- emergency input --------------------------------------------------------
+    # --- smoke alarm (emergency input) and panic -------------------------------
 
     def _subscribe_emergency(self) -> None:
         if self._unsub_emergency:
             self._unsub_emergency()
             self._unsub_emergency = None
-        entities = list(self.global_cfg["emergency_entities"])
+        entities = [
+            *self.global_cfg["emergency_entities"],
+            *self.global_cfg["smoke_entities"],
+            *self.global_cfg["panic_entities"],
+        ]
         if entities:
             self._unsub_emergency = async_track_state_change_event(
-                self.hass, entities, self._on_emergency_change
+                self.hass, entities, self._on_alarm_change
             )
 
-    def emergency_input_on(self) -> bool:
-        """One of the emergency entities is on."""
-        for entity_id in self.global_cfg["emergency_entities"]:
+    def _inputs_on(self, key: str) -> bool:
+        for entity_id in self.global_cfg[key]:
             state = self.hass.states.get(entity_id)
-            if state is not None and state.state == STATE_ON:
+            if state is not None and alarm_entity_on(entity_id.split(".", 1)[0], state.state):
                 return True
         return False
 
+    def emergency_input_on(self) -> bool:
+        """One of the emergency / alarm or smoke inputs is on (an alarm panel: triggered)."""
+        return self._inputs_on("emergency_entities") or self._inputs_on("smoke_entities")
+
+    def panic_input_on(self) -> bool:
+        """One of the panic inputs (switch, binary sensor ...) is on."""
+        return self._inputs_on("panic_entities")
+
     @property
     def emergency(self) -> bool:
-        """Emergency: an input is on, or it was on and is latched until reset."""
+        """Emergency: an input is on (smoke past its delay), or latched until reset."""
         return self._emergency_input or bool(self.data["global"].get("emergency"))
 
+    @property
+    def emergency_pending(self) -> datetime | None:
+        """An input is on, the covers move at this time if it stays on (the earliest)."""
+        due = [d for d in self._alarm_due.values() if d is not None]
+        return min(due) if due else None
+
+    @property
+    def panic(self) -> bool:
+        """Panic: an input is on, or it was (or a button was pressed) and is latched until reset."""
+        return self._panic_input or bool(self.data["global"].get("panic"))
+
     @callback
-    def _on_emergency_change(self, _event: Event) -> None:
-        on = self.emergency_input_on()
+    def _on_alarm_change(self, event: Event) -> None:
+        entity_id = event.data.get("entity_id")
+        if entity_id in self.global_cfg["panic_entities"]:
+            self._on_panic_change(event)
+        if (
+            entity_id in self.global_cfg["emergency_entities"]
+            or entity_id in self.global_cfg["smoke_entities"]
+        ):
+            self._update_emergency()
+
+    @callback
+    def _update_emergency(self, *, start: bool = False) -> None:
+        """Emergency / alarm and smoke inputs: each counts once it stayed on for its delay."""
+        for kind in _ALARM_KINDS:
+            entities_key, delay_key = _ALARM_KINDS[kind]
+            if not self._inputs_on(entities_key):
+                if self._alarm_unsub.get(kind) is not None:
+                    # Silent again within the delay: nothing happens
+                    self._cancel_alarm_delay(kind)
+                    self.debug.log("asc", f"{kind}_cancelled")
+                    async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
+                self._alarm_confirmed[kind] = False
+            elif not self._alarm_confirmed.get(kind) and self._alarm_unsub.get(kind) is None:
+                minutes = self.global_cfg[delay_key] or 0
+                if minutes:
+                    self._alarm_due[kind] = dt_util.utcnow() + timedelta(minutes=minutes)
+                    self._alarm_unsub[kind] = async_call_later(
+                        self.hass, timedelta(minutes=minutes), partial(self._alarm_delay_over, kind)
+                    )
+                    self.debug.log("asc", f"{kind}_pending", minutes=minutes)
+                    async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
+                else:
+                    self._alarm_confirmed[kind] = True
+        self._set_emergency_input(any(self._alarm_confirmed.values()), evaluate=not start)
+
+    @callback
+    def _alarm_delay_over(self, kind: str, _now: datetime) -> None:
+        self._alarm_unsub[kind] = None
+        self._alarm_due[kind] = None
+        self._alarm_confirmed[kind] = self._inputs_on(_ALARM_KINDS[kind][0])
+        self._update_emergency()
+        async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
+
+    def _cancel_alarm_delay(self, kind: str | None = None) -> None:
+        for name in (kind,) if kind else tuple(_ALARM_KINDS):
+            unsub = self._alarm_unsub.pop(name, None)
+            if unsub is not None:
+                unsub()
+            self._alarm_due[name] = None
+
+    def _set_emergency_input(self, on: bool, *, evaluate: bool = True) -> None:
         if on == self._emergency_input:
             return
         before = self.emergency
@@ -347,7 +433,7 @@ class AscManager:
         if on and self.global_cfg["emergency_latch"]:
             self.data["global"]["emergency"] = True
             self.save()
-        if self.emergency != before:
+        if self.emergency != before and evaluate:
             self._emergency_changed()
 
     @callback
@@ -361,9 +447,49 @@ class AscManager:
 
     def _emergency_changed(self) -> None:
         _LOGGER.info("Emergency %s", "on" if self.emergency else "off")
+        self.debug.log("asc", "emergency", active=self.emergency)
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
         for controller in self.controllers.values():
             controller.evaluate(TRIGGER_EMERGENCY, stagger=False)
+
+    @callback
+    def _on_panic_change(self, event: Event) -> None:
+        entity_id = event.data["entity_id"]
+        before = self.panic
+        if entity_id.split(".", 1)[0] in PRESS_DOMAINS:
+            old = event.data.get("old_state")
+            new = event.data.get("new_state")
+            if not pressed(old.state if old else None, new.state if new else None):
+                return
+            # A press has no "off": panic stays until the button Reset panic
+            self.data["global"]["panic"] = True
+            self.save()
+        else:
+            on = self.panic_input_on()
+            if on == self._panic_input:
+                return
+            self._panic_input = on
+            if on and self.global_cfg["panic_latch"]:
+                self.data["global"]["panic"] = True
+                self.save()
+        if self.panic != before:
+            self._panic_changed()
+
+    @callback
+    def clear_panic(self) -> None:
+        """Reset a latched panic (button)."""
+        if self.data["global"].pop("panic", None) is None:
+            return
+        self.save()
+        if not self.panic:
+            self._panic_changed()
+
+    def _panic_changed(self) -> None:
+        _LOGGER.info("Panic %s", "on" if self.panic else "off")
+        self.debug.log("asc", "panic", active=self.panic)
+        async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
+        for controller in self.controllers.values():
+            controller.evaluate(TRIGGER_PANIC, stagger=False)
 
     def forecast(self, entity_id: str) -> float | None:
         """Forecast maximum temperature of today (refreshed in the background)."""
@@ -580,7 +706,8 @@ class AscManager:
             controller.async_start()
         self._subscribe_residents()
         self._subscribe_emergency()
-        self._emergency_input = self.emergency_input_on()
+        self._update_emergency(start=True)
+        self._panic_input = self.panic_input_on()
         self.global_protection(dt_util.utcnow())
         self.sample_temperature(dt_util.utcnow())
 
@@ -780,6 +907,7 @@ class AscManager:
         if self._unsub_emergency:
             self._unsub_emergency()
             self._unsub_emergency = None
+        self._cancel_alarm_delay()
         for controller in self.controllers.values():
             controller.async_stop()
         await self.store.async_save(self.data)

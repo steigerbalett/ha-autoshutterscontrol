@@ -33,6 +33,7 @@ async def async_setup_entry(
             GlobalHotBinarySensor(manager),
             WinterBinarySensor(manager),
             EmergencyBinarySensor(manager),
+            PanicBinarySensor(manager),
         ]
     )
 
@@ -324,7 +325,30 @@ class EmergencyBinarySensor(AscGlobalEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
+        pending = self.manager.emergency_pending
         return {
             "input": self.manager.emergency_input_on(),
             "latched": bool(self.manager.data["global"].get("emergency")),
+            # Smoke alarm on, the covers move at this time if it stays on
+            "pending_until": pending.isoformat() if pending else None,
+        }
+
+
+class PanicBinarySensor(AscGlobalEntity, BinarySensorEntity):
+    """Panic input on (or latched until reset)."""
+
+    _attr_device_class = BinarySensorDeviceClass.SAFETY
+
+    def __init__(self, manager: AscManager) -> None:
+        super().__init__(manager, "panic")
+
+    @property
+    def is_on(self) -> bool:
+        return self.manager.panic
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {
+            "input": self.manager.panic_input_on(),
+            "latched": bool(self.manager.data["global"].get("panic")),
         }

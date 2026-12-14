@@ -27,6 +27,7 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 8. [Savoir pourquoi un volet bouge (ou non)](#8-savoir-pourquoi-un-volet-bouge-ou-non)
 9. [Journal de débogage : suivre une erreur](#9-journal-de-débogage--suivre-une-erreur)
 10. [Intimité TV : personne ne voit l'écran depuis l'extérieur](#10-intimité-tv--personne-ne-voit-lécran-depuis-lextérieur)
+11. [Urgence / fumée / alarme et panique](#11-urgence--fumée--alarme-et-panique)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -166,3 +167,25 @@ Quand un téléviseur est allumé et qu'il fait sombre (luminosité égale ou in
 brightness*, 1000 lx par défaut), le volet descend à la position TV. Quand le téléviseur est éteint, il
 revient. La fermeture du soir se fait normalement ; un volet déjà plus bas reste en place. Avec un capteur de
 puissance, le téléviseur compte comme allumé à partir de *TV on from power* (20 W par défaut).
+
+## 11. Urgence / fumée / alarme et panique
+
+Global, page *Special functions*, groupe *Emergency / smoke / alarm and panic* :
+
+1. *Smoke input* : vos détecteurs de fumée, ou l'entité d'alarme incendie d'une autre intégration (p. ex.
+   AlarmMesh). Si l'un d'eux reste actif pendant *Smoke alarm after* (3 min par défaut), tous les volets
+   s'ouvrent (*Emergency position*, page *Positions*) et les stores bannes rentrent. Si l'alarme se tait
+   avant, rien ne se passe. *Emergency / alarm input* : la même chose immédiatement (ou après *Emergency /
+   alarm after*), p. ex. un booléen d'entrée.
+2. *Panic input* : p. ex. un bouton panique (bouton, bouton d'entrée ou entité événement) ou un interrupteur.
+   Tous les volets se ferment aussitôt. Une porte ouverte avec protection anti-blocage reste ouverte, pour que
+   personne ne soit enfermé dehors.
+3. **Save**.
+
+Les deux restent actifs jusqu'aux boutons *Reset emergency* ou *Reset panic* de l'appareil central
+(désactivable avec *… stays until reset*). Les volets retournent ensuite à leur cible.
+
+Astuce : l'alarme incendie fonctionne aussi avec un système d'alarme. Saisissez sous *Emergency / alarm input* sa
+centrale d'alarme (elle compte quand elle est *déclenchée*) ou un interrupteur qu'une automatisation du système
+d'alarme active : tous les volets s'ouvrent, p. ex. pour que les voisins ou les pompiers voient à l'intérieur. Pour une
+alarme qui doit plutôt tout fermer, utilisez l'entrée panique.

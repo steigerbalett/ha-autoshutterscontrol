@@ -30,6 +30,7 @@ async def async_setup_entry(
             GlobalButton(manager, "global_wiggle"),
             GlobalButton(manager, "global_release_deferred"),
             GlobalButton(manager, "global_clear_emergency"),
+            GlobalButton(manager, "global_clear_panic"),
             GlobalButton(manager, "global_onboarding"),
         ]
     )
@@ -86,6 +87,9 @@ class GlobalButton(AscGlobalEntity, ButtonEntity):
             return
         if self._key == "global_clear_emergency":
             self.manager.clear_emergency()
+            return
+        if self._key == "global_clear_panic":
+            self.manager.clear_panic()
             return
         if self._key == "global_wiggle":
             for controller in self.manager.controllers.values():

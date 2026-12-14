@@ -24,6 +24,7 @@ sidebar links here with **Help** at the top right.
 8. [Find out why a cover moves (or not)](#8-find-out-why-a-cover-moves-or-not)
 9. [Debug log: track down errors](#9-debug-log-track-down-errors)
 10. [TV privacy: nobody outside sees the screen](#10-tv-privacy-nobody-outside-sees-the-screen)
+11. [Emergency / smoke / alarm and panic](#11-emergency--smoke--alarm-and-panic)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -156,3 +157,22 @@ While a TV is on and it is dark (brightness at or below *TV privacy below bright
 cover goes down to the TV position. When the TV is off, it goes back. An evening drive closes as usual; a cover
 that is already further down stays. With a power sensor the TV counts as on from *TV on from power* (default
 20 W).
+
+## 11. Emergency / smoke / alarm and panic
+
+Global, page *Special functions*, group *Emergency / smoke / alarm and panic*:
+
+1. **Smoke input**: your smoke detectors, or the smoke alarm entity of another integration (e.g. AlarmMesh). When
+   one stays on for **Smoke alarm after** (default 3 min), all covers open (*Emergency position*, page
+   *Positions*) and awnings retract. If the alarm goes silent before, nothing happens.
+   **Emergency / alarm input**: the same at once (or after *Emergency / alarm after*), e.g. an input boolean.
+2. **Panic input**: e.g. a panic button (button, input button or event entity) or a switch. All covers close at
+   once. An open door with lock-out protection stays open, so nobody is shut out.
+3. **Save**.
+
+Both stay until the buttons **Reset emergency** or **Reset panic** on the central device (switch off with
+*… stays until reset*). Then the covers go back to their target.
+
+Tip: the emergency input also works with an alarm system. Enter its alarm panel (it counts when *triggered*) or a
+switch that an automation of the alarm system turns on under *Emergency / alarm input*: all covers open, e.g. so the
+neighbours or the fire brigade see in. For an alarm that should close everything instead, use the panic input.

@@ -293,7 +293,7 @@
               "pos_wind": "Venetian blinds and awnings: usually 100 (up).",
               "pos_frost": "Soft frost protection: closing stops here. Empty = off.",
               "pos_rain": "Awnings: usually 100 (retracted).",
-              "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract."
+              "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in."
             }
           },
           "expert": {
@@ -832,7 +832,7 @@
       },
       "special": {
         "title": "Special functions",
-        "description": "Force functions, pause, party, advent, trigger, TV privacy and wiggle. Fields with entities are set per cover.",
+        "description": "Emergency (smoke, alarm), panic, force functions, pause, party, advent, trigger, TV privacy and wiggle. Fields with entities are set per cover.",
         "data": {
           "force_return": "Go back after a force function",
           "pause_duration": "Pause ends after",
@@ -873,15 +873,25 @@
               "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift."
             }
           },
-          "force": {
-            "name": "Emergency and forced functions",
+          "alarm": {
+            "name": "Emergency / smoke / alarm and panic",
             "data": {
-              "emergency_entities": "Emergency input",
-              "emergency_latch": "Emergency stays until reset"
+              "emergency_entities": "Emergency / alarm input",
+              "emergency_delay": "Emergency / alarm after",
+              "smoke_entities": "Smoke input",
+              "smoke_delay": "Smoke alarm after",
+              "emergency_latch": "Emergency stays until reset",
+              "panic_entities": "Panic input",
+              "panic_latch": "Panic stays until reset"
             },
             "data_description": {
-              "emergency_entities": "E.g. smoke detectors. When one is on, all covers go to the emergency position, before everything else, also before the lock-out protection and with the automatic off.",
-              "emergency_latch": "On: the emergency only ends with the button Reset emergency. Off: it ends when the input is off."
+              "emergency_entities": "E.g. an input boolean or a switch. When one is on for the time under Emergency / alarm after, all covers go to the emergency position (escape route), before everything else, also before the lock-out protection and with the automatic off.",
+              "emergency_delay": "So long an emergency / alarm input must stay on before the covers move. If it goes off before, nothing happens. 0 = at once.",
+              "smoke_entities": "E.g. smoke detectors or the smoke alarm of another integration. When one is on for the time under Smoke alarm after, all covers go to the emergency position, like an emergency.",
+              "smoke_delay": "So long a smoke input must stay on before the covers move. If it goes silent before, nothing happens. 0 = at once.",
+              "emergency_latch": "On: the emergency (also by smoke) only ends with the button Reset emergency. Off: it ends when the inputs are off.",
+              "panic_entities": "E.g. a panic button (button, input button, event) or a switch. Then all covers close at once, also with the automatic off. An open door with lock-out protection stays open, so nobody is shut out.",
+              "panic_latch": "On: panic only ends with the button Reset panic. Off: it ends when the switch is off. A pressed button always stays until reset."
             }
           },
           "tv": {
@@ -908,6 +918,9 @@
               "wiggle_value": "Percent for the function check (button Wiggle).",
               "wiggle_wait": "Seconds before the cover goes back."
             }
+          },
+          "force": {
+            "name": "Forced functions"
           },
           "trigger": {
             "name": "External trigger"
@@ -1286,7 +1299,7 @@
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
-                "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract.\n↳ {inh_pos_emergency}"
+                "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in.\n↳ {inh_pos_emergency}"
               }
             },
             "expert": {
@@ -2219,7 +2232,7 @@
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
-                "pos_emergency": "Position in an emergency (page Special functions). Default 100 % = escape route free. Awnings retract.\n↳ {inh_pos_emergency}"
+                "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in.\n↳ {inh_pos_emergency}"
               }
             },
             "expert": {
@@ -2838,7 +2851,7 @@
               }
             },
             "force": {
-              "name": "Emergency and forced functions",
+              "name": "Forced functions",
               "data": {
                 "force_close": "Force close",
                 "force_open": "Force open",
@@ -3387,8 +3400,13 @@
         "summer_no_close": "Do not close in summer",
         "summer_start": "Summer from (DD.MM.)",
         "summer_end": "Summer until (DD.MM.)",
-        "emergency_entities": "Emergency input",
+        "emergency_entities": "Emergency / alarm input",
+        "emergency_delay": "Emergency / alarm after",
+        "smoke_entities": "Smoke input",
+        "smoke_delay": "Smoke alarm after",
         "emergency_latch": "Emergency stays until reset",
+        "panic_entities": "Panic input",
+        "panic_latch": "Panic stays until reset",
         "holiday_shift": "Holiday: shift the times up to",
         "wiggle_value": "Wiggle by",
         "wiggle_wait": "Wiggle wait",
@@ -3986,6 +4004,9 @@
       },
       "emergency": {
         "name": "Emergency"
+      },
+      "panic": {
+        "name": "Panic"
       }
     },
     "sensor": {
@@ -4025,6 +4046,7 @@
           "temp_high": "Above temperature limit",
           "temp_low": "Below temperature limit",
           "emergency": "Emergency",
+          "panic": "Panic",
           "night": "Night position",
           "advent": "Advent",
           "awning_out": "Awning out",
@@ -4149,6 +4171,9 @@
       },
       "global_clear_emergency": {
         "name": "Reset emergency"
+      },
+      "global_clear_panic": {
+        "name": "Reset panic"
       },
       "reset_section": {
         "name": "Reset to inherited values"

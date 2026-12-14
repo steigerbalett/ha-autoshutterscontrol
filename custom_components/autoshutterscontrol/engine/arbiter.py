@@ -7,7 +7,9 @@ advent (6), lock-out (7), manual override (8), external trigger (9), window
 (10), TV privacy, residents and temperature limits (11), shading and glare (12),
 privacy (13) and schedule (14). A lock (action or select) ranks with self defense.
 In the quiet hours only priorities up to 5 drive (and ventilation, if allowed).
-The emergency input (0) wins over everything, also over the blocks of priority 0.
+The emergency input (smoke alarm, 0) wins over everything, also over the blocks of
+priority 0; panic (0) closes every cover right after it, but not at an open door with
+lock-out protection.
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ from .settings import (
 
 # Priorities (lower wins)
 PRIO_EMERGENCY = 0
+PRIO_PANIC = 0
 PRIO_FORCE = 1
 PRIO_RAIN_WINDOW = 2
 PRIO_WIND_RAIN = 3
@@ -71,6 +74,7 @@ TRIGGER_RECOVERY = "recovery"
 TRIGGER_PROFILE = "profile"
 TRIGGER_LOCK = "lock"
 TRIGGER_EMERGENCY = "emergency"
+TRIGGER_PANIC = "panic"
 TRIGGER_NIGHT = "night"
 TRIGGER_SOLAR_GAIN = "solar_gain"
 TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
@@ -106,6 +110,7 @@ REASON_LOCK = "lock"
 REASON_TEMP_HIGH = "temp_high"
 REASON_TEMP_LOW = "temp_low"
 REASON_EMERGENCY = "emergency"
+REASON_PANIC = "panic"
 REASON_NIGHT = "night"
 REASON_ADVENT = "advent"
 REASON_AWNING_OUT = "awning_out"
@@ -123,6 +128,7 @@ TEMPORARY_REASONS = frozenset(
         REASON_WIGGLE,
         REASON_LOCK,
         REASON_EMERGENCY,
+        REASON_PANIC,
         REASON_TV,
     }
 )
@@ -301,6 +307,18 @@ def emergency_wish(cfg: Mapping[str, Any], active: bool, awning: bool = False) -
     return Wish(PRIO_EMERGENCY, "emergency", kind, position, REASON_EMERGENCY, bypass_rules=True)
 
 
+def panic_wish(cfg: Mapping[str, Any], active: bool, awning: bool = False) -> Wish | None:
+    """Panic: every cover closes (awnings go in), also with the automatic off.
+
+    Not a bypass of every rule: an open door with lock-out protection stays open,
+    so nobody is shut out.
+    """
+    if not active:
+        return None
+    position = 0 if awning else cfg["pos_closed"]
+    return Wish(PRIO_PANIC, "panic", KIND_CLOSE, position, REASON_PANIC)
+
+
 def awning_wishes(
     cfg: Mapping[str, Any],
     *,
@@ -315,10 +333,12 @@ def awning_wishes(
     emergency: bool = False,
     lock: str | None = None,
     trigger_pos: int | None = None,
+    panic: bool = False,
 ) -> list[Wish]:
     """Awning: out while shading, in otherwise, by night and in wind, rain or frost."""
     out: list[Wish | None] = [
         emergency_wish(cfg, emergency, awning=True),
+        panic_wish(cfg, panic, awning=True),
         force_wish(cfg, force),
     ]
     for active, reason in ((wind, REASON_WIND), (rain, REASON_RAIN), (frost, REASON_AWNING_IN)):
@@ -603,6 +623,7 @@ def build_wishes(
     lock: str | None = None,
     temp_limit: str | None = None,
     emergency: bool = False,
+    panic: bool = False,
     night_stage: bool = False,
     group: int | None = None,
     solar_gain: bool = False,
@@ -652,6 +673,7 @@ def build_wishes(
     wanted = next((w.position for w in (locked, defense, trig, win, base) if w is not None), None)
     top = [
         emergency_wish(cfg, emergency),
+        panic_wish(cfg, panic),
         force_wish(cfg, force),
         rain_window_wish(cfg, rain_window, lockout, rain_window_half, wanted),
         *weather_wishes(cfg, wind, rain, wanted),
@@ -798,7 +820,7 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
         situation.lockout
         and not wish.bypass_rules
         and wish.source != "rain_window"
-        and (situation.lockout_hard or wish.priority > PRIO_LOCKOUT)
+        and (situation.lockout_hard or wish.priority > PRIO_LOCKOUT or wish.source == "panic")
     ):
         if (current is None and wish.kind == KIND_CLOSE) or (
             current is not None and wish.position < current - tol

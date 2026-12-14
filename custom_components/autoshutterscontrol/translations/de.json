@@ -293,7 +293,7 @@
               "pos_wind": "Jalousien und Markisen: meist 100 (oben).",
               "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.",
               "pos_rain": "Markisen: meist 100 (eingefahren).",
-              "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein."
+              "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein."
             }
           },
           "expert": {
@@ -832,7 +832,7 @@
       },
       "special": {
         "title": "Sonderfunktionen",
-        "description": "Zwangsfunktionen, Pause, Party, Advent, Trigger, TV-Sichtschutz und Wackeln. Felder mit Entitäten werden je Rollladen gesetzt.",
+        "description": "Notfall (Rauch, Alarm), Panik, Zwangsfunktionen, Pause, Party, Advent, Trigger, TV-Sichtschutz und Wackeln. Felder mit Entitäten werden je Rollladen gesetzt.",
         "data": {
           "force_return": "Nach einer Zwangsfunktion zurückfahren",
           "pause_duration": "Pause endet nach",
@@ -873,15 +873,25 @@
               "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung."
             }
           },
-          "force": {
-            "name": "Notfall und Zwangsfunktionen",
+          "alarm": {
+            "name": "Notfall / Rauch / Alarm und Panik",
             "data": {
-              "emergency_entities": "Notfall-Eingang",
-              "emergency_latch": "Notfall bleibt bis zum Zurücksetzen"
+              "emergency_entities": "Notfall-/Alarm-Eingang",
+              "emergency_delay": "Notfall / Alarm nach",
+              "smoke_entities": "Rauch-Eingang",
+              "smoke_delay": "Rauchalarm nach",
+              "emergency_latch": "Notfall bleibt bis zum Zurücksetzen",
+              "panic_entities": "Panik-Eingang",
+              "panic_latch": "Panik bleibt bis zum Zurücksetzen"
             },
             "data_description": {
-              "emergency_entities": "Z. B. Rauchmelder. Ist einer an, fahren alle Rollläden auf die Notfall-Position, vor allem anderen, auch vor dem Aussperrschutz und bei Automatik aus.",
-              "emergency_latch": "An: Der Notfall endet erst mit der Taste Notfall zurücksetzen. Aus: Er endet, wenn der Eingang aus ist."
+              "emergency_entities": "Z. B. ein Input Boolean oder ein Schalter. Ist einer so lange an wie unter Notfall / Alarm nach, fahren alle Rollläden auf die Notfall-Position (Fluchtweg), vor allem anderen, auch vor dem Aussperrschutz und bei Automatik aus.",
+              "emergency_delay": "So lange muss ein Notfall-/Alarm-Eingang an bleiben, bevor die Rollläden fahren. Geht er vorher aus, passiert nichts. 0 = sofort.",
+              "smoke_entities": "Z. B. Rauchmelder oder der Rauchalarm einer anderen Integration. Ist einer so lange an wie unter Rauchalarm nach, fahren alle Rollläden auf die Notfall-Position, wie bei einem Notfall.",
+              "smoke_delay": "So lange muss ein Rauch-Eingang an bleiben, bevor die Rollläden fahren. Verstummt er vorher, passiert nichts. 0 = sofort.",
+              "emergency_latch": "An: Der Notfall (auch durch Rauch) endet erst mit der Taste Notfall zurücksetzen. Aus: Er endet, wenn die Eingänge aus sind.",
+              "panic_entities": "Z. B. ein Panik-Taster (Taste, Taster-Helfer, Ereignis) oder ein Schalter. Dann schließen alle Rollläden sofort, auch bei Automatik aus. Eine offene Tür mit Aussperrschutz bleibt offen, damit niemand ausgesperrt wird.",
+              "panic_latch": "An: Die Panik endet erst mit der Taste Panik zurücksetzen. Aus: Sie endet, wenn der Schalter aus ist. Ein gedrückter Taster bleibt immer bis zum Zurücksetzen."
             }
           },
           "tv": {
@@ -908,6 +918,9 @@
               "wiggle_value": "Prozent für die Funktionsprüfung (Taste Wackeln).",
               "wiggle_wait": "Sekunden, bevor der Rollladen zurückfährt."
             }
+          },
+          "force": {
+            "name": "Zwangsfunktionen"
           },
           "trigger": {
             "name": "Externer Trigger"
@@ -1286,7 +1299,7 @@
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
-                "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
+                "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
             "expert": {
@@ -2219,7 +2232,7 @@
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
-                "pos_emergency": "Position bei einem Notfall (Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
+                "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
             "expert": {
@@ -2838,7 +2851,7 @@
               }
             },
             "force": {
-              "name": "Notfall und Zwangsfunktionen",
+              "name": "Zwangsfunktionen",
               "data": {
                 "force_close": "Zwangsweise schließen",
                 "force_open": "Zwangsweise öffnen",
@@ -3387,8 +3400,13 @@
         "summer_no_close": "Im Sommer nicht schließen",
         "summer_start": "Sommer ab (TT.MM.)",
         "summer_end": "Sommer bis (TT.MM.)",
-        "emergency_entities": "Notfall-Eingang",
+        "emergency_entities": "Notfall-/Alarm-Eingang",
+        "emergency_delay": "Notfall / Alarm nach",
+        "smoke_entities": "Rauch-Eingang",
+        "smoke_delay": "Rauchalarm nach",
         "emergency_latch": "Notfall bleibt bis zum Zurücksetzen",
+        "panic_entities": "Panik-Eingang",
+        "panic_latch": "Panik bleibt bis zum Zurücksetzen",
         "holiday_shift": "Urlaub: Zeiten verschieben bis",
         "wiggle_value": "Wackeln um",
         "wiggle_wait": "Wartezeit beim Wackeln",
@@ -3986,6 +4004,9 @@
       },
       "emergency": {
         "name": "Notfall"
+      },
+      "panic": {
+        "name": "Panik"
       }
     },
     "sensor": {
@@ -4025,6 +4046,7 @@
           "temp_high": "Über Temperaturgrenze",
           "temp_low": "Unter Temperaturgrenze",
           "emergency": "Notfall",
+          "panic": "Panik",
           "night": "Nachtposition",
           "advent": "Advent",
           "awning_out": "Markise aus",
@@ -4149,6 +4171,9 @@
       },
       "global_clear_emergency": {
         "name": "Notfall zurücksetzen"
+      },
+      "global_clear_panic": {
+        "name": "Panik zurücksetzen"
       },
       "reset_section": {
         "name": "Auf geerbte Werte zurücksetzen"

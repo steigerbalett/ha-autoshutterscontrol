@@ -481,11 +481,22 @@ Page *Special functions*; fields with entities exist only on the cover.
 - **Do not close in summer** (default off): between *Summer from* and *Summer until* (default `1.5.` to
   `30.9.`, global only) the evening drive does not happen, nor does the privacy drive. Protection, force,
   shading and the sleep mode of the residents still work. The logbook gives the reason "summer".
-- **Emergency**: *Emergency input* (global only), e.g. smoke detectors or an input boolean. When one is on, all
-  covers drive to their *Emergency position* (default 100 % = escape route clear), awnings retract. This wins
-  over everything, also automatic off, pause, lock and lock-out protection. With *Emergency stays until reset*
-  (default on) the emergency stays, even when the detector is off again, until the button *Reset emergency* on
-  the central device. Then all covers drive to their target. Binary sensor *Emergency* on the central device.
+- **Emergency / smoke / alarm** (group *Emergency / smoke / alarm and panic*, global only): two kinds of input,
+  both send all covers to their *Emergency position* (default 100 % = escape route clear), awnings retract:
+  - *Emergency / alarm input*, e.g. an input boolean or a switch: at once, or after *Emergency / alarm after* (default 0 = at once).
+  - *Smoke input*, e.g. smoke detectors, the smoke alarm of another integration or a siren: only when one stays
+    on for *Smoke alarm after* (default 3 min); if it goes silent before, nothing happens.
+
+  This wins over everything, also automatic off, pause, lock and lock-out protection. With *Emergency stays
+  until reset* (default on) the emergency stays, even when the inputs are off again, until the button *Reset
+  emergency* on the central device. Then all covers drive to their target. Binary sensor *Emergency* on the
+  central device (attribute `pending_until` while a delay runs).
+- **Panic**: *Panic input* (global only), e.g. a panic button (button, input button, event entity), a switch or
+  a binary sensor. All covers close at once (closed position, awnings retract), also with the automatic off,
+  pause or a lock. Only an open door with lock-out protection stays open, so nobody is shut out; it closes
+  when the door is closed. With *Panic stays until reset* (default on; a pressed button always) it stays until
+  the button *Reset panic* on the central device, otherwise until the switch is off. Then all covers drive to
+  their target. The emergency wins over panic. Binary sensor *Panic* on the central device.
 - **External trigger**: any entity with up to two values and one position each, e.g. a select *Cinema* → 0 %.
   When the value ends, the cover drives to its target.
 - **TV privacy** (cover, group *TV privacy*): enter the **TV entities**: a media player (e.g. from Android TV),
@@ -813,11 +824,11 @@ The names are short and built by topic (*Morning …* before *Night …*, *… p
 **Central device**: switches Automatic, Morning drive, Night drive, Drive times on weekends and
 holidays, Pause (catch up afterwards), Simulation (log only), Comfort, Shading, Self defense, Party, Advent,
 Hardware lock, Holiday; sensor House status; binary sensors Weather: rain, Weather: wind, Weather: frost,
-Weather: winter, Emergency; cover *All covers* and one group per profile; diagnostics: sensors Sun: azimuth,
+Weather: winter, Emergency, Panic; cover *All covers* and one group per profile; diagnostics: sensors Sun: azimuth,
 Sun: elevation (calculated from the location of Home Assistant), Weather: maximum today (forecast) (global
 forecast sensor or daily forecast of the global weather entity), binary sensors Weather: sunny (weather now in
 the list of the shading) and Weather: hot day (forecast) (from *Hot day from*); buttons Recalculate times, All
-covers to target, Wiggle all, Release deferred drives, Reset emergency, Show
+covers to target, Wiggle all, Release deferred drives, Reset emergency, Reset panic, Show
 getting started.
 
 The entities of a cover are on the device of the real cover (e.g. the Shelly or Homematic actuator), as

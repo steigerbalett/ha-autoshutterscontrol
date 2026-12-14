@@ -222,9 +222,10 @@ Other ways, depending on what you already have:
 
 ### Smoke detector: everything up in an emergency
 
-1. *Configure* → *Special functions*: *Emergency input* = your smoke detectors (binary sensors).
-2. When one turns on, all covers open (*Emergency position*, default 100 %) and awnings retract, even with
-   automatic off or pause.
+1. *Configure* → *Special functions*, group *Emergency / smoke / alarm and panic*: *Smoke input* = your smoke
+   detectors (binary sensors).
+2. When one stays on for *Smoke alarm after* (default 3 min), all covers open (*Emergency position*, default
+   100 %) and awnings retract, even with automatic off or pause. A short false alarm moves nothing.
 3. Afterwards press **Reset emergency** on the central device. Only then the covers drive normally again.
 
 ### Radio covers without a position (Somfy RTS, relays)

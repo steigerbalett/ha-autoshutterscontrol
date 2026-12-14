@@ -130,8 +130,11 @@ Ruhezeit, *Steuerung per ASC* aus, oder der Rollladen steht schon richtig.
 Einige Fahrten gehen der Handfahrt und den Fahrplänen vor. Welche davon bei dir aktiv sind, hängt von der
 Einrichtung ab:
 
-- **Notfall** (z. B. Rauchmelder): Alle Rollläden fahren auf, Markisen ein, auch bei Pause, Sperre oder
-  *Steuerung per ASC* aus. Das bleibt so, bis jemand am zentralen Gerät *Notfall zurücksetzen* drückt.
+- **Notfall / Rauch / Alarm** (Alarm-Eingang sofort, Rauchmelder nach einigen Minuten): Alle Rollläden fahren auf, Markisen ein, auch bei
+  Pause, Sperre oder *Steuerung per ASC* aus. Das bleibt so, bis jemand am zentralen Gerät *Notfall
+  zurücksetzen* drückt.
+- **Panik** (z. B. Panik-Taster): Alle Rollläden schließen sofort; eine offene Tür mit Aussperrschutz bleibt
+  offen. Das bleibt so, bis jemand am zentralen Gerät *Panik zurücksetzen* drückt.
 - **Regen am Fenster** (Standard an): Regnet es bei gekipptem oder offenem Fenster, fährt der Rollladen zu,
   bei einer Tür mit Aussperrschutz nur bis zur Lüftungsposition. Ist es wieder trocken oder das Fenster zu,
   fährt er zurück.

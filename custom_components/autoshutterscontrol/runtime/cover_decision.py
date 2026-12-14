@@ -164,6 +164,7 @@ class DecisionMixin:
                 rain=protections[RAIN],
                 frost=protections[FROST],
                 emergency=self.manager.emergency,
+                panic=self.manager.panic,
                 lock=self.lock,
                 trigger_pos=self.trigger_pos(),
             )
@@ -205,6 +206,7 @@ class DecisionMixin:
             lock=self.lock,
             temp_limit=self.temp_limit,
             emergency=self.manager.emergency,
+            panic=self.manager.panic,
             night_stage=self.night_stage(now),
             solar_gain=self.solar_gain,
             rain_window_half=self.rain_window_half(),

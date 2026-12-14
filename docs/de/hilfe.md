@@ -24,6 +24,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 8. [Herausfinden, warum ein Rollladen (nicht) fährt](#8-herausfinden-warum-ein-rollladen-nicht-fährt)
 9. [Debug-Log: Fehler nachverfolgen](#9-debug-log-fehler-nachverfolgen)
 10. [TV-Sichtschutz: Niemand sieht von außen das Fernsehbild](#10-tv-sichtschutz-niemand-sieht-von-außen-das-fernsehbild)
+11. [Notfall / Rauch / Alarm und Panik](#11-notfall--rauch--alarm-und-panik)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -157,3 +158,24 @@ Läuft ein Fernseher und ist es dunkel (Helligkeit auf oder unter *TV-Sichtschut
 1000 lx), fährt der Rollladen auf die TV-Position. Ist der Fernseher aus, fährt er zurück. Eine Abendfahrt
 schließt wie gewohnt; ein Rollladen, der schon weiter unten ist, bleibt. Mit einem Leistungssensor gilt der
 Fernseher ab *TV an ab Leistung* (Standard 20 W) als an.
+
+## 11. Notfall / Rauch / Alarm und Panik
+
+Global, Seite *Sonderfunktionen*, Gruppe *Notfall / Rauch / Alarm und Panik*:
+
+1. **Rauch-Eingang**: deine Rauchmelder oder die Rauchalarm-Entität einer anderen Integration (z. B.
+   AlarmMesh). Bleibt einer so lange an wie **Rauchalarm nach** (Standard 3 min), fahren alle Rollläden auf
+   (*Notfall-Position*, Seite *Positionen*), Markisen fahren ein. Verstummt der Alarm vorher, passiert nichts.
+   **Notfall-/Alarm-Eingang**: dasselbe sofort (oder nach *Notfall / Alarm nach*), z. B. ein Input Boolean.
+2. **Panik-Eingang**: z. B. ein Panik-Taster (Taste, Taster-Helfer oder Ereignis-Entität) oder ein Schalter.
+   Alle Rollläden schließen sofort. Eine offene Tür mit Aussperrschutz bleibt offen, damit niemand ausgesperrt
+   wird.
+3. **Speichern**.
+
+Beides bleibt bis zu den Knöpfen **Notfall zurücksetzen** bzw. **Panik zurücksetzen** am zentralen Gerät
+(abschaltbar mit *… bleibt bis zum Zurücksetzen*). Danach fahren die Rollläden in ihren Zielzustand.
+
+Tipp: Der Notfall geht auch mit einer Alarmanlage. Trage unter *Notfall-/Alarm-Eingang* ihre Alarmzentrale ein (sie zählt bei
+*ausgelöst*) oder einen Schalter, den eine Automation der Alarmanlage einschaltet: Dann fahren alle Rollläden
+auf, z. B. damit Nachbarn oder die Feuerwehr hineinsehen. Soll ein Alarm stattdessen alles schließen, nimm den
+Panik-Eingang.

@@ -490,11 +490,24 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
 - **Im Sommer nicht schließen** (Standard aus): Zwischen *Sommer ab* und *Sommer bis* (Standard `1.5.` bis
   `30.9.`, nur global) bleibt die Abendfahrt aus, ebenso der Sichtschutz. Schutzfunktionen, Zwang, Beschattung
   und der Schlafmodus der Bewohner wirken weiter. Das Logbuch nennt den Grund „Sommer“.
-- **Notfall**: *Notfall-Eingang* (nur global), z. B. Rauchmelder oder ein Input Boolean. Ist einer an, fahren
-  alle Rollläden auf ihre *Notfall-Position* (Standard 100 % = Fluchtweg frei), Markisen fahren ein. Das geht
-  allem vor, auch Automatik aus, Pause, Sperre und Aussperrschutz. Mit *Notfall bleibt bis zum Zurücksetzen*
-  (Standard an) bleibt der Notfall, auch wenn der Melder wieder aus ist, bis zum Knopf *Notfall zurücksetzen*
-  am zentralen Gerät. Danach fahren alle in den Zielzustand. Binärsensor *Notfall* am zentralen Gerät.
+- **Notfall / Rauch / Alarm** (Gruppe *Notfall / Rauch / Alarm und Panik*, nur global): zwei Arten von
+  Eingängen, beide fahren alle Rollläden auf ihre *Notfall-Position* (Standard 100 % = Fluchtweg frei), Markisen
+  fahren ein:
+  - *Notfall-/Alarm-Eingang*, z. B. ein Input Boolean oder ein Schalter: sofort oder nach *Notfall / Alarm nach* (Standard 0 = sofort).
+  - *Rauch-Eingang*, z. B. Rauchmelder, der Rauchalarm einer anderen Integration oder eine Sirene: erst wenn
+    einer so lange an bleibt wie *Rauchalarm nach* (Standard 3 min); verstummt er vorher, passiert nichts.
+
+  Das geht allem vor, auch Automatik aus, Pause, Sperre und Aussperrschutz. Mit *Notfall bleibt bis zum
+  Zurücksetzen* (Standard an) bleibt der Notfall, auch wenn die Eingänge wieder aus sind, bis zum Knopf *Notfall
+  zurücksetzen* am zentralen Gerät. Danach fahren alle in den Zielzustand. Binärsensor *Notfall* am zentralen
+  Gerät (Attribut `pending_until`, solange eine Wartezeit läuft).
+- **Panik**: *Panik-Eingang* (nur global), z. B. ein Panik-Taster (Taste, Taster-Helfer, Ereignis-Entität), ein
+  Schalter oder ein Binärsensor. Alle Rollläden schließen sofort (Position geschlossen, Markisen fahren ein),
+  auch bei Automatik aus, Pause oder Sperre. Nur eine offene Tür mit Aussperrschutz bleibt offen, damit niemand
+  ausgesperrt wird; sie schließt, wenn die Tür zu ist. Mit *Panik bleibt bis zum Zurücksetzen* (Standard an; ein
+  gedrückter Taster immer) bleibt sie bis zum Knopf *Panik zurücksetzen* am zentralen Gerät, sonst bis der
+  Schalter aus ist. Danach fahren alle in den Zielzustand. Der Notfall geht der Panik vor. Binärsensor
+  *Panik* am zentralen Gerät.
 - **Externer Trigger**: eine beliebige Entität mit bis zu zwei Werten und je einer Position, z. B. eine
   Auswahl *Kino* → 0 %. Endet der Wert, fährt der Rollladen in den Zielzustand.
 - **TV-Sichtschutz** (Rollladen, Gruppe *TV-Sichtschutz*): unter **TV-Entitäten** einen Mediaplayer (z. B. aus
@@ -833,12 +846,12 @@ Die Namen sind kurz und nach Themen gebaut (*Öffnen …* vor *Schließen …*, 
 **Zentrales Gerät**: Schalter Automatik, Öffnen morgens, Schließen abends, Fahrtzeiten am Wochenende und Feiertag,
 Pause (danach nachfahren), Simulation (nur protokollieren), Komfort, Beschattung, Selbstschutz, Party, Advent,
 Hardware-Sperre, Urlaub; Sensor Haus-Status; Binärsensoren Wetter: Regen, Wetter: Wind, Wetter: Frost,
-Wetter: Winter, Notfall; Cover *Alle Rollläden* und je Profil eine Gruppe; Diagnose: Sensoren Sonne: Richtung,
+Wetter: Winter, Notfall, Panik; Cover *Alle Rollläden* und je Profil eine Gruppe; Diagnose: Sensoren Sonne: Richtung,
 Sonne: Höhe (aus dem Standort von Home Assistant berechnet), Wetter: Höchstwert heute (Vorhersage) (globaler
 Vorhersage-Sensor oder Tagesvorhersage der globalen Wetter-Entität), Binärsensoren Wetter: sonnig (Wetterlage
 jetzt in der Liste der Beschattung) und Wetter: heißer Tag (Vorhersage) (ab *Heißer Tag ab*); Knöpfe Zeiten neu
 berechnen, Alle Rollläden in den Zielzustand, Alle wackeln, Aufgeschobene Fahrten freigeben, Notfall
-zurücksetzen, Erste Schritte zeigen.
+zurücksetzen, Panik zurücksetzen, Erste Schritte zeigen.
 
 Die Entitäten eines Rollladens stehen auf dem Gerät des echten Rollladens (z. B. dem Shelly- oder
 Homematic-Aktor), so wie bei den Helfern von Home Assistant. Hat der Rollladen kein Gerät (z. B. ein

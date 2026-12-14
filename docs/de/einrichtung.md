@@ -231,9 +231,11 @@ Andere Wege, je nachdem, was du schon hast:
 
 ### Rauchmelder: im Notfall alles auf
 
-1. *Konfigurieren* → *Sonderfunktionen*: *Notfall-Eingang* = deine Rauchmelder (Binärsensoren).
-2. Geht einer an, fahren alle Rollläden auf (*Notfall-Position*, Standard 100 %), Markisen fahren ein, auch bei
-   Automatik aus oder Pause.
+1. *Konfigurieren* → *Sonderfunktionen*, Gruppe *Notfall / Rauch / Alarm und Panik*: *Rauch-Eingang* = deine
+   Rauchmelder (Binärsensoren).
+2. Bleibt einer so lange an wie *Rauchalarm nach* (Standard 3 min), fahren alle Rollläden auf
+   (*Notfall-Position*, Standard 100 %), Markisen fahren ein, auch bei Automatik aus oder Pause. Ein kurzer
+   Fehlalarm bewegt nichts.
 3. Danach am zentralen Gerät **Notfall zurücksetzen** drücken. Erst dann fahren die Rollläden wieder normal.
 
 ### Funk-Rollläden ohne Position (Somfy RTS, Relais)

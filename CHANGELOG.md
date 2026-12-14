@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026.12.3-beta.7
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Emergency / smoke / alarm** (new group *Emergency / smoke / alarm and panic* on the page *Special
+  functions*): besides the *Emergency / alarm input* (as before, at once; new *Emergency / alarm after*, default
+  0) there is a **Smoke input** (smoke detectors, the smoke alarm of another integration, a siren): the covers
+  only go to the emergency position when it stays on for *Smoke alarm after* (default 3 min); if it goes silent
+  before, nothing happens. Binary sensor *Emergency* has the attribute `pending_until` while a delay runs.
+- **Panic** (new): *Panic input* (panic button as button, input button or event entity, or a switch / binary
+  sensor): all covers close at once, also with the automatic off, pause or a lock; an open door with lock-out
+  protection stays open. Stays until the new button *Reset panic* (*Panic stays until reset*, default on).
+  New binary sensor *Panic*, last reason *Panic*.
+- Help: emergency / smoke / alarm and panic (EN, DE, FR).
+
 ## 2026.12.3-beta.6
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
