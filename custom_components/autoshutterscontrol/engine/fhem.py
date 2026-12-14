@@ -785,6 +785,19 @@ def suggest(
     return best
 
 
+def suggest_all(
+    requests: Iterable[tuple[str, Iterable[str]]],
+    candidates: Mapping[str, str | Candidate],
+    minimum: float = 0.6,
+) -> dict[str, str | None]:
+    """``suggest`` for several FHEM devices at once: (device, keys) -> entity.
+
+    The matching compares every device with every entity, which takes a while with
+    a large FHEM configuration and many entities: run it in the executor.
+    """
+    return {device: suggest(device, candidates, minimum, keys=keys) for device, keys in requests}
+
+
 def resolve(
     values: Mapping[str, Any], mapping: Mapping[str, str | None], level: str
 ) -> tuple[dict[str, Any], list[str]]:

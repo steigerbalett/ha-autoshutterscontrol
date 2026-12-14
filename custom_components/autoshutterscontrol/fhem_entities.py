@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .engine.fhem import Candidate
+from .engine.fhem import Candidate, suggest_all
 
 
 def fhem_candidates(hass: HomeAssistant) -> dict[str, Candidate]:
@@ -25,3 +27,21 @@ def fhem_candidates(hass: HomeAssistant) -> dict[str, Candidate]:
             device=(device.name_by_user or device.name) if device else None,
         )
     return result
+
+
+async def async_suggest(
+    hass: HomeAssistant,
+    requests: Iterable[tuple[str, Iterable[str]]],
+    candidates: Mapping[str, str | Candidate] | None = None,
+) -> dict[str, str | None]:
+    """Suggested entity per FHEM device, matched in the executor.
+
+    The candidates are collected on the event loop (states and registries), the
+    similarity matching runs in a worker thread so it cannot block Home Assistant.
+    """
+    if candidates is None:
+        candidates = fhem_candidates(hass)
+    jobs = [(device, tuple(keys)) for device, keys in requests]
+    if not jobs:
+        return {}
+    return await hass.async_add_executor_job(suggest_all, jobs, candidates)

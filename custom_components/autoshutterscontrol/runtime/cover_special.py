@@ -246,7 +246,7 @@ class SpecialMixin:
             except (HomeAssistantError, vol.Invalid) as err:
                 _LOGGER.warning("%s: extra condition %s invalid: %s", self.name, name, err)
                 conditions[name] = [_never]
-        for name in ("drive", "manual", "override_end", "rain_window"):
+        for name in ("drive", "manual", "override_end", "rain_window", "lockout"):
             config = self.cfg[f"action_{name}"]
             if not config:
                 continue

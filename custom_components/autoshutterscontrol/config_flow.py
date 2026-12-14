@@ -76,7 +76,7 @@ from .engine.settings import (
     to_storage,
     view_easy,
 )
-from .fhem_entities import fhem_candidates
+from .fhem_entities import async_suggest
 
 TITLE = "AutoShuttersControl"
 NO_PROFILE = "none"
@@ -923,10 +923,12 @@ class AscOptionsFlow(OptionsFlow):
         if user_input is not None or not self._fhem.shutters:
             self._fhem_covers = dict(user_input or {})
             return await self.async_step_fhem_entities()
-        covers = self._candidates("cover")
+        guesses = await async_suggest(
+            self.hass, ((name, ()) for name in self._fhem.shutters), self._candidates("cover")
+        )
         fields: dict[Any, Any] = {}
         for name in self._fhem.shutters:
-            guess = fhem.suggest(name, covers)
+            guess = guesses[name]
             key = (
                 vol.Optional(name, description={"suggested_value": guess})
                 if guess
@@ -952,14 +954,16 @@ class AscOptionsFlow(OptionsFlow):
                 lambda values: _effective(values),
             )
             return await self.async_step_fhem_done()
-        entities = fhem_candidates(self.hass)
         used: dict[str, set[str]] = {}
         for values in (self._fhem.global_settings, *self._fhem.shutters.values()):
             for device, keys in fhem.reference_keys(values).items():
                 used.setdefault(device, set()).update(keys)
+        guesses = await async_suggest(
+            self.hass, ((name, used.get(name, ())) for name in references)
+        )
         fields: dict[Any, Any] = {}
         for name in references:
-            guess = fhem.suggest(name, entities, keys=used.get(name, ()))
+            guess = guesses[name]
             key = (
                 vol.Optional(name, description={"suggested_value": guess})
                 if guess
@@ -1705,11 +1709,13 @@ class CoverSubentryFlow(_SettingsSubentryFlow):
             self._fhem_all = dict(resolved)
             self._fhem_values = fhem.without_defaults(resolved, inherited)
             return await self.async_step_fhem_done()
-        entities = fhem_candidates(self.hass)
         used = fhem.reference_keys(values)
+        guesses = await async_suggest(
+            self.hass, ((name, used.get(name, ())) for name in references)
+        )
         fields: dict[Any, Any] = {}
         for name in references:
-            guess = fhem.suggest(name, entities, keys=used.get(name, ()))
+            guess = guesses[name]
             key = (
                 vol.Optional(name, description={"suggested_value": guess})
                 if guess

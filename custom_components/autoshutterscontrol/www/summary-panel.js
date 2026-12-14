@@ -739,7 +739,7 @@ class AscSummaryPanel extends HTMLElement {
     if (r.state === null || r.state === undefined) return `<span class="missing">${esc(t.missing)}</span>`;
     const text = String(r.state).toLowerCase();
     if (rain && t.rain_state[text]) return esc(t.rain_state[text]);
-    if (!isNaN(Number(r.state)) && r.state !== "") return this._num(r.state, r.unit ? ` ${r.unit}` : "");
+    if (!isNaN(Number(r.state)) && r.state !== "") return this._num(r.state, r.unit ? ` ${esc(r.unit)}` : "");
     return esc(r.state);
   }
 

@@ -143,9 +143,9 @@ async def test_non_admin_cannot_change(
     await _setup(hass)
     hass_admin_user.groups = []
     client = await hass_ws_client(hass)
+    # Since 2026.12.3-beta.4 also reading the settings is admin only
     msg = await _ws(client, type="autoshutterscontrol/editor/data")
-    assert msg["success"]
-    assert msg["result"]["admin"] is False
+    assert msg["error"]["code"] == "unauthorized"
     msg = await _ws(
         client,
         type="autoshutterscontrol/editor/update",

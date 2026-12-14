@@ -55,7 +55,7 @@ from .engine.settings import (
     to_storage,
     view_easy,
 )
-from .fhem_entities import fhem_candidates
+from .fhem_entities import async_suggest
 
 WS_DATA = f"{DOMAIN}/editor/data"
 WS_UPDATE = f"{DOMAIN}/editor/update"
@@ -294,6 +294,7 @@ def _not_loaded(connection: websocket_api.ActiveConnection, msg: dict[str, Any])
 
 
 @websocket_api.websocket_command({vol.Required("type"): WS_DATA})
+@websocket_api.require_admin
 @callback
 def ws_data(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
@@ -548,8 +549,8 @@ def _fhem_shutter(imp: fhem.FhemImport, sub: ConfigSubentry, wanted: str | None)
     }
 )
 @websocket_api.require_admin
-@callback
-def ws_fhem_read(
+@websocket_api.async_response
+async def ws_fhem_read(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Read the FHEM export: shutters, the FHEM devices used and a suggested entity each."""
@@ -566,18 +567,17 @@ def ws_fhem_read(
     references: list[dict[str, Any]] = []
     not_transferred: list[str] = []
     if shutter is not None:
-        candidates = fhem_candidates(hass)
         used = fhem.reference_keys(imp.shutters[shutter])
-        for device in sorted(used):
-            if device == shutter:
-                continue
+        devices = [device for device in sorted(used) if device != shutter]
+        guesses = await async_suggest(hass, ((device, used[device]) for device in devices))
+        for device in devices:
             keys = sorted(used[device])
             references.append(
                 {
                     "device": device,
                     "keys": keys,
                     "domains": sorted(fhem.allowed_domains(keys)),
-                    "suggestion": fhem.suggest(device, candidates, keys=keys),
+                    "suggestion": guesses[device],
                 }
             )
         prefix = f"{shutter}: "
@@ -667,6 +667,7 @@ _LEVEL = vol.In([LEVEL_GLOBAL, LEVEL_PROFILE])
         vol.Optional("profile_id"): str,
     }
 )
+@websocket_api.require_admin
 @callback
 def ws_level_data(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]

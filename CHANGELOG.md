@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026.12.3-beta.4
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+Fixes from the review of the Home Assistant brands/HACS submission:
+
+- **Lock-out action** (*Action on lock-out*, e.g. to lock a Homematic actuator) is now carried out while the door is
+  open; it was defined and documented, but silently ignored.
+- **Panel**: the unit of a sensor in the info bar (temperature, wind, rain) is escaped, so HTML in an entity
+  attribute can no longer run in the panel.
+- **Editor**: reading the stored settings (`editor/data`, `editor/level_data`) is admin only, like all other editor
+  commands.
+- **FHEM import**: the matching of FHEM devices to entities runs in the executor, so a large FHEM configuration with
+  thousands of entities no longer blocks Home Assistant.
+
 ## 2026.12.3-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
