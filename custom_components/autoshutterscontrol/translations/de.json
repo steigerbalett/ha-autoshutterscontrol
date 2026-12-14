@@ -832,7 +832,7 @@
       },
       "special": {
         "title": "Sonderfunktionen",
-        "description": "Zwangsfunktionen, Pause, Party, Advent, Trigger und Wackeln. Felder mit Entitäten werden je Rollladen gesetzt.",
+        "description": "Zwangsfunktionen, Pause, Party, Advent, Trigger, TV-Sichtschutz und Wackeln. Felder mit Entitäten werden je Rollladen gesetzt.",
         "data": {
           "force_return": "Nach einer Zwangsfunktion zurückfahren",
           "pause_duration": "Pause endet nach",
@@ -882,6 +882,19 @@
             "data_description": {
               "emergency_entities": "Z. B. Rauchmelder. Ist einer an, fahren alle Rollläden auf die Notfall-Position, vor allem anderen, auch vor dem Aussperrschutz und bei Automatik aus.",
               "emergency_latch": "An: Der Notfall endet erst mit der Taste Notfall zurücksetzen. Aus: Er endet, wenn der Eingang aus ist."
+            }
+          },
+          "tv": {
+            "name": "TV-Sichtschutz",
+            "data": {
+              "pos_tv": "TV-Position",
+              "tv_brightness": "TV-Sichtschutz unter Helligkeit",
+              "tv_power": "TV an ab Leistung"
+            },
+            "data_description": {
+              "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.",
+              "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.",
+              "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher."
             }
           },
           "expert": {
@@ -1877,6 +1890,19 @@
                 "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung.\n↳ {inh_holiday_shift}"
               }
             },
+            "tv": {
+              "name": "TV-Sichtschutz",
+              "data": {
+                "pos_tv": "TV-Position",
+                "tv_brightness": "TV-Sichtschutz unter Helligkeit",
+                "tv_power": "TV an ab Leistung"
+              },
+              "data_description": {
+                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.\n↳ {inh_pos_tv}",
+                "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.\n↳ {inh_tv_brightness}",
+                "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
+              }
+            },
             "expert": {
               "name": "Experten",
               "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -2849,6 +2875,21 @@
                 "trigger_return": "Endet der Trigger-Zustand, fährt der Rollladen in den Zielzustand.\n↳ {inh_trigger_return}"
               }
             },
+            "tv": {
+              "name": "TV-Sichtschutz",
+              "data": {
+                "tv_entities": "TV-Entitäten",
+                "pos_tv": "TV-Position",
+                "tv_brightness": "TV-Sichtschutz unter Helligkeit",
+                "tv_power": "TV an ab Leistung"
+              },
+              "data_description": {
+                "tv_entities": "Mediaplayer (z. B. Android TV), Schalter, Binärsensor oder Leistungssensor in W. Ist einer davon im Dunkeln an, fährt der Rollladen auf die TV-Position.\n↳ {inh_tv_entities}",
+                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.\n↳ {inh_pos_tv}",
+                "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.\n↳ {inh_tv_brightness}",
+                "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
+              }
+            },
             "expert": {
               "name": "Experten",
               "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -3339,6 +3380,10 @@
         "trigger_value2": "Zweiter Trigger-Wert",
         "trigger_position2": "Zweite Trigger-Position",
         "trigger_return": "Nach dem Trigger zurückfahren",
+        "tv_entities": "TV-Entitäten",
+        "tv_brightness": "TV-Sichtschutz unter Helligkeit",
+        "tv_power": "TV an ab Leistung",
+        "pos_tv": "TV-Position",
         "summer_no_close": "Im Sommer nicht schließen",
         "summer_start": "Sommer ab (TT.MM.)",
         "summer_end": "Sommer bis (TT.MM.)",
@@ -3972,6 +4017,7 @@
           "rain_window": "Regenschutz",
           "wind": "Windschutz",
           "trigger": "Externer Trigger",
+          "tv": "TV-Sichtschutz",
           "wiggle": "Wackeln",
           "hot_day": "Heißer Tag",
           "glare": "Blendschutz",
@@ -4823,6 +4869,15 @@
       },
       "rain_window_lockout_min": {
         "name": "Regenschutz bei Aussperrschutz bis"
+      },
+      "tv_brightness": {
+        "name": "TV-Sichtschutz unter Helligkeit"
+      },
+      "tv_power": {
+        "name": "TV an ab Leistung"
+      },
+      "pos_tv": {
+        "name": "TV-Position"
       }
     },
     "cover": {

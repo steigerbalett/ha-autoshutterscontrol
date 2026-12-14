@@ -23,6 +23,7 @@ sidebar links here with **Help** at the top right.
 7. [Set up shading](#7-set-up-shading)
 8. [Find out why a cover moves (or not)](#8-find-out-why-a-cover-moves-or-not)
 9. [Debug log: track down errors](#9-debug-log-track-down-errors)
+10. [TV privacy: nobody outside sees the screen](#10-tv-privacy-nobody-outside-sees-the-screen)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -143,3 +144,15 @@ their waits, window changes, decisions and drive commands.
    `debug_log`.
 4. Attach the file to an [issue](https://github.com/steigerbalett/ha-autoshutterscontrol/issues).
 5. Switch the debug log off again afterwards.
+
+## 10. TV privacy: nobody outside sees the screen
+
+1. On the cover, page *Special functions*, group *TV privacy*: enter the **TV entities**, e.g. the media player
+   of Android TV or a power sensor of the TV socket.
+2. Optionally set the **TV position** (empty = privacy position, evening).
+3. **Save**.
+
+While a TV is on and it is dark (brightness at or below *TV privacy below brightness*, default 1000 lx), the
+cover goes down to the TV position. When the TV is off, it goes back. An evening drive closes as usual; a cover
+that is already further down stays. With a power sensor the TV counts as on from *TV on from power* (default
+20 W).

@@ -1344,6 +1344,19 @@ SETTINGS: tuple[Setting, ...] = (
         unit="%",
     ),
     Setting("trigger_return", BOOL, True, SEC_SPECIAL, stage=4, levels=COVER_ONLY),
+    # TV privacy: a TV on in the dark -> the cover goes down to the TV position
+    Setting(
+        "tv_entities",
+        ENTITIES,
+        (),
+        SEC_SPECIAL,
+        stage=4,
+        levels=COVER_ONLY,
+        domains=("media_player", "binary_sensor", "switch", "input_boolean", "sensor", "remote"),
+    ),
+    Setting("tv_brightness", INT, 1000, SEC_SPECIAL, stage=4, minimum=0, maximum=200000, unit="lx"),
+    Setting("tv_power", INT, 20, SEC_SPECIAL, stage=4, minimum=1, maximum=2000, unit="W"),
+    Setting("pos_tv", INT, None, SEC_SPECIAL, stage=4, minimum=0, maximum=100, unit="%"),
     Setting("summer_no_close", BOOL, False, SEC_SPECIAL, stage=5),
     Setting("summer_start", TEXT, "1.5.", SEC_SPECIAL, stage=5, levels=GLOBAL_ONLY),
     Setting("summer_end", TEXT, "30.9.", SEC_SPECIAL, stage=5, levels=GLOBAL_ONLY),
@@ -1747,6 +1760,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "trigger_position2",
             "trigger_return",
         ),
+        "tv": ("tv_entities", "pos_tv", "tv_brightness", "tv_power"),
         GROUP_EXPERT: ("wiggle_value", "wiggle_wait"),
     },
     SEC_EXTRA: {

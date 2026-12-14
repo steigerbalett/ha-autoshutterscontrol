@@ -14,6 +14,7 @@ _BY_REASON = {
     "comfort": "comfort",
     "privacy_up": "privacy",
     "privacy_down": "privacy",
+    "tv": "privacy",
     "sleep": "sleep",
     "self_defense": "closed",
     "shading": "shading",

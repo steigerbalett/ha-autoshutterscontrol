@@ -30,6 +30,7 @@ from ..engine.arbiter import (
     TRIGGER_LOCK,
     TRIGGER_PROTECTION,
     TRIGGER_RELEASE,
+    TRIGGER_TV,
     TRIGGER_WINDOW,
     TRIGGER_WINDOW_CLOSED,
 )
@@ -59,7 +60,7 @@ ONBOARDING_VIEWS = (ONBOARDING_OPEN, ONBOARDING_LATER, ONBOARDING_HIDDEN)
 # Nothing was held back: the overview shows no reason
 _NOT_BLOCKED = frozenset({BLOCK_AT_TARGET, BLOCK_NO_WISH})
 # Drives that are never staggered (protection must be fast)
-_URGENT_SOURCES = frozenset({"force", "rain_window", "wind", "rain", "emergency"})
+_URGENT_SOURCES = frozenset({"force", "rain_window", "wind", "rain", "emergency", "tv"})
 # Drives the minimum interval never holds back: protections, window and user commands
 _INTERVAL_FREE_TRIGGERS = frozenset(
     {
@@ -71,6 +72,7 @@ _INTERVAL_FREE_TRIGGERS = frozenset(
         TRIGGER_RELEASE,
         TRIGGER_WINDOW,
         TRIGGER_WINDOW_CLOSED,
+        TRIGGER_TV,
     }
 )
 _INTERVAL_FREE_SOURCES = _URGENT_SOURCES | {"window", "lockout", "frost", "rain_return"}

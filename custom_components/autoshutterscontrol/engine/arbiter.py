@@ -4,8 +4,8 @@ Priorities follow section 5 of the concept (lower wins): blocks of priority 0
 (automatic, pause, extra condition, availability), force (1), rain with an
 open window (2), wind and rain (3), frost (4), self defense (5), party and
 advent (6), lock-out (7), manual override (8), external trigger (9), window
-(10), residents and temperature limits (11), shading and glare (12), privacy
-(13) and schedule (14). A lock (action or select) ranks with self defense.
+(10), TV privacy, residents and temperature limits (11), shading and glare (12),
+privacy (13) and schedule (14). A lock (action or select) ranks with self defense.
 In the quiet hours only priorities up to 5 drive (and ventilation, if allowed).
 The emergency input (0) wins over everything, also over the blocks of priority 0.
 """
@@ -44,6 +44,7 @@ PRIO_LOCKOUT = 7
 PRIO_OVERRIDE = 8
 PRIO_TRIGGER = 9
 PRIO_WINDOW = 10
+PRIO_TV = 11
 PRIO_RESIDENTS = 11
 PRIO_TEMP_LIMIT = 11
 PRIO_SHADING = 12
@@ -73,6 +74,7 @@ TRIGGER_EMERGENCY = "emergency"
 TRIGGER_NIGHT = "night"
 TRIGGER_SOLAR_GAIN = "solar_gain"
 TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
+TRIGGER_TV = "tv"
 SCHEDULE_TRIGGERS = frozenset({TRIGGER_SCHEDULE_UP, TRIGGER_SCHEDULE_DOWN, TRIGGER_RECOVERY})
 # Drives that are not held back shortly before the scheduled drives
 BEFORE_DRIVE_FREE = SCHEDULE_TRIGGERS | {TRIGGER_PRIVACY, TRIGGER_APPLY_TARGET, TRIGGER_NIGHT}
@@ -109,6 +111,7 @@ REASON_ADVENT = "advent"
 REASON_AWNING_OUT = "awning_out"
 REASON_AWNING_IN = "awning_in"
 REASON_SOLAR_GAIN = "solar_gain"
+REASON_TV = "tv"
 # Drives that are undone when their cause ends
 TEMPORARY_REASONS = frozenset(
     {
@@ -120,6 +123,7 @@ TEMPORARY_REASONS = frozenset(
         REASON_WIGGLE,
         REASON_LOCK,
         REASON_EMERGENCY,
+        REASON_TV,
     }
 )
 
@@ -373,6 +377,26 @@ def sleep_position(cfg: Mapping[str, Any]) -> int:
     return cfg["pos_closed"] if position is None else position
 
 
+def tv_position(cfg: Mapping[str, Any]) -> int:
+    """Position while the TV is on in the dark (TV position, else privacy position)."""
+    position = cfg["pos_tv"]
+    return cfg["pos_privacy"] if position is None else position
+
+
+def tv_wish(cfg: Mapping[str, Any], active: bool, base: Wish | None) -> Wish | None:
+    """TV privacy: down to the TV position, nobody outside sees the screen.
+
+    Only when the other functions want the cover further open: a closing drive
+    (evening, residents asleep ...) goes further down as usual. It never opens.
+    """
+    if not active:
+        return None
+    position = tv_position(cfg)
+    if base is not None and base.position <= position:
+        return None
+    return Wish(PRIO_TV, "tv", KIND_CLOSE, position, REASON_TV)
+
+
 def residents_wish(cfg: Mapping[str, Any], sleeping: bool) -> Wish | None:
     """Residents asleep: close (to the sleep position)."""
     if not sleeping or not cfg["sleep_close"]:
@@ -515,7 +539,11 @@ def weather_wishes(
         )
         out.append(Wish(PRIO_WIND_RAIN, "wind", kind, position, REASON_WIND))
     if rain:
-        out.append(Wish(PRIO_WIND_RAIN, "rain", KIND_CLOSE, cfg["pos_rain"], REASON_RAIN))
+        # A closing drive of the other functions (evening, TV ...) still goes further down
+        position = cfg["pos_rain"]
+        if wanted is not None:
+            position = min(position, round(wanted))
+        out.append(Wish(PRIO_WIND_RAIN, "rain", KIND_CLOSE, position, REASON_RAIN))
     return out
 
 
@@ -568,6 +596,7 @@ def build_wishes(
     wind: bool = False,
     rain: bool = False,
     lockout: bool = False,
+    tv: bool = False,
     trigger_pos: int | None = None,
     glare: bool = False,
     depth: int | None = None,
@@ -611,6 +640,9 @@ def build_wishes(
             # The sun warms more than the closed cover keeps warm
             temp = None
     base = res or temp or shade or gain or priv or sched
+    tvw = tv_wish(cfg, tv, base)
+    if tvw is not None:
+        base = tvw
     win = None
     if not sleeping or cfg["sleep_allow_ventilate"]:
         win = window_wish(window, base, current, trigger)
@@ -627,7 +659,7 @@ def build_wishes(
         defense,
         trig,
     ]
-    return [w for w in (*top, win, res, temp, shade, gain, priv, sched) if w is not None]
+    return [w for w in (*top, win, tvw, res, temp, shade, gain, priv, sched) if w is not None]
 
 
 def _blocked(situation: Situation, wish: Wish | None, block: str) -> Decision:
@@ -775,6 +807,9 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
     if current is not None:
         if abs(current - wish.position) <= tol:
             return _blocked(situation, wish, BLOCK_AT_TARGET)
+        if wish.source == "tv" and current < wish.position:
+            # TV privacy only closes: further down (by hand ...) stays
+            return _blocked(situation, wish, BLOCK_DIRECTION)
         if (
             not wish.bypass_rules
             and not protective

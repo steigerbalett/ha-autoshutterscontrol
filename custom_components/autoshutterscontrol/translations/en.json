@@ -832,7 +832,7 @@
       },
       "special": {
         "title": "Special functions",
-        "description": "Force functions, pause, party, advent, trigger and wiggle. Fields with entities are set per cover.",
+        "description": "Force functions, pause, party, advent, trigger, TV privacy and wiggle. Fields with entities are set per cover.",
         "data": {
           "force_return": "Go back after a force function",
           "pause_duration": "Pause ends after",
@@ -882,6 +882,19 @@
             "data_description": {
               "emergency_entities": "E.g. smoke detectors. When one is on, all covers go to the emergency position, before everything else, also before the lock-out protection and with the automatic off.",
               "emergency_latch": "On: the emergency only ends with the button Reset emergency. Off: it ends when the input is off."
+            }
+          },
+          "tv": {
+            "name": "TV privacy",
+            "data": {
+              "pos_tv": "TV position",
+              "tv_brightness": "TV privacy below brightness",
+              "tv_power": "TV on from power"
+            },
+            "data_description": {
+              "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.",
+              "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.",
+              "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use."
             }
           },
           "expert": {
@@ -1877,6 +1890,19 @@
                 "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift.\n↳ {inh_holiday_shift}"
               }
             },
+            "tv": {
+              "name": "TV privacy",
+              "data": {
+                "pos_tv": "TV position",
+                "tv_brightness": "TV privacy below brightness",
+                "tv_power": "TV on from power"
+              },
+              "data_description": {
+                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.\n↳ {inh_pos_tv}",
+                "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.\n↳ {inh_tv_brightness}",
+                "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
+              }
+            },
             "expert": {
               "name": "Expert",
               "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -2849,6 +2875,21 @@
                 "trigger_return": "When the trigger state ends, the cover goes to its target.\n↳ {inh_trigger_return}"
               }
             },
+            "tv": {
+              "name": "TV privacy",
+              "data": {
+                "tv_entities": "TV entities",
+                "pos_tv": "TV position",
+                "tv_brightness": "TV privacy below brightness",
+                "tv_power": "TV on from power"
+              },
+              "data_description": {
+                "tv_entities": "Media player (e.g. Android TV), switch, binary sensor or power sensor in W. While one is on in the dark, the cover goes to the TV position.\n↳ {inh_tv_entities}",
+                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.\n↳ {inh_pos_tv}",
+                "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.\n↳ {inh_tv_brightness}",
+                "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
+              }
+            },
             "expert": {
               "name": "Expert",
               "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -3339,6 +3380,10 @@
         "trigger_value2": "Second trigger value",
         "trigger_position2": "Second trigger position",
         "trigger_return": "Go back after the trigger",
+        "tv_entities": "TV entities",
+        "tv_brightness": "TV privacy below brightness",
+        "tv_power": "TV on from power",
+        "pos_tv": "TV position",
         "summer_no_close": "Do not close in summer",
         "summer_start": "Summer from (DD.MM.)",
         "summer_end": "Summer until (DD.MM.)",
@@ -3972,6 +4017,7 @@
           "rain_window": "Rain protection",
           "wind": "Wind protection",
           "trigger": "External trigger",
+          "tv": "TV privacy",
           "wiggle": "Wiggle",
           "hot_day": "Hot day",
           "glare": "Glare protection",
@@ -4823,6 +4869,15 @@
       },
       "rain_window_lockout_min": {
         "name": "Rain protection with lock-out down to"
+      },
+      "tv_brightness": {
+        "name": "TV privacy below brightness"
+      },
+      "tv_power": {
+        "name": "TV on from power"
+      },
+      "pos_tv": {
+        "name": "TV position"
       }
     },
     "cover": {

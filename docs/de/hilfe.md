@@ -23,6 +23,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 7. [Beschattung einrichten](#7-beschattung-einrichten)
 8. [Herausfinden, warum ein Rollladen (nicht) fährt](#8-herausfinden-warum-ein-rollladen-nicht-fährt)
 9. [Debug-Log: Fehler nachverfolgen](#9-debug-log-fehler-nachverfolgen)
+10. [TV-Sichtschutz: Niemand sieht von außen das Fernsehbild](#10-tv-sichtschutz-niemand-sieht-von-außen-das-fernsehbild)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -144,3 +145,15 @@ ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle.
    **Diagnosedaten herunterladen**. Dort stehen unter `debug_log` die letzten 1000 Zeilen.
 4. Die Datei an ein [Issue](https://github.com/steigerbalett/ha-autoshutterscontrol/issues) hängen.
 5. Danach den Debug-Log wieder ausschalten.
+
+## 10. TV-Sichtschutz: Niemand sieht von außen das Fernsehbild
+
+1. Am Rollladen, Seite *Sonderfunktionen*, Gruppe *TV-Sichtschutz*: die **TV-Entitäten** eintragen, z. B. den
+   Mediaplayer von Android TV oder einen Leistungssensor der Fernseh-Steckdose.
+2. Optional die **TV-Position** setzen (leer = Sichtschutzposition abends).
+3. **Speichern**.
+
+Läuft ein Fernseher und ist es dunkel (Helligkeit auf oder unter *TV-Sichtschutz unter Helligkeit*, Standard
+1000 lx), fährt der Rollladen auf die TV-Position. Ist der Fernseher aus, fährt er zurück. Eine Abendfahrt
+schließt wie gewohnt; ein Rollladen, der schon weiter unten ist, bleibt. Mit einem Leistungssensor gilt der
+Fernseher ab *TV an ab Leistung* (Standard 20 W) als an.

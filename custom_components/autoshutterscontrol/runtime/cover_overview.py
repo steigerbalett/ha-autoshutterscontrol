@@ -138,6 +138,7 @@ class OverviewMixin:
             "protections": [k for k, v in self.protections().items() if v],
             "hot_day": self._hot,
             "holiday_day": self.is_holiday(today),
+            "tv": self.tv_active,
             "interval_until": _iso(self.interval_until()),
             "guest": self.guest_present(),
             "glare": self.glare_active,

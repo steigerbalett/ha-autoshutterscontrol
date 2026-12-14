@@ -76,3 +76,35 @@ def wiggle_target(cfg: Mapping[str, Any], current: float) -> int:
     if current - step >= 0:
         return int(round(current - step))
     return int(round(min(100, current + step)))
+
+
+# Media player states that mean the screen is off
+_TV_OFF_STATES = frozenset({"off", "standby", "unavailable", "unknown", ""})
+# Without a brightness sensor TV privacy starts below this sun elevation
+TV_SUN_ELEVATION = 3.0
+
+
+def tv_entity_on(domain: str, state: str | None, power_limit: float) -> bool:
+    """One TV entity: on (media player not off/standby, switch on, power above the limit)."""
+    if state is None:
+        return False
+    value = str(state).strip().lower()
+    if domain == "media_player":
+        return value not in _TV_OFF_STATES
+    if domain == "sensor":
+        try:
+            return float(value) >= power_limit
+        except ValueError:
+            return False
+    return value == "on"
+
+
+def tv_dark(cfg: Mapping[str, Any], brightness: float | None, elevation: float | None) -> bool:
+    """Dark enough that the screen can be seen from outside.
+
+    Brightness at or below the limit; without a brightness value the sun below
+    a few degrees (about the same light on a clear day).
+    """
+    if brightness is not None:
+        return brightness <= cfg["tv_brightness"]
+    return elevation is not None and elevation < TV_SUN_ELEVATION

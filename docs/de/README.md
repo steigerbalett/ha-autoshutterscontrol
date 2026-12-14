@@ -439,7 +439,8 @@ in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
     haben.
   - Mit *Zielzustand* geht es immer in den aktuellen Zielzustand (Verhalten bis 0.6.0).
 - **Wassertropfenschutz** (Standard aus, für Markisen): fährt bei Regen auf *Position Wassertropfenschutz*, nach *Wartezeit nach dem
-  Regen* (Standard 15 min) zurück.
+  Regen* (Standard 15 min) zurück. Eine Schließfahrt der anderen Funktionen (abends, TV-Sichtschutz) fährt
+  trotzdem weiter zu.
 - **Windschutz** (Standard aus, für Jalousien und Markisen): ab *Wind ab* (Standard 50 km/h) auf *Position Wind*;
   endet unter Schwelle minus Hysterese (Standard 20) und nach der Wartezeit (Standard 10 min).
   *Windschutz fährt auf*: *Windschutz-Position* (Standard), *Näheres Ende*, *Immer auf* oder *Immer zu*. Mit
@@ -496,6 +497,15 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   am zentralen Gerät. Danach fahren alle in den Zielzustand. Binärsensor *Notfall* am zentralen Gerät.
 - **Externer Trigger**: eine beliebige Entität mit bis zu zwei Werten und je einer Position, z. B. eine
   Auswahl *Kino* → 0 %. Endet der Wert, fährt der Rollladen in den Zielzustand.
+- **TV-Sichtschutz** (Rollladen, Gruppe *TV-Sichtschutz*): unter **TV-Entitäten** einen Mediaplayer (z. B. aus
+  Android TV), einen Schalter, einen Binärsensor oder einen Leistungssensor in W eintragen (an ab *TV an ab
+  Leistung*, Standard 20 W). Läuft ein Fernseher und ist die Helligkeit (Sensoren der Seite *Sensoren*) auf oder
+  unter *TV-Sichtschutz unter Helligkeit* (Standard 1000 lx, ohne Helligkeitssensor: Sonne unter 3°), fährt der
+  Rollladen auf die *TV-Position* (leer = Sichtschutzposition abends), damit niemand von außen das Bild sieht.
+  Er fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, und eine Schließfahrt (abends, Bewohner
+  schlafen, Nachtposition) fährt wie gewohnt weiter zu. Der Sichtschutz bleibt, bis der Fernseher aus ist, auch
+  wenn es heller wird; dann fährt der Rollladen in seinen Zielzustand (die Position davor, außer inzwischen gilt
+  etwas anderes). Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
 - **Wackeln**: Taste *Wackeln* je Rollladen, *Alle wackeln* am zentralen Gerät, oder Aktion
   `autoshutterscontrol.wiggle`: fährt um *Wackeln um* (Standard 5 %) und nach *Wartezeit beim Wackeln* zurück.
   Zählt nicht als Handfahrt.

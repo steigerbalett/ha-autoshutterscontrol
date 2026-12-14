@@ -429,7 +429,8 @@ integration, and so is the lead time for *soon*.
     during the rain) or the positions changed.
   - With *Target state* it always goes to the current target (behaviour up to 0.6.0).
 - **Waterdrop protection** (off by default, for awnings): drives to *Waterdrop protection position* when it rains, back after
-  *Wait after the rain* (default 15 min).
+  *Wait after the rain* (default 15 min). A closing drive of the other functions (evening, TV privacy) still
+  goes further down.
 - **Wind protection** (off by default, for venetian blinds and awnings): from *Wind from* (default 50 km/h)
   to *Wind position*; ends below threshold minus hysteresis (default 20) and after the wait (default 10 min).
   *Wind protection drives to*: *Wind position* (default), *Nearest end*, *Always open* or *Always closed*.
@@ -487,6 +488,14 @@ Page *Special functions*; fields with entities exist only on the cover.
   the central device. Then all covers drive to their target. Binary sensor *Emergency* on the central device.
 - **External trigger**: any entity with up to two values and one position each, e.g. a select *Cinema* → 0 %.
   When the value ends, the cover drives to its target.
+- **TV privacy** (cover, group *TV privacy*): enter the **TV entities**: a media player (e.g. from Android TV),
+  a switch, a binary sensor or a power sensor in W (on from *TV on from power*, default 20 W). While a TV is on
+  and the brightness (sensors of the page *Sensors*) is at or below *TV privacy below brightness* (default
+  1000 lx, without a brightness sensor: sun below 3°), the cover goes down to the *TV position* (empty = privacy
+  position, evening), so nobody outside sees the screen. It only closes: a cover further down stays, and a
+  closing drive (evening, residents asleep, night position) goes further down as usual. It stays until the TV
+  is off, also when it gets brighter; then the cover goes back to its target (the position before, unless
+  something else applies by now). Last reason *TV privacy*, flag in the overview.
 - **Wiggle**: button *Wiggle* per cover, *Wiggle all* on the central device, or the action
   `autoshutterscontrol.wiggle`: moves by *Wiggle by* (default 5 %) and back after *Wiggle wait*. Not counted as
   a manual drive.

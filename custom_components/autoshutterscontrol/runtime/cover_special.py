@@ -28,12 +28,13 @@ from ..engine.arbiter import (
     TRIGGER_RESIDENTS,
     TRIGGER_RESUME,
     TRIGGER_SCHEDULE_DOWN,
+    TRIGGER_TV,
 )
 from ..engine.daynight import DOWN, effective_up
 from ..engine.period import in_period, parse_day
 from ..engine.residents import SLEEPING, presence_allows, self_defense_due
 from ..engine.settings import LOCKOUT_HARD, RES_ABSENT, TYPE_AWNING, WINDOW_OPEN, WINDOW_TILTED
-from ..engine.special import advent_active, trigger_position, wiggle_target
+from ..engine.special import advent_active, trigger_position, tv_dark, tv_entity_on, wiggle_target
 from ..engine.window import lockout_active
 from .common import _LOGGER, _UNUSABLE, _iso, _never, _parse
 
@@ -72,6 +73,49 @@ class SpecialMixin:
         """Position of the external trigger, None if not active."""
         return trigger_position(self.cfg, self._entity_state(self.cfg["trigger_entity"]))
 
+    # --- TV privacy ----------------------------------------------------------------
+
+    def tv_on(self) -> bool:
+        """One of the TV entities is on."""
+        return any(
+            tv_entity_on(
+                entity_id.split(".", 1)[0], self._entity_state(entity_id), self.cfg["tv_power"]
+            )
+            for entity_id in self.cfg["tv_entities"]
+        )
+
+    @property
+    def tv_active(self) -> bool:
+        """TV privacy holds the cover at the TV position (stays until the TV is off)."""
+        return bool(self.state.get("tv"))
+
+    @callback
+    def check_tv(self, now: datetime | None = None) -> None:
+        """Start TV privacy when a TV is on in the dark, end it when the TV is off."""
+        want = (
+            bool(self.cfg["tv_entities"])
+            and not self.awning
+            and self.tv_on()
+            and (
+                self.tv_active
+                or tv_dark(
+                    self.cfg,
+                    self.brightness(self.cfg["brightness_sensor"]),
+                    self.manager.sun.elevation(now or dt_util.utcnow()),
+                )
+            )
+        )
+        if want == self.tv_active:
+            return
+        if want:
+            self.state["tv"] = True
+        else:
+            self.state.pop("tv", None)
+        self._save()
+        self.debug("tv", active=want)
+        self.notify()
+        self.evaluate(TRIGGER_TV)
+
     @callback
     def _on_special_change(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
@@ -82,6 +126,9 @@ class SpecialMixin:
             was_on = old_state is not None and old_state.state == STATE_ON
             if was_on and new_state is not None and new_state.state == STATE_OFF:
                 self.evaluate(TRIGGER_RESUME)
+            return
+        if entity_id in self.cfg["tv_entities"]:
+            self.check_tv()
             return
         force = self.force_kind()
         if force != self._force:

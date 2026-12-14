@@ -26,6 +26,7 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 7. [Configurer l'ombrage](#7-configurer-lombrage)
 8. [Savoir pourquoi un volet bouge (ou non)](#8-savoir-pourquoi-un-volet-bouge-ou-non)
 9. [Journal de débogage : suivre une erreur](#9-journal-de-débogage--suivre-une-erreur)
+10. [Intimité TV : personne ne voit l'écran depuis l'extérieur](#10-intimité-tv--personne-ne-voit-lécran-depuis-lextérieur)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -153,3 +154,15 @@ protections pluie, vent et gel avec leurs délais, changements de fenêtre, déc
    **Télécharger les diagnostics**. Les 1000 dernières lignes figurent sous `debug_log`.
 4. Joindre le fichier à un [ticket](https://github.com/steigerbalett/ha-autoshutterscontrol/issues).
 5. Désactiver ensuite le journal de débogage.
+
+## 10. Intimité TV : personne ne voit l'écran depuis l'extérieur
+
+1. Sur le volet, page *Special functions*, groupe *TV privacy* : saisir les *TV entities*, p. ex. le
+   lecteur multimédia d'Android TV ou un capteur de puissance de la prise du téléviseur.
+2. En option, régler la *TV position* (vide = *Privacy position (evening)*).
+3. **Save**.
+
+Quand un téléviseur est allumé et qu'il fait sombre (luminosité égale ou inférieure à *TV privacy below
+brightness*, 1000 lx par défaut), le volet descend à la position TV. Quand le téléviseur est éteint, il
+revient. La fermeture du soir se fait normalement ; un volet déjà plus bas reste en place. Avec un capteur de
+puissance, le téléviseur compte comme allumé à partir de *TV on from power* (20 W par défaut).

@@ -198,6 +198,7 @@ class DecisionMixin:
             hot_day=hot,
             force=self.force_kind(),
             lockout=situation.lockout,
+            tv=self.tv_active,
             trigger_pos=self.trigger_pos(),
             glare=glare,
             depth=self.depth,

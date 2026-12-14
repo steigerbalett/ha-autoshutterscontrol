@@ -303,6 +303,7 @@ class ScheduleMixin:
         self._check_quiet(now)
         self._check_night(now)
         self._check_close_entity(now)
+        self.check_tv(now)
         today = now.astimezone(self.tz).date()
         sched = self.schedule_for(today)
         marks = self.marks_for(today)

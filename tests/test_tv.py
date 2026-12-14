@@ -1,0 +1,153 @@
+"""TV privacy: a TV on in the dark sends the cover down to the TV position."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+
+from custom_components.autoshutterscontrol.engine.arbiter import (
+    BLOCK_DIRECTION,
+    PRIO_SCHEDULE,
+    REASON_TV,
+    TRIGGER_TV,
+    Situation,
+    Wish,
+    decide,
+    tv_wish,
+    weather_wishes,
+)
+from custom_components.autoshutterscontrol.engine.resolve import resolve
+from custom_components.autoshutterscontrol.engine.settings import KIND_CLOSE, KIND_OPEN
+from custom_components.autoshutterscontrol.engine.special import tv_dark, tv_entity_on
+
+from .helpers import cover_subentry, local, set_cover, setup_entry
+from .test_stage4 import TIME_MODE, follow, noon, put, reason, tick  # noqa: F401
+
+TV = "media_player.tv"
+POWER = "sensor.tv_power"
+LUX = "sensor.lux"
+
+
+def _cfg(**values):
+    return resolve(values)
+
+
+def test_tv_entity_on() -> None:
+    assert tv_entity_on("media_player", "playing", 20)
+    assert tv_entity_on("media_player", "idle", 20)
+    assert not tv_entity_on("media_player", "standby", 20)
+    assert not tv_entity_on("media_player", "off", 20)
+    assert tv_entity_on("sensor", "85.3", 20)
+    assert not tv_entity_on("sensor", "1.2", 20)
+    assert not tv_entity_on("sensor", "unknown", 20)
+    assert tv_entity_on("switch", "on", 20)
+    assert not tv_entity_on("binary_sensor", "off", 20)
+    assert not tv_entity_on("switch", None, 20)
+
+
+def test_tv_dark() -> None:
+    cfg = _cfg()
+    assert cfg["tv_brightness"] == 1000
+    assert tv_dark(cfg, 999, 30)
+    assert not tv_dark(cfg, 5000, -5)
+    # Without a brightness value: the sun
+    assert tv_dark(cfg, None, 1)
+    assert not tv_dark(cfg, None, 10)
+
+
+def test_tv_wish_only_closes() -> None:
+    cfg = _cfg(pos_tv=30)
+    open_ = Wish(PRIO_SCHEDULE, "schedule", KIND_OPEN, 100, "day_open")
+    closed = Wish(PRIO_SCHEDULE, "schedule", KIND_CLOSE, 0, "night_close")
+    wish = tv_wish(cfg, True, open_)
+    assert (wish.position, wish.reason, wish.kind) == (30, REASON_TV, KIND_CLOSE)
+    # The evening drive closes further: no TV wish
+    assert tv_wish(cfg, True, closed) is None
+    assert tv_wish(cfg, False, open_) is None
+    # Without an own TV position: the privacy position
+    assert tv_wish(_cfg(), True, open_).position == _cfg()["pos_privacy"]
+
+
+def test_tv_never_opens() -> None:
+    cfg = _cfg(pos_tv=30)
+    wish = tv_wish(cfg, True, Wish(PRIO_SCHEDULE, "schedule", KIND_OPEN, 100, "day_open"))
+    situation = Situation(trigger=TRIGGER_TV, current_position=10)
+    assert decide(cfg, situation, [wish]).blocked_by == BLOCK_DIRECTION
+
+
+def test_waterdrop_lets_closing_through() -> None:
+    cfg = _cfg(pos_rain=40)
+    assert weather_wishes(cfg, False, True, wanted=0)[0].position == 0
+    assert weather_wishes(cfg, False, True, wanted=100)[0].position == 40
+
+
+async def test_tv_privacy(hass: HomeAssistant, noon, freezer) -> None:  # noqa: F811
+    calls = noon
+    hass.states.async_set(LUX, "5000")
+    hass.states.async_set(TV, "off")
+    await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    # Bright: the TV alone does nothing
+    await put(hass, TV, "playing")
+    assert calls == []
+    # Dark: down to the TV position
+    await put(hass, LUX, "800")
+    assert calls[-1].data["position"] == 30
+    follow(hass, calls, 30)
+    await hass.async_block_till_done()
+    assert reason(hass) == "tv"
+    # Brighter again: stays until the TV is off
+    await put(hass, LUX, "1500")
+    assert calls[-1].data["position"] == 30
+    await put(hass, TV, "off")
+    assert calls[-1].data["position"] == 100
+    follow(hass, calls, 100)
+    await hass.async_block_till_done()
+    # TV on in the dark, then the evening drive closes as usual
+    await put(hass, LUX, "500")
+    await put(hass, TV, "on")
+    assert calls[-1].data["position"] == 30
+    follow(hass, calls, 30)
+    await tick(hass, freezer, local(2026, 11, 25, 16, 0, 1))
+    assert calls[-1].data["position"] == 0
+    follow(hass, calls, 0)
+    await hass.async_block_till_done()
+    count = len(calls)
+    # TV off at night: stays closed
+    await put(hass, TV, "off")
+    assert len(calls) == count
+
+
+async def test_tv_power_sensor_and_lower_cover(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(POWER, "1.5")
+    await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [POWER], "pos_tv": 30})],
+    )
+    await put(hass, POWER, "95")
+    assert calls[-1].data["position"] == 30
+    follow(hass, calls, 30)
+    await hass.async_block_till_done()
+    await put(hass, POWER, "1.0")
+    assert calls[-1].data["position"] == 100
+
+
+async def test_tv_leaves_a_lower_cover(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "off")
+    await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    set_cover(hass, position=10)
+    await hass.async_block_till_done()
+    count = len(calls)
+    await put(hass, TV, "on")
+    assert len(calls) == count

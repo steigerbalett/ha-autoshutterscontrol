@@ -278,6 +278,7 @@ class CoverController(
         self._force = self.force_kind()
         self._trigger_pos = self.trigger_pos()
         self.apply_hardware_lock()
+        self.check_tv()
         if self._detect_from is not None:
             self.check_config()
         async_dispatcher_send(self.hass, SIGNAL_CONFIG_UPDATE.format(self.subentry_id))
@@ -329,6 +330,7 @@ class CoverController(
                 self.cfg["force_shading"],
                 self.cfg["pause_entity"],
                 self.cfg["trigger_entity"],
+                *self.cfg["tv_entities"],
             )
             if e
         ]

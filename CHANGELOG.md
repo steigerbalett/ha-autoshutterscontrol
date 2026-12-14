@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.3-beta.6
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy** (new, page *Special functions*): while a TV is on (media player such as Android TV, switch,
+  binary sensor or power sensor, on from *TV on from power*, default 20 W) and the brightness is at or below
+  *TV privacy below brightness* (default 1000 lx; without a brightness sensor: sun below 3°), the cover goes down
+  to the *TV position* (empty = privacy position, evening), so nobody outside sees the screen. It only closes,
+  stays until the TV is off and then goes back to the target. An evening or other closing drive still closes as
+  usual.
+- **Waterdrop protection**: a closing drive of the other functions (evening, TV privacy) now goes further down
+  instead of stopping at the waterdrop protection position (checked for every temporary position: rain at the
+  window already did so; wind keeps its position on purpose, force, lock, trigger and emergency are commands).
+
 ## 2026.12.3-beta.5
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
