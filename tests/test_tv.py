@@ -151,3 +151,39 @@ async def test_tv_leaves_a_lower_cover(hass: HomeAssistant, noon) -> None:  # no
     count = len(calls)
     await put(hass, TV, "on")
     assert len(calls) == count
+
+
+async def test_tv_off_unavailable(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "off")
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    for state in ("unavailable", "off", "unavailable", "off", "unavailable"):
+        await put(hass, TV, state)
+        assert not controller.tv_active, state
+    assert calls == []
+
+
+async def test_tv_unavailable_counts_as_off(hass: HomeAssistant, noon) -> None:  # noqa: F811
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "off")
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    await put(hass, TV, "playing")
+    assert controller.tv_active
+    follow(hass, calls, 30)
+    await hass.async_block_till_done()
+    # Switched off, the TV drops off the network: counts as off
+    await put(hass, TV, "unavailable")
+    assert not controller.tv_active
+    assert calls[-1].data["position"] == 100

@@ -76,13 +76,26 @@ class SpecialMixin:
     # --- TV privacy ----------------------------------------------------------------
 
     def tv_on(self) -> bool:
-        """One of the TV entities is on."""
-        return any(
-            tv_entity_on(
-                entity_id.split(".", 1)[0], self._entity_state(entity_id), self.cfg["tv_power"]
-            )
-            for entity_id in self.cfg["tv_entities"]
-        )
+        """One of the TV entities is on.
+
+        Unavailable counts as off (not the last known state): many TVs drop off the
+        network when switched off, a "playing" from before must not hold the cover.
+        """
+        for entity_id in self.cfg["tv_entities"]:
+            state = self.hass.states.get(entity_id)
+            if state is not None and tv_entity_on(
+                entity_id.split(".", 1)[0], state.state, self.cfg["tv_power"]
+            ):
+                return True
+        return False
+
+    def tv_states(self) -> dict[str, str | None]:
+        """State of every TV entity (debug log, diagnostics)."""
+        out: dict[str, str | None] = {}
+        for entity_id in self.cfg["tv_entities"]:
+            state = self.hass.states.get(entity_id)
+            out[entity_id] = state.state if state else None
+        return out
 
     @property
     def tv_active(self) -> bool:
@@ -112,7 +125,7 @@ class SpecialMixin:
         else:
             self.state.pop("tv", None)
         self._save()
-        self.debug("tv", active=want)
+        self.debug("tv", active=want, states=self.tv_states())
         self.notify()
         self.evaluate(TRIGGER_TV)
 

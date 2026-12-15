@@ -181,6 +181,8 @@ class CoverController(
         self._guest = self.guest_present()
         self._protection_tick(dt_util.utcnow(), evaluate=False)
         self._restore_lock()
+        # TV privacy stored before the restart: still a TV on?
+        self.check_tv()
         self.debug(
             "start",
             window=self.window_state,

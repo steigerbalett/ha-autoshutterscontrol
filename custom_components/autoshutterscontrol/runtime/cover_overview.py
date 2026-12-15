@@ -281,6 +281,7 @@ class OverviewMixin:
             "shading_state": self.shading_state,
             "heat_protection": self.heat_latched(),
             "hot_day": self.hot_day(),
+            "tv": {"active": self.tv_active, "on": self.tv_on(), "states": self.tv_states()},
             "glare": self.glare_state,
             "depth_position": self.depth,
             "horizon": self.horizon_points,

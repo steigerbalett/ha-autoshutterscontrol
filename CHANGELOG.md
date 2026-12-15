@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.3-beta.8
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy**: a TV entity that is *unavailable* now counts as off. Before, the last known state counted, so
+  a TV that drops off the network when switched off (e.g. Android TV) could keep the cover at the TV position.
+  After a restart ASC checks at once whether a TV is still on. Diagnostics and debug log show the states of the
+  TV entities.
+
 ## 2026.12.3-beta.7
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
