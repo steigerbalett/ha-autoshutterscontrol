@@ -31,6 +31,7 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 12. [Lumière de réveil : le volet s'ouvre avant le réveil du téléphone](#12-lumière-de-réveil--le-volet-souvre-avant-le-réveil-du-téléphone)
 13. [Alertes tempête et grêle du service météo](#13-alertes-tempête-et-grêle-du-service-météo)
 14. [Commander les volets à la voix (Assist, Alexa, Google)](#14-commander-les-volets-à-la-voix-assist-alexa-google)
+15. [Messages sur le téléphone avec boutons](#15-messages-sur-le-téléphone-avec-boutons)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -232,3 +233,16 @@ groupe *All covers* et un groupe par profil portant le nom du profil (p. ex. « 
 2. Puis p. ex. « Ferme tous les volets » ou « Ouvre Côté sud à 50 pour cent ».
 
 Un mouvement à la voix compte comme un mouvement manuel : l'automatisation attend ensuite (forçage manuel).
+
+## 15. Messages sur le téléphone avec boutons
+
+1. *Outils de développement → Actions* : chercher `notify.mobile_app` et noter le nom de votre téléphone, p. ex.
+   `notify.mobile_app_pixel_8`.
+2. Global, page *Extra conditions and actions*, groupe *Notifications* : le saisir sous *Notify services*
+   (plusieurs séparés par des virgules).
+3. Choisir ce qui doit arriver : pluie à une fenêtre ouverte, volet bloqué, urgence et panique, alerte tempête et
+   grêle.
+4. **Save**.
+
+Le message a des boutons, p. ex. *Close* en cas de pluie, *Drive again* ou *Automatic off* quand un volet est
+bloqué, et *Reset emergency*. Sans téléphone : activer *Also as a notification in Home Assistant*.

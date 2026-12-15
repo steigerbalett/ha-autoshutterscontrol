@@ -987,6 +987,26 @@
               "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.",
               "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection)."
             }
+          },
+          "notify": {
+            "name": "Mitteilungen",
+            "description": "Nachrichten aufs Handy (Home-Assistant-App, mit Knöpfen) oder in Home Assistant.",
+            "data": {
+              "notify_services": "Benachrichtigungsdienste",
+              "notify_persistent": "Auch als Benachrichtigung in Home Assistant",
+              "notify_rain": "Regen bei offenem Fenster",
+              "notify_stuck": "Rollladen hängt",
+              "notify_alarm": "Notfall und Panik",
+              "notify_warning": "Sturm- und Hagelwarnung"
+            },
+            "data_description": {
+              "notify_services": "Benachrichtigungsaktionen deiner Handys, durch Komma getrennt, z. B. notify.mobile_app_pixel_8, notify.mobile_app_iphone. Die Home-Assistant-App zeigt Knöpfe (z. B. Schließen, Nochmal fahren, Notfall zurücksetzen). Leer: keine Nachrichten aufs Handy.",
+              "notify_persistent": "Zeigt die Nachrichten in den Benachrichtigungen von Home Assistant (Glocke in der Seitenleiste), ohne Knöpfe. Verschwindet, wenn der Anlass vorbei ist.",
+              "notify_rain": "Nachricht, wenn der Regenschutz an einem offenen Fenster greift (Knopf Schließen).",
+              "notify_stuck": "Nachricht, wenn ein Rollladen nicht angekommen ist, auch nicht beim zweiten Versuch (Knöpfe Nochmal fahren, Automatik aus).",
+              "notify_alarm": "Nachricht bei einem Notfall (Rauch, Alarm) und bei Panik (Knopf Zurücksetzen).",
+              "notify_warning": "Nachricht, wenn eine Sturm- oder Hagelwarnung beginnt (Seite Schutz)."
+            }
           }
         }
       },
@@ -3513,6 +3533,12 @@
         "action_override_end": "Aktion am Ende der Übersteuerung",
         "action_rain_window": "Aktion beim Regenschutz",
         "action_lockout": "Aktion bei Hardware-Sperre",
+        "notify_services": "Benachrichtigungsdienste",
+        "notify_persistent": "Auch als Benachrichtigung in Home Assistant",
+        "notify_rain": "Regen bei offenem Fenster",
+        "notify_stuck": "Rollladen hängt",
+        "notify_alarm": "Notfall und Panik",
+        "notify_warning": "Sturm- und Hagelwarnung",
         "privacy_up_mode": "Morgens: Start",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
         "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
@@ -5260,6 +5286,42 @@
     },
     "onboarding_restarted": {
       "message": "Die Checkliste „Erste Schritte“ steht wieder oben auf der Seite [AutoShuttersControl](/autoshutterscontrol)."
+    },
+    "notify_title": {
+      "message": "AutoShuttersControl"
+    },
+    "notify_rain_window": {
+      "message": "Es regnet und das Fenster bei {name} ist offen."
+    },
+    "notify_stuck": {
+      "message": "{name} hängt: sollte auf {position} % sein, steht auf {current} %."
+    },
+    "notify_emergency": {
+      "message": "Notfall: Die Rollläden fahren auf die Notfall-Position."
+    },
+    "notify_panic": {
+      "message": "Panik: Alle Rollläden schließen."
+    },
+    "notify_storm": {
+      "message": "Sturmwarnung: Rollläden mit Windschutz fahren in die Windposition."
+    },
+    "notify_hail": {
+      "message": "Hagelwarnung: Rollläden mit Hagelschutz schließen."
+    },
+    "notify_action_close": {
+      "message": "Schließen"
+    },
+    "notify_action_retry": {
+      "message": "Nochmal fahren"
+    },
+    "notify_action_auto_off": {
+      "message": "Automatik aus"
+    },
+    "notify_action_clear_emergency": {
+      "message": "Notfall zurücksetzen"
+    },
+    "notify_action_clear_panic": {
+      "message": "Panik zurücksetzen"
     }
   },
   "issues": {

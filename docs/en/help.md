@@ -28,6 +28,7 @@ sidebar links here with **Help** at the top right.
 12. [Wake-up light: the cover opens before the phone alarm](#12-wake-up-light-the-cover-opens-before-the-phone-alarm)
 13. [Storm and hail warnings of the weather service](#13-storm-and-hail-warnings-of-the-weather-service)
 14. [Control the covers by voice (Assist, Alexa, Google)](#14-control-the-covers-by-voice-assist-alexa-google)
+15. [Messages to the phone with buttons](#15-messages-to-the-phone-with-buttons)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -218,3 +219,15 @@ ASC needs nothing of its own for this: Home Assistant can drive every cover by v
 2. Then e.g. "Close all covers" or "Open South side to 50 percent".
 
 A drive by voice counts like a manual drive: the automation waits afterwards (manual override).
+
+## 15. Messages to the phone with buttons
+
+1. *Developer tools → Actions*: search for `notify.mobile_app` and note the name of your phone, e.g.
+   `notify.mobile_app_pixel_8`.
+2. Global, page *Extra conditions and actions*, group *Notifications*: enter it under **Notify services**
+   (several separated by commas).
+3. Choose what to receive: rain at an open window, cover stuck, emergency and panic, storm and hail warning.
+4. **Save**.
+
+The message has buttons, e.g. *Close* at rain, *Drive again* or *Automatic off* when a cover is stuck, and
+*Reset emergency*. Without a phone: switch on *Also as a notification in Home Assistant*.

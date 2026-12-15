@@ -1479,6 +1479,13 @@ SETTINGS: tuple[Setting, ...] = (
         Setting(f"action_{name}", ACTION, None, SEC_EXTRA, stage=4)
         for name in ("drive", "manual", "override_end", "rain_window", "lockout")
     ),
+    # Notifications to phones (Home Assistant app, with buttons) and in Home Assistant
+    Setting("notify_services", TEXT, "", SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_persistent", BOOL, False, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_rain", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_stuck", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_alarm", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_warning", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
     # --- privacy ----------------------------------------------------------
     Setting(
         "privacy_up_mode", SELECT, PRIVACY_BY_BOTH, SEC_PRIVACY, stage=2, options=PRIVACY_UP_MODES
@@ -1874,6 +1881,14 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "action_override_end",
             "action_rain_window",
             "action_lockout",
+        ),
+        "notify": (
+            "notify_services",
+            "notify_persistent",
+            "notify_rain",
+            "notify_stuck",
+            "notify_alarm",
+            "notify_warning",
         ),
     },
 }

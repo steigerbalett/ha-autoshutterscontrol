@@ -987,6 +987,26 @@
               "action_rain_window": "Once per rain with an open window, e.g. a notification.",
               "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection)."
             }
+          },
+          "notify": {
+            "name": "Notifications",
+            "description": "Messages to phones (Home Assistant app, with buttons) or in Home Assistant.",
+            "data": {
+              "notify_services": "Notify services",
+              "notify_persistent": "Also as a notification in Home Assistant",
+              "notify_rain": "Rain at an open window",
+              "notify_stuck": "Cover stuck",
+              "notify_alarm": "Emergency and panic",
+              "notify_warning": "Storm and hail warning"
+            },
+            "data_description": {
+              "notify_services": "Notify actions of your phones, separated by commas, e.g. notify.mobile_app_pixel_8, notify.mobile_app_iphone. The Home Assistant app shows buttons (e.g. Close, Drive again, Reset emergency). Empty: no messages to phones.",
+              "notify_persistent": "Shows the messages in the notifications of Home Assistant (bell in the sidebar), without buttons. Removed when the cause is over.",
+              "notify_rain": "Message when rain protection acts at an open window (button Close).",
+              "notify_stuck": "Message when a cover did not arrive, also not after a second try (buttons Drive again, Automatic off).",
+              "notify_alarm": "Message at an emergency (smoke, alarm) and at panic (button Reset).",
+              "notify_warning": "Message when a storm or hail warning starts (page Protection)."
+            }
           }
         }
       },
@@ -3513,6 +3533,12 @@
         "action_override_end": "Action at the end of the override",
         "action_rain_window": "Action at rain protection",
         "action_lockout": "Action on hardware lock",
+        "notify_services": "Notify services",
+        "notify_persistent": "Also as a notification in Home Assistant",
+        "notify_rain": "Rain at an open window",
+        "notify_stuck": "Cover stuck",
+        "notify_alarm": "Emergency and panic",
+        "notify_warning": "Storm and hail warning",
         "privacy_up_mode": "Morning: start",
         "privacy_up_minutes": "Morning: minutes before opening",
         "privacy_up_workday": "On days off from the workday time",
@@ -5260,6 +5286,42 @@
     },
     "onboarding_restarted": {
       "message": "The getting started checklist is back at the top of the page [AutoShuttersControl](/autoshutterscontrol)."
+    },
+    "notify_title": {
+      "message": "AutoShuttersControl"
+    },
+    "notify_rain_window": {
+      "message": "It is raining and the window at {name} is open."
+    },
+    "notify_stuck": {
+      "message": "{name} is stuck: should be at {position} %, is at {current} %."
+    },
+    "notify_emergency": {
+      "message": "Emergency: the covers go to the emergency position."
+    },
+    "notify_panic": {
+      "message": "Panic: all covers close."
+    },
+    "notify_storm": {
+      "message": "Storm warning: covers with wind protection go to the wind position."
+    },
+    "notify_hail": {
+      "message": "Hail warning: covers with hail protection close."
+    },
+    "notify_action_close": {
+      "message": "Close"
+    },
+    "notify_action_retry": {
+      "message": "Drive again"
+    },
+    "notify_action_auto_off": {
+      "message": "Automatic off"
+    },
+    "notify_action_clear_emergency": {
+      "message": "Reset emergency"
+    },
+    "notify_action_clear_panic": {
+      "message": "Reset panic"
     }
   },
   "issues": {

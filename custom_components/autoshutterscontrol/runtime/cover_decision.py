@@ -64,6 +64,7 @@ from .common import (
     SOLAR_GAIN_HYSTERESIS,
     _plain,
 )
+from .notify import NOTIFY_RAIN
 
 if TYPE_CHECKING:
     pass
@@ -328,6 +329,10 @@ class DecisionMixin:
                 }
                 self.hass.bus.async_fire(EVENT_RAIN_WINDOW, data)
                 self.run_action("rain_window", data)
+                self.manager.notifier.send(
+                    NOTIFY_RAIN, subentry_id=self.subentry_id, name=self.name
+                )
+                self._rain_notice = True
         else:
             self._rain_window_notified = False
         if decision.blocked_by == BLOCK_LOCKOUT:

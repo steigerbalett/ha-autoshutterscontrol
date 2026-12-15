@@ -603,6 +603,25 @@ Seite *Zusatzbedingungen und -aktionen*, mit den Editoren von Home Assistant:
 - Aktionen bei jeder Fahrt (Variablen `cover`, `position`, `reason`, `trigger`), bei einer Handfahrt
   (`position`), am Ende der Übersteuerung und beim Regenschutz.
 
+## Mitteilungen
+
+Global, Seite *Zusatzbedingungen und -aktionen*, Gruppe *Mitteilungen*:
+
+- **Benachrichtigungsdienste**: die Benachrichtigungsaktionen deiner Handys, durch Komma getrennt, z. B.
+  `notify.mobile_app_pixel_8, notify.mobile_app_iphone`. Die Home-Assistant-App zeigt die Nachricht mit Knöpfen.
+- **Auch als Benachrichtigung in Home Assistant** (Standard aus): dieselben Nachrichten in den
+  Benachrichtigungen von Home Assistant (Glocke), ohne Knöpfe; verschwinden von selbst, wenn der Anlass vorbei ist.
+- Was gesendet wird (einzeln abschaltbar, Standard an):
+  - **Regen bei offenem Fenster**: wenn der Regenschutz an einem offenen Fenster greift. Knopf *Schließen*
+    (fährt den Rollladen auf die Position geschlossen).
+  - **Rollladen hängt**: Die Fahrprüfung fand den Rollladen woanders, auch nach dem zweiten Versuch. Knöpfe
+    *Nochmal fahren* (zum Ziel) und *Automatik aus* (für diesen Rollladen).
+  - **Notfall und Panik**: Knöpfe *Notfall zurücksetzen* und *Panik zurücksetzen*.
+  - **Sturm- und Hagelwarnung**: wenn eine Warnung beginnt (Seite *Schutz*, *Unwetterwarnungen*).
+
+Die Texte kommen in der Sprache von Home Assistant. Ohne Benachrichtigungsdienste und ohne die Benachrichtigung
+in Home Assistant wird nichts gesendet.
+
 ## Nachholen nach Neustart oder Ausfall
 
 *Verpasste Fahrten nachholen* (Seite *Fahrverhalten*):

@@ -28,6 +28,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 12. [Wecklicht: Rollladen öffnet vor dem Handy-Wecker](#12-wecklicht-rollladen-öffnet-vor-dem-handy-wecker)
 13. [Sturm- und Hagelwarnung des Wetterdienstes](#13-sturm--und-hagelwarnung-des-wetterdienstes)
 14. [Rollläden per Sprache steuern (Assist, Alexa, Google)](#14-rollläden-per-sprache-steuern-assist-alexa-google)
+15. [Mitteilungen aufs Handy mit Knöpfen](#15-mitteilungen-aufs-handy-mit-knöpfen)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -223,3 +224,16 @@ Gruppe **Alle Rollläden** und je Profil eine Gruppe mit dem Namen des Profils a
 2. Dann z. B. „Schließe alle Rollläden“ oder „Öffne Südseite auf 50 Prozent“.
 
 Eine Fahrt per Sprache zählt wie eine Handfahrt: Die Automatik wartet danach (manuelle Übersteuerung).
+
+## 15. Mitteilungen aufs Handy mit Knöpfen
+
+1. *Entwicklerwerkzeuge → Aktionen*: nach `notify.mobile_app` suchen und den Namen deines Handys notieren, z. B.
+   `notify.mobile_app_pixel_8`.
+2. Global, Seite *Zusatzbedingungen und -aktionen*, Gruppe *Mitteilungen*: unter **Benachrichtigungsdienste**
+   eintragen (mehrere durch Komma getrennt).
+3. Auswählen, was kommen soll: Regen bei offenem Fenster, Rollladen hängt, Notfall und Panik, Sturm- und
+   Hagelwarnung.
+4. **Speichern**.
+
+Die Nachricht hat Knöpfe, z. B. *Schließen* beim Regen, *Nochmal fahren* oder *Automatik aus*, wenn ein Rollladen
+hängt, und *Notfall zurücksetzen*. Ohne Handy: *Auch als Benachrichtigung in Home Assistant* einschalten.

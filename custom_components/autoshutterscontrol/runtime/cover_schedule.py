@@ -29,6 +29,7 @@ from ..engine.daynight import (
     privacy_times,
     privacy_up_by_brightness,
 )
+from ..engine.protection import RAIN_WINDOW
 from ..engine.residents import SLEEPING
 from ..engine.schedule import DaySchedule, next_events
 from ..engine.settings import (
@@ -41,6 +42,7 @@ from ..engine.settings import (
     combine,
 )
 from .common import _LOGGER, _UNUSABLE, is_irradiance
+from .notify import NOTIFY_RAIN
 
 if TYPE_CHECKING:
     pass
@@ -305,6 +307,9 @@ class ScheduleMixin:
         self._check_close_entity(now)
         self.check_tv(now)
         self.check_wake(now)
+        if self._rain_notice and not self.protections()[RAIN_WINDOW]:
+            self._rain_notice = False
+            self.manager.notifier.dismiss(NOTIFY_RAIN, self.subentry_id)
         today = now.astimezone(self.tz).date()
         sched = self.schedule_for(today)
         marks = self.marks_for(today)

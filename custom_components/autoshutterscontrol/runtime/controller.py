@@ -148,6 +148,8 @@ class CoverController(
         self._inputs: dict[str, Any] = {}
         # Wake-up light: share of the way open (0..1) and until when it stays open after the alarm
         self.wake: float | None = None
+        # A message about rain at the open window is shown (removed when the rain protection ends)
+        self._rain_notice = False
         self._wake_hold: datetime | None = None
         self._last_logged: tuple | None = None
         self._issues: set[str] = set()

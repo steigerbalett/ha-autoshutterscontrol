@@ -51,6 +51,7 @@ from .common import (
     _iso,
     _parse,
 )
+from .notify import NOTIFY_STUCK
 
 if TYPE_CHECKING:
     pass
@@ -296,6 +297,13 @@ class DriveMixin:
             },
         )
         self._logbook("logbook_stuck", position=position, current=int(round(current)))
+        self.manager.notifier.send(
+            NOTIFY_STUCK,
+            subentry_id=self.subentry_id,
+            name=self.name,
+            position=position,
+            current=int(round(current)),
+        )
         self.notify()
 
     def _clear_stuck(self) -> None:
@@ -303,6 +311,7 @@ class DriveMixin:
             return
         self._save()
         ir.async_delete_issue(self.hass, DOMAIN, f"stuck_{self.subentry_id}")
+        self.manager.notifier.dismiss(NOTIFY_STUCK, self.subentry_id)
         self.notify()
 
     # --- horizon ------------------------------------------------------------------

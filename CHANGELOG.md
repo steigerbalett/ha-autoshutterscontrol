@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.3-beta.11
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Notifications** (new, global, page *Extra conditions and actions*, group *Notifications*): messages to
+  phones via *Notify services* (e.g. `notify.mobile_app_pixel_8`) with buttons in the Home Assistant app, and
+  optionally as a notification in Home Assistant. Rain at an open window (button *Close*), cover stuck (buttons
+  *Drive again*, *Automatic off*), emergency and panic (button *Reset*), storm and hail warning; each can be
+  switched off. Texts in the language of Home Assistant.
+- Help (EN, DE, FR): messages to the phone.
 ## 2026.12.3-beta.10
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

@@ -588,6 +588,25 @@ Page *Extra conditions and actions*, with the editors of Home Assistant:
 - Actions at each drive (variables `cover`, `position`, `reason`, `trigger`), at a manual drive
   (`position`), at the end of the override and at rain protection.
 
+## Notifications
+
+Global, page *Extra conditions and actions*, group *Notifications*:
+
+- **Notify services**: the notify actions of your phones, separated by commas, e.g.
+  `notify.mobile_app_pixel_8, notify.mobile_app_iphone`. The Home Assistant app shows the message with buttons.
+- **Also as a notification in Home Assistant** (default off): the same messages in the notifications of Home
+  Assistant (bell), without buttons; removed by itself when the cause is over.
+- What is sent (each can be switched off, default on):
+  - **Rain at an open window**: when rain protection acts at an open window. Button *Close* (drives the cover
+    to the closed position).
+  - **Cover stuck**: the drive check found the cover elsewhere, also after a second try. Buttons *Drive
+    again* (to the target) and *Automatic off* (for this cover).
+  - **Emergency and panic**: buttons *Reset emergency* and *Reset panic*.
+  - **Storm and hail warning**: when a warning starts (page *Protection*, *Weather warnings*).
+
+The texts are in the language of Home Assistant. Without notify services and without the Home Assistant
+notification nothing is sent.
+
 ## Catching up after a restart or a failure
 
 *Catch up missed drives* (page *Drive behaviour*):

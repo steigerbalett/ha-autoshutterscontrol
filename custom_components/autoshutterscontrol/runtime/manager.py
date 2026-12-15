@@ -142,6 +142,7 @@ from .common import (
     schedule_plan,
 )
 from .controller import CoverController
+from .notify import NOTIFY_EMERGENCY, NOTIFY_PANIC, Notifier
 
 ICONS_FILE = Path(__file__).parent.parent / "icons.json"
 
@@ -216,6 +217,7 @@ class AscManager:
         self._panic_input = False
         # Weather warnings (storm counts as wind, hail closes)
         self.warnings: dict[str, bool] = {"storm": False, "hail": False}
+        self.notifier = Notifier(self)
 
     # --- configuration ----------------------------------------------------
 
@@ -389,11 +391,16 @@ class AscManager:
         return False
 
     @callback
-    def update_warnings(self, *, evaluate: bool = True) -> None:
+    def update_warnings(self, *, evaluate: bool = True, start: bool = False) -> None:
         """Storm and hail warnings: the covers with wind / hail protection react."""
         new = {"storm": self._warning("storm_entities"), "hail": self._warning("hail_entities")}
         if new == self.warnings:
             return
+        for kind, on in new.items():
+            if on and not self.warnings[kind] and not start:
+                self.notifier.send(kind)
+            elif not on and self.warnings[kind]:
+                self.notifier.dismiss(kind)
         self.warnings = new
         _LOGGER.info("Weather warnings: %s", new)
         self.debug.log("asc", "warnings", **new)
@@ -496,6 +503,10 @@ class AscManager:
             self._emergency_changed()
 
     def _emergency_changed(self) -> None:
+        if self.emergency:
+            self.notifier.send(NOTIFY_EMERGENCY)
+        else:
+            self.notifier.dismiss(NOTIFY_EMERGENCY)
         _LOGGER.info("Emergency %s", "on" if self.emergency else "off")
         self.debug.log("asc", "emergency", active=self.emergency)
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
@@ -535,6 +546,10 @@ class AscManager:
             self._panic_changed()
 
     def _panic_changed(self) -> None:
+        if self.panic:
+            self.notifier.send(NOTIFY_PANIC)
+        else:
+            self.notifier.dismiss(NOTIFY_PANIC)
         _LOGGER.info("Panic %s", "on" if self.panic else "off")
         self.debug.log("asc", "panic", active=self.panic)
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
@@ -756,7 +771,8 @@ class AscManager:
             controller.async_start()
         self._subscribe_residents()
         self._subscribe_emergency()
-        self.update_warnings(evaluate=False)
+        self.notifier.async_setup()
+        self.update_warnings(start=True)
         self._update_emergency(start=True)
         self._panic_input = self.panic_input_on()
         self.global_protection(dt_util.utcnow())
