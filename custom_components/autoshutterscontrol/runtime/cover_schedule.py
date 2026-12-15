@@ -307,6 +307,8 @@ class ScheduleMixin:
         self._check_close_entity(now)
         self.check_tv(now)
         self.check_wake(now)
+        self.check_presence(now)
+        self.check_calibration(now)
         if self._rain_notice and not self.protections()[RAIN_WINDOW]:
             self._rain_notice = False
             self.manager.notifier.dismiss(NOTIFY_RAIN, self.subentry_id)

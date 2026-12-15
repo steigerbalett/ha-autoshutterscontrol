@@ -153,6 +153,9 @@ class OverviewMixin:
             "holiday_day": self.is_holiday(today),
             "tv": self.tv_active,
             "wake": self.wake is not None,
+            "presence_sim": self.presence is not None,
+            "maintenance": self.maintenance_due,
+            "drives_today": self.drives_today(now),
             "interval_until": _iso(self.interval_until()),
             "guest": self.guest_present(),
             "glare": self.glare_active,
@@ -374,6 +377,13 @@ class OverviewMixin:
                 "hold_until": _iso(self._wake_hold),
             },
             "warnings": dict(self.manager.warnings),
+            "presence": {
+                "position": self.presence,
+                "plan": [
+                    [_iso(a), _iso(b), p] for a, b, p in (self._presence_plan or (None, []))[1]
+                ],
+            },
+            "stats": dict(self.stats),
             "glare": self.glare_state,
             "depth_position": self.depth,
             "horizon": self.horizon_points,

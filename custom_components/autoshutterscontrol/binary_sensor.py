@@ -54,6 +54,7 @@ async def async_setup_entry(
                 GuestBinarySensor(controller),
                 GlareBinarySensor(controller),
                 StuckBinarySensor(controller),
+                MaintenanceBinarySensor(controller),
             ],
             config_subentry_id=controller.subentry_id,
         )
@@ -308,6 +309,28 @@ class StuckBinarySensor(AscCoverEntity, BinarySensorEntity):
             "target": stuck.get("target"),
             "position": stuck.get("position"),
             "since": stuck.get("time"),
+        }
+
+
+class MaintenanceBinarySensor(AscCoverEntity, BinarySensorEntity):
+    """A service is due: the cover drove *Service after drives* times since the last one."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, controller: CoverController) -> None:
+        super().__init__(controller, "maintenance")
+
+    @property
+    def is_on(self) -> bool:
+        return self.controller.maintenance_due
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {
+            "drives_since_service": self.controller.stats.get("since_service", 0),
+            "limit": self.controller.cfg["maintenance_drives"] or None,
+            "last_service": self.controller.stats.get("service"),
         }
 
 

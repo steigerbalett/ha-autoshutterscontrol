@@ -38,7 +38,8 @@
           "awning_in": "mdi:awning",
           "solar_gain": "mdi:sun-wireless",
           "wake": "mdi:alarm",
-          "hail": "mdi:weather-hail"
+          "hail": "mdi:weather-hail",
+          "presence": "mdi:account-clock"
         }
       },
       "target": {
@@ -127,6 +128,9 @@
       },
       "simulated_drive": {
         "default": "mdi:test-tube"
+      },
+      "drives": {
+        "default": "mdi:counter"
       }
     },
     "binary_sensor": {
@@ -276,6 +280,9 @@
           "on": "mdi:alert-octagon",
           "off": "mdi:shield-check-outline"
         }
+      },
+      "maintenance": {
+        "default": "mdi:wrench-clock"
       }
     },
     "switch": {
@@ -526,6 +533,9 @@
       },
       "hail_protection": {
         "default": "mdi:weather-hail"
+      },
+      "holiday_simulation": {
+        "default": "mdi:account-clock"
       }
     },
     "number": {
@@ -888,6 +898,15 @@
       },
       "pos_wake": {
         "default": "mdi:alarm"
+      },
+      "holiday_sim_drives": {
+        "default": "mdi:account-clock"
+      },
+      "maintenance_drives": {
+        "default": "mdi:wrench-clock"
+      },
+      "calibrate_days": {
+        "default": "mdi:ruler"
       }
     },
     "select": {
@@ -1118,6 +1137,9 @@
       },
       "global_onboarding": {
         "default": "mdi:school"
+      },
+      "maintenance_done": {
+        "default": "mdi:wrench-check"
       }
     },
     "cover": {

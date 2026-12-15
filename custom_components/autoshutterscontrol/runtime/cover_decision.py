@@ -203,6 +203,7 @@ class DecisionMixin:
             lockout=situation.lockout,
             tv=self.tv_active,
             wake=self.wake,
+            presence=self.presence,
             trigger_pos=self.trigger_pos(),
             glare=glare,
             depth=self.depth,

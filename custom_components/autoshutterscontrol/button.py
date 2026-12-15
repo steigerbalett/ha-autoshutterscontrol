@@ -43,6 +43,7 @@ async def async_setup_entry(
                 CoverButton(controller, "clear_override"),
                 CoverButton(controller, "wiggle"),
                 CoverButton(controller, "sun_left"),
+                CoverButton(controller, "maintenance_done"),
                 *(
                     ResetSectionButton(controller, section)
                     for section in _sections()
@@ -122,6 +123,8 @@ class CoverButton(AscCoverEntity, ButtonEntity):
                 horizon_fmt(controller.horizon_with_sun()),
             )
             controller.tick_later()
+        elif self._key == "maintenance_done":
+            self.controller.maintenance_done()
         else:
             self.controller.clear_override()
 

@@ -25,6 +25,7 @@ NOTIFY_EMERGENCY = "emergency"
 NOTIFY_PANIC = "panic"
 NOTIFY_STORM = "storm"
 NOTIFY_HAIL = "hail"
+NOTIFY_MAINTENANCE = "maintenance"
 SWITCHED_BY = {
     NOTIFY_RAIN: "notify_rain",
     NOTIFY_STUCK: "notify_stuck",
@@ -32,6 +33,7 @@ SWITCHED_BY = {
     NOTIFY_PANIC: "notify_alarm",
     NOTIFY_STORM: "notify_warning",
     NOTIFY_HAIL: "notify_warning",
+    NOTIFY_MAINTENANCE: "notify_maintenance",
 }
 
 # Buttons: action -> (text key, needs a cover)
@@ -40,7 +42,9 @@ ACT_RETRY = "RETRY"
 ACT_AUTO_OFF = "AUTO_OFF"
 ACT_CLEAR_EMERGENCY = "CLEAR_EMERGENCY"
 ACT_CLEAR_PANIC = "CLEAR_PANIC"
+ACT_SERVICE_DONE = "SERVICE_DONE"
 ACTIONS = {
+    NOTIFY_MAINTENANCE: (ACT_SERVICE_DONE,),
     NOTIFY_RAIN: (ACT_CLOSE,),
     NOTIFY_STUCK: (ACT_RETRY, ACT_AUTO_OFF),
     NOTIFY_EMERGENCY: (ACT_CLEAR_EMERGENCY,),
@@ -65,7 +69,14 @@ def parse_action(action: str | None) -> tuple[str, str | None] | None:
     if not action or not action.startswith(ACTION_PREFIX):
         return None
     rest = action[len(ACTION_PREFIX) :]
-    for name in (ACT_CLEAR_EMERGENCY, ACT_CLEAR_PANIC, ACT_AUTO_OFF, ACT_RETRY, ACT_CLOSE):
+    for name in (
+        ACT_CLEAR_EMERGENCY,
+        ACT_CLEAR_PANIC,
+        ACT_SERVICE_DONE,
+        ACT_AUTO_OFF,
+        ACT_RETRY,
+        ACT_CLOSE,
+    ):
         if rest == name:
             return name, None
         if rest.startswith(f"{name}_"):
@@ -165,3 +176,5 @@ class Notifier:
             controller.evaluate(TRIGGER_APPLY_TARGET, stagger=False)
         elif name == ACT_AUTO_OFF:
             manager.set_cover_switch(controller.subentry_id, SWITCH_AUTOMATIC, False)
+        elif name == ACT_SERVICE_DONE:
+            controller.maintenance_done()

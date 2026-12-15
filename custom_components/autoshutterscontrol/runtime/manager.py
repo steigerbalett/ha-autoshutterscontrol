@@ -1048,8 +1048,11 @@ class AscManager:
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
 
     async def async_load_texts(self) -> None:
-        """Texts of the logbook entries in the language of Home Assistant, and the icons."""
+        """Texts of the logbook entries in the language of Home Assistant."""
         self.texts = await self.async_texts(self.hass.config.language)
+
+    async def async_load_icons(self) -> None:
+        """Icons for the overview page (read once, when the page asks the first time)."""
         if not self.icons:
             self.icons = await self.hass.async_add_executor_job(_load_icons)
 

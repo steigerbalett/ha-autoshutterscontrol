@@ -80,6 +80,7 @@ TRIGGER_SOLAR_GAIN = "solar_gain"
 TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
 TRIGGER_TV = "tv"
 TRIGGER_WAKE = "wake"
+TRIGGER_PRESENCE = "presence"
 SCHEDULE_TRIGGERS = frozenset({TRIGGER_SCHEDULE_UP, TRIGGER_SCHEDULE_DOWN, TRIGGER_RECOVERY})
 # Drives that are not held back shortly before the scheduled drives
 BEFORE_DRIVE_FREE = SCHEDULE_TRIGGERS | {TRIGGER_PRIVACY, TRIGGER_APPLY_TARGET, TRIGGER_NIGHT}
@@ -120,6 +121,7 @@ REASON_SOLAR_GAIN = "solar_gain"
 REASON_TV = "tv"
 REASON_WAKE = "wake"
 REASON_HAIL = "hail"
+REASON_PRESENCE = "presence"
 # Drives that are undone when their cause ends
 TEMPORARY_REASONS = frozenset(
     {
@@ -664,6 +666,7 @@ def build_wishes(
     solar_gain: bool = False,
     hail: bool = False,
     wake: float | None = None,
+    presence: int | None = None,
 ) -> list[Wish]:
     """All wishes, from the emergency input down to the schedule.
 
@@ -698,6 +701,12 @@ def build_wishes(
             # The sun warms more than the closed cover keeps warm
             temp = None
     base = res or temp or shade or gain or priv or sched
+    # Presence simulation on holiday: only instead of the plain "open by day"
+    sim = None
+    if presence is not None and base is sched and sched is not None and sched.kind == KIND_OPEN:
+        kind = KIND_CLOSE if presence < sched.position else KIND_OPEN
+        sim = Wish(PRIO_PRIVACY, "presence", kind, presence, REASON_PRESENCE)
+        base = sim
     # The phone alarm wakes with light, also while the residents still sleep
     woken = wake_wish(cfg, wake, base)
     if woken is not None:
@@ -724,7 +733,9 @@ def build_wishes(
         trig,
     ]
     return [
-        w for w in (*top, win, tvw, woken, res, temp, shade, gain, priv, sched) if w is not None
+        w
+        for w in (*top, win, tvw, woken, res, temp, shade, gain, priv, sim, sched)
+        if w is not None
     ]
 
 

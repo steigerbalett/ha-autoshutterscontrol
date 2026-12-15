@@ -1459,6 +1459,12 @@ SETTINGS: tuple[Setting, ...] = (
     ),
     Setting("panic_latch", BOOL, True, SEC_SPECIAL, stage=5, levels=GLOBAL_ONLY),
     Setting("holiday_shift", INT, 30, SEC_SPECIAL, stage=5, minimum=0, maximum=120, unit="min"),
+    # Presence simulation: random drives by day while the switch Holiday is on
+    Setting("holiday_simulation", BOOL, False, SEC_SPECIAL, stage=5),
+    Setting("holiday_sim_drives", INT, 2, SEC_SPECIAL, stage=5, minimum=1, maximum=6),
+    # Maintenance: drives until a service is due (0 = off), calibration of timed covers
+    Setting("maintenance_drives", INT, 0, SEC_DRIVE, stage=5, minimum=0, maximum=100000),
+    Setting("calibrate_days", INT, 7, SEC_DRIVE, stage=5, minimum=0, maximum=60, unit="d"),
     Setting("wiggle_value", INT, 5, SEC_SPECIAL, stage=4, minimum=1, maximum=50, unit="%"),
     Setting("wiggle_wait", INT, 5, SEC_SPECIAL, stage=4, minimum=1, maximum=120, unit="s"),
     Setting(
@@ -1486,6 +1492,7 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("notify_stuck", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
     Setting("notify_alarm", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
     Setting("notify_warning", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
+    Setting("notify_maintenance", BOOL, True, SEC_EXTRA, stage=4, levels=GLOBAL_ONLY),
     # --- privacy ----------------------------------------------------------
     Setting(
         "privacy_up_mode", SELECT, PRIVACY_BY_BOTH, SEC_PRIVACY, stage=2, options=PRIVACY_UP_MODES
@@ -1728,6 +1735,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "quiet_end_entity",
             "quiet_window",
         ),
+        "maintenance": ("maintenance_drives", "calibrate_days"),
         GROUP_EXPERT: (
             "drive_min_interval",
             "drive_stagger",
@@ -1845,6 +1853,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
     SEC_SPECIAL: {
         "advent_time": ("advent_start", "advent_start_date", "advent_end", "advent_end_date"),
         "summer": ("summer_no_close", "summer_start", "summer_end", "holiday_shift"),
+        "presence_sim": ("holiday_simulation", "holiday_sim_drives"),
         "alarm": (
             "emergency_entities",
             "emergency_delay",
@@ -1889,6 +1898,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "notify_stuck",
             "notify_alarm",
             "notify_warning",
+            "notify_maintenance",
         ),
     },
 }

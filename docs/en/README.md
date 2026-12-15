@@ -525,6 +525,10 @@ Page *Special functions*; fields with entities exist only on the cover.
   the times up to* (default 30), morning and evening independently, different for every cover and the same
   after a restart. The shift comes after the earliest and latest times, so it may leave them. Holiday also
   counts as "nobody at home" for the heat limits and the glare protection.
+  **Presence simulation** (group *Presence simulation*, default off): on holiday the cover goes *Simulated
+  drives per day* times (default 2) by day to a random position (20–70 %) for 15–45 minutes and back, between
+  one hour after the morning and one hour before the evening drive. Different for every cover and day. Only
+  instead of "open by day": shading, protections, windows and privacy win. Last reason *Presence simulation*.
 - **Lock**: select *Lock* per cover or the action `autoshutterscontrol.set_lock` with `mode` (`hold`,
   `open`, `closed`, `none`) and optionally `duration` in minutes, e.g. *Force closed* for 120 minutes on a
   movie night. *Hold*: no automatic drives except force and protection. *Force open/closed*: fully open or
@@ -603,6 +607,7 @@ Global, page *Extra conditions and actions*, group *Notifications*:
     again* (to the target) and *Automatic off* (for this cover).
   - **Emergency and panic**: buttons *Reset emergency* and *Reset panic*.
   - **Storm and hail warning**: when a warning starts (page *Protection*, *Weather warnings*).
+  - **Service due**: button *Service done*.
 
 The texts are in the language of Home Assistant. Without notify services and without the Home Assistant
 notification nothing is sent.
@@ -619,6 +624,18 @@ notification nothing is sent.
 
 Catching up uses all rules (override, lock-out, window …). The state (override, drives done, protections)
 is kept in the storage of Home Assistant and survives every restart.
+
+## Statistics and maintenance
+
+- The diagnostic sensor **Drives** of every cover counts the drives of ASC; attributes: drives today, since
+  the last service, motor run time in hours (from the way and the travel time), last service and last
+  calibration.
+- **Service after drives** (page *Drive behaviour*, group *Maintenance*, default 0 = off): after this many drives the
+  binary sensor **Service due** turns on, with a logbook entry and a notification (button *Service done*). The
+  button **Service done** of the cover counts again from 0.
+- **Calibration every** (default 7 days, only with *Timed positions*): when the cover has not reached an end
+  stop for this long, ASC closes it once more at night while it is closed anyway and should stay closed. So
+  the assumed position is right again. 0 = off.
 
 ## Check, logbook and diagnostics
 

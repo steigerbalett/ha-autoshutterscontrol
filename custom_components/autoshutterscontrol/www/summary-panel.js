@@ -59,6 +59,8 @@ const TEXTS = {
     tab_edit: "Edit covers",
     tab_sun: "Sun",
     wake: "wake-up light",
+    presence_sim: "presence simulation",
+    maintenance: "service due",
     view: "View",
     view_tiles: "Room tiles",
     view_table: "Table",
@@ -309,6 +311,8 @@ const TEXTS = {
     tab_edit: "Rollläden bearbeiten",
     tab_sun: "Sonne",
     wake: "Wecklicht",
+    presence_sim: "Anwesenheitssimulation",
+    maintenance: "Wartung fällig",
     view: "Ansicht",
     view_tiles: "Raum-Kacheln",
     view_table: "Tabelle",
@@ -1491,6 +1495,8 @@ class AscSummaryPanel extends HTMLElement {
     if (c.holiday_day) flags.push(t.holiday_day);
     if (c.tv) flags.push(t.tv);
     if (c.wake) flags.push(t.wake);
+    if (c.presence_sim) flags.push(t.presence_sim);
+    if (c.maintenance) flags.push(t.maintenance);
     if (c.interval_until) flags.push(`${t.interval} ${this._time(c.interval_until, false)}`);
     if (c.quiet) flags.push(t.quiet);
     for (const p of c.protections) flags.push(t.prot[p] || p);

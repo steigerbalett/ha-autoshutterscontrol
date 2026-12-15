@@ -32,6 +32,8 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 13. [Alertes tempête et grêle du service météo](#13-alertes-tempête-et-grêle-du-service-météo)
 14. [Commander les volets à la voix (Assist, Alexa, Google)](#14-commander-les-volets-à-la-voix-assist-alexa-google)
 15. [Messages sur le téléphone avec boutons](#15-messages-sur-le-téléphone-avec-boutons)
+16. [Vacances : simuler une présence](#16-vacances--simuler-une-présence)
+17. [Suivre les mouvements et l'entretien](#17-suivre-les-mouvements-et-lentretien)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -246,3 +248,24 @@ Un mouvement à la voix compte comme un mouvement manuel : l'automatisation atte
 
 Le message a des boutons, p. ex. *Close* en cas de pluie, *Drive again* ou *Automatic off* quand un volet est
 bloqué, et *Reset emergency*. Sans téléphone : activer *Also as a notification in Home Assistant*.
+
+## 16. Vacances : simuler une présence
+
+1. Sur le volet (ou le profil ou en global), page *Special functions*, groupe *Presence simulation* : activer
+   *Presence simulation on holiday*, en option *Simulated drives per day* (2 par défaut).
+2. **Save**.
+3. En vacances, activer l'interrupteur *Holiday* de l'appareil central (p. ex. par une automatisation depuis le
+   calendrier).
+
+Le volet descend alors de temps en temps à moitié dans la journée puis remonte, chaque jour différemment. Les
+mouvements du matin et du soir sont en plus décalés de quelques minutes au hasard (*Holiday: shift the times up
+to*).
+
+## 17. Suivre les mouvements et l'entretien
+
+1. Sur le volet (ou en global), page *Drive behaviour*, groupe *Maintenance* : régler *Service after drives*, p. ex. 5000.
+2. **Save**.
+
+Le capteur *Drives* montre combien de fois ASC a fait bouger le volet (aujourd'hui, au total, durée de marche
+du moteur). Quand un entretien est dû, *Service due* s'active et un message arrive. Après l'entretien, appuyer
+sur le bouton *Service done*.

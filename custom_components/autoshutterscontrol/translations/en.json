@@ -360,6 +360,17 @@
               "quiet_window": "An opened window still moves the cover to the ventilation position in the quiet hours."
             }
           },
+          "maintenance": {
+            "name": "Maintenance",
+            "data": {
+              "maintenance_drives": "Service after drives",
+              "calibrate_days": "Calibration every"
+            },
+            "data_description": {
+              "maintenance_drives": "After this many drives of ASC since the last service the binary sensor Service due turns on and a message is sent (Notifications). The button Service done counts again from 0. 0 = off.",
+              "calibrate_days": "Covers without positions (Timed positions): when the cover has not reached an end stop for this many days, ASC closes it once more at night while it is closed anyway, so the assumed position is right again. 0 = off."
+            }
+          },
           "expert": {
             "name": "Expert",
             "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -891,6 +902,17 @@
               "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift."
             }
           },
+          "presence_sim": {
+            "name": "Presence simulation",
+            "data": {
+              "holiday_simulation": "Presence simulation on holiday",
+              "holiday_sim_drives": "Simulated drives per day"
+            },
+            "data_description": {
+              "holiday_simulation": "While the switch Holiday is on, the cover goes to a random position (20–70 %) for 15–45 minutes now and then by day, and back. Different for every cover and day; protections, shading and windows win.",
+              "holiday_sim_drives": "How many times a day the presence simulation moves the cover (between one hour after the morning and one hour before the evening drive)."
+            }
+          },
           "alarm": {
             "name": "Emergency / smoke / alarm and panic",
             "data": {
@@ -997,7 +1019,8 @@
               "notify_rain": "Rain at an open window",
               "notify_stuck": "Cover stuck",
               "notify_alarm": "Emergency and panic",
-              "notify_warning": "Storm and hail warning"
+              "notify_warning": "Storm and hail warning",
+              "notify_maintenance": "Service due"
             },
             "data_description": {
               "notify_services": "Notify actions of your phones, separated by commas, e.g. notify.mobile_app_pixel_8, notify.mobile_app_iphone. The Home Assistant app shows buttons (e.g. Close, Drive again, Reset emergency). Empty: no messages to phones.",
@@ -1005,7 +1028,8 @@
               "notify_rain": "Message when rain protection acts at an open window (button Close).",
               "notify_stuck": "Message when a cover did not arrive, also not after a second try (buttons Drive again, Automatic off).",
               "notify_alarm": "Message at an emergency (smoke, alarm) and at panic (button Reset).",
-              "notify_warning": "Message when a storm or hail warning starts (page Protection)."
+              "notify_warning": "Message when a storm or hail warning starts (page Protection).",
+              "notify_maintenance": "Message when a cover needs a service (page Drive behaviour, Service after drives; button Service done)."
             }
           }
         }
@@ -1415,6 +1439,17 @@
                 "quiet_start_entity": "Start from an input_datetime or time entity; wins over the fixed time.\n↳ {inh_quiet_start_entity}",
                 "quiet_end_entity": "End from an input_datetime or time entity; wins over the fixed time.\n↳ {inh_quiet_end_entity}",
                 "quiet_window": "An opened window still moves the cover to the ventilation position in the quiet hours.\n↳ {inh_quiet_window}"
+              }
+            },
+            "maintenance": {
+              "name": "Maintenance",
+              "data": {
+                "maintenance_drives": "Service after drives",
+                "calibrate_days": "Calibration every"
+              },
+              "data_description": {
+                "maintenance_drives": "After this many drives of ASC since the last service the binary sensor Service due turns on and a message is sent (Notifications). The button Service done counts again from 0. 0 = off.\n↳ {inh_maintenance_drives}",
+                "calibrate_days": "Covers without positions (Timed positions): when the cover has not reached an end stop for this many days, ASC closes it once more at night while it is closed anyway, so the assumed position is right again. 0 = off.\n↳ {inh_calibrate_days}"
               }
             },
             "expert": {
@@ -1966,6 +2001,17 @@
                 "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift.\n↳ {inh_holiday_shift}"
               }
             },
+            "presence_sim": {
+              "name": "Presence simulation",
+              "data": {
+                "holiday_simulation": "Presence simulation on holiday",
+                "holiday_sim_drives": "Simulated drives per day"
+              },
+              "data_description": {
+                "holiday_simulation": "While the switch Holiday is on, the cover goes to a random position (20–70 %) for 15–45 minutes now and then by day, and back. Different for every cover and day; protections, shading and windows win.\n↳ {inh_holiday_simulation}",
+                "holiday_sim_drives": "How many times a day the presence simulation moves the cover (between one hour after the morning and one hour before the evening drive).\n↳ {inh_holiday_sim_drives}"
+              }
+            },
             "tv": {
               "name": "TV privacy",
               "data": {
@@ -2444,6 +2490,17 @@
                 "quiet_start_entity": "Start from an input_datetime or time entity; wins over the fixed time.\n↳ {inh_quiet_start_entity}",
                 "quiet_end_entity": "End from an input_datetime or time entity; wins over the fixed time.\n↳ {inh_quiet_end_entity}",
                 "quiet_window": "An opened window still moves the cover to the ventilation position in the quiet hours.\n↳ {inh_quiet_window}"
+              }
+            },
+            "maintenance": {
+              "name": "Maintenance",
+              "data": {
+                "maintenance_drives": "Service after drives",
+                "calibrate_days": "Calibration every"
+              },
+              "data_description": {
+                "maintenance_drives": "After this many drives of ASC since the last service the binary sensor Service due turns on and a message is sent (Notifications). The button Service done counts again from 0. 0 = off.\n↳ {inh_maintenance_drives}",
+                "calibrate_days": "Covers without positions (Timed positions): when the cover has not reached an end stop for this many days, ASC closes it once more at night while it is closed anyway, so the assumed position is right again. 0 = off.\n↳ {inh_calibrate_days}"
               }
             },
             "expert": {
@@ -2926,6 +2983,17 @@
               "data_description": {
                 "summer_no_close": "In summer (period below) the evening drive and privacy do not close. Sleep, self defense and protections still close.\n↳ {inh_summer_no_close}",
                 "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift.\n↳ {inh_holiday_shift}"
+              }
+            },
+            "presence_sim": {
+              "name": "Presence simulation",
+              "data": {
+                "holiday_simulation": "Presence simulation on holiday",
+                "holiday_sim_drives": "Simulated drives per day"
+              },
+              "data_description": {
+                "holiday_simulation": "While the switch Holiday is on, the cover goes to a random position (20–70 %) for 15–45 minutes now and then by day, and back. Different for every cover and day; protections, shading and windows win.\n↳ {inh_holiday_simulation}",
+                "holiday_sim_drives": "How many times a day the presence simulation moves the cover (between one hour after the morning and one hour before the evening drive).\n↳ {inh_holiday_sim_drives}"
               }
             },
             "force": {
@@ -3520,6 +3588,10 @@
         "panic_entities": "Panic input",
         "panic_latch": "Panic stays until reset",
         "holiday_shift": "Holiday: shift the times up to",
+        "holiday_simulation": "Presence simulation on holiday",
+        "holiday_sim_drives": "Simulated drives per day",
+        "maintenance_drives": "Service after drives",
+        "calibrate_days": "Calibration every",
         "wiggle_value": "Wiggle by",
         "wiggle_wait": "Wiggle wait",
         "lockout_entity": "Hardware lock",
@@ -3539,6 +3611,7 @@
         "notify_stuck": "Cover stuck",
         "notify_alarm": "Emergency and panic",
         "notify_warning": "Storm and hail warning",
+        "notify_maintenance": "Service due",
         "privacy_up_mode": "Morning: start",
         "privacy_up_minutes": "Morning: minutes before opening",
         "privacy_up_workday": "On days off from the workday time",
@@ -4063,6 +4136,9 @@
       },
       "hail_protection": {
         "name": "Hail protection"
+      },
+      "holiday_simulation": {
+        "name": "Presence simulation on holiday"
       }
     },
     "binary_sensor": {
@@ -4128,6 +4204,9 @@
       },
       "panic": {
         "name": "Panic"
+      },
+      "maintenance": {
+        "name": "Service due"
       }
     },
     "sensor": {
@@ -4162,6 +4241,7 @@
           "trigger": "External trigger",
           "tv": "TV privacy",
           "wake": "Wake-up light",
+          "presence": "Presence simulation",
           "wiggle": "Wiggle",
           "hot_day": "Hot day",
           "glare": "Glare protection",
@@ -4265,6 +4345,9 @@
       },
       "simulated_drive": {
         "name": "Simulated drive"
+      },
+      "drives": {
+        "name": "Drives"
       }
     },
     "button": {
@@ -4303,6 +4386,9 @@
       },
       "global_onboarding": {
         "name": "Show getting started"
+      },
+      "maintenance_done": {
+        "name": "Service done"
       }
     },
     "select": {
@@ -5038,6 +5124,15 @@
       },
       "pos_wake": {
         "name": "Wake-up position"
+      },
+      "holiday_sim_drives": {
+        "name": "Simulated drives per day"
+      },
+      "maintenance_drives": {
+        "name": "Service after drives"
+      },
+      "calibrate_days": {
+        "name": "Calibration every"
       }
     },
     "cover": {
@@ -5322,6 +5417,15 @@
     },
     "notify_action_clear_panic": {
       "message": "Reset panic"
+    },
+    "logbook_maintenance": {
+      "message": "service due after {drives} drives"
+    },
+    "notify_maintenance": {
+      "message": "{name}: service due after {drives} drives."
+    },
+    "notify_action_service_done": {
+      "message": "Service done"
     }
   },
   "issues": {

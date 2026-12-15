@@ -29,6 +29,8 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 13. [Sturm- und Hagelwarnung des Wetterdienstes](#13-sturm--und-hagelwarnung-des-wetterdienstes)
 14. [Rollläden per Sprache steuern (Assist, Alexa, Google)](#14-rollläden-per-sprache-steuern-assist-alexa-google)
 15. [Mitteilungen aufs Handy mit Knöpfen](#15-mitteilungen-aufs-handy-mit-knöpfen)
+16. [Urlaub: Anwesenheit vortäuschen](#16-urlaub-anwesenheit-vortäuschen)
+17. [Wartung und Fahrten im Blick](#17-wartung-und-fahrten-im-blick)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -237,3 +239,22 @@ Eine Fahrt per Sprache zählt wie eine Handfahrt: Die Automatik wartet danach (m
 
 Die Nachricht hat Knöpfe, z. B. *Schließen* beim Regen, *Nochmal fahren* oder *Automatik aus*, wenn ein Rollladen
 hängt, und *Notfall zurücksetzen*. Ohne Handy: *Auch als Benachrichtigung in Home Assistant* einschalten.
+
+## 16. Urlaub: Anwesenheit vortäuschen
+
+1. Am Rollladen (oder im Profil bzw. global), Seite *Sonderfunktionen*, Gruppe *Anwesenheitssimulation*:
+   **Anwesenheitssimulation im Urlaub** einschalten, optional *Simulierte Fahrten pro Tag* (Standard 2).
+2. **Speichern**.
+3. Im Urlaub den Schalter **Urlaub** am zentralen Gerät einschalten (z. B. per Automation aus dem Kalender).
+
+Dann fährt der Rollladen tagsüber ab und zu halb zu und wieder auf, jeden Tag anders. Morgen- und Abendfahrt
+verschieben sich zusätzlich um zufällige Minuten (*Urlaub: Zeiten verschieben bis*).
+
+## 17. Wartung und Fahrten im Blick
+
+1. Am Rollladen (oder global), Seite *Fahrverhalten*, Gruppe *Wartung*: **Wartung nach Fahrten** setzen, z. B.
+   5000.
+2. **Speichern**.
+
+Der Sensor **Fahrten** zeigt, wie oft ASC gefahren ist (heute, gesamt, Motorlaufzeit). Ist die Wartung fällig,
+geht **Wartung fällig** an und eine Mitteilung kommt. Nach der Wartung den Knopf **Wartung erledigt** drücken.

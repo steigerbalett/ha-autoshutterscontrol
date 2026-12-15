@@ -360,6 +360,17 @@
               "quiet_window": "Ein geöffnetes Fenster fährt den Rollladen auch in der Ruhezeit auf die Lüftungsposition."
             }
           },
+          "maintenance": {
+            "name": "Wartung",
+            "data": {
+              "maintenance_drives": "Wartung nach Fahrten",
+              "calibrate_days": "Kalibrieren alle"
+            },
+            "data_description": {
+              "maintenance_drives": "Nach so vielen Fahrten von ASC seit der letzten Wartung geht der Binärsensor Wartung fällig an und es kommt eine Nachricht (Mitteilungen). Der Knopf Wartung erledigt zählt wieder ab 0. 0 = aus.",
+              "calibrate_days": "Rollläden ohne Positionen (Positionen über Fahrzeit): Hat der Rollladen so viele Tage keinen Endanschlag erreicht, schließt ASC ihn nachts noch einmal ganz, während er ohnehin zu ist, damit die angenommene Position wieder stimmt. 0 = aus."
+            }
+          },
           "expert": {
             "name": "Experten",
             "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -891,6 +902,17 @@
               "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung."
             }
           },
+          "presence_sim": {
+            "name": "Anwesenheitssimulation",
+            "data": {
+              "holiday_simulation": "Anwesenheitssimulation im Urlaub",
+              "holiday_sim_drives": "Simulierte Fahrten pro Tag"
+            },
+            "data_description": {
+              "holiday_simulation": "Solange der Schalter Urlaub an ist, fährt der Rollladen tagsüber ab und zu für 15–45 Minuten auf eine zufällige Position (20–70 %) und zurück. Für jeden Rollladen und Tag anders; Schutzfunktionen, Beschattung und Fenster gehen vor.",
+              "holiday_sim_drives": "Wie oft am Tag die Anwesenheitssimulation den Rollladen bewegt (zwischen einer Stunde nach der Morgenfahrt und einer Stunde vor der Abendfahrt)."
+            }
+          },
           "alarm": {
             "name": "Notfall / Rauch / Alarm und Panik",
             "data": {
@@ -997,7 +1019,8 @@
               "notify_rain": "Regen bei offenem Fenster",
               "notify_stuck": "Rollladen hängt",
               "notify_alarm": "Notfall und Panik",
-              "notify_warning": "Sturm- und Hagelwarnung"
+              "notify_warning": "Sturm- und Hagelwarnung",
+              "notify_maintenance": "Wartung fällig"
             },
             "data_description": {
               "notify_services": "Benachrichtigungsaktionen deiner Handys, durch Komma getrennt, z. B. notify.mobile_app_pixel_8, notify.mobile_app_iphone. Die Home-Assistant-App zeigt Knöpfe (z. B. Schließen, Nochmal fahren, Notfall zurücksetzen). Leer: keine Nachrichten aufs Handy.",
@@ -1005,7 +1028,8 @@
               "notify_rain": "Nachricht, wenn der Regenschutz an einem offenen Fenster greift (Knopf Schließen).",
               "notify_stuck": "Nachricht, wenn ein Rollladen nicht angekommen ist, auch nicht beim zweiten Versuch (Knöpfe Nochmal fahren, Automatik aus).",
               "notify_alarm": "Nachricht bei einem Notfall (Rauch, Alarm) und bei Panik (Knopf Zurücksetzen).",
-              "notify_warning": "Nachricht, wenn eine Sturm- oder Hagelwarnung beginnt (Seite Schutz)."
+              "notify_warning": "Nachricht, wenn eine Sturm- oder Hagelwarnung beginnt (Seite Schutz).",
+              "notify_maintenance": "Nachricht, wenn ein Rollladen eine Wartung braucht (Seite Fahrverhalten, Wartung nach Fahrten; Knopf Wartung erledigt)."
             }
           }
         }
@@ -1415,6 +1439,17 @@
                 "quiet_start_entity": "Beginn aus einem input_datetime oder einer Zeit-Entität; gilt vor der festen Zeit.\n↳ {inh_quiet_start_entity}",
                 "quiet_end_entity": "Ende aus einem input_datetime oder einer Zeit-Entität; gilt vor der festen Zeit.\n↳ {inh_quiet_end_entity}",
                 "quiet_window": "Ein geöffnetes Fenster fährt den Rollladen auch in der Ruhezeit auf die Lüftungsposition.\n↳ {inh_quiet_window}"
+              }
+            },
+            "maintenance": {
+              "name": "Wartung",
+              "data": {
+                "maintenance_drives": "Wartung nach Fahrten",
+                "calibrate_days": "Kalibrieren alle"
+              },
+              "data_description": {
+                "maintenance_drives": "Nach so vielen Fahrten von ASC seit der letzten Wartung geht der Binärsensor Wartung fällig an und es kommt eine Nachricht (Mitteilungen). Der Knopf Wartung erledigt zählt wieder ab 0. 0 = aus.\n↳ {inh_maintenance_drives}",
+                "calibrate_days": "Rollläden ohne Positionen (Positionen über Fahrzeit): Hat der Rollladen so viele Tage keinen Endanschlag erreicht, schließt ASC ihn nachts noch einmal ganz, während er ohnehin zu ist, damit die angenommene Position wieder stimmt. 0 = aus.\n↳ {inh_calibrate_days}"
               }
             },
             "expert": {
@@ -1966,6 +2001,17 @@
                 "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung.\n↳ {inh_holiday_shift}"
               }
             },
+            "presence_sim": {
+              "name": "Anwesenheitssimulation",
+              "data": {
+                "holiday_simulation": "Anwesenheitssimulation im Urlaub",
+                "holiday_sim_drives": "Simulierte Fahrten pro Tag"
+              },
+              "data_description": {
+                "holiday_simulation": "Solange der Schalter Urlaub an ist, fährt der Rollladen tagsüber ab und zu für 15–45 Minuten auf eine zufällige Position (20–70 %) und zurück. Für jeden Rollladen und Tag anders; Schutzfunktionen, Beschattung und Fenster gehen vor.\n↳ {inh_holiday_simulation}",
+                "holiday_sim_drives": "Wie oft am Tag die Anwesenheitssimulation den Rollladen bewegt (zwischen einer Stunde nach der Morgenfahrt und einer Stunde vor der Abendfahrt).\n↳ {inh_holiday_sim_drives}"
+              }
+            },
             "tv": {
               "name": "TV-Sichtschutz",
               "data": {
@@ -2444,6 +2490,17 @@
                 "quiet_start_entity": "Beginn aus einem input_datetime oder einer Zeit-Entität; gilt vor der festen Zeit.\n↳ {inh_quiet_start_entity}",
                 "quiet_end_entity": "Ende aus einem input_datetime oder einer Zeit-Entität; gilt vor der festen Zeit.\n↳ {inh_quiet_end_entity}",
                 "quiet_window": "Ein geöffnetes Fenster fährt den Rollladen auch in der Ruhezeit auf die Lüftungsposition.\n↳ {inh_quiet_window}"
+              }
+            },
+            "maintenance": {
+              "name": "Wartung",
+              "data": {
+                "maintenance_drives": "Wartung nach Fahrten",
+                "calibrate_days": "Kalibrieren alle"
+              },
+              "data_description": {
+                "maintenance_drives": "Nach so vielen Fahrten von ASC seit der letzten Wartung geht der Binärsensor Wartung fällig an und es kommt eine Nachricht (Mitteilungen). Der Knopf Wartung erledigt zählt wieder ab 0. 0 = aus.\n↳ {inh_maintenance_drives}",
+                "calibrate_days": "Rollläden ohne Positionen (Positionen über Fahrzeit): Hat der Rollladen so viele Tage keinen Endanschlag erreicht, schließt ASC ihn nachts noch einmal ganz, während er ohnehin zu ist, damit die angenommene Position wieder stimmt. 0 = aus.\n↳ {inh_calibrate_days}"
               }
             },
             "expert": {
@@ -2926,6 +2983,17 @@
               "data_description": {
                 "summer_no_close": "Im Sommer (Zeitraum unten) schließen Abendfahrt und Sichtschutz nicht. Schlafen, Selbstschutz und Schutzfunktionen schließen weiter.\n↳ {inh_summer_no_close}",
                 "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung.\n↳ {inh_holiday_shift}"
+              }
+            },
+            "presence_sim": {
+              "name": "Anwesenheitssimulation",
+              "data": {
+                "holiday_simulation": "Anwesenheitssimulation im Urlaub",
+                "holiday_sim_drives": "Simulierte Fahrten pro Tag"
+              },
+              "data_description": {
+                "holiday_simulation": "Solange der Schalter Urlaub an ist, fährt der Rollladen tagsüber ab und zu für 15–45 Minuten auf eine zufällige Position (20–70 %) und zurück. Für jeden Rollladen und Tag anders; Schutzfunktionen, Beschattung und Fenster gehen vor.\n↳ {inh_holiday_simulation}",
+                "holiday_sim_drives": "Wie oft am Tag die Anwesenheitssimulation den Rollladen bewegt (zwischen einer Stunde nach der Morgenfahrt und einer Stunde vor der Abendfahrt).\n↳ {inh_holiday_sim_drives}"
               }
             },
             "force": {
@@ -3520,6 +3588,10 @@
         "panic_entities": "Panik-Eingang",
         "panic_latch": "Panik bleibt bis zum Zurücksetzen",
         "holiday_shift": "Urlaub: Zeiten verschieben bis",
+        "holiday_simulation": "Anwesenheitssimulation im Urlaub",
+        "holiday_sim_drives": "Simulierte Fahrten pro Tag",
+        "maintenance_drives": "Wartung nach Fahrten",
+        "calibrate_days": "Kalibrieren alle",
         "wiggle_value": "Wackeln um",
         "wiggle_wait": "Wartezeit beim Wackeln",
         "lockout_entity": "Hardware-Sperre",
@@ -3539,6 +3611,7 @@
         "notify_stuck": "Rollladen hängt",
         "notify_alarm": "Notfall und Panik",
         "notify_warning": "Sturm- und Hagelwarnung",
+        "notify_maintenance": "Wartung fällig",
         "privacy_up_mode": "Morgens: Start",
         "privacy_up_minutes": "Morgens: Minuten vor dem Öffnen",
         "privacy_up_workday": "Am freien Tag ab der Arbeitstag-Zeit",
@@ -4063,6 +4136,9 @@
       },
       "hail_protection": {
         "name": "Hagelschutz"
+      },
+      "holiday_simulation": {
+        "name": "Anwesenheitssimulation im Urlaub"
       }
     },
     "binary_sensor": {
@@ -4128,6 +4204,9 @@
       },
       "panic": {
         "name": "Panik"
+      },
+      "maintenance": {
+        "name": "Wartung fällig"
       }
     },
     "sensor": {
@@ -4162,6 +4241,7 @@
           "trigger": "Externer Trigger",
           "tv": "TV-Sichtschutz",
           "wake": "Wecklicht",
+          "presence": "Anwesenheitssimulation",
           "wiggle": "Wackeln",
           "hot_day": "Heißer Tag",
           "glare": "Blendschutz",
@@ -4265,6 +4345,9 @@
       },
       "simulated_drive": {
         "name": "Simulierte Fahrt"
+      },
+      "drives": {
+        "name": "Fahrten"
       }
     },
     "button": {
@@ -4303,6 +4386,9 @@
       },
       "global_onboarding": {
         "name": "Erste Schritte zeigen"
+      },
+      "maintenance_done": {
+        "name": "Wartung erledigt"
       }
     },
     "select": {
@@ -5038,6 +5124,15 @@
       },
       "pos_wake": {
         "name": "Weckposition"
+      },
+      "holiday_sim_drives": {
+        "name": "Simulierte Fahrten pro Tag"
+      },
+      "maintenance_drives": {
+        "name": "Wartung nach Fahrten"
+      },
+      "calibrate_days": {
+        "name": "Kalibrieren alle"
       }
     },
     "cover": {
@@ -5322,6 +5417,15 @@
     },
     "notify_action_clear_panic": {
       "message": "Panik zurücksetzen"
+    },
+    "logbook_maintenance": {
+      "message": "Wartung fällig nach {drives} Fahrten"
+    },
+    "notify_maintenance": {
+      "message": "{name}: Wartung fällig nach {drives} Fahrten."
+    },
+    "notify_action_service_done": {
+      "message": "Wartung erledigt"
     }
   },
   "issues": {

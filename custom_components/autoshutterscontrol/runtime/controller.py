@@ -148,6 +148,9 @@ class CoverController(
         self._inputs: dict[str, Any] = {}
         # Wake-up light: share of the way open (0..1) and until when it stays open after the alarm
         self.wake: float | None = None
+        # Presence simulation on holiday: position now, and the plan of the day
+        self.presence: int | None = None
+        self._presence_plan: tuple[date, list[tuple[datetime, datetime, int]]] | None = None
         # A message about rain at the open window is shown (removed when the rain protection ends)
         self._rain_notice = False
         self._wake_hold: datetime | None = None
@@ -277,6 +280,7 @@ class CoverController(
         self._subscribe()
         self._check_cover_exists(None)
         self._calendar.clear()
+        self._presence_plan = None
         self._holidays = set()
         self.window_state = self._read_window()
         self._refresh_holidays(force=True)

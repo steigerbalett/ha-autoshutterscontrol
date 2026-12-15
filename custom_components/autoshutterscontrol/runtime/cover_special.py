@@ -18,12 +18,20 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from ..const import DOMAIN, SWITCH_ADVENT, SWITCH_HARDWARE_LOCK, SWITCH_MORNING, SWITCH_SELF_DEFENSE
+from ..const import (
+    DOMAIN,
+    SWITCH_ADVENT,
+    SWITCH_HARDWARE_LOCK,
+    SWITCH_HOLIDAY,
+    SWITCH_MORNING,
+    SWITCH_SELF_DEFENSE,
+)
 from ..engine.arbiter import (
     REASON_WIGGLE,
     TRIGGER_EXTERNAL,
     TRIGGER_FORCE,
     TRIGGER_NIGHT,
+    TRIGGER_PRESENCE,
     TRIGGER_RELEASE,
     TRIGGER_RESIDENTS,
     TRIGGER_RESUME,
@@ -31,13 +39,15 @@ from ..engine.arbiter import (
     TRIGGER_TV,
     TRIGGER_WAKE,
 )
-from ..engine.daynight import DOWN, effective_up
+from ..engine.daynight import DOWN, effective_down, effective_up
 from ..engine.period import in_period, parse_day
 from ..engine.residents import SLEEPING, presence_allows, self_defense_due
 from ..engine.settings import LOCKOUT_HARD, RES_ABSENT, TYPE_AWNING, WINDOW_OPEN, WINDOW_TILTED
 from ..engine.special import (
     advent_active,
     parse_alarm,
+    presence_now,
+    presence_plan,
     trigger_position,
     tv_dark,
     tv_entity_on,
@@ -52,6 +62,8 @@ if TYPE_CHECKING:
 
 # After the alarm the cover stays open this long at most, unless the day starts before
 WAKE_HOLD = timedelta(hours=3)
+# Presence simulation: not right after the morning or before the evening drive
+PRESENCE_MARGIN = timedelta(hours=1)
 
 
 class SpecialMixin:
@@ -140,6 +152,45 @@ class SpecialMixin:
         self.debug("tv", active=want, states=self.tv_states())
         self.notify()
         self.evaluate(TRIGGER_TV)
+
+    # --- presence simulation on holiday ---------------------------------------------
+
+    def presence_plan(self, now: datetime) -> list[tuple[datetime, datetime, int]]:
+        """Random drives of today (from one hour after the morning to one before the evening drive)."""
+        today = now.astimezone(self.tz).date()
+        cached = self._presence_plan
+        if cached is not None and cached[0] == today:
+            return cached[1]
+        sched = self.schedule_for(today)
+        marks = self.marks_for(today)
+        start = effective_up(sched, marks) + PRESENCE_MARGIN
+        end = effective_down(sched, marks) - PRESENCE_MARGIN
+        seed = self.manager.data["global"].get("seed", 0)
+        plan = presence_plan(
+            f"{seed}-{self.subentry_id}-{today.isoformat()}-presence",
+            start,
+            end,
+            self.cfg["holiday_sim_drives"],
+        )
+        self._presence_plan = (today, plan)
+        return plan
+
+    def check_presence(self, now: datetime | None = None) -> None:
+        """Holiday with presence simulation: drive to the random position of the plan."""
+        now = now or dt_util.now(self.tz)
+        position = None
+        if (
+            self.cfg["holiday_simulation"]
+            and not self.awning
+            and self.manager.switches[SWITCH_HOLIDAY]
+        ):
+            position = presence_now(self.presence_plan(now), now)
+        if position == self.presence:
+            return
+        self.presence = position
+        self.debug("presence", position=position)
+        self.notify()
+        self.evaluate(TRIGGER_PRESENCE)
 
     # --- wake-up light --------------------------------------------------------------
 

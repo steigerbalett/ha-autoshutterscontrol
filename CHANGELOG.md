@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.3-beta.12
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Presence simulation on holiday** (new, page *Special functions*, group *Presence simulation*, default off):
+  while the switch *Holiday* is on, the cover goes *Simulated drives per day* times (default 2) by day to a
+  random position (20–70 %) for 15–45 minutes and back; different for every cover and day. Only instead of
+  "open by day". Last reason *Presence simulation*, flag in the overview.
+- **Statistics and maintenance** (new): diagnostic sensor *Drives* per cover (total; attributes today, since the
+  last service, motor run time). *Service after drives* (page *Drive behaviour*, group *Maintenance*, 0 = off)
+  turns on the binary sensor *Service due* with a logbook entry and a notification; button *Service done*.
+- **Calibration of timed covers** (*Calibration every*, default 7 days): a cover with *Timed positions* that has
+  not reached an end stop for this long is closed once more at night while it is closed anyway.
+- Notifications: *Service due* (button *Service done*).
+- The icons of the overview page are read when the page asks first, not at the start (a test flaked).
+- Help (EN, DE, FR): presence simulation, drives and service.
 ## 2026.12.3-beta.11
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

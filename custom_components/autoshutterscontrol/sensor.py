@@ -31,6 +31,7 @@ from .engine.arbiter import (
     REASON_NIGHT,
     REASON_NIGHT_CLOSE,
     REASON_PANIC,
+    REASON_PRESENCE,
     REASON_PRIVACY_DOWN,
     REASON_PRIVACY_UP,
     REASON_RAIN,
@@ -82,6 +83,7 @@ REASONS = [
     REASON_TRIGGER,
     REASON_TV,
     REASON_WAKE,
+    REASON_PRESENCE,
     REASON_HAIL,
     REASON_WIGGLE,
     REASON_SERVICE,
@@ -125,6 +127,7 @@ async def async_setup_entry(
                 TargetSensor(controller),
                 BlockedBySensor(controller),
                 SimulatedSensor(controller),
+                DrivesSensor(controller),
             ],
             config_subentry_id=controller.subentry_id,
         )
@@ -410,3 +413,28 @@ class SimulatedSensor(AscCoverEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         simulated = self.controller.state.get("simulated") or {}
         return {k: simulated.get(k) for k in ("reason", "trigger", "tilt", "time")}
+
+
+class DrivesSensor(AscCoverEntity, SensorEntity):
+    """Drives of ASC in total; today, since the last service and the motor run time as attributes."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(self, controller: CoverController) -> None:
+        super().__init__(controller, "drives")
+
+    @property
+    def native_value(self) -> int:
+        return self.controller.stats.get("total", 0)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        stats = self.controller.stats
+        return {
+            "today": self.controller.drives_today(),
+            "since_service": stats.get("since_service", 0),
+            "motor_runtime_h": round(stats.get("motor", 0.0) / 3600, 2),
+            "last_service": stats.get("service"),
+            "last_calibration": stats.get("calibrated"),
+        }

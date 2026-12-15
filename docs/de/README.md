@@ -537,6 +537,11 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   bis* (Standard 30), Morgen und Abend unabhängig, für jeden Rollladen anders und nach einem Neustart gleich.
   Die Verschiebung gilt nach den frühesten und spätesten Zeiten, darf diese also verlassen. Urlaub zählt
   außerdem als „niemand zu Hause“ für die Hitzegrenzen und den Blendschutz.
+  **Anwesenheitssimulation** (Gruppe *Anwesenheitssimulation*, Standard aus): Im Urlaub fährt der Rollladen
+  tagsüber *Simulierte Fahrten pro Tag* mal (Standard 2) für 15–45 Minuten auf eine zufällige Position
+  (20–70 %) und zurück, zwischen einer Stunde nach der Morgenfahrt und einer Stunde vor der Abendfahrt. Für
+  jeden Rollladen und Tag anders. Nur statt „tagsüber offen“: Beschattung, Schutz, Fenster und Sichtschutz
+  gehen vor. Letzter Grund *Anwesenheitssimulation*.
 - **Sperre**: Auswahl *Sperre* je Rollladen oder Aktion `autoshutterscontrol.set_lock` mit `mode` (`hold`,
   `open`, `closed`, `none`) und optional `duration` in Minuten, z. B. *Zu erzwingen* für 120 Minuten beim
   Filmabend. *Halten*: keine automatischen Fahrten außer Zwang und Schutz. *Auf/Zu erzwingen*: ganz auf bzw.
@@ -618,6 +623,7 @@ Global, Seite *Zusatzbedingungen und -aktionen*, Gruppe *Mitteilungen*:
     *Nochmal fahren* (zum Ziel) und *Automatik aus* (für diesen Rollladen).
   - **Notfall und Panik**: Knöpfe *Notfall zurücksetzen* und *Panik zurücksetzen*.
   - **Sturm- und Hagelwarnung**: wenn eine Warnung beginnt (Seite *Schutz*, *Unwetterwarnungen*).
+  - **Wartung fällig**: Knopf *Wartung erledigt*.
 
 Die Texte kommen in der Sprache von Home Assistant. Ohne Benachrichtigungsdienste und ohne die Benachrichtigung
 in Home Assistant wird nichts gesendet.
@@ -634,6 +640,18 @@ in Home Assistant wird nichts gesendet.
 
 Nachgeholt wird mit allen Regeln (Übersteuerung, Aussperrschutz, Fenster …). Der Zustand (Übersteuerung,
 erledigte Fahrten, Schutzfunktionen) liegt im Speicher von Home Assistant und überlebt jeden Neustart.
+
+## Statistik und Wartung
+
+- Der Diagnosesensor **Fahrten** je Rollladen zählt die Fahrten von ASC; Attribute: Fahrten heute, seit der
+  letzten Wartung, Motorlaufzeit in Stunden (aus Fahrweg und Fahrzeit), letzte Wartung und letzte
+  Kalibrierung.
+- **Wartung nach Fahrten** (Seite *Fahrverhalten*, Gruppe *Wartung*, Standard 0 = aus): nach so vielen Fahrten
+  geht der Binärsensor **Wartung fällig** an, ein Logbucheintrag und eine Mitteilung kommen (Knopf *Wartung
+  erledigt*). Der Knopf **Wartung erledigt** am Rollladen zählt wieder ab 0.
+- **Kalibrieren alle** (Standard 7 Tage, nur mit *Positionen über Fahrzeit*): Hat der Rollladen so lange keinen
+  Endanschlag erreicht, schließt ASC ihn nachts noch einmal ganz, solange er ohnehin zu ist und zu bleiben
+  soll. So stimmt die angenommene Position wieder. 0 = aus.
 
 ## Prüfung, Logbuch und Diagnose
 

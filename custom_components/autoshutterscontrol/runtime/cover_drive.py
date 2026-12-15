@@ -28,7 +28,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
-from ..const import DOMAIN, EVENT_DRIVE
+from ..const import DOMAIN, EVENT_DRIVE, SWITCH_AUTOMATIC, SWITCH_PAUSE
 from ..engine.arbiter import (
     REASON_MANUAL,
     REASON_SERVICE,
@@ -51,7 +51,7 @@ from .common import (
     _iso,
     _parse,
 )
-from .notify import NOTIFY_STUCK
+from .notify import NOTIFY_MAINTENANCE, NOTIFY_STUCK
 
 if TYPE_CHECKING:
     pass
@@ -193,6 +193,7 @@ class DriveMixin:
             "tilt": tilt,
             "time": _iso(now),
         }
+        self._count_drive(position, now)
         self._save()
         self.hass.bus.async_fire(
             EVENT_DRIVE,
@@ -219,6 +220,109 @@ class DriveMixin:
             context,
         )
         self.notify()
+
+    # --- statistics and maintenance ---------------------------------------------
+
+    @property
+    def stats(self) -> dict[str, Any]:
+        """Drives (total, today, since the last service), motor run time, calibration."""
+        return self.state.setdefault("stats", {})
+
+    def drives_today(self, now: datetime | None = None) -> int:
+        today = (now or dt_util.utcnow()).astimezone(self.tz).date().isoformat()
+        return self.stats.get("today", 0) if self.stats.get("day") == today else 0
+
+    @property
+    def maintenance_due(self) -> bool:
+        limit = self.cfg["maintenance_drives"]
+        return bool(limit) and self.stats.get("since_service", 0) >= limit
+
+    def _count_drive(self, position: int, now: datetime) -> None:
+        stats = self.stats
+        today = now.astimezone(self.tz).date().isoformat()
+        if stats.get("day") != today:
+            stats["day"] = today
+            stats["today"] = 0
+        stats["today"] = stats.get("today", 0) + 1
+        stats["total"] = stats.get("total", 0) + 1
+        due_before = self.maintenance_due
+        stats["since_service"] = stats.get("since_service", 0) + 1
+        # Motor run time: the way of the drive at the travel time of its direction
+        start = self._drive_start
+        if start is not None:
+            up = position > start
+            travel = (
+                self.cfg["travel_time_up" if up else "travel_time_down"] or self.cfg["drive_time"]
+            )
+            stats["motor"] = round(
+                stats.get("motor", 0.0) + abs(position - start) / 100 * float(travel), 1
+            )
+        if position in (0, 100):
+            # A drive to an end: the end stop sets a cover without positions right again
+            stats["end_run"] = _iso(now)
+        if self.maintenance_due and not due_before:
+            self._logbook("logbook_maintenance", drives=stats["since_service"])
+            self.manager.notifier.send(
+                NOTIFY_MAINTENANCE,
+                subentry_id=self.subentry_id,
+                name=self.name,
+                drives=stats["since_service"],
+            )
+
+    @callback
+    def maintenance_done(self) -> None:
+        """Button: the service is done, count again from 0."""
+        self.stats["since_service"] = 0
+        self.stats["service"] = _iso(dt_util.utcnow())
+        self._save()
+        self.manager.notifier.dismiss(NOTIFY_MAINTENANCE, self.subentry_id)
+        self.notify()
+
+    def check_calibration(self, now: datetime) -> None:
+        """Covers without positions (timed): once in a while a stroke to the end stop at night.
+
+        Only while the cover is closed anyway and should stay closed: it moves to the end
+        stop, which sets the assumed position right again.
+        """
+        days = self.cfg["calibrate_days"]
+        if not days or not self.cfg["timed_position"] or self.simulation or self.is_day(now):
+            return
+        state = self.cover_state
+        if state is None or state.attributes.get(ATTR_SUPPORTED_FEATURES, 0) & (
+            CoverEntityFeature.SET_POSITION
+        ):
+            return
+        last = _parse(self.stats.get("end_run"))
+        if last is None:
+            # Not known yet (e.g. after the update): count from now
+            self.stats["end_run"] = _iso(now)
+            self._save()
+            return
+        if now - last < timedelta(days=days):
+            return
+        if self.current_position() != 0 or self.lockout_now or self.moving:
+            return
+        target = self.target()
+        if (
+            target.position != 0
+            or not self.switches[SWITCH_AUTOMATIC]
+            or not self.manager.switches[SWITCH_AUTOMATIC]
+            or self.switches[SWITCH_PAUSE]
+            or self.manager.switches[SWITCH_PAUSE]
+        ):
+            return
+        self.stats["end_run"] = _iso(now)
+        self.stats["calibrated"] = _iso(now)
+        self._save()
+        self.debug("calibration")
+        context = Context()
+        self._own_contexts.append(context.id)
+        self.manager.send_cover(
+            SERVICE_CLOSE_COVER,
+            {ATTR_ENTITY_ID: self.cover_entity},
+            context,
+            f"{DOMAIN} calibrate {self.cover_entity}",
+        )
 
     # --- did the drive arrive? -------------------------------------------------
 

@@ -29,6 +29,8 @@ sidebar links here with **Help** at the top right.
 13. [Storm and hail warnings of the weather service](#13-storm-and-hail-warnings-of-the-weather-service)
 14. [Control the covers by voice (Assist, Alexa, Google)](#14-control-the-covers-by-voice-assist-alexa-google)
 15. [Messages to the phone with buttons](#15-messages-to-the-phone-with-buttons)
+16. [Holiday: pretend someone is at home](#16-holiday-pretend-someone-is-at-home)
+17. [Keep an eye on drives and service](#17-keep-an-eye-on-drives-and-service)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -231,3 +233,21 @@ A drive by voice counts like a manual drive: the automation waits afterwards (ma
 
 The message has buttons, e.g. *Close* at rain, *Drive again* or *Automatic off* when a cover is stuck, and
 *Reset emergency*. Without a phone: switch on *Also as a notification in Home Assistant*.
+
+## 16. Holiday: pretend someone is at home
+
+1. On the cover (or the profile or globally), page *Special functions*, group *Presence simulation*: switch on
+   **Presence simulation on holiday**, optionally *Simulated drives per day* (default 2).
+2. **Save**.
+3. On holiday switch on **Holiday** of the central device (e.g. from a calendar by an automation).
+
+The cover then goes half down and up again now and then by day, every day differently. The morning and evening
+drives also shift by random minutes (*Holiday: shift the times up to*).
+
+## 17. Keep an eye on drives and service
+
+1. On the cover (or globally), page *Drive behaviour*, group *Maintenance*: set **Service after drives**, e.g. 5000.
+2. **Save**.
+
+The sensor **Drives** shows how often ASC drove (today, in total, motor run time). When a service is due,
+**Service due** turns on and a message comes. After the service press the button **Service done**.

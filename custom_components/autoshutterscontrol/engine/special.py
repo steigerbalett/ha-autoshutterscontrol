@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from datetime import date, datetime, time, timedelta, tzinfo
 import math
+import random
 from typing import Any
 
 from .period import in_period, parse_day
@@ -186,3 +187,42 @@ def warning_on(domain: str, state: str | None, level: float) -> bool:
         return float(value) >= level
     except ValueError:
         return False
+
+
+# Presence simulation: how long a cover stays at its random position (minutes)
+PRESENCE_MINUTES = (15, 45)
+PRESENCE_POSITIONS = (20, 70)
+
+
+def presence_plan(
+    key: str, start: datetime, end: datetime, count: int
+) -> list[tuple[datetime, datetime, int]]:
+    """Random drives of one cover on one day (the same after a restart).
+
+    Up to ``count`` periods between ``start`` and ``end`` (local day time) with a
+    position between 20 and 70 %; periods do not overlap.
+    """
+    rng = random.Random(key)  # noqa: S311
+    out: list[tuple[datetime, datetime, int]] = []
+    if end <= start or count <= 0:
+        return out
+    span = (end - start).total_seconds()
+    for _ in range(count):
+        minutes = rng.randint(*PRESENCE_MINUTES)
+        if span <= minutes * 60:
+            break
+        begin = start + timedelta(seconds=rng.uniform(0, span - minutes * 60))
+        begin = begin.replace(second=0, microsecond=0)
+        finish = begin + timedelta(minutes=minutes)
+        position = rng.randrange(PRESENCE_POSITIONS[0], PRESENCE_POSITIONS[1] + 1, 5)
+        if all(finish <= a or begin >= b for a, b, _ in out):
+            out.append((begin, finish, position))
+    return sorted(out)
+
+
+def presence_now(plan: list[tuple[datetime, datetime, int]], now: datetime) -> int | None:
+    """Position of the presence simulation at ``now``, None outside its periods."""
+    for begin, finish, position in plan:
+        if begin <= now < finish:
+            return position
+    return None
