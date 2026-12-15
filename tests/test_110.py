@@ -53,5 +53,7 @@ async def test_window_direction(hass: HomeAssistant) -> None:
         "azimuth": 192,
         "start": 87,
         "end": 297,
+        "elevation_min": 25.0,
+        "elevation_max": 90.0,
     }
     assert controllers["s2"].summary()["window_direction"]["azimuth"] == 170

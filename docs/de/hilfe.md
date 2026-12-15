@@ -124,12 +124,14 @@ Mehr dazu im Rezept [Südseite](einrichtung.md#südseite-beschattung-bei-sonne-u
 ## 8. Herausfinden, warum ein Rollladen (nicht) fährt
 
 1. Seite *AutoShuttersControl*, Reiter *Übersicht*.
-2. In der Zeile des Rollladens:
+2. Am schnellsten: das **?** neben dem Namen des Rollladens. Es zeigt alle Funktionen, die gerade etwas wollen
+   (höchste Priorität zuerst), welche davon entscheidet und was den Rollladen zurückhält.
+3. In der Kachel bzw. der Zeile des Rollladens:
    - **Ziel**: wo ASC ihn haben will, darunter der Grund.
    - **Nicht gefahren wegen**: warum er nicht dort steht (z. B. Hand, Pause, Aussperrschutz).
    - **Letzte Fahrt**: Grund und Zeit der letzten Fahrt.
-3. Im Logbuch von Home Assistant steht jede Fahrt mit Grund.
-4. Zum Ausprobieren ohne Fahren: den Schalter **Simulation** einschalten.
+4. Im Logbuch von Home Assistant steht jede Fahrt mit Grund.
+5. Zum Ausprobieren ohne Fahren: den Schalter **Simulation** einschalten.
 
 Weiteres unter [Warum fährt der Rollladen (nicht)?](bedienung.md#6-warum-fährt-der-rollladen-nicht) und
 [Wenn etwas nicht klappt](einrichtung.md#12-wenn-etwas-nicht-klappt).

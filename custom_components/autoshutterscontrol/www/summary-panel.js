@@ -57,6 +57,33 @@ const TEXTS = {
     error: "AutoShuttersControl is not loaded.",
     tab_overview: "Overview",
     tab_edit: "Edit covers",
+    tab_sun: "Sun",
+    view: "View",
+    view_tiles: "Room tiles",
+    view_table: "Table",
+    bar_icons: "Icons in the info bar",
+    no_area: "No room",
+    timeline: "Day",
+    tl: {
+      up: "Morning drive", down: "Evening drive", privacy: "Privacy", sun: "Sun on the window",
+      now: "Now", night: "Night",
+    },
+    why: "Why?",
+    why_title: "Why this target?",
+    why_wishes: "What the functions want (highest priority first)",
+    why_winner: "decides",
+    why_blocked: "Not driven because",
+    why_none: "No function wants anything at the moment.",
+    why_priority: "Priority",
+    why_function: "Function",
+    close: "Close",
+    sun_title: "Sun and windows",
+    sun_hint: "The outer circle is the horizon, the middle is straight overhead. The orange line is the path of the sun today, the dot is the sun now. The coloured areas show where the sun is on a window (direction and elevation limits of the shading).",
+    sun_cover: "Window",
+    sun_all: "All covers",
+    sun_below: "The sun is below the horizon.",
+    sun_now: "Sun now",
+    sun_on: "Sun on the window now",
     tab_globals: "Globals",
     quick: "Control",
     quick_show: "Show control",
@@ -156,6 +183,10 @@ const TEXTS = {
       tab_overview: "All covers with their settings and current states",
       tab_globals: "Settings that apply to all covers unless a profile or cover has its own value",
       tab_edit: "Change the settings of one or several covers",
+      tab_sun: "Path of the sun today and the sun range of every window",
+      view: "Room tiles or the table with all details (stored in this browser)",
+      bar_icons: "Show the values of the info bar with icons (stored in this browser)",
+      why: "Which functions want what, and what holds the cover back",
       columns: "Choose the columns of the table (stored in this browser)",
       bar: "Choose the values of the info bar (stored in this browser)",
       temperature: "Outdoor temperature now",
@@ -207,6 +238,7 @@ const TEXTS = {
         shading: "Shading state; below: brightness, threshold and sun",
         window: "Window state from the contacts",
         residents: "Residents status for this cover and its sensors",
+        timeline: "The day of the cover: night, privacy, sun on the window, drives and now",
         entity: "Linked entity; click for its details",
         value: "Current state of the entity",
         setting: "Field the entity is used in",
@@ -274,6 +306,33 @@ const TEXTS = {
     error: "AutoShuttersControl ist nicht geladen.",
     tab_overview: "Übersicht",
     tab_edit: "Rollläden bearbeiten",
+    tab_sun: "Sonne",
+    view: "Ansicht",
+    view_tiles: "Raum-Kacheln",
+    view_table: "Tabelle",
+    bar_icons: "Symbole in der Infoleiste",
+    no_area: "Ohne Raum",
+    timeline: "Tagesablauf",
+    tl: {
+      up: "Morgens öffnen", down: "Abends schließen", privacy: "Sichtschutz", sun: "Sonne am Fenster",
+      now: "Jetzt", night: "Nacht",
+    },
+    why: "Warum?",
+    why_title: "Warum dieses Ziel?",
+    why_wishes: "Was die Funktionen wollen (höchste Priorität zuerst)",
+    why_winner: "entscheidet",
+    why_blocked: "Nicht gefahren, weil",
+    why_none: "Gerade will keine Funktion etwas.",
+    why_priority: "Priorität",
+    why_function: "Funktion",
+    close: "Schließen",
+    sun_title: "Sonne und Fenster",
+    sun_hint: "Der äußere Kreis ist der Horizont, die Mitte ist senkrecht über dir. Die orange Linie ist die Sonnenbahn heute, der Punkt die Sonne jetzt. Die farbigen Flächen zeigen, wo die Sonne auf ein Fenster scheint (Richtung und Höhengrenzen der Beschattung).",
+    sun_cover: "Fenster",
+    sun_all: "Alle Rollläden",
+    sun_below: "Die Sonne ist unter dem Horizont.",
+    sun_now: "Sonne jetzt",
+    sun_on: "Sonne jetzt am Fenster",
     tab_globals: "Global",
     quick: "Steuern",
     quick_show: "Steuern einblenden",
@@ -373,6 +432,10 @@ const TEXTS = {
       tab_overview: "Alle Rollläden mit Einstellungen und aktuellem Zustand",
       tab_globals: "Einstellungen für alle Rollläden, solange ein Profil oder Rollladen keinen eigenen Wert hat",
       tab_edit: "Einstellungen eines oder mehrerer Rollläden ändern",
+      tab_sun: "Sonnenbahn heute und der Sonnenbereich jedes Fensters",
+      view: "Raum-Kacheln oder die Tabelle mit allen Details (in diesem Browser gespeichert)",
+      bar_icons: "Werte der Infoleiste mit Symbolen zeigen (in diesem Browser gespeichert)",
+      why: "Welche Funktion was will und was den Rollladen zurückhält",
       columns: "Spalten der Tabelle auswählen (in diesem Browser gespeichert)",
       bar: "Werte der Leiste auswählen (in diesem Browser gespeichert)",
       temperature: "Außentemperatur jetzt",
@@ -424,6 +487,7 @@ const TEXTS = {
         shading: "Beschattungszustand; darunter Helligkeit, Schwelle und Sonne",
         window: "Fensterzustand aus den Kontakten",
         residents: "Bewohner-Status für diesen Rollladen und seine Sensoren",
+        timeline: "Der Tag des Rollladens: Nacht, Sichtschutz, Sonne am Fenster, Fahrten und jetzt",
         entity: "Verknüpfte Entität; Klick zeigt Details",
         value: "Aktueller Zustand der Entität",
         setting: "Feld, in dem die Entität genutzt wird",
@@ -441,9 +505,9 @@ const TEXTS = {
 // Columns of the cover table that can be switched off (the name is always shown)
 const COLUMNS = [
   "next_up", "next_down", "up_mode", "down_mode", "presence", "shading_mode", "party", "lockout",
-  "last", "position", "target", "blocked", "shading", "window", "residents",
+  "last", "position", "target", "blocked", "shading", "window", "residents", "timeline",
 ];
-const COLUMNS_DEFAULT = COLUMNS.filter((k) => k !== "party" && k !== "residents");
+const COLUMNS_DEFAULT = COLUMNS.filter((k) => !["party", "residents", "timeline"].includes(k));
 const COLUMNS_KEY = "autoshutterscontrol-columns";
 
 // Items of the info bar above the table; day, season and sun times only on request
@@ -453,6 +517,86 @@ const BAR_ITEMS = [
 ];
 const BAR_DEFAULT = BAR_ITEMS.filter((k) => !["day", "season", "sun_times"].includes(k));
 const BAR_KEY = "autoshutterscontrol-bar";
+// Icons of the info bar (Material Design Icons, shown with ha-icon)
+const BAR_ICONS = {
+  sun: "mdi:weather-sunny", forecast: "mdi:thermometer-lines", house: "mdi:home-account",
+  brightness: "mdi:brightness-6", protections: "mdi:shield-check", temperature: "mdi:thermometer",
+  wind: "mdi:weather-windy", rain: "mdi:weather-rainy", day: "mdi:calendar-today",
+  season: "mdi:snowflake-thermometer", sun_times: "mdi:weather-sunset",
+};
+const BAR_ICONS_KEY = "autoshutterscontrol-bar-icons";
+// Room tiles or the table (per browser)
+const VIEW_KEY = "autoshutterscontrol-view";
+
+// Local storage that may be missing (private mode): the choice lasts until a reload
+function loadSetting(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : value;
+  } catch (_err) {
+    return fallback;
+  }
+}
+
+function saveSetting(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (_err) {
+    // nothing stored
+  }
+}
+
+// Minutes since local midnight in the time zone of Home Assistant (or of the browser)
+function dayMinutes(hass, iso) {
+  if (!iso) return null;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: timeZone(hass),
+  }).formatToParts(new Date(iso));
+  const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+  return get("hour") * 60 + get("minute");
+}
+
+// A cover as a small picture: 0 % closed, 100 % open (same look as the dashboard card)
+function shutterSvg(position, target, awning) {
+  const pos = Math.max(0, Math.min(100, Number(position ?? 0)));
+  const hasTarget = target !== null && target !== undefined;
+  if (awning) {
+    const len = 10 + pos * 0.8;
+    const tx = hasTarget ? 10 + Number(target) * 0.8 : null;
+    return `<svg viewBox="0 0 100 70" class="shutter" aria-hidden="true">
+      <rect x="2" y="4" width="6" height="62" rx="1" class="wall"/>
+      <rect x="6" y="6" width="8" height="6" rx="2" class="box"/>
+      <line x1="10" y1="10" x2="${len}" y2="${10 + pos * 0.25}" class="cloth"/>
+      <line x1="10" y1="40" x2="${len}" y2="${10 + pos * 0.25}" class="arm"/>
+      ${tx === null ? "" : `<circle cx="${tx}" cy="${10 + Number(target) * 0.25}" r="2.2" class="target"/>`}
+    </svg>`;
+  }
+  const top = 10;
+  const height = 54;
+  const curtain = (height * (100 - pos)) / 100;
+  const slats = [];
+  for (let y = top + curtain - 4; y > top; y -= 4.5) {
+    slats.push(`<line x1="12" x2="88" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="slat"/>`);
+  }
+  const ty = hasTarget ? top + (height * (100 - Math.max(0, Math.min(100, Number(target))))) / 100 : null;
+  return `<svg viewBox="0 0 100 70" class="shutter" aria-hidden="true">
+    <rect x="8" y="4" width="84" height="64" rx="3" class="frame"/>
+    <rect x="12" y="${top}" width="76" height="${height}" class="glass"/>
+    <line x1="50" x2="50" y1="${top}" y2="${top + height}" class="mullion"/>
+    <rect x="12" y="${top}" width="76" height="${curtain.toFixed(1)}" class="cloth"/>
+    ${slats.join("")}
+    <rect x="6" y="2" width="88" height="8" rx="2" class="box"/>
+    ${ty === null ? "" : `<line x1="4" x2="96" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" class="target"/>`}
+  </svg>`;
+}
+
+// Point of the compass: azimuth clockwise from north, elevation 90° in the middle
+const COMPASS_R = 150;
+function compassPoint(azimuth, elevation) {
+  const r = (COMPASS_R * (90 - Math.max(0, Math.min(90, elevation)))) / 90;
+  const a = (azimuth * Math.PI) / 180;
+  return [r * Math.sin(a), -r * Math.cos(a)];
+}
 
 // Documentation on GitHub (help, guides)
 const DOCS = "https://github.com/steigerbalett/ha-autoshutterscontrol/blob/main/docs/";
@@ -556,6 +700,23 @@ class AscSummaryPanel extends HTMLElement {
 
   _change(ev) {
     const el = ev.target;
+    if (el.dataset.view !== undefined) {
+      this._view = el.value;
+      saveSetting(VIEW_KEY, el.value);
+      this._render();
+      return;
+    }
+    if (el.dataset.barIcons !== undefined) {
+      this._barIcons = el.checked;
+      saveSetting(BAR_ICONS_KEY, el.checked ? "on" : "off");
+      this._render();
+      return;
+    }
+    if (el.dataset.sunCover !== undefined) {
+      this._sunCover = el.value;
+      this._render();
+      return;
+    }
     if (el.dataset.bar) {
       const items = new Set(this._barItems());
       if (el.checked) items.add(el.dataset.bar);
@@ -638,11 +799,11 @@ class AscSummaryPanel extends HTMLElement {
   connectedCallback() {
     // no requests while the browser tab is hidden, fresh data when it is shown again
     this._timer = window.setInterval(
-      () => this._tab === "overview" && !document.hidden && this._load(),
+      () => this._overviewData() && !document.hidden && this._load(),
       10000
     );
     this._onVisible = () => {
-      if (!document.hidden && this._tab === "overview" && this._hass) this._load();
+      if (!document.hidden && this._overviewData() && this._hass) this._load();
     };
     document.addEventListener("visibilitychange", this._onVisible);
     if (this._hass) this._load();
@@ -652,6 +813,28 @@ class AscSummaryPanel extends HTMLElement {
     window.clearInterval(this._timer);
     this._timer = null;
     document.removeEventListener("visibilitychange", this._onVisible);
+  }
+
+  // Tabs that show the data of the overview
+  _overviewData() {
+    return !this._tab || this._tab === "overview" || this._tab === "sun";
+  }
+
+  get _view() {
+    return this._viewChoice || loadSetting(VIEW_KEY, "tiles");
+  }
+
+  set _view(value) {
+    this._viewChoice = value === "table" ? "table" : "tiles";
+  }
+
+  get _barIcons() {
+    if (this._barIconsChoice === undefined) this._barIconsChoice = loadSetting(BAR_ICONS_KEY, "on") !== "off";
+    return this._barIconsChoice;
+  }
+
+  set _barIcons(value) {
+    this._barIconsChoice = value;
   }
 
   get _t() {
@@ -828,6 +1011,17 @@ class AscSummaryPanel extends HTMLElement {
       this._render();
       return;
     }
+    const why = ev.target.closest("[data-why]");
+    if (why) {
+      this._why = why.dataset.why;
+      this._render();
+      return;
+    }
+    if (ev.target.closest("#why_close") || ev.target.classList?.contains("backdrop")) {
+      this._why = null;
+      this._render();
+      return;
+    }
     if (ev.target.closest("#toggle_quick")) {
       // The quick switches only after a click, so nothing is switched by accident
       this._showQuick = !this._showQuick;
@@ -852,6 +1046,7 @@ class AscSummaryPanel extends HTMLElement {
       } else if (this._tab === "globals") {
         this._loadGlobals();
       } else {
+        this._why = null;
         this._load();
       }
       this._render();
@@ -1021,17 +1216,7 @@ class AscSummaryPanel extends HTMLElement {
     const t = this._t;
     return this._data.covers
       .map((c) => {
-        const flags = [];
-        if (!c.automatic) flags.push(t.automatic_off);
-        if (c.paused) flags.push(t.paused);
-        if (c.simulation) flags.push(t.simulation);
-        if (c.override_until) flags.push(`${t.override} ${this._time(c.override_until, false)}`);
-        if (c.hot_day) flags.push(t.hot_day);
-        if (c.holiday_day) flags.push(t.holiday_day);
-        if (c.tv) flags.push(t.tv);
-        if (c.interval_until) flags.push(`${t.interval} ${this._time(c.interval_until, false)}`);
-        if (c.quiet) flags.push(t.quiet);
-        for (const p of c.protections) flags.push(t.prot[p] || p);
+        const flags = this._flags(c);
         let shading = c.shading_since
           ? `${esc(c.shading)} – ${this._time(c.shading_since, false)}`
           : esc(c.shading);
@@ -1078,9 +1263,10 @@ class AscSummaryPanel extends HTMLElement {
           shading,
           window: window_,
           residents,
+          timeline: this._timeline(c, true),
         };
         return `<tr>
-          <td class="name">${this._entity(c.entity_id, c.name)}${
+          <td class="name">${this._entity(c.entity_id, c.name)} ${this._whyButton(c)}${
           c.profile ? `<br><small>${esc(c.profile)}</small>` : ""
         }${flags.length ? `<br><span class="flags">${esc(flags.join(", "))}</span>` : ""}</td>
           ${this._showQuick ? `<td>${this._quick(c)}</td>` : ""}
@@ -1215,11 +1401,291 @@ class AscSummaryPanel extends HTMLElement {
     };
     const shown = new Set(this._barItems());
     const info = BAR_ITEMS.filter((k) => shown.has(k) && items[k] !== null && items[k] !== undefined)
-      .map((k) => `<span title="${esc(t.tip[k])}"><b>${t[k]}</b> ${items[k]}</span>`)
+      .map((k) =>
+        this._barIcons
+          ? `<span class="ico" title="${esc(t[k])}: ${esc(t.tip[k])}"><ha-icon icon="${esc(this._barIcon(k, g))}"></ha-icon>${items[k]}</span>`
+          : `<span title="${esc(t.tip[k])}"><b>${t[k]}</b> ${items[k]}</span>`
+      )
       .join("");
     return `<div class="info">${info}</div>
-      ${this._showQuick ? `<div class="choose">${this._barBox()}${this._columnBox()}</div>` : ""}
+      ${this._showQuick ? `<div class="choose">${this._viewBox()}${this._barBox()}${this._view === "table" ? this._columnBox() : ""}</div>` : ""}
       <div class="chips">${switches}${toggles ? this._actions() : ""}</div>`;
+  }
+
+  // Icon of an item of the info bar; protections and residents with the icon of their state
+  _barIcon(key, g) {
+    if (key === "protections") {
+      const active = Object.entries(g.protections || {}).find(([, v]) => v);
+      if (active && g.icons?.protections?.[active[0]]) return g.icons.protections[active[0]];
+    }
+    if (key === "house" && g.icons?.house) return g.icons.house;
+    if (key === "rain") {
+      const state = String(g.weather?.rain?.state ?? "").toLowerCase();
+      if (["off", "dry", "0"].includes(state)) return "mdi:weather-partly-cloudy";
+    }
+    if (key === "sun" && Number(g.sun_elevation) <= 0) return "mdi:weather-night";
+    return BAR_ICONS[key];
+  }
+
+  // Show control: tiles or table, icons in the info bar
+  _viewBox() {
+    const t = this._t;
+    const view = this._view;
+    const radio = (value, label) =>
+      `<label class="q"><input type="radio" name="asc-view" data-view value="${value}" ${view === value ? "checked" : ""}> ${esc(label)}</label>`;
+    return `<div class="colbox" title="${esc(t.tip.view)}"><b>${esc(t.view)}</b>${radio("tiles", t.view_tiles)}${radio(
+      "table",
+      t.view_table
+    )}<label class="q" title="${esc(t.tip.bar_icons)}"><input type="checkbox" data-bar-icons ${
+      this._barIcons ? "checked" : ""
+    }> ${esc(t.bar_icons)}</label></div>`;
+  }
+
+  // The day of a cover as a bar from midnight to midnight
+  _timeline(c, wide = false) {
+    const tl = c.timeline;
+    if (!tl) return "";
+    const t = this._t;
+    const m = (iso) => dayMinutes(this._hass, iso);
+    const pct = (min) => `${((Math.max(0, Math.min(1440, min)) / 1440) * 100).toFixed(2)}%`;
+    const seg = (from, to, cls, title) =>
+      from === null || to === null || to <= from
+        ? ""
+        : `<span class="seg ${cls}" style="left:${pct(from)};width:calc(${pct(to)} - ${pct(from)})" title="${esc(title)}"></span>`;
+    const span = (a, b) => `${this._time(a, false)}–${this._time(b, false)}`;
+    const up = m(tl.up);
+    const down = m(tl.down);
+    const parts = [];
+    if (up !== null) parts.push(seg(0, up, "night", `${t.tl.night} – ${this._time(tl.up, false)}`));
+    if (down !== null) parts.push(seg(down, 1440, "night", `${t.tl.night} ${this._time(tl.down, false)} –`));
+    for (const [a, b] of tl.sun || []) {
+      const from = m(a);
+      let to = m(b);
+      if (to !== null && from !== null && to < from) to = 1440;
+      parts.push(seg(from, to, "sun", `${t.tl.sun} ${span(a, b)}`));
+    }
+    if (tl.privacy_up && up !== null) parts.push(seg(m(tl.privacy_up), up, "privacy", `${t.tl.privacy} ${span(tl.privacy_up, tl.up)}`));
+    if (tl.privacy_down && down !== null)
+      parts.push(seg(m(tl.privacy_down), down, "privacy", `${t.tl.privacy} ${span(tl.privacy_down, tl.down)}`));
+    const mark = (min, cls, title) =>
+      min === null ? "" : `<span class="mark ${cls}" style="left:${pct(min)}" title="${esc(title)}"></span>`;
+    parts.push(mark(up, "up", `${t.tl.up} ${this._time(tl.up, false)}`));
+    parts.push(mark(down, "down", `${t.tl.down} ${this._time(tl.down, false)}`));
+    parts.push(mark(m(this._data.time), "now", `${t.tl.now} ${this._time(this._data.time, false)}`));
+    const hours = [0, 6, 12, 18, 24].map((h) => `<span style="left:${pct(h * 60)}">${h}</span>`).join("");
+    return `<div class="timeline ${wide ? "wide" : ""}" title="${esc(t.tip.cols.timeline)}"><div class="bar">${parts.join(
+      ""
+    )}</div><div class="hours">${hours}</div></div>`;
+  }
+
+  _flags(c) {
+    const t = this._t;
+    const flags = [];
+    if (!c.automatic) flags.push(t.automatic_off);
+    if (c.paused) flags.push(t.paused);
+    if (c.simulation) flags.push(t.simulation);
+    if (c.override_until) flags.push(`${t.override} ${this._time(c.override_until, false)}`);
+    if (c.hot_day) flags.push(t.hot_day);
+    if (c.holiday_day) flags.push(t.holiday_day);
+    if (c.tv) flags.push(t.tv);
+    if (c.interval_until) flags.push(`${t.interval} ${this._time(c.interval_until, false)}`);
+    if (c.quiet) flags.push(t.quiet);
+    for (const p of c.protections) flags.push(t.prot[p] || p);
+    return flags;
+  }
+
+  _whyButton(c) {
+    return `<button class="why" data-why="${esc(c.subentry_id)}" title="${esc(this._t.tip.why)}">?</button>`;
+  }
+
+  // One cover as a tile: picture, position and target, reason, timeline
+  _tile(c) {
+    const t = this._t;
+    const icon = (name) => (name ? `<ha-icon icon="${esc(name)}"></ha-icon>` : "");
+    const chips = [];
+    if (c.target_reason) chips.push(`<span class="chip on">${icon(c.icons?.target)}${esc(c.target_reason)}</span>`);
+    if (c.blocked_by) {
+      chips.push(
+        `<span class="chip warn">${icon(c.icons?.blocked)}${esc(c.blocked_by)}${
+          c.blocked_until ? ` ${esc(t.until)} ${this._time(c.blocked_until, false)}` : ""
+        }</span>`
+      );
+    }
+    if (c.window && c.window_since) chips.push(`<span class="chip">${icon(c.icons?.window)}${esc(c.window)}</span>`);
+    if (c.shading_info?.shaded) chips.push(`<span class="chip">${icon(c.icons?.shading)}${esc(c.shading)}</span>`);
+    for (const f of this._flags(c)) chips.push(`<span class="chip warn">${esc(f)}</span>`);
+    const next = [
+      c.next_up ? `▲ ${this._time(c.next_up, false)}` : "",
+      c.next_down ? `▼ ${this._time(c.next_down, false)}` : "",
+    ].filter(Boolean);
+    return `<div class="tile">
+      <div class="tile-head">${this._entity(c.entity_id, c.name)}${this._whyButton(c)}</div>
+      ${c.profile ? `<small>${esc(c.profile)}</small>` : ""}
+      <div class="tile-body">
+        ${shutterSvg(c.position, c.target_position, c.awning)}
+        <div class="tile-info">
+          <div class="pos">${this._num(c.position, " %")}${
+            c.target_position !== null && c.target_position !== undefined && c.target_position !== c.position
+              ? ` <span class="arrow">→</span> ${this._num(c.target_position, " %")}`
+              : ""
+          }</div>
+          ${next.length ? `<small>${esc(next.join("  "))}</small>` : ""}
+          <div class="tile-chips">${chips.join("")}</div>
+        </div>
+      </div>
+      ${this._timeline(c)}
+      ${this._showQuick ? this._quick(c) : ""}
+    </div>`;
+  }
+
+  // All covers as tiles, grouped by the rooms of Home Assistant
+  _tiles() {
+    const t = this._t;
+    const rooms = new Map();
+    for (const c of this._data.covers) {
+      const room = c.area || "";
+      if (!rooms.has(room)) rooms.set(room, []);
+      rooms.get(room).push(c);
+    }
+    const names = [...rooms.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+    return names
+      .map(
+        (room) => `<section class="room"><h3>${esc(room || t.no_area)}</h3><div class="tiles">${rooms
+          .get(room)
+          .map((c) => this._tile(c))
+          .join("")}</div></section>`
+      )
+      .join("");
+  }
+
+  // "Why?": the wishes of the last decision, kept open over the refreshes
+  _whyDialog() {
+    if (!this._why || !this._data) return "";
+    const c = this._data.covers.find((x) => x.subentry_id === this._why);
+    if (!c) return "";
+    const t = this._t;
+    const w = c.why || {};
+    const icon = (name) => (name ? `<ha-icon icon="${esc(name)}"></ha-icon>` : "");
+    const rows = (w.wishes || [])
+      .map(
+        (x) => `<tr class="${x.winner ? "winner" : ""}"><td>${icon(x.icon)}</td><td>${esc(x.reason || x.source)}${
+          x.winner ? ` <b>(${esc(t.why_winner)})</b>` : ""
+        }</td><td>${this._num(x.position, " %")}</td><td>${esc(x.priority)}</td></tr>`
+      )
+      .join("");
+    return `<div class="backdrop"><div class="dialog" role="dialog" aria-modal="true" aria-label="${esc(t.why_title)}">
+      <div class="dialog-head"><h2>${esc(c.name)} – ${esc(t.why_title)}</h2><button id="why_close" title="${esc(t.close)}">✕</button></div>
+      <p>${icon(c.icons?.target)} <b>${esc(t.target)}:</b> ${esc(c.target ?? t.none)} ${this._num(c.target_position, " %")} · ${esc(
+        c.target_reason ?? ""
+      )}</p>
+      ${
+        w.blocked
+          ? `<p class="warn">${icon(w.blocked_icon)} <b>${esc(t.why_blocked)}:</b> ${esc(w.blocked)}${
+              w.blocked_until ? ` (${esc(t.until)} ${this._time(w.blocked_until)})` : ""
+            }</p>`
+          : ""
+      }
+      <h3>${esc(t.why_wishes)}</h3>
+      ${
+        rows
+          ? `<table><thead><tr><th></th><th>${esc(t.why_function)}</th><th>${esc(t.position)}</th><th>${esc(
+              t.why_priority
+            )}</th></tr></thead><tbody>${rows}</tbody></table>`
+          : `<p>${esc(t.why_none)}</p>`
+      }
+    </div></div>`;
+  }
+
+  // Tab Sun: compass with the path of the sun and the sun range of the windows
+  _sunHtml() {
+    const t = this._t;
+    const g = this._data.global;
+    const covers = this._data.covers.filter((c) => c.window_direction && c.shading_info?.off !== "cover");
+    const chosen = this._sunCover && covers.some((c) => c.subentry_id === this._sunCover) ? this._sunCover : "";
+    const shown = chosen ? covers.filter((c) => c.subentry_id === chosen) : covers;
+    const color = (i) => `hsl(${(i * 137) % 360} 65% 50%)`;
+    const R = COMPASS_R;
+    const xy = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const sectors = shown
+      .map((c, i) => {
+        const d = c.window_direction;
+        const start = Number(d.start);
+        let span = (((Number(d.end) - start) % 360) + 360) % 360;
+        if (span === 0) span = 359.9;
+        const end = start + span;
+        const low = Math.max(0, Number(d.elevation_min ?? 0));
+        const high = Math.min(90, Number(d.elevation_max ?? 90));
+        const large = span > 180 ? 1 : 0;
+        const ro = (R * (90 - low)) / 90;
+        const ri = (R * (90 - high)) / 90;
+        const path = `M ${xy(compassPoint(start, low))} A ${ro.toFixed(1)} ${ro.toFixed(1)} 0 ${large} 1 ${xy(
+          compassPoint(end, low)
+        )} L ${xy(compassPoint(end, high))} A ${ri.toFixed(1)} ${ri.toFixed(1)} 0 ${large} 0 ${xy(
+          compassPoint(start, high)
+        )} Z`;
+        const [wx, wy] = compassPoint(d.azimuth, 0);
+        const col = color(covers.indexOf(c));
+        return `<path d="${path}" fill="${col}" fill-opacity="${chosen ? 0.35 : 0.18}" stroke="${col}" stroke-width="1"><title>${esc(
+          c.name
+        )}</title></path><line x1="0" y1="0" x2="${wx.toFixed(1)}" y2="${wy.toFixed(1)}" stroke="${col}" stroke-width="2"/>`;
+      })
+      .join("");
+    // The path of the sun above the horizon, with the full hours every two hours
+    const points = (g.sun_path || []).filter((p) => p.el >= 0);
+    const line = points.map((p) => xy(compassPoint(p.az, p.el))).join(" ");
+    const hours = points
+      .filter((p) => {
+        const min = dayMinutes(this._hass, p.t);
+        return min !== null && min % 120 === 0;
+      })
+      .map((p) => {
+        const [x, y] = compassPoint(p.az, p.el);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" class="hour"/><text x="${(x + 5).toFixed(1)}" y="${(y - 4).toFixed(
+          1
+        )}" class="hourtext">${esc(this._time(p.t, false))}</text>`;
+      })
+      .join("");
+    const up = Number(g.sun_elevation) > 0;
+    const [sx, sy] = up ? compassPoint(Number(g.sun_azimuth), Number(g.sun_elevation)) : [0, 0];
+    const rings = [0, 30, 60]
+      .map((el) => `<circle r="${((R * (90 - el)) / 90).toFixed(1)}" class="ring"/>`)
+      .join("");
+    const labels = [0, 2, 4, 6]
+      .map((i) => {
+        const a = (i * Math.PI) / 4;
+        const x = (R + 14) * Math.sin(a);
+        const y = -(R + 14) * Math.cos(a);
+        return `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" class="dir">${esc(t.compass[i])}</text>`;
+      })
+      .join("");
+    const svg = `<svg class="compass" viewBox="-175 -175 350 350" role="img" aria-label="${esc(t.sun_title)}">
+      ${rings}<line x1="-${R}" y1="0" x2="${R}" y2="0" class="ring"/><line x1="0" y1="-${R}" x2="0" y2="${R}" class="ring"/>
+      ${labels}${sectors}
+      ${line ? `<polyline points="${line}" class="sunpath"/>` : ""}${hours}
+      ${up ? `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" class="sunnow"><title>${esc(t.sun_now)}</title></circle>` : ""}
+    </svg>`;
+    const legend = covers
+      .map((c, i) => {
+        const d = c.window_direction;
+        const on = c.shading_info?.sun_on_window;
+        return `<li class="${chosen && chosen !== c.subentry_id ? "dim" : ""}"><span class="dot" style="background:${color(i)}"></span>${this._entity(
+          c.entity_id,
+          c.name
+        )}<small>${esc(`${t.window_dir} ${d.azimuth}° · ${t.sun_range} ${d.start}–${d.end}° · ${d.elevation_min ?? 0}–${d.elevation_max ?? 90}°`)}</small>${
+          on ? `<span class="chip on">${esc(t.sun_on)}</span>` : ""
+        }</li>`;
+      })
+      .join("");
+    const options = [`<option value="">${esc(t.sun_all)}</option>`]
+      .concat(covers.map((c) => `<option value="${esc(c.subentry_id)}" ${chosen === c.subentry_id ? "selected" : ""}>${esc(c.name)}</option>`))
+      .join("");
+    return `<div class="card"><h2>${esc(t.sun_title)}</h2>
+      <p class="hint"><small>${esc(t.sun_hint)}</small></p>
+      <p>${esc(t.sun_now)}: ${t.azimuth} ${this._num(g.sun_azimuth, "°")}, ${t.elevation} ${this._num(g.sun_elevation, "°")}${
+        up ? "" : ` · ${esc(t.sun_below)}`
+      }</p>
+      <label class="q">${esc(t.sun_cover)} <select data-sun-cover>${options}</select></label>
+      <div class="sunwrap">${svg}<ul class="legend">${legend}</ul></div></div>`;
   }
 
   _render() {
@@ -1241,14 +1707,14 @@ class AscSummaryPanel extends HTMLElement {
               this._showQuick ? t.quick_hide : t.quick_show
             }</button></span></div>
           ${this._globalInfo()}
-          <div class="scroll"><table class="covers">
+          ${this._view === "tiles" ? this._tiles() : `<div class="scroll"><table class="covers">
             <thead><tr>
               <th title="${esc(t.tip.cols.covers)}">${t.covers}</th>${this._showQuick ? `<th title="${esc(t.tip.cols.quick)}">${t.quick}</th>` : ""}${this._columns()
                 .map((k) => `<th title="${esc(t.tip.cols[k])}">${t[k]}</th>`)
                 .join("")}
             </tr></thead>
             <tbody>${this._coverRows()}</tbody>
-          </table></div>
+          </table></div>`}
         </div>
         <div class="card">
           <h2>${t.linked}</h2>
@@ -1272,6 +1738,7 @@ class AscSummaryPanel extends HTMLElement {
     const showEditor = editing || (this._tab === "globals" && this._globalsEditing && admin);
     if (showEditor) body = "";
     else if (this._tab === "globals") body = this._error ? body : this._globalsHtml();
+    else if (this._tab === "sun") body = this._error || !this._data ? body : this._sunHtml();
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; min-height: 100vh; background: var(--primary-background-color);
@@ -1377,6 +1844,72 @@ class AscSummaryPanel extends HTMLElement {
         @media (max-width: 500px) { .gsecs { grid-template-columns: 1fr; } }
         .tab { opacity: .75; border-bottom: 2px solid transparent; border-radius: 0; }
         .tab.active { opacity: 1; border-bottom-color: currentColor; }
+        /* Room tiles */
+        .room h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 500; color: var(--secondary-text-color); }
+        .tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .tile { border: 1px solid var(--divider-color); border-radius: 10px; padding: 10px; display: grid; gap: 6px;
+          align-content: start; background: var(--card-background-color, #fff); }
+        .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 500; }
+        .tile-body { display: flex; gap: 10px; align-items: flex-start; }
+        .tile-info { display: grid; gap: 4px; flex: 1; min-width: 0; }
+        .tile .pos { font-size: 20px; font-weight: 500; }
+        .tile .arrow { color: var(--warning-color, #db7c00); }
+        .tile-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        .chip ha-icon, .ico ha-icon, .dialog ha-icon { --mdc-icon-size: 16px; margin-right: 3px; vertical-align: -3px; }
+        .chip.warn { color: var(--warning-color, #db7c00); border-color: var(--warning-color, #db7c00); }
+        .info .ico { display: inline-flex; align-items: center; gap: 2px; }
+        .info .ico ha-icon { --mdc-icon-size: 18px; color: var(--state-icon-color, var(--secondary-text-color)); }
+        .shutter { width: 72px; flex: none; }
+        .frame { fill: var(--secondary-background-color, #eee); stroke: var(--divider-color); }
+        .glass { fill: rgba(120, 170, 220, .25); }
+        .mullion { stroke: var(--divider-color); stroke-width: 1; }
+        .box, .wall { fill: var(--secondary-text-color); opacity: .55; }
+        .cloth { fill: var(--primary-color); opacity: .85; stroke: var(--primary-color); stroke-width: 3; stroke-linecap: round; }
+        .arm { stroke: var(--secondary-text-color); stroke-width: 1.2; }
+        .slat { stroke: rgba(0, 0, 0, .25); stroke-width: .8; }
+        .target { stroke: var(--warning-color, #db7c00); stroke-width: 1.4; stroke-dasharray: 3 2; fill: var(--warning-color, #db7c00); }
+        button.why { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--primary-color);
+          color: var(--primary-color); font-size: 12px; line-height: 20px; flex: none; }
+        td.name button.why { width: 18px; height: 18px; line-height: 16px; font-size: 11px; }
+        /* Timeline: night, privacy, sun on the window, drives, now */
+        .timeline { min-width: 180px; }
+        .timeline.wide { min-width: 240px; }
+        .timeline .bar { position: relative; height: 12px; border-radius: 6px; overflow: hidden;
+          background: rgba(127, 190, 255, .25); }
+        .timeline .seg { position: absolute; top: 0; bottom: 0; }
+        .timeline .night { background: rgba(40, 50, 90, .55); }
+        .timeline .privacy { background: repeating-linear-gradient(45deg, rgba(150, 90, 200, .7) 0 3px, transparent 3px 6px); }
+        .timeline .sun { background: rgba(255, 193, 7, .85); top: 3px; bottom: 3px; }
+        .timeline .mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+        .timeline .mark.up, .timeline .mark.down { background: var(--primary-color); }
+        .timeline .mark.now { background: var(--error-color, #db4437); width: 3px; }
+        .timeline .hours { position: relative; height: 12px; font-size: 9px; color: var(--secondary-text-color); }
+        .timeline .hours span { position: absolute; transform: translateX(-50%); }
+        .timeline .hours span:first-child { transform: none; }
+        .timeline .hours span:last-child { transform: translateX(-100%); }
+        /* Why? */
+        .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center;
+          justify-content: center; z-index: 10; padding: 16px; }
+        .dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 12px;
+          padding: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; }
+        .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .dialog h3 { font-size: 14px; font-weight: 500; margin: 12px 0 4px; }
+        .dialog tr.winner td { font-weight: 500; color: var(--primary-color); }
+        .dialog .warn { color: var(--warning-color, #db7c00); }
+        /* Tab Sun */
+        .sunwrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top: 8px; }
+        svg.compass { width: 100%; max-width: 420px; flex: none; }
+        .compass .ring { fill: none; stroke: var(--divider-color); stroke-width: 1; }
+        .compass .dir { fill: var(--secondary-text-color); font-size: 13px; text-anchor: middle; }
+        .compass .sunpath { fill: none; stroke: #ff9800; stroke-width: 2.5; }
+        .compass .hour { fill: #ff9800; }
+        .compass .hourtext { fill: var(--secondary-text-color); font-size: 9px; }
+        .compass .sunnow { fill: #ffc107; stroke: #ff9800; stroke-width: 2; }
+        .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1; min-width: 240px; font-size: 13px; }
+        .legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+        .legend li.dim { opacity: .45; }
+        .legend small { flex-basis: 100%; padding-left: 18px; }
+        .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
       </style>
       <header>
         <button id="menu" title="${esc(t.tip.menu)}">☰</button>
@@ -1385,11 +1918,12 @@ class AscSummaryPanel extends HTMLElement {
         <nav>
           <button class="tab ${this._tab === "overview" ? "active" : ""}" data-tab="overview" title="${esc(t.tip.tab_overview)}">${t.tab_overview}</button>
           <button class="tab ${this._tab === "globals" ? "active" : ""}" data-tab="globals" title="${esc(t.tip.tab_globals)}">${t.tab_globals}</button>
+          <button class="tab ${this._tab === "sun" ? "active" : ""}" data-tab="sun" title="${esc(t.tip.tab_sun)}">${t.tab_sun}</button>
           ${admin ? `<button class="tab ${editing ? "active" : ""}" data-tab="edit" title="${esc(t.tip.tab_edit)}">${t.tab_edit}</button>` : ""}
           <button id="refresh" title="${esc(t.tip.refresh)}">${t.refresh}</button>
         </nav>
       </header>
-      <main>${body}</main>`;
+      <main>${body}</main>${this._tab === "overview" || !this._tab ? this._whyDialog() : ""}`;
     if (showEditor && customElements.get("asc-editor")) {
       if (!this._editor) this._editor = document.createElement("asc-editor");
       if (this._linkTarget) {

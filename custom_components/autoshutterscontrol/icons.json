@@ -1,0 +1,1141 @@
+{
+  "entity": {
+    "sensor": {
+      "last_reason": {
+        "default": "mdi:information-outline",
+        "state": {
+          "day_open": "mdi:weather-sunset-up",
+          "night_close": "mdi:weather-night",
+          "service": "mdi:gesture-tap-button",
+          "manual": "mdi:hand-back-right",
+          "ventilate": "mdi:window-open-variant",
+          "comfort": "mdi:sofa",
+          "privacy_up": "mdi:eye-off",
+          "privacy_down": "mdi:eye-off",
+          "window_return": "mdi:window-closed-variant",
+          "rain_return": "mdi:weather-partly-rainy",
+          "sleep": "mdi:sleep",
+          "self_defense": "mdi:shield-home",
+          "shading": "mdi:weather-sunny",
+          "heat": "mdi:thermometer-high",
+          "force": "mdi:lock-alert",
+          "rain": "mdi:water",
+          "rain_window": "mdi:weather-pouring",
+          "wind": "mdi:weather-windy",
+          "trigger": "mdi:gesture-tap",
+          "tv": "mdi:television",
+          "wiggle": "mdi:arrow-up-down",
+          "hot_day": "mdi:sun-thermometer",
+          "glare": "mdi:sun-angle",
+          "lock": "mdi:lock",
+          "temp_high": "mdi:thermometer-chevron-up",
+          "temp_low": "mdi:thermometer-chevron-down",
+          "emergency": "mdi:alarm-light",
+          "panic": "mdi:alert-octagon",
+          "night": "mdi:weather-night",
+          "advent": "mdi:candle",
+          "awning_out": "mdi:awning-outline",
+          "awning_in": "mdi:awning",
+          "solar_gain": "mdi:sun-wireless"
+        }
+      },
+      "target": {
+        "default": "mdi:target",
+        "state": {
+          "open": "mdi:window-shutter-open",
+          "close": "mdi:window-shutter",
+          "ventilate": "mdi:window-open-variant",
+          "shading": "mdi:weather-sunny",
+          "trigger": "mdi:gesture-tap"
+        }
+      },
+      "blocked_by": {
+        "default": "mdi:cancel",
+        "state": {
+          "automatic_off": "mdi:robot-off",
+          "paused": "mdi:pause-circle",
+          "unavailable": "mdi:lan-disconnect",
+          "moving": "mdi:arrow-up-down",
+          "no_wish": "mdi:check",
+          "manual_override": "mdi:hand-back-right",
+          "done_by_manual": "mdi:hand-back-right",
+          "direction": "mdi:swap-vertical",
+          "at_target": "mdi:check-circle",
+          "lockout": "mdi:door-open",
+          "not_shaded": "mdi:weather-sunny-off",
+          "frost": "mdi:snowflake",
+          "party": "mdi:party-popper",
+          "advent": "mdi:candle",
+          "condition": "mdi:filter",
+          "quiet": "mdi:volume-off",
+          "guest": "mdi:account-star",
+          "locked": "mdi:lock",
+          "summer": "mdi:white-balance-sunny",
+          "before_drive": "mdi:timer-sand"
+        }
+      },
+      "window_state": {
+        "default": "mdi:window-closed-variant",
+        "state": {
+          "closed": "mdi:window-closed-variant",
+          "tilted": "mdi:window-open",
+          "open": "mdi:window-open-variant"
+        }
+      },
+      "house_status": {
+        "default": "mdi:home-account",
+        "state": {
+          "asleep": "mdi:sleep",
+          "gotosleep": "mdi:bed",
+          "awoken": "mdi:coffee",
+          "home": "mdi:home-account",
+          "absent": "mdi:home-export-outline",
+          "gone": "mdi:airplane"
+        }
+      },
+      "residents": {
+        "default": "mdi:account-group"
+      },
+      "shading_state": {
+        "default": "mdi:weather-sunny",
+        "state": {
+          "out": "mdi:weather-sunny-off",
+          "in_reserved": "mdi:weather-partly-cloudy",
+          "in": "mdi:weather-sunny",
+          "out_reserved": "mdi:weather-partly-cloudy"
+        }
+      },
+      "next_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "next_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "next_privacy": {
+        "default": "mdi:eye-off"
+      },
+      "sun_azimuth": {
+        "default": "mdi:compass-outline"
+      },
+      "sun_elevation": {
+        "default": "mdi:angle-acute"
+      },
+      "forecast_max_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "simulated_drive": {
+        "default": "mdi:test-tube"
+      }
+    },
+    "binary_sensor": {
+      "is_day": {
+        "default": "mdi:weather-sunny",
+        "state": {
+          "on": "mdi:weather-sunny",
+          "off": "mdi:weather-night"
+        }
+      },
+      "manual_override": {
+        "default": "mdi:hand-back-right",
+        "state": {
+          "on": "mdi:hand-back-right",
+          "off": "mdi:robot"
+        }
+      },
+      "self_defense": {
+        "default": "mdi:shield-home",
+        "state": {
+          "on": "mdi:shield-home",
+          "off": "mdi:shield-off-outline"
+        }
+      },
+      "global_rain": {
+        "default": "mdi:weather-rainy",
+        "state": {
+          "on": "mdi:weather-rainy",
+          "off": "mdi:weather-cloudy"
+        }
+      },
+      "global_wind": {
+        "default": "mdi:weather-windy",
+        "state": {
+          "on": "mdi:weather-windy",
+          "off": "mdi:weather-cloudy"
+        }
+      },
+      "global_frost": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "protection_rain": {
+        "default": "mdi:water",
+        "state": {
+          "on": "mdi:water",
+          "off": "mdi:water-off"
+        }
+      },
+      "protection_rain_window": {
+        "default": "mdi:weather-pouring",
+        "state": {
+          "on": "mdi:weather-pouring",
+          "off": "mdi:weather-cloudy"
+        }
+      },
+      "protection_wind": {
+        "default": "mdi:weather-windy",
+        "state": {
+          "on": "mdi:weather-windy",
+          "off": "mdi:weather-cloudy"
+        }
+      },
+      "protection_frost": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "force": {
+        "default": "mdi:lock-alert",
+        "state": {
+          "on": "mdi:lock-alert",
+          "off": "mdi:lock-open-variant-outline"
+        }
+      },
+      "sunny": {
+        "default": "mdi:weather-sunny",
+        "state": {
+          "on": "mdi:weather-sunny",
+          "off": "mdi:weather-cloudy"
+        }
+      },
+      "hot": {
+        "default": "mdi:thermometer-high",
+        "state": {
+          "on": "mdi:thermometer-high",
+          "off": "mdi:thermometer"
+        }
+      },
+      "hot_day": {
+        "default": "mdi:sun-thermometer",
+        "state": {
+          "on": "mdi:sun-thermometer",
+          "off": "mdi:thermometer"
+        }
+      },
+      "quiet": {
+        "default": "mdi:volume-off",
+        "state": {
+          "on": "mdi:volume-off",
+          "off": "mdi:volume-high"
+        }
+      },
+      "guest": {
+        "default": "mdi:account-star",
+        "state": {
+          "on": "mdi:account-star",
+          "off": "mdi:account-outline"
+        }
+      },
+      "winter": {
+        "default": "mdi:snowflake-thermometer",
+        "state": {
+          "on": "mdi:snowflake-thermometer",
+          "off": "mdi:sun-thermometer-outline"
+        }
+      },
+      "glare": {
+        "default": "mdi:sun-angle",
+        "state": {
+          "on": "mdi:sun-angle",
+          "off": "mdi:sun-angle-outline"
+        }
+      },
+      "stuck": {
+        "default": "mdi:alert",
+        "state": {
+          "on": "mdi:alert",
+          "off": "mdi:check"
+        }
+      },
+      "emergency": {
+        "default": "mdi:alarm-light",
+        "state": {
+          "on": "mdi:alarm-light",
+          "off": "mdi:alarm-light-off-outline"
+        }
+      },
+      "panic": {
+        "default": "mdi:alert-octagon",
+        "state": {
+          "on": "mdi:alert-octagon",
+          "off": "mdi:shield-check-outline"
+        }
+      }
+    },
+    "switch": {
+      "global_automatic": {
+        "default": "mdi:robot",
+        "state": {
+          "on": "mdi:robot",
+          "off": "mdi:robot-off"
+        }
+      },
+      "global_weekend_times": {
+        "default": "mdi:calendar-weekend",
+        "state": {
+          "on": "mdi:calendar-weekend",
+          "off": "mdi:calendar"
+        }
+      },
+      "global_morning": {
+        "default": "mdi:weather-sunset-up",
+        "state": {
+          "on": "mdi:weather-sunset-up",
+          "off": "mdi:weather-sunset-up"
+        }
+      },
+      "global_evening": {
+        "default": "mdi:weather-sunset-down",
+        "state": {
+          "on": "mdi:weather-sunset-down",
+          "off": "mdi:weather-sunset-down"
+        }
+      },
+      "global_pause": {
+        "default": "mdi:pause-circle",
+        "state": {
+          "on": "mdi:pause-circle",
+          "off": "mdi:play-circle"
+        }
+      },
+      "cover_automatic": {
+        "default": "mdi:robot",
+        "state": {
+          "on": "mdi:robot",
+          "off": "mdi:robot-off"
+        }
+      },
+      "cover_pause": {
+        "default": "mdi:pause-circle",
+        "state": {
+          "on": "mdi:pause-circle",
+          "off": "mdi:play-circle"
+        }
+      },
+      "global_comfort": {
+        "default": "mdi:sofa",
+        "state": {
+          "on": "mdi:sofa",
+          "off": "mdi:sofa-outline"
+        }
+      },
+      "global_shading": {
+        "default": "mdi:weather-sunny",
+        "state": {
+          "on": "mdi:weather-sunny",
+          "off": "mdi:weather-sunny-off"
+        }
+      },
+      "global_self_defense": {
+        "default": "mdi:shield-home",
+        "state": {
+          "on": "mdi:shield-home",
+          "off": "mdi:shield-off-outline"
+        }
+      },
+      "global_party": {
+        "default": "mdi:party-popper",
+        "state": {
+          "on": "mdi:party-popper",
+          "off": "mdi:party-popper"
+        }
+      },
+      "global_advent": {
+        "default": "mdi:candle",
+        "state": {
+          "on": "mdi:candle",
+          "off": "mdi:candle"
+        }
+      },
+      "global_hardware_lock": {
+        "default": "mdi:lock",
+        "state": {
+          "on": "mdi:lock",
+          "off": "mdi:lock-open-variant-outline"
+        }
+      },
+      "global_simulation": {
+        "default": "mdi:test-tube",
+        "state": {
+          "on": "mdi:test-tube",
+          "off": "mdi:test-tube-off"
+        }
+      },
+      "cover_simulation": {
+        "default": "mdi:test-tube",
+        "state": {
+          "on": "mdi:test-tube",
+          "off": "mdi:test-tube-off"
+        }
+      },
+      "cover_guest": {
+        "default": "mdi:account-star",
+        "state": {
+          "on": "mdi:account-star",
+          "off": "mdi:account-outline"
+        }
+      },
+      "global_holiday": {
+        "default": "mdi:airplane",
+        "state": {
+          "on": "mdi:airplane",
+          "off": "mdi:airplane-off"
+        }
+      },
+      "party": {
+        "default": "mdi:party-popper"
+      },
+      "advent": {
+        "default": "mdi:candle"
+      },
+      "down_tomorrow_workday": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "sleep_close": {
+        "default": "mdi:sleep"
+      },
+      "wake_open": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "sleep_allow_open": {
+        "default": "mdi:sleep"
+      },
+      "sleep_allow_ventilate": {
+        "default": "mdi:sleep"
+      },
+      "sleep_allow_shading": {
+        "default": "mdi:weather-sunny"
+      },
+      "self_defense_all": {
+        "default": "mdi:shield-home"
+      },
+      "invert": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "ventilate_enabled": {
+        "default": "mdi:window-open-variant"
+      },
+      "ventilate_only_up": {
+        "default": "mdi:window-open-variant"
+      },
+      "lockout_tilted": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "shading_brightness_adaptive": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_end_sun_leaves": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_end_open": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_only_down": {
+        "default": "mdi:weather-sunny"
+      },
+      "hot_day": {
+        "default": "mdi:sun-thermometer"
+      },
+      "hot_day_sunny": {
+        "default": "mdi:sun-thermometer"
+      },
+      "glare": {
+        "default": "mdi:sun-angle"
+      },
+      "solar_gain": {
+        "default": "mdi:sun-wireless"
+      },
+      "tilt_auto": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_close_first": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "rain_protection": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_window": {
+        "default": "mdi:weather-pouring"
+      },
+      "wind_protection": {
+        "default": "mdi:weather-windy"
+      },
+      "force_return": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "trigger_return": {
+        "default": "mdi:gesture-tap"
+      },
+      "summer_no_close": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "timed_position": {
+        "default": "mdi:clock-outline"
+      },
+      "open_never_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "close_never_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "logbook": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "drive_check": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "quiet_window": {
+        "default": "mdi:weather-windy"
+      },
+      "override_return": {
+        "default": "mdi:hand-back-right"
+      },
+      "manual_counts_open": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "manual_counts_close": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "manual_known": {
+        "default": "mdi:toggle-switch-outline"
+      },
+      "rain_soon": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_window_soon": {
+        "default": "mdi:weather-pouring"
+      },
+      "privacy_up_workday": {
+        "default": "mdi:eye-off"
+      }
+    },
+    "number": {
+      "pos_open": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "pos_closed": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "pos_shading": {
+        "default": "mdi:weather-sunny"
+      },
+      "pause_duration": {
+        "default": "mdi:numeric"
+      },
+      "brightness_up": {
+        "default": "mdi:brightness-6"
+      },
+      "brightness_down": {
+        "default": "mdi:brightness-6"
+      },
+      "pos_sleep": {
+        "default": "mdi:sleep"
+      },
+      "pos_ventilate": {
+        "default": "mdi:window-open-variant"
+      },
+      "pos_comfort": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "shading_azimuth_start": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_azimuth_end": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_elevation_min": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_elevation_max": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_brightness_start": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_brightness_end": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_temp_out_min": {
+        "default": "mdi:weather-sunny"
+      },
+      "horizon_up": {
+        "default": "mdi:image-filter-hdr"
+      },
+      "horizon_down": {
+        "default": "mdi:image-filter-hdr"
+      },
+      "offset_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "offset_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "brightness_duration": {
+        "default": "mdi:brightness-6"
+      },
+      "elevation_up": {
+        "default": "mdi:angle-acute"
+      },
+      "elevation_down": {
+        "default": "mdi:angle-acute"
+      },
+      "residents_gone_hours": {
+        "default": "mdi:numeric"
+      },
+      "self_defense_delay": {
+        "default": "mdi:shield-home"
+      },
+      "pos_shading_alt": {
+        "default": "mdi:weather-sunny"
+      },
+      "pos_glare": {
+        "default": "mdi:sun-angle"
+      },
+      "pos_privacy": {
+        "default": "mdi:eye-off"
+      },
+      "pos_privacy_up": {
+        "default": "mdi:eye-off"
+      },
+      "pos_frost": {
+        "default": "mdi:snowflake"
+      },
+      "pos_wind": {
+        "default": "mdi:weather-windy"
+      },
+      "pos_rain": {
+        "default": "mdi:weather-rainy"
+      },
+      "pos_rain_window": {
+        "default": "mdi:weather-pouring"
+      },
+      "pos_night": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "pos_advent": {
+        "default": "mdi:candle"
+      },
+      "pos_emergency": {
+        "default": "mdi:alarm-light"
+      },
+      "pos_awning": {
+        "default": "mdi:window-shutter-settings"
+      },
+      "tolerance": {
+        "default": "mdi:numeric"
+      },
+      "window_open_delay": {
+        "default": "mdi:weather-windy"
+      },
+      "window_close_delay": {
+        "default": "mdi:weather-windy"
+      },
+      "shading_smart_temp": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_smart_low": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_brightness_average": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_brightness_summer": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_brightness_min": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_low_sun_elevation": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_low_sun_brightness": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_temp_in_min": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_forecast_min": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_temp_hysteresis": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_delay_start": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_delay_end": {
+        "default": "mdi:weather-sunny"
+      },
+      "heat_protection_temp": {
+        "default": "mdi:thermometer"
+      },
+      "hot_day_temp": {
+        "default": "mdi:thermometer"
+      },
+      "window_azimuth": {
+        "default": "mdi:weather-windy"
+      },
+      "window_sill": {
+        "default": "mdi:weather-windy"
+      },
+      "window_height": {
+        "default": "mdi:weather-windy"
+      },
+      "sun_depth": {
+        "default": "mdi:numeric"
+      },
+      "glare_brightness_start": {
+        "default": "mdi:sun-angle"
+      },
+      "glare_brightness_end": {
+        "default": "mdi:sun-angle"
+      },
+      "glare_delay_start": {
+        "default": "mdi:sun-angle"
+      },
+      "glare_delay_end": {
+        "default": "mdi:sun-angle"
+      },
+      "shading_min_open": {
+        "default": "mdi:weather-sunny"
+      },
+      "solar_gain_temp_in": {
+        "default": "mdi:thermometer"
+      },
+      "away_heat_offset": {
+        "default": "mdi:numeric"
+      },
+      "tilt_open": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_closed": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_sleep": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_ventilate": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_comfort": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_shading": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_privacy": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_slat_ratio": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_horizontal": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_vertical": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_delay": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_timeout": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_tolerance": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "tilt_look_through": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "rain_threshold": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_hysteresis": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_delay_start": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_delay_end": {
+        "default": "mdi:weather-rainy"
+      },
+      "rain_window_threshold": {
+        "default": "mdi:weather-pouring"
+      },
+      "wind_threshold": {
+        "default": "mdi:weather-windy"
+      },
+      "wind_hysteresis": {
+        "default": "mdi:weather-windy"
+      },
+      "wind_delay_start": {
+        "default": "mdi:weather-windy"
+      },
+      "wind_delay_end": {
+        "default": "mdi:weather-windy"
+      },
+      "frost_temp": {
+        "default": "mdi:snowflake"
+      },
+      "frost_hysteresis": {
+        "default": "mdi:snowflake"
+      },
+      "close_above_temp": {
+        "default": "mdi:thermometer"
+      },
+      "close_below_temp": {
+        "default": "mdi:thermometer"
+      },
+      "trigger_position": {
+        "default": "mdi:gesture-tap"
+      },
+      "trigger_position2": {
+        "default": "mdi:gesture-tap"
+      },
+      "holiday_shift": {
+        "default": "mdi:numeric"
+      },
+      "wiggle_value": {
+        "default": "mdi:arrow-up-down"
+      },
+      "wiggle_wait": {
+        "default": "mdi:arrow-up-down"
+      },
+      "privacy_up_minutes": {
+        "default": "mdi:eye-off"
+      },
+      "privacy_up_brightness": {
+        "default": "mdi:eye-off"
+      },
+      "privacy_down_minutes": {
+        "default": "mdi:eye-off"
+      },
+      "privacy_brightness": {
+        "default": "mdi:eye-off"
+      },
+      "delay_fixed": {
+        "default": "mdi:timer-outline"
+      },
+      "delay_random": {
+        "default": "mdi:timer-outline"
+      },
+      "drive_time": {
+        "default": "mdi:clock-outline"
+      },
+      "travel_time_up": {
+        "default": "mdi:clock-outline"
+      },
+      "travel_time_down": {
+        "default": "mdi:clock-outline"
+      },
+      "block_before_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "block_before_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "override_minutes": {
+        "default": "mdi:timer-outline"
+      },
+      "irradiance_factor": {
+        "default": "mdi:numeric"
+      },
+      "drive_min_interval": {
+        "default": "mdi:numeric"
+      },
+      "brightness_reverse_block": {
+        "default": "mdi:brightness-6"
+      },
+      "rain_window_lockout_min": {
+        "default": "mdi:weather-pouring"
+      },
+      "tv_brightness": {
+        "default": "mdi:television"
+      },
+      "tv_power": {
+        "default": "mdi:television"
+      },
+      "pos_tv": {
+        "default": "mdi:television"
+      }
+    },
+    "select": {
+      "up_mode": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "down_mode": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "shading_mode": {
+        "default": "mdi:weather-sunny"
+      },
+      "lock": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "shading_strategy": {
+        "default": "mdi:weather-sunny"
+      },
+      "twilight_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "twilight_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "time_source": {
+        "default": "mdi:clock-outline"
+      },
+      "light_logic": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "elevation_source": {
+        "default": "mdi:angle-acute"
+      },
+      "presence_up": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "presence_down": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "self_defense_mode": {
+        "default": "mdi:shield-home"
+      },
+      "guest_mode": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "cover_type": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "window_preset": {
+        "default": "mdi:weather-windy"
+      },
+      "window_close_return": {
+        "default": "mdi:weather-windy"
+      },
+      "lockout": {
+        "default": "mdi:door-open"
+      },
+      "tilt_mode": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "rain_window_return": {
+        "default": "mdi:weather-pouring"
+      },
+      "wind_mode": {
+        "default": "mdi:weather-windy"
+      },
+      "frost_mode": {
+        "default": "mdi:snowflake"
+      },
+      "advent_start": {
+        "default": "mdi:candle"
+      },
+      "advent_end": {
+        "default": "mdi:candle"
+      },
+      "recovery": {
+        "default": "mdi:format-list-bulleted"
+      },
+      "override_reset": {
+        "default": "mdi:hand-back-right"
+      },
+      "brightness_combine": {
+        "default": "mdi:brightness-6"
+      },
+      "up_fallback": {
+        "default": "mdi:weather-sunset-up"
+      },
+      "down_fallback": {
+        "default": "mdi:weather-sunset-down"
+      },
+      "privacy_up_mode": {
+        "default": "mdi:eye-off"
+      },
+      "rain_window_trigger": {
+        "default": "mdi:weather-pouring"
+      },
+      "rain_window_tilted": {
+        "default": "mdi:weather-pouring"
+      },
+      "rain_window_lockout": {
+        "default": "mdi:weather-pouring"
+      }
+    },
+    "time": {
+      "time_up_early_workday": {
+        "default": "mdi:clock-outline"
+      },
+      "time_up_late_workday": {
+        "default": "mdi:clock-outline"
+      },
+      "time_up_early_free": {
+        "default": "mdi:clock-outline"
+      },
+      "time_up_late_free": {
+        "default": "mdi:clock-outline"
+      },
+      "time_down_early_workday": {
+        "default": "mdi:clock-outline"
+      },
+      "time_down_late_workday": {
+        "default": "mdi:clock-outline"
+      },
+      "time_down_early_free": {
+        "default": "mdi:clock-outline"
+      },
+      "time_down_late_free": {
+        "default": "mdi:clock-outline"
+      },
+      "close_entity_from": {
+        "default": "mdi:clock-outline"
+      },
+      "night_time": {
+        "default": "mdi:clock-outline"
+      },
+      "shading_time_start": {
+        "default": "mdi:weather-sunny"
+      },
+      "shading_time_end": {
+        "default": "mdi:weather-sunny"
+      },
+      "quiet_start": {
+        "default": "mdi:clock-outline"
+      },
+      "quiet_end": {
+        "default": "mdi:clock-outline"
+      },
+      "override_reset_time": {
+        "default": "mdi:clock-outline"
+      }
+    },
+    "text": {
+      "calendar_open_title": {
+        "default": "mdi:form-textbox"
+      },
+      "calendar_close_title": {
+        "default": "mdi:form-textbox"
+      },
+      "residents_map": {
+        "default": "mdi:form-textbox"
+      },
+      "window_value_open": {
+        "default": "mdi:weather-windy"
+      },
+      "window_value_tilted": {
+        "default": "mdi:weather-windy"
+      },
+      "shading_time_slots": {
+        "default": "mdi:weather-sunny"
+      },
+      "horizon": {
+        "default": "mdi:image-filter-hdr"
+      },
+      "shading_group": {
+        "default": "mdi:weather-sunny"
+      },
+      "tilt_shading_steps": {
+        "default": "mdi:blinds-horizontal"
+      },
+      "advent_start_date": {
+        "default": "mdi:candle"
+      },
+      "advent_end_date": {
+        "default": "mdi:candle"
+      },
+      "trigger_value": {
+        "default": "mdi:gesture-tap"
+      },
+      "trigger_value2": {
+        "default": "mdi:gesture-tap"
+      },
+      "holiday_title": {
+        "default": "mdi:form-textbox"
+      }
+    },
+    "button": {
+      "global_recalculate": {
+        "default": "mdi:calculator"
+      },
+      "global_apply_target": {
+        "default": "mdi:target"
+      },
+      "apply_target": {
+        "default": "mdi:target"
+      },
+      "clear_override": {
+        "default": "mdi:hand-back-right-off"
+      },
+      "global_wiggle": {
+        "default": "mdi:arrow-up-down"
+      },
+      "global_release_deferred": {
+        "default": "mdi:play-speed"
+      },
+      "wiggle": {
+        "default": "mdi:arrow-up-down"
+      },
+      "sun_left": {
+        "default": "mdi:weather-sunny-off"
+      },
+      "global_clear_emergency": {
+        "default": "mdi:alarm-light-off"
+      },
+      "global_clear_panic": {
+        "default": "mdi:shield-check"
+      },
+      "reset_section": {
+        "default": "mdi:backup-restore"
+      },
+      "global_onboarding": {
+        "default": "mdi:school"
+      }
+    },
+    "cover": {
+      "group_all": {
+        "default": "mdi:window-shutter-auto"
+      },
+      "group_profile": {
+        "default": "mdi:window-shutter-cog"
+      }
+    }
+  },
+  "services": {
+    "drive": {
+      "service": "mdi:window-shutter"
+    },
+    "recalculate": {
+      "service": "mdi:calculator"
+    },
+    "apply_target": {
+      "service": "mdi:target"
+    },
+    "clear_override": {
+      "service": "mdi:hand-back-right-off"
+    },
+    "set_option": {
+      "service": "mdi:cog"
+    },
+    "wiggle": {
+      "service": "mdi:arrow-up-down"
+    },
+    "release_deferred": {
+      "service": "mdi:play-speed"
+    },
+    "set_lock": {
+      "service": "mdi:lock"
+    }
+  }
+}

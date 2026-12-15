@@ -8,21 +8,32 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import ATTR_DOMAIN, ATTR_ENTITY_ID, ATTR_NAME, EVENT_LOGBOOK_ENTRY
 from homeassistant.core import Context
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN, SWITCH_AUTOMATIC, SWITCH_PAUSE, SWITCH_SHADING
 from ..engine.arbiter import BLOCK_LOCK, BLOCK_OVERRIDE, BLOCK_PAUSED, LOGGED_BLOCKS, Decision
-from ..engine.daynight import DOWN, UP, effective_down, effective_up, elevation_threshold
+from ..engine.daynight import (
+    DOWN,
+    PRIVACY_DOWN,
+    PRIVACY_UP,
+    UP,
+    effective_down,
+    effective_up,
+    elevation_threshold,
+    privacy_times,
+)
 from ..engine.residents import presence_allows
 from ..engine.settings import (
     MODE_BRIGHTNESS,
     MODE_BRIGHTNESS_ELEVATION,
     MODE_ELEVATION,
+    MODE_OFF,
     PRESENCE_OFF,
     WINDOW_CLOSED,
 )
 from ..engine.shading import SHADED, in_time_window
+from ..engine.sunpath import sun_periods
 from ..engine.tilt import window_azimuth
 from .common import _NOT_BLOCKED, _QUIET_TRIGGERS, _UNUSABLE, ATTR_MESSAGE, _entities, _iso
 
@@ -130,6 +141,8 @@ class OverviewMixin:
                 "azimuth": round(window_azimuth(cfg)),
                 "start": cfg["shading_azimuth_start"],
                 "end": cfg["shading_azimuth_end"],
+                "elevation_min": cfg["shading_elevation_min"],
+                "elevation_max": cfg["shading_elevation_max"],
             },
             "window_since": _iso(self._window_since()),
             "residents_sources": self._resident_sources(),
@@ -155,6 +168,65 @@ class OverviewMixin:
             "pos_open": cfg["pos_open"],
             "pos_closed": cfg["pos_closed"],
             "entities": self._own_entities(),
+            "area": self._area(),
+            "icons": {
+                "target": manager.icon("sensor", "last_reason", target.reason),
+                "blocked": None
+                if target.blocked_by in _NOT_BLOCKED
+                else manager.icon("sensor", "blocked_by", target.blocked_by),
+                "window": manager.icon("sensor", "window_state", self.window_state),
+                "shading": manager.icon("sensor", "shading_state", self.shading_state),
+            },
+            "why": self._why(target, texts),
+            "timeline": self._timeline(today, sched, marks),
+        }
+
+    def _why(self, target: Decision, texts: Mapping[str, str] | None) -> dict[str, Any]:
+        """All wishes of the last decision by priority, and what held the cover back."""
+        manager = self.manager
+        wishes = sorted(self._inputs.get("wishes") or [], key=lambda w: w["priority"])
+        winner = next(
+            (
+                i
+                for i, w in enumerate(wishes)
+                if w["reason"] == target.reason and w["position"] == target.position
+            ),
+            None,
+        )
+        blocked = None if target.blocked_by in _NOT_BLOCKED else target.blocked_by
+        return {
+            "wishes": [
+                {
+                    "priority": w["priority"],
+                    "source": w["source"],
+                    "position": w["position"],
+                    "reason": manager.state_text("sensor", "last_reason", w["reason"], texts),
+                    "icon": manager.icon("sensor", "last_reason", w["reason"]),
+                    "winner": i == winner,
+                }
+                for i, w in enumerate(wishes)
+            ],
+            "blocked": manager.state_text("sensor", "blocked_by", blocked, texts),
+            "blocked_icon": manager.icon("sensor", "blocked_by", blocked) if blocked else None,
+            "blocked_until": _iso(self._blocked_until(target.blocked_by)),
+        }
+
+    def _timeline(self, today, sched, marks) -> dict[str, Any]:
+        """The day of the cover: drives, privacy phases and when the sun is on the window."""
+        cfg = self.cfg
+        privacy = privacy_times(cfg, sched, marks)
+        sun = []
+        if cfg["shading_mode"] != PRESENCE_OFF:
+            sun = [
+                [_iso(start), _iso(end)]
+                for start, end in sun_periods(cfg, self.manager.sun_path(today))
+            ]
+        return {
+            "up": None if cfg["up_mode"] == MODE_OFF else _iso(effective_up(sched, marks)),
+            "down": None if cfg["down_mode"] == MODE_OFF else _iso(effective_down(sched, marks)),
+            "privacy_up": _iso(privacy.get(PRIVACY_UP)),
+            "privacy_down": _iso(privacy.get(PRIVACY_DOWN)),
+            "sun": sun,
         }
 
     def _blocked_until(self, blocked_by: str | None) -> datetime | None:
@@ -247,6 +319,19 @@ class OverviewMixin:
                 self.cfg, direction, self._number(self.cfg["elevation_sensor"])
             )
         return out or None
+
+    def _area(self) -> str | None:
+        """Room of the cover entity (or of its device) for the tiles of the overview."""
+        hass = self.manager.hass
+        entry = er.async_get(hass).async_get(self.cover_entity)
+        if entry is None:
+            return None
+        area_id = entry.area_id
+        if area_id is None and entry.device_id:
+            device = dr.async_get(hass).async_get(entry.device_id)
+            area_id = device.area_id if device else None
+        area = ar.async_get(hass).async_get_area(area_id) if area_id else None
+        return area.name if area else None
 
     def _own_entities(self) -> dict[str, str | None]:
         """Entity ids of the switches and buttons the dashboard card uses."""

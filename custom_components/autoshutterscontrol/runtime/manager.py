@@ -6,6 +6,8 @@ import asyncio
 from collections.abc import Callable, Mapping
 from datetime import date, datetime, time as dt_time, timedelta
 from functools import partial
+import json
+from pathlib import Path
 import random
 import re
 import time as monotonic_time
@@ -117,6 +119,7 @@ from ..engine.settings import (
 )
 from ..engine.special import PRESS_DOMAINS, alarm_entity_on, pressed
 from ..engine.sun import Location, SunCalculator
+from ..engine.sunpath import SunPoint, day_path
 from .common import (
     _LOGGER,
     _UNUSABLE,
@@ -138,6 +141,17 @@ from .common import (
     schedule_plan,
 )
 from .controller import CoverController
+
+ICONS_FILE = Path(__file__).parent.parent / "icons.json"
+
+
+def _load_icons() -> dict[str, Any]:
+    """Entity icons from icons.json (blocking, run in the executor)."""
+    try:
+        return json.loads(ICONS_FILE.read_text("utf-8")).get("entity", {})
+    except (OSError, ValueError):
+        return {}
+
 
 # Emergency inputs: kind -> (entities, delay in minutes)
 _ALARM_KINDS = {
@@ -186,6 +200,9 @@ class AscManager:
         # Last usable state of the entities that switch profiles
         self.profile_switch_states: dict[str, str] = {}
         self.texts: dict[str, str] = {}
+        # Icons of our entities (icons.json): reasons, blocks ... for the overview page
+        self.icons: dict[str, Any] = {}
+        self._sun_path: tuple[date, list[SunPoint]] | None = None
         # Minimum gap between cover commands (radio duty cycle)
         self._cmd_lock = asyncio.Lock()
         self._last_cmd = 0.0
@@ -980,8 +997,27 @@ class AscManager:
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
 
     async def async_load_texts(self) -> None:
-        """Texts of the logbook entries in the language of Home Assistant."""
+        """Texts of the logbook entries in the language of Home Assistant, and the icons."""
         self.texts = await self.async_texts(self.hass.config.language)
+        if not self.icons:
+            self.icons = await self.hass.async_add_executor_job(_load_icons)
+
+    def icon(self, platform: str, key: str, state: Any = None) -> str | None:
+        """Icon of one of our entities in a state (as in icons.json)."""
+        entry = self.icons.get(platform, {}).get(key)
+        if not entry:
+            return None
+        if state is not None:
+            icon = entry.get("state", {}).get(str(state))
+            if icon:
+                return icon
+        return entry.get("default")
+
+    def sun_path(self, day: date) -> list[SunPoint]:
+        """The sun over a local day every 10 minutes (timeline and compass of the overview)."""
+        if self._sun_path is None or self._sun_path[0] != day:
+            self._sun_path = (day, day_path(self.sun.azimuth, self.sun.elevation, day, self.tz))
+        return self._sun_path[1]
 
     async def async_texts(self, language: str | None) -> dict[str, str]:
         """Texts in one language (the overview uses the language of the user)."""
@@ -1314,6 +1350,22 @@ class AscManager:
                 "alt_profiles": self.alt_profiles(),
                 "sun_times": self.sun_times(now),
                 "pause_until": _iso(self.pause_until),
+                # Compass: the sun of today above the horizon
+                "sun_path": [
+                    {"t": _iso(p.when), "az": p.azimuth, "el": p.elevation}
+                    for p in self.sun_path(now.astimezone(self.tz).date())
+                    if p.elevation > -1
+                ],
+                "icons": {
+                    "protections": {
+                        **{
+                            k: self.icon("sensor", "last_reason", k)
+                            for k in ("rain", "rain_window", "wind")
+                        },
+                        "frost": self.icon("sensor", "blocked_by", "frost"),
+                    },
+                    "house": self.icon("sensor", "house_status", self.house_status(now)),
+                },
             },
             "covers": [
                 c.summary(texts) for c in sorted(self.controllers.values(), key=lambda c: c.name)

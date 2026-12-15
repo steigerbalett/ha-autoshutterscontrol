@@ -649,22 +649,40 @@ It shows:
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 
-With *Show control* two rows of check boxes appear above the table. **Info bar** chooses the values above the table: outdoor temperature, wind and rain (on by default),
+The default view is **Room tiles**: per Home Assistant area (area of the cover or of its device, else *No
+room*) one tile per cover with a picture, position → target, next opening and closing, the reason of the
+target and coloured hints (e.g. *Not driven because*, pause, protections). Below is the **Day** from 0 to 24 h:
+night (dark), privacy (hatched), sun on the window (yellow, from the direction and elevation limits of the
+shading), the drives (blue) and now (red). Hover over it for the times. The **Table** with all columns is still
+there.
+
+The **?** next to the name opens **Why?**: every function that wants something right now with its position and
+priority (highest first), which one decides and what holds the cover back (with *until*).
+
+With *Show control* **View** appears at the top: *Room tiles* or *Table*, and *Icons in the info bar* (default
+on; the values of the bar with icons instead of names, the name is in the tooltip). Below are two rows of check
+boxes (the columns only in the table). **Info bar** chooses the values above the table: outdoor temperature, wind and rain (on by default),
 and on request the kind of today (workday, day off, calendar holiday, Holiday), the season (winter with the
 24 hour mean, covers on their alternative profile) and the sun times. There are also buttons for all
 covers: *All to target*, *End all overrides* (only while a cover has a manual override), *Release
 deferred drives* (only while the switch *Advent* is on) and *Pause 1 h*.
 
-**Columns** chooses which columns of the table are shown (default: all but *Party mode* and
-*Residents*). Both choices apply to this browser, *Default* resets them.
+**Columns** chooses which columns of the table are shown (default: all but *Party mode*, *Residents* and
+*Day*). All choices apply to this browser, *Default* resets them.
+
+The tab **Sun** shows a compass from above: the outer circle is the horizon, the middle straight overhead,
+north at the top. The orange line is the path of the sun today with the time every two hours, the dot the sun
+now. For every cover with shading a coloured area shows where the sun is on the window (sun range and
+elevation limits of the shading), the line the window direction. *Window* picks one cover. So you see at a
+glance whether the sun range and the elevation limits fit.
 
 Hover over column headers, switches, fields and buttons: a tooltip explains them. The link **Help** at the top
 right opens the [help](help.md) with step-by-step guides on GitHub.
 
 ### Edit covers
 
-The page in the sidebar (switch it on with *Overview in the sidebar* on the page *Overview*) has two tabs at
-the top: **Overview** and **Edit covers**. The second shows all covers as a table with profile and the number
+The page in the sidebar (switch it on with *Overview in the sidebar* on the page *Overview*) has the tabs
+**Overview**, **Global**, **Sun** and **Edit covers** at the top. The last one shows all covers as a table with profile and the number
 of own values.
 
 - **Edit**: all pages as in the dialog, every field with the inherited value and where it comes from.

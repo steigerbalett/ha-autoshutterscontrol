@@ -667,15 +667,33 @@ Gezeigt werden:
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
 
-Mit *Steuern einblenden* erscheinen über der Tabelle zwei Häkchenreihen. **Leiste** wählt die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
+Standard ist die Ansicht **Raum-Kacheln**: je Raum von Home Assistant (Bereich des Rollladens oder seines Geräts,
+sonst *Ohne Raum*) eine Kachel je Rollladen mit Bild, Position → Ziel, nächster Öffnung und nächstem Schließen,
+dem Grund des Ziels und farbigen Hinweisen (z. B. *Nicht gefahren wegen*, Pause, Schutzfunktionen). Darunter
+steht der **Tagesablauf** von 0 bis 24 Uhr: Nacht (dunkel), Sichtschutz (schraffiert), Sonne am Fenster (gelb,
+aus Richtung und Höhengrenzen der Beschattung), die Fahrten (blau) und jetzt (rot). Fährst du mit der Maus
+darüber, stehen die Uhrzeiten im Tooltip. Die **Tabelle** mit allen Spalten gibt es weiterhin.
+
+Das **?** neben dem Namen öffnet **Warum?**: alle Funktionen, die gerade etwas wollen, mit Position und
+Priorität (höchste zuerst), welche davon entscheidet und was den Rollladen zurückhält (mit *bis*).
+
+Mit *Steuern einblenden* erscheint oben **Ansicht**: *Raum-Kacheln* oder *Tabelle*, und *Symbole in der
+Infoleiste* (Standard an; die Werte der Leiste mit Symbolen statt mit Namen, der Name steht im Tooltip).
+Darunter stehen zwei Häkchenreihen (die Spalten nur in der Tabelle). **Leiste** wählt die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
 an), dazu auf Wunsch die Art des Tages (Arbeitstag, frei, Ferientag, Urlaub), die Saison (Winter mit
 24-Stunden-Mittel, Rollläden im Alternativprofil) und die Sonnenzeiten. Außerdem gibt es Knöpfe für alle
 Rollläden: *Alle zum Ziel*, *Alle Übersteuerungen beenden* (nur solange ein Rollladen von Hand
 übersteuert ist), *Aufgeschobene Fahrten freigeben* (nur solange der Schalter *Advent* an ist) und *Pause 1 h*.
 
 **Spalten** wählt, welche Spalten der Tabelle zu sehen sind (Standard: alle außer
-*Partymodus* und *Bewohner*). Beide Auswahlen gelten für diesen Browser, *Standard* stellt sie
+*Partymodus*, *Bewohner* und *Tagesablauf*). Alle Auswahlen gelten für diesen Browser, *Standard* stellt sie
 zurück.
+
+Der Reiter **Sonne** zeigt einen Kompass von oben: Der äußere Kreis ist der Horizont, die Mitte senkrecht oben,
+Norden oben. Die orange Linie ist die Sonnenbahn heute mit den Uhrzeiten alle zwei Stunden, der Punkt die Sonne
+jetzt. Für jeden Rollladen mit Beschattung zeigt eine farbige Fläche, wo die Sonne auf das Fenster scheint
+(Sonnenbereich und Höhengrenzen der Beschattung), die Linie die Fensterrichtung. *Fenster* wählt einen
+Rollladen aus. So siehst du schnell, ob Sonnenbereich und Höhengrenzen passen.
 
 Fährst du mit der Maus über Spaltenköpfe, Schalter, Felder und Knöpfe, erklärt ein Tooltip sie. Der Link
 **Hilfe** oben rechts öffnet die [Hilfe](hilfe.md) mit Schritt-für-Schritt-Anleitungen auf GitHub.
@@ -683,7 +701,7 @@ Fährst du mit der Maus über Spaltenköpfe, Schalter, Felder und Knöpfe, erkl�
 ### Rollläden bearbeiten
 
 Die Seite in der Seitenleiste (einschalten mit *Übersicht in der Seitenleiste* auf der Seite *Übersicht*) hat
-oben zwei Reiter: **Übersicht** und **Rollläden bearbeiten**. Der zweite zeigt
+oben die Reiter **Übersicht**, **Global**, **Sonne** und **Rollläden bearbeiten**. Der letzte zeigt
 alle Rollläden als Tabelle mit Profil und der Zahl eigener Werte.
 
 - **Bearbeiten**: alle Seiten wie im Dialog, je Feld mit dem geerbten Wert und woher er kommt. *Global* löscht den

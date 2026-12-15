@@ -132,12 +132,14 @@ Plus de détails dans la recette [South side](../en/setup.md#south-side-shading-
 ## 8. Savoir pourquoi un volet bouge (ou non)
 
 1. Page *AutoShuttersControl*, onglet *Overview*.
-2. Dans la ligne du volet :
+2. Le plus rapide : le **?** à côté du nom du volet. Il montre toutes les fonctions qui veulent quelque chose en
+   ce moment (priorité la plus haute d'abord), celle qui décide et ce qui retient le volet.
+3. Dans la tuile ou la ligne du volet :
    - *Target* : où ASC veut le volet, avec la raison en dessous.
    - *Not driven because* : pourquoi il n'y est pas (p. ex. manuel, pause, protection anti-blocage).
    - *Last drive* : raison et heure du dernier mouvement.
-3. Le journal de bord (logbook) de Home Assistant liste chaque mouvement avec sa raison.
-4. Pour essayer sans faire bouger les volets : activer l'interrupteur *Simulation*.
+4. Le journal de bord (logbook) de Home Assistant liste chaque mouvement avec sa raison.
+5. Pour essayer sans faire bouger les volets : activer l'interrupteur *Simulation*.
 
 Plus d'informations (en anglais) : [Why does the cover (not) move?](../en/usage.md#6-why-does-the-cover-not-move)
 et [When something does not work](../en/setup.md#12-when-something-does-not-work).

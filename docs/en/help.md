@@ -123,12 +123,14 @@ More in the recipe [South side](setup.md#south-side-shading-in-sun-and-heat).
 ## 8. Find out why a cover moves (or not)
 
 1. Page *AutoShuttersControl*, tab *Overview*.
-2. In the row of the cover:
+2. Quickest: the **?** next to the name of the cover. It shows every function that wants something right now
+   (highest priority first), which one decides and what holds the cover back.
+3. In the tile or the row of the cover:
    - **Target**: where ASC wants it, below the reason.
    - **Not driven because**: why it is not there (e.g. manual, pause, lock-out protection).
    - **Last drive**: reason and time of the last drive.
-3. The Home Assistant logbook lists every drive with its reason.
-4. To try things without driving: switch on **Simulation**.
+4. The Home Assistant logbook lists every drive with its reason.
+5. To try things without driving: switch on **Simulation**.
 
 More under [Why does the cover (not) move?](usage.md#6-why-does-the-cover-not-move) and
 [When something does not work](setup.md#12-when-something-does-not-work).

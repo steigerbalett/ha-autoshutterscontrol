@@ -120,7 +120,8 @@ heißt der Knopf *Zielzustand anfahren*.
 - **Sensor *Letzter Fahrgrund***: was zuletzt gefahren ist, z. B. *Morgenfahrt* oder *Von Hand*.
 - **Sensoren *Nächstes Öffnen* und *Nächstes Schließen***: wann die nächsten Fahrten kommen.
 - **Binärsensor *Manuelle Übersteuerung***: ist er an, wartet die Automatik nach einer Handfahrt.
-- **Karte und Übersicht** zeigen das aktuelle Ziel mit Grund und, falls er nicht fährt, warum.
+- **Karte und Übersicht** zeigen das aktuelle Ziel mit Grund und, falls er nicht fährt, warum. Das **?**
+  neben dem Namen in der Übersicht zeigt alle Funktionen, die gerade etwas wollen, und welche entscheidet.
 
 Häufige Gründe, warum nichts passiert: Fenster offen (Aussperrschutz), Handfahrt kurz vorher, Pause, Party,
 Ruhezeit, *Steuerung per ASC* aus, oder der Rollladen steht schon richtig.

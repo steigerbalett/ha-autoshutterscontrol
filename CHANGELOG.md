@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.3-beta.9
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Icons**: every ASC entity has its own icon, also per state (e.g. *Last drive reason* shows a sunrise for
+  the morning drive, a raindrop for rain protection, a padlock for a lock), and the actions have icons.
+- **Overview page: room tiles** (new default view): one tile per cover, grouped by the Home Assistant area, with
+  a picture, position → target, next drives, the reason and coloured hints. *Show control* → *View* switches
+  between *Room tiles* and *Table* (stored in the browser).
+- **Day timeline** in every tile (and as optional table column *Day*): night, privacy, sun on the window, the
+  drives and now.
+- **Why?**: the **?** next to a cover shows every function that wants something, with position and priority,
+  which one decides and what holds the cover back.
+- **Info bar with icons** (*Show control* → *Icons in the info bar*, default on).
+- **New tab Sun**: compass with the path of the sun today, the sun now and the sun range of every window
+  (direction and elevation limits of the shading).
 ## 2026.12.3-beta.8
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

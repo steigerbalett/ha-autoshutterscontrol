@@ -119,7 +119,9 @@ is called *Drive to target*.
 - **Sensor *Last drive reason***: what drove last, e.g. *Morning drive* or *By hand*.
 - **Sensors *Next morning drive* and *Next night drive***: when the next drives come.
 - **Binary sensor *Manual override***: when on, the automation waits after a manual drive.
-- **Card and overview** show the current target with its reason and, if the cover does not move, why.
+- **Card and overview** show the current target with its reason and, if the cover does not move, why. The
+  **?** next to the name in the overview shows every function that wants something right now and which one
+  decides.
 
 Common reasons why nothing happens: window open (lock-out protection), a manual drive shortly before, pause,
 party, quiet hours, *Control by ASC* off, or the cover is already where it should be.
