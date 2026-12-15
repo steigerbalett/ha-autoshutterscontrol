@@ -79,6 +79,7 @@ TRIGGER_NIGHT = "night"
 TRIGGER_SOLAR_GAIN = "solar_gain"
 TRIGGER_SOLAR_GAIN_END = "solar_gain_end"
 TRIGGER_TV = "tv"
+TRIGGER_WAKE = "wake"
 SCHEDULE_TRIGGERS = frozenset({TRIGGER_SCHEDULE_UP, TRIGGER_SCHEDULE_DOWN, TRIGGER_RECOVERY})
 # Drives that are not held back shortly before the scheduled drives
 BEFORE_DRIVE_FREE = SCHEDULE_TRIGGERS | {TRIGGER_PRIVACY, TRIGGER_APPLY_TARGET, TRIGGER_NIGHT}
@@ -117,6 +118,8 @@ REASON_AWNING_OUT = "awning_out"
 REASON_AWNING_IN = "awning_in"
 REASON_SOLAR_GAIN = "solar_gain"
 REASON_TV = "tv"
+REASON_WAKE = "wake"
+REASON_HAIL = "hail"
 # Drives that are undone when their cause ends
 TEMPORARY_REASONS = frozenset(
     {
@@ -130,6 +133,7 @@ TEMPORARY_REASONS = frozenset(
         REASON_EMERGENCY,
         REASON_PANIC,
         REASON_TV,
+        REASON_HAIL,
     }
 )
 
@@ -334,14 +338,20 @@ def awning_wishes(
     lock: str | None = None,
     trigger_pos: int | None = None,
     panic: bool = False,
+    hail: bool = False,
 ) -> list[Wish]:
-    """Awning: out while shading, in otherwise, by night and in wind, rain or frost."""
+    """Awning: out while shading, in otherwise, by night and in wind, rain, hail or frost."""
     out: list[Wish | None] = [
         emergency_wish(cfg, emergency, awning=True),
         panic_wish(cfg, panic, awning=True),
         force_wish(cfg, force),
     ]
-    for active, reason in ((wind, REASON_WIND), (rain, REASON_RAIN), (frost, REASON_AWNING_IN)):
+    for active, reason in (
+        (hail, REASON_HAIL),
+        (wind, REASON_WIND),
+        (rain, REASON_RAIN),
+        (frost, REASON_AWNING_IN),
+    ):
         if active:
             out.append(Wish(PRIO_WIND_RAIN, reason, KIND_CLOSE, 0, reason))
     out += [lock_wish(cfg, lock), trigger_wish(trigger_pos)]
@@ -567,6 +577,31 @@ def weather_wishes(
     return out
 
 
+def hail_wish(cfg: Mapping[str, Any], hail: bool) -> Wish | None:
+    """Hail warning: close (the panes and the slats are safer with the cover down)."""
+    if not hail:
+        return None
+    position = cfg["pos_hail"] if cfg["pos_hail"] is not None else cfg["pos_closed"]
+    return Wish(PRIO_WIND_RAIN, "hail", KIND_CLOSE, position, REASON_HAIL)
+
+
+def wake_wish(cfg: Mapping[str, Any], level: float | None, base: Wish | None) -> Wish | None:
+    """Wake-up light: open in steps before the alarm (``level`` 0..1 of the way).
+
+    Only opens: a cover that the other functions want further open stays there.
+    """
+    if not level:
+        return None
+    target = cfg["pos_wake"] if cfg["pos_wake"] is not None else cfg["pos_open"]
+    start = base.position if base is not None else cfg["pos_closed"]
+    if start >= target:
+        return None
+    position = round(start + (target - start) * min(1.0, level))
+    if position <= start:
+        return None
+    return Wish(PRIO_RESIDENTS, "wake", KIND_OPEN, position, REASON_WAKE)
+
+
 def lock_wish(cfg: Mapping[str, Any], lock: str | None) -> Wish | None:
     """Lock open or closed (hold is a block, not a wish)."""
     if lock == LOCK_OPEN:
@@ -627,6 +662,8 @@ def build_wishes(
     night_stage: bool = False,
     group: int | None = None,
     solar_gain: bool = False,
+    hail: bool = False,
+    wake: float | None = None,
 ) -> list[Wish]:
     """All wishes, from the emergency input down to the schedule.
 
@@ -661,6 +698,10 @@ def build_wishes(
             # The sun warms more than the closed cover keeps warm
             temp = None
     base = res or temp or shade or gain or priv or sched
+    # The phone alarm wakes with light, also while the residents still sleep
+    woken = wake_wish(cfg, wake, base)
+    if woken is not None:
+        base = woken
     tvw = tv_wish(cfg, tv, base)
     if tvw is not None:
         base = tvw
@@ -676,12 +717,15 @@ def build_wishes(
         panic_wish(cfg, panic),
         force_wish(cfg, force),
         rain_window_wish(cfg, rain_window, lockout, rain_window_half, wanted),
+        hail_wish(cfg, hail),
         *weather_wishes(cfg, wind, rain, wanted),
         locked,
         defense,
         trig,
     ]
-    return [w for w in (*top, win, tvw, res, temp, shade, gain, priv, sched) if w is not None]
+    return [
+        w for w in (*top, win, tvw, woken, res, temp, shade, gain, priv, sched) if w is not None
+    ]
 
 
 def _blocked(situation: Situation, wish: Wish | None, block: str) -> Decision:
@@ -751,6 +795,8 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
         and not wish.bypass_rules
         and not protective
         and not (wish.source == "window" and cfg["quiet_window"])
+        # The alarm clock was set on purpose
+        and wish.source != "wake"
     ):
         return _blocked(situation, wish, BLOCK_QUIET)
     if situation.guest_manual and not wish.bypass_rules and not protective:

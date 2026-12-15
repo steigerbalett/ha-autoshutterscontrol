@@ -36,7 +36,9 @@
           "advent": "mdi:candle",
           "awning_out": "mdi:awning-outline",
           "awning_in": "mdi:awning",
-          "solar_gain": "mdi:sun-wireless"
+          "solar_gain": "mdi:sun-wireless",
+          "wake": "mdi:alarm",
+          "hail": "mdi:weather-hail"
         }
       },
       "target": {
@@ -521,6 +523,9 @@
       },
       "privacy_up_workday": {
         "default": "mdi:eye-off"
+      },
+      "hail_protection": {
+        "default": "mdi:weather-hail"
       }
     },
     "number": {
@@ -871,6 +876,18 @@
       },
       "pos_tv": {
         "default": "mdi:television"
+      },
+      "pos_hail": {
+        "default": "mdi:weather-hail"
+      },
+      "wake_minutes": {
+        "default": "mdi:alarm"
+      },
+      "wake_steps": {
+        "default": "mdi:stairs-up"
+      },
+      "pos_wake": {
+        "default": "mdi:alarm"
       }
     },
     "select": {

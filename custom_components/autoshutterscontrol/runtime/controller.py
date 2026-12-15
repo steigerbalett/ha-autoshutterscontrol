@@ -146,6 +146,9 @@ class CoverController(
         self._actions: dict[str, Any] = {}
         self._unsub_recovery: CALLBACK_TYPE | None = None
         self._inputs: dict[str, Any] = {}
+        # Wake-up light: share of the way open (0..1) and until when it stays open after the alarm
+        self.wake: float | None = None
+        self._wake_hold: datetime | None = None
         self._last_logged: tuple | None = None
         self._issues: set[str] = set()
         self._hot = False
@@ -183,6 +186,7 @@ class CoverController(
         self._restore_lock()
         # TV privacy stored before the restart: still a TV on?
         self.check_tv()
+        self.check_wake()
         self.debug(
             "start",
             window=self.window_state,
@@ -281,6 +285,7 @@ class CoverController(
         self._trigger_pos = self.trigger_pos()
         self.apply_hardware_lock()
         self.check_tv()
+        self.check_wake()
         if self._detect_from is not None:
             self.check_config()
         async_dispatcher_send(self.hass, SIGNAL_CONFIG_UPDATE.format(self.subentry_id))
@@ -333,6 +338,7 @@ class CoverController(
                 self.cfg["pause_entity"],
                 self.cfg["trigger_entity"],
                 *self.cfg["tv_entities"],
+                self.cfg["wake_entity"],
             )
             if e
         ]

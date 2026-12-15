@@ -286,6 +286,7 @@
               "pos_wind": "Wind position",
               "pos_frost": "Frost position",
               "pos_rain": "Waterdrop protection position",
+              "pos_hail": "Hail position",
               "pos_emergency": "Emergency position"
             },
             "data_description": {
@@ -293,6 +294,7 @@
               "pos_wind": "Venetian blinds and awnings: usually 100 (up).",
               "pos_frost": "Soft frost protection: closing stops here. Empty = off.",
               "pos_rain": "Awnings: usually 100 (retracted).",
+              "pos_hail": "Where the covers go at a hail warning (page Protection). Empty = closed position. Awnings go in.",
               "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in."
             }
           },
@@ -807,6 +809,22 @@
               "winter_temp": "The binary sensor Winter is on while the mean outdoor temperature of the last 24 hours is below this (1 °C hysteresis). Use it as the entity of the alternative profile."
             }
           },
+          "warnings": {
+            "name": "Weather warnings",
+            "description": "Warnings of a weather service (e.g. Deutscher Wetterdienst or Meteoalarm) before the storm or the hail arrives.",
+            "data": {
+              "storm_entities": "Storm warning",
+              "hail_entities": "Hail warning",
+              "warning_level": "Warning from level",
+              "hail_protection": "Hail protection"
+            },
+            "data_description": {
+              "storm_entities": "Binary sensor (on = warning) or warning level sensor (from *Warning from level*), e.g. the current warning level of the DWD integration. While a warning is on, every cover with wind protection goes to its wind position, before the first gust reaches the wind sensor.",
+              "hail_entities": "Binary sensor or warning level sensor for hail, e.g. a template binary sensor on the warnings of the DWD integration. While a warning is on, every cover with *Hail protection* closes (hail position) and awnings go in.",
+              "warning_level": "For a warning level sensor: a warning counts from this level. DWD: 1 weather warning, 2 warning of markedly dangerous weather, 3 severe weather, 4 extreme severe weather.",
+              "hail_protection": "On: this cover closes at a hail warning (page Protection, weather warnings)."
+            }
+          },
           "expert": {
             "name": "Expert",
             "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -905,6 +923,19 @@
               "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.",
               "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.",
               "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use."
+            }
+          },
+          "wake": {
+            "name": "Wake-up light",
+            "data": {
+              "wake_minutes": "Open before the alarm",
+              "wake_steps": "Steps",
+              "pos_wake": "Wake-up position"
+            },
+            "data_description": {
+              "wake_minutes": "The opening starts this long before the alarm. 0 = off.",
+              "wake_steps": "In how many steps the cover opens until the alarm (e.g. 3: a third every 5 minutes at 15 minutes).",
+              "pos_wake": "Position at the alarm. Empty = open position. After the alarm the cover stays there until the morning drive (at most 3 hours)."
             }
           },
           "expert": {
@@ -1292,6 +1323,7 @@
                 "pos_wind": "Wind position",
                 "pos_frost": "Frost position",
                 "pos_rain": "Waterdrop protection position",
+                "pos_hail": "Hail position",
                 "pos_emergency": "Emergency position"
               },
               "data_description": {
@@ -1299,6 +1331,7 @@
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
+                "pos_hail": "Where the covers go at a hail warning (page Protection). Empty = closed position. Awnings go in.\n↳ {inh_pos_hail}",
                 "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in.\n↳ {inh_pos_emergency}"
               }
             },
@@ -1837,6 +1870,16 @@
                 "close_below_temp": "Closes while the outdoor temperature is below this, until it is 1 °C higher again. Empty: off.\n↳ {inh_close_below_temp}"
               }
             },
+            "warnings": {
+              "name": "Weather warnings",
+              "description": "Warnings of a weather service (e.g. Deutscher Wetterdienst or Meteoalarm) before the storm or the hail arrives.",
+              "data": {
+                "hail_protection": "Hail protection"
+              },
+              "data_description": {
+                "hail_protection": "On: this cover closes at a hail warning (page Protection, weather warnings).\n↳ {inh_hail_protection}"
+              }
+            },
             "expert": {
               "name": "Expert",
               "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -1914,6 +1957,19 @@
                 "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.\n↳ {inh_pos_tv}",
                 "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
+              }
+            },
+            "wake": {
+              "name": "Wake-up light",
+              "data": {
+                "wake_minutes": "Open before the alarm",
+                "wake_steps": "Steps",
+                "pos_wake": "Wake-up position"
+              },
+              "data_description": {
+                "wake_minutes": "The opening starts this long before the alarm. 0 = off.\n↳ {inh_wake_minutes}",
+                "wake_steps": "In how many steps the cover opens until the alarm (e.g. 3: a third every 5 minutes at 15 minutes).\n↳ {inh_wake_steps}",
+                "pos_wake": "Position at the alarm. Empty = open position. After the alarm the cover stays there until the morning drive (at most 3 hours).\n↳ {inh_pos_wake}"
               }
             },
             "expert": {
@@ -2225,6 +2281,7 @@
                 "pos_wind": "Wind position",
                 "pos_frost": "Frost position",
                 "pos_rain": "Waterdrop protection position",
+                "pos_hail": "Hail position",
                 "pos_emergency": "Emergency position"
               },
               "data_description": {
@@ -2232,6 +2289,7 @@
                 "pos_wind": "Venetian blinds and awnings: usually 100 (up).\n↳ {inh_pos_wind}",
                 "pos_frost": "Soft frost protection: closing stops here. Empty = off.\n↳ {inh_pos_frost}",
                 "pos_rain": "Awnings: usually 100 (retracted).\n↳ {inh_pos_rain}",
+                "pos_hail": "Where the covers go at a hail warning (page Protection). Empty = closed position. Awnings go in.\n↳ {inh_pos_hail}",
                 "pos_emergency": "Position at an emergency (smoke, alarm; page Special functions). Default 100 % = escape route free. Awnings go in.\n↳ {inh_pos_emergency}"
               }
             },
@@ -2903,6 +2961,21 @@
                 "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
               }
             },
+            "wake": {
+              "name": "Wake-up light",
+              "data": {
+                "wake_entity": "Alarm clock",
+                "wake_minutes": "Open before the alarm",
+                "wake_steps": "Steps",
+                "pos_wake": "Wake-up position"
+              },
+              "data_description": {
+                "wake_entity": "Next alarm of a phone (Home Assistant app: sensor *Next alarm*) or an input_datetime. The cover opens in steps before the alarm, also while the residents still sleep. Only with the switch *Morning drive* on.\n↳ {inh_wake_entity}",
+                "wake_minutes": "The opening starts this long before the alarm. 0 = off.\n↳ {inh_wake_minutes}",
+                "wake_steps": "In how many steps the cover opens until the alarm (e.g. 3: a third every 5 minutes at 15 minutes).\n↳ {inh_wake_steps}",
+                "pos_wake": "Position at the alarm. Empty = open position. After the alarm the cover stays there until the morning drive (at most 3 hours).\n↳ {inh_pos_wake}"
+              }
+            },
             "expert": {
               "name": "Expert",
               "description": "Rarely needed. The values apply even while the group is collapsed.",
@@ -2966,6 +3039,16 @@
               "data_description": {
                 "close_above_temp": "Closes while the outdoor temperature is above this, until it is 1 °C lower again. Empty: off.\n↳ {inh_close_above_temp}",
                 "close_below_temp": "Closes while the outdoor temperature is below this, until it is 1 °C higher again. Empty: off.\n↳ {inh_close_below_temp}"
+              }
+            },
+            "warnings": {
+              "name": "Weather warnings",
+              "description": "Warnings of a weather service (e.g. Deutscher Wetterdienst or Meteoalarm) before the storm or the hail arrives.",
+              "data": {
+                "hail_protection": "Hail protection"
+              },
+              "data_description": {
+                "hail_protection": "On: this cover closes at a hail warning (page Protection, weather warnings).\n↳ {inh_hail_protection}"
               }
             },
             "expert": {
@@ -3255,6 +3338,7 @@
         "pos_wind": "Wind position",
         "pos_frost": "Frost position",
         "pos_rain": "Waterdrop protection position",
+        "pos_hail": "Hail position",
         "pos_night": "Night position (2nd stage)",
         "pos_advent": "Advent position",
         "pos_emergency": "Emergency position",
@@ -3366,6 +3450,10 @@
         "frost_temp": "Frost below",
         "frost_hysteresis": "Hysteresis of the frost",
         "rain_protection": "Waterdrop protection",
+        "storm_entities": "Storm warning",
+        "hail_entities": "Hail warning",
+        "warning_level": "Warning from level",
+        "hail_protection": "Hail protection",
         "rain_threshold": "Rain from",
         "rain_soon": "Already at \"rain soon\"",
         "rain_hysteresis": "Hysteresis of the rain",
@@ -3397,6 +3485,10 @@
         "tv_brightness": "TV privacy below brightness",
         "tv_power": "TV on from power",
         "pos_tv": "TV position",
+        "wake_entity": "Alarm clock",
+        "wake_minutes": "Open before the alarm",
+        "wake_steps": "Steps",
+        "pos_wake": "Wake-up position",
         "summer_no_close": "Do not close in summer",
         "summer_start": "Summer from (DD.MM.)",
         "summer_end": "Summer until (DD.MM.)",
@@ -3942,6 +4034,9 @@
       },
       "privacy_up_workday": {
         "name": "Privacy on days off from workday time"
+      },
+      "hail_protection": {
+        "name": "Hail protection"
       }
     },
     "binary_sensor": {
@@ -4037,8 +4132,10 @@
           "rain": "Waterdrop protection",
           "rain_window": "Rain protection",
           "wind": "Wind protection",
+          "hail": "Hail protection",
           "trigger": "External trigger",
           "tv": "TV privacy",
+          "wake": "Wake-up light",
           "wiggle": "Wiggle",
           "hot_day": "Hot day",
           "glare": "Glare protection",
@@ -4903,6 +5000,18 @@
       },
       "pos_tv": {
         "name": "TV position"
+      },
+      "pos_hail": {
+        "name": "Hail position"
+      },
+      "wake_minutes": {
+        "name": "Open before the alarm"
+      },
+      "wake_steps": {
+        "name": "Steps"
+      },
+      "pos_wake": {
+        "name": "Wake-up position"
       }
     },
     "cover": {

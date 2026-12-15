@@ -20,6 +20,7 @@ from ..engine.arbiter import (
 from ..engine.override import manual_counts_as_scheduled, override_until
 from ..engine.protection import (
     FROST,
+    HAIL,
     PROTECTIONS,
     RAIN,
     RAIN_WINDOW,
@@ -210,8 +211,12 @@ class ProtectionMixin:
         return {
             RAIN: bool(cfg["rain_protection"] and self.protection(RAIN)),
             RAIN_WINDOW: bool(rain_window),
-            WIND: bool(cfg["wind_protection"] and self.protection(WIND)),
+            # A storm warning counts as wind (before the first gust)
+            WIND: bool(
+                cfg["wind_protection"] and (self.protection(WIND) or self.manager.warnings["storm"])
+            ),
             FROST: cfg["frost_mode"] != FROST_OFF and self.protection(FROST),
+            HAIL: bool(cfg["hail_protection"] and self.manager.warnings["hail"]),
         }
 
     def _frost_now(self, now: datetime) -> tuple[bool, bool]:

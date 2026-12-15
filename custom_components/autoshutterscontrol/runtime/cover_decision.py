@@ -39,7 +39,7 @@ from ..engine.arbiter import (
     build_wishes,
     decide,
 )
-from ..engine.protection import FROST, RAIN, WIND
+from ..engine.protection import FROST, HAIL, RAIN, WIND
 from ..engine.residents import SLEEPING, presence_allows
 from ..engine.settings import (
     GUEST_MANUAL,
@@ -162,6 +162,7 @@ class DecisionMixin:
                 force=self.force_kind(),
                 wind=protections[WIND],
                 rain=protections[RAIN],
+                hail=protections[HAIL],
                 frost=protections[FROST],
                 emergency=self.manager.emergency,
                 panic=self.manager.panic,
@@ -200,6 +201,7 @@ class DecisionMixin:
             force=self.force_kind(),
             lockout=situation.lockout,
             tv=self.tv_active,
+            wake=self.wake,
             trigger_pos=self.trigger_pos(),
             glare=glare,
             depth=self.depth,

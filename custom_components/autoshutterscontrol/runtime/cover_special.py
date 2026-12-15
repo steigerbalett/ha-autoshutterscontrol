@@ -18,7 +18,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from ..const import DOMAIN, SWITCH_ADVENT, SWITCH_HARDWARE_LOCK, SWITCH_SELF_DEFENSE
+from ..const import DOMAIN, SWITCH_ADVENT, SWITCH_HARDWARE_LOCK, SWITCH_MORNING, SWITCH_SELF_DEFENSE
 from ..engine.arbiter import (
     REASON_WIGGLE,
     TRIGGER_EXTERNAL,
@@ -29,17 +29,29 @@ from ..engine.arbiter import (
     TRIGGER_RESUME,
     TRIGGER_SCHEDULE_DOWN,
     TRIGGER_TV,
+    TRIGGER_WAKE,
 )
 from ..engine.daynight import DOWN, effective_up
 from ..engine.period import in_period, parse_day
 from ..engine.residents import SLEEPING, presence_allows, self_defense_due
 from ..engine.settings import LOCKOUT_HARD, RES_ABSENT, TYPE_AWNING, WINDOW_OPEN, WINDOW_TILTED
-from ..engine.special import advent_active, trigger_position, tv_dark, tv_entity_on, wiggle_target
+from ..engine.special import (
+    advent_active,
+    parse_alarm,
+    trigger_position,
+    tv_dark,
+    tv_entity_on,
+    wake_level,
+    wiggle_target,
+)
 from ..engine.window import lockout_active
 from .common import _LOGGER, _UNUSABLE, _iso, _never, _parse
 
 if TYPE_CHECKING:
     pass
+
+# After the alarm the cover stays open this long at most, unless the day starts before
+WAKE_HOLD = timedelta(hours=3)
 
 
 class SpecialMixin:
@@ -129,6 +141,44 @@ class SpecialMixin:
         self.notify()
         self.evaluate(TRIGGER_TV)
 
+    # --- wake-up light --------------------------------------------------------------
+
+    def next_alarm(self, now: datetime) -> datetime | None:
+        """Next alarm of the wake entity (phone: sensor *Next alarm*, or an input_datetime)."""
+        entity_id = self.cfg["wake_entity"]
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        return parse_alarm(state.state if state else None, now, self.tz)
+
+    def _wake_now(self, now: datetime) -> float | None:
+        cfg = self.cfg
+        if not cfg["wake_entity"] or self.awning or not self.manager.switches[SWITCH_MORNING]:
+            self._wake_hold = None
+            return None
+        alarm = self.next_alarm(now)
+        level = wake_level(now, alarm, cfg["wake_minutes"], cfg["wake_steps"])
+        if level is not None and level >= 1 and alarm is not None:
+            # The alarm rings: stay open until the day starts (the sensor jumps to the next alarm)
+            self._wake_hold = alarm + WAKE_HOLD
+        if self._wake_hold is not None:
+            if now < self._wake_hold and not self.is_day(now):
+                return 1.0
+            self._wake_hold = None
+        return level
+
+    def check_wake(self, now: datetime | None = None) -> None:
+        """Open in steps before the alarm; a new step drives the cover."""
+        now = now or dt_util.now(self.tz)
+        level = self._wake_now(now)
+        if level == self.wake:
+            return
+        self.wake = level
+        self.debug("wake", level=level, alarm=_iso(self.next_alarm(now)))
+        self.notify()
+        if level is not None:
+            self.evaluate(TRIGGER_WAKE)
+
     @callback
     def _on_special_change(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
@@ -142,6 +192,9 @@ class SpecialMixin:
             return
         if entity_id in self.cfg["tv_entities"]:
             self.check_tv()
+            return
+        if entity_id == self.cfg["wake_entity"]:
+            self.check_wake()
             return
         force = self.force_kind()
         if force != self._force:

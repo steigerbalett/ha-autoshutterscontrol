@@ -61,7 +61,9 @@ ONBOARDING_VIEWS = (ONBOARDING_OPEN, ONBOARDING_LATER, ONBOARDING_HIDDEN)
 # Nothing was held back: the overview shows no reason
 _NOT_BLOCKED = frozenset({BLOCK_AT_TARGET, BLOCK_NO_WISH})
 # Drives that are never staggered (protection must be fast)
-_URGENT_SOURCES = frozenset({"force", "rain_window", "wind", "rain", "emergency", "panic", "tv"})
+_URGENT_SOURCES = frozenset(
+    {"force", "rain_window", "wind", "rain", "hail", "emergency", "panic", "tv"}
+)
 # Drives the minimum interval never holds back: protections, window and user commands
 _INTERVAL_FREE_TRIGGERS = frozenset(
     {

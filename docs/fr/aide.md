@@ -28,6 +28,9 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 9. [Journal de débogage : suivre une erreur](#9-journal-de-débogage--suivre-une-erreur)
 10. [Intimité TV : personne ne voit l'écran depuis l'extérieur](#10-intimité-tv--personne-ne-voit-lécran-depuis-lextérieur)
 11. [Urgence / fumée / alarme et panique](#11-urgence--fumée--alarme-et-panique)
+12. [Lumière de réveil : le volet s'ouvre avant le réveil du téléphone](#12-lumière-de-réveil--le-volet-souvre-avant-le-réveil-du-téléphone)
+13. [Alertes tempête et grêle du service météo](#13-alertes-tempête-et-grêle-du-service-météo)
+14. [Commander les volets à la voix (Assist, Alexa, Google)](#14-commander-les-volets-à-la-voix-assist-alexa-google)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -191,3 +194,41 @@ Astuce : l'alarme incendie fonctionne aussi avec un système d'alarme. Saisissez
 centrale d'alarme (elle compte quand elle est *déclenchée*) ou un interrupteur qu'une automatisation du système
 d'alarme active : tous les volets s'ouvrent, p. ex. pour que les voisins ou les pompiers voient à l'intérieur. Pour une
 alarme qui doit plutôt tout fermer, utilisez l'entrée panique.
+
+## 12. Lumière de réveil : le volet s'ouvre avant le réveil du téléphone
+
+1. Dans l'application Home Assistant du téléphone, activer le capteur *Next alarm* (application → Paramètres →
+   Application compagnon → Gérer les capteurs).
+2. Sur le volet de la chambre, page *Special functions*, groupe *Wake-up light* : saisir ce capteur sous
+   *Alarm clock* (ou une entrée date/heure).
+3. En option *Open before the alarm* (15 min par défaut), *Steps* (3 par défaut) et *Wake-up position* (vide =
+   entièrement ouvert).
+4. **Save**.
+
+Le volet s'ouvre alors par paliers jusqu'au réveil, même si les occupants dorment encore et pendant les heures
+calmes. Ensuite il reste ouvert jusqu'au mouvement du matin (3 heures au plus). Avec l'interrupteur *Morning drive*
+désactivé (p. ex. en vacances), rien ne se passe. Dernière raison *Wake-up light*.
+
+## 13. Alertes tempête et grêle du service météo
+
+1. Installer une intégration d'alertes, p. ex. **Deutscher Wetterdienst (DWD) Weather Warnings** ou
+   **Meteoalarm**.
+2. Global, page *Protection*, groupe *Weather warnings* :
+   - *Storm warning* : p. ex. le capteur du niveau d'alerte actuel du DWD. À partir de *Warning from level*
+     (2 par défaut), chaque volet avec protection contre le vent va à sa position vent avant la première rafale.
+   - *Hail warning* : un capteur binaire actif en cas de grêle (p. ex. un capteur binaire template sur les
+     alertes du DWD). Chaque volet avec *Hail protection* (actif par défaut) se ferme à la *Hail position* (page
+     *Positions*, vide = fermé), les stores bannes rentrent.
+3. **Save**.
+
+Quand l'alerte se termine, les volets retournent à leur cible.
+
+## 14. Commander les volets à la voix (Assist, Alexa, Google)
+
+ASC n'a besoin de rien de particulier : Home Assistant peut commander chaque volet à la voix. ASC crée en plus le
+groupe *All covers* et un groupe par profil portant le nom du profil (p. ex. « Côté sud »).
+
+1. *Paramètres → Assistants vocaux → Exposer* : exposer les groupes et les volets à Assist (ou Alexa ou Google).
+2. Puis p. ex. « Ferme tous les volets » ou « Ouvre Côté sud à 50 pour cent ».
+
+Un mouvement à la voix compte comme un mouvement manuel : l'automatisation attend ensuite (forçage manuel).

@@ -25,6 +25,9 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 9. [Debug-Log: Fehler nachverfolgen](#9-debug-log-fehler-nachverfolgen)
 10. [TV-Sichtschutz: Niemand sieht von außen das Fernsehbild](#10-tv-sichtschutz-niemand-sieht-von-außen-das-fernsehbild)
 11. [Notfall / Rauch / Alarm und Panik](#11-notfall--rauch--alarm-und-panik)
+12. [Wecklicht: Rollladen öffnet vor dem Handy-Wecker](#12-wecklicht-rollladen-öffnet-vor-dem-handy-wecker)
+13. [Sturm- und Hagelwarnung des Wetterdienstes](#13-sturm--und-hagelwarnung-des-wetterdienstes)
+14. [Rollläden per Sprache steuern (Assist, Alexa, Google)](#14-rollläden-per-sprache-steuern-assist-alexa-google)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -181,3 +184,42 @@ Tipp: Der Notfall geht auch mit einer Alarmanlage. Trage unter *Notfall-/Alarm-E
 *ausgelöst*) oder einen Schalter, den eine Automation der Alarmanlage einschaltet: Dann fahren alle Rollläden
 auf, z. B. damit Nachbarn oder die Feuerwehr hineinsehen. Soll ein Alarm stattdessen alles schließen, nimm den
 Panik-Eingang.
+
+## 12. Wecklicht: Rollladen öffnet vor dem Handy-Wecker
+
+1. In der Home-Assistant-App auf dem Handy den Sensor **Nächster Wecker** einschalten (App → Einstellungen →
+   Begleit-App → Sensoren verwalten).
+2. Am Rollladen im Schlafzimmer, Seite *Sonderfunktionen*, Gruppe *Wecklicht*: unter **Wecker** diesen Sensor
+   eintragen (oder ein Datum/Uhrzeit-Helfer).
+3. Optional **Öffnen vor dem Wecker** (Standard 15 min), **Stufen** (Standard 3) und **Weckposition** (leer =
+   ganz offen).
+4. **Speichern**.
+
+Der Rollladen öffnet dann in Stufen bis zum Wecker, auch wenn die Bewohner noch schlafen und während einer
+Ruhezeit. Danach bleibt er offen, bis die Morgenfahrt kommt (höchstens 3 Stunden). Mit ausgeschaltetem
+Schalter *Öffnen morgens* (z. B. im Urlaub) passiert nichts. Letzter Grund *Wecklicht*.
+
+## 13. Sturm- und Hagelwarnung des Wetterdienstes
+
+1. Eine Integration mit Warnungen einrichten, z. B. **Deutscher Wetterdienst (DWD) Wetterwarnungen** oder
+   **Meteoalarm**.
+2. Global, Seite *Schutz*, Gruppe *Unwetterwarnungen*:
+   - **Sturmwarnung**: z. B. den Sensor *Aktuelle Warnstufe* des DWD. Ab **Warnung ab Stufe** (Standard 2)
+     fährt jeder Rollladen mit Windschutz in seine Windposition, bevor die erste Böe da ist.
+   - **Hagelwarnung**: ein Binärsensor, der bei Hagel an ist (z. B. ein Template-Binärsensor auf die
+     DWD-Warnungen mit „Hagel“ im Namen). Jeder Rollladen mit **Hagelschutz** (Standard an) schließt auf die
+     *Hagelposition* (Seite *Positionen*, leer = geschlossen), Markisen fahren ein.
+3. **Speichern**.
+
+Endet die Warnung, fahren die Rollläden in ihren Zielzustand zurück.
+
+## 14. Rollläden per Sprache steuern (Assist, Alexa, Google)
+
+Dafür braucht ASC nichts Eigenes: Home Assistant kann jeden Rollladen per Sprache fahren. ASC legt zusätzlich die
+Gruppe **Alle Rollläden** und je Profil eine Gruppe mit dem Namen des Profils an (z. B. „Südseite“).
+
+1. *Einstellungen → Sprachassistenten → Entitäten freigeben*: die Gruppen und die Rollläden für Assist (bzw. Alexa
+   oder Google) freigeben.
+2. Dann z. B. „Schließe alle Rollläden“ oder „Öffne Südseite auf 50 Prozent“.
+
+Eine Fahrt per Sprache zählt wie eine Handfahrt: Die Automatik wartet danach (manuelle Übersteuerung).

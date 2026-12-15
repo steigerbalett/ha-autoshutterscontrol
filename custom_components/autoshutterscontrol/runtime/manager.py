@@ -79,6 +79,7 @@ from ..engine.arbiter import (
     REASON_MANUAL,
     TRIGGER_EMERGENCY,
     TRIGGER_PANIC,
+    TRIGGER_PROTECTION,
     TRIGGER_RESUME,
     TRIGGER_SHADING,
     TRIGGER_WINDOW,
@@ -117,7 +118,7 @@ from ..engine.settings import (
     settings_for,
     text_step,
 )
-from ..engine.special import PRESS_DOMAINS, alarm_entity_on, pressed
+from ..engine.special import PRESS_DOMAINS, alarm_entity_on, pressed, warning_on
 from ..engine.sun import Location, SunCalculator
 from ..engine.sunpath import SunPoint, day_path
 from .common import (
@@ -213,6 +214,8 @@ class AscManager:
         self._alarm_confirmed: dict[str, bool] = {}
         self._emergency_input = False
         self._panic_input = False
+        # Weather warnings (storm counts as wind, hail closes)
+        self.warnings: dict[str, bool] = {"storm": False, "hail": False}
 
     # --- configuration ----------------------------------------------------
 
@@ -354,6 +357,8 @@ class AscManager:
             *self.global_cfg["emergency_entities"],
             *self.global_cfg["smoke_entities"],
             *self.global_cfg["panic_entities"],
+            *self.global_cfg["storm_entities"],
+            *self.global_cfg["hail_entities"],
         ]
         if entities:
             self._unsub_emergency = async_track_state_change_event(
@@ -375,6 +380,29 @@ class AscManager:
         """One of the panic inputs (switch, binary sensor ...) is on."""
         return self._inputs_on("panic_entities")
 
+    def _warning(self, key: str) -> bool:
+        level = self.global_cfg["warning_level"]
+        for entity_id in self.global_cfg[key]:
+            state = self.hass.states.get(entity_id)
+            if state is not None and warning_on(entity_id.split(".", 1)[0], state.state, level):
+                return True
+        return False
+
+    @callback
+    def update_warnings(self, *, evaluate: bool = True) -> None:
+        """Storm and hail warnings: the covers with wind / hail protection react."""
+        new = {"storm": self._warning("storm_entities"), "hail": self._warning("hail_entities")}
+        if new == self.warnings:
+            return
+        self.warnings = new
+        _LOGGER.info("Weather warnings: %s", new)
+        self.debug.log("asc", "warnings", **new)
+        async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
+        if evaluate:
+            for controller in self.controllers.values():
+                controller.notify()
+                controller.evaluate(TRIGGER_PROTECTION, stagger=False)
+
     @property
     def emergency(self) -> bool:
         """Emergency: an input is on (smoke past its delay), or latched until reset."""
@@ -394,6 +422,11 @@ class AscManager:
     @callback
     def _on_alarm_change(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
+        if (
+            entity_id in self.global_cfg["storm_entities"]
+            or entity_id in self.global_cfg["hail_entities"]
+        ):
+            self.update_warnings()
         if entity_id in self.global_cfg["panic_entities"]:
             self._on_panic_change(event)
         if (
@@ -723,6 +756,7 @@ class AscManager:
             controller.async_start()
         self._subscribe_residents()
         self._subscribe_emergency()
+        self.update_warnings(evaluate=False)
         self._update_emergency(start=True)
         self._panic_input = self.panic_input_on()
         self.global_protection(dt_util.utcnow())
@@ -993,6 +1027,7 @@ class AscManager:
             )
         self._subscribe_residents()
         self._subscribe_emergency()
+        self.update_warnings()
         self.debug.log("asc", "settings_changed", covers_set_up_again=changed)
         async_dispatcher_send(self.hass, SIGNAL_GLOBAL_UPDATE)
 
@@ -1334,6 +1369,7 @@ class AscManager:
                         c.protections()[RAIN_WINDOW] for c in self.controllers.values()
                     ),
                     **{k: v.active for k, v in self.global_protect.items() if k != RAIN},
+                    **self.warnings,
                 },
                 "brightness": self.global_brightness(),
                 "weather": {
@@ -1360,8 +1396,9 @@ class AscManager:
                     "protections": {
                         **{
                             k: self.icon("sensor", "last_reason", k)
-                            for k in ("rain", "rain_window", "wind")
+                            for k in ("rain", "rain_window", "wind", "hail")
                         },
+                        "storm": "mdi:weather-lightning-rainy",
                         "frost": self.icon("sensor", "blocked_by", "frost"),
                     },
                     "house": self.icon("sensor", "house_status", self.house_status(now)),

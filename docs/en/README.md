@@ -440,6 +440,11 @@ integration, and so is the lead time for *soon*.
 - **Frost protection** (off by default) below *Frost below* (default 2 °C): *Soft* closes only down to
   *Frost position*, *morning* / *afternoon* blocks drives until / from noon, *No drives at all* blocks everything
   except rain, wind and force.
+- **Weather warnings** (global, group *Weather warnings*): *Storm warning* and *Hail warning* take binary sensors
+  (on = warning) or warning level sensors (counts from *Warning from level*, default 2), e.g. the current
+  warning level of the DWD integration. A storm warning counts as wind for every cover with wind protection,
+  before the first gust arrives. At a hail warning every cover with *Hail protection* (default on) closes to
+  the *Hail position* (empty = closed), awnings go in; afterwards back to the target.
 
 - **Temperature limits** (off by default): *Close above outdoor temperature* and *Close below outdoor
   temperature*. The cover closes while the limit is passed and opens again when the temperature is 1 °C back.
@@ -507,6 +512,11 @@ Page *Special functions*; fields with entities exist only on the cover.
   closing drive (evening, residents asleep, night position) goes further down as usual. It stays until the TV
   is off, also when it gets brighter; then the cover goes back to its target (the position before, unless
   something else applies by now). Last reason *TV privacy*, flag in the overview.
+- **Wake-up light** (cover, group *Wake-up light*): enter the sensor *Next alarm* of the Home Assistant app or a
+  date/time helper under **Alarm clock**. *Open before the alarm* (default 15 min) before the alarm the cover
+  opens in *Steps* (default 3) up to the *Wake-up position* (empty = open), also while the residents sleep and
+  in quiet hours. Afterwards it stays there until the morning drive (at most 3 hours). Only with the switch
+  *Morning drive* on. Last reason *Wake-up light*.
 - **Wiggle**: button *Wiggle* per cover, *Wiggle all* on the central device, or the action
   `autoshutterscontrol.wiggle`: moves by *Wiggle by* (default 5 %) and back after *Wiggle wait*. Not counted as
   a manual drive.

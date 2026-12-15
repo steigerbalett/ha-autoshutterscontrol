@@ -16,6 +16,8 @@ RAIN = "rain"
 RAIN_WINDOW = "rain_window"
 WIND = "wind"
 FROST = "frost"
+# Weather warning: hail (no sensor of its own, see the warning entities)
+HAIL = "hail"
 # Order of importance (also the order on the pages): rain at the open window,
 # wind, frost, waterdrops
 PROTECTIONS = (RAIN_WINDOW, WIND, FROST, RAIN)

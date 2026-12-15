@@ -450,6 +450,11 @@ in der DWD-Integration an. Die Vorlaufzeit für *Bald* stellst du dort ein.
 - **Frostschutz** (Standard aus) unter *Frost unter* (Standard 2 °C): *Sanft* schließt nur bis *Position Frost*,
   *Vormittags* bzw. *Nachmittags* sperrt Fahrten bis bzw. ab 12 Uhr, *Gar nicht fahren* sperrt alles außer
   Regen, Wind und Zwang.
+- **Unwetterwarnungen** (global, Gruppe *Unwetterwarnungen*): *Sturmwarnung* und *Hagelwarnung* nehmen
+  Binärsensoren (an = Warnung) oder Sensoren mit Warnstufe (zählt ab *Warnung ab Stufe*, Standard 2), z. B. die
+  aktuelle Warnstufe der DWD-Integration. Eine Sturmwarnung zählt für jeden Rollladen mit Windschutz wie Wind,
+  schon bevor die erste Böe kommt. Bei einer Hagelwarnung schließt jeder Rollladen mit *Hagelschutz* (Standard
+  an) auf die *Hagelposition* (leer = geschlossen), Markisen fahren ein; danach zurück in den Zielzustand.
 
 - **Temperaturgrenzen** (Standard aus): *Schließen über Außentemperatur* bzw. *Schließen unter
   Außentemperatur*. Der Rollladen schließt, solange die Grenze überschritten ist, und öffnet wieder, wenn die
@@ -519,6 +524,11 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   schlafen, Nachtposition) fährt wie gewohnt weiter zu. Der Sichtschutz bleibt, bis der Fernseher aus ist, auch
   wenn es heller wird; dann fährt der Rollladen in seinen Zielzustand (die Position davor, außer inzwischen gilt
   etwas anderes). Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
+- **Wecklicht** (Rollladen, Gruppe *Wecklicht*): unter **Wecker** den Sensor *Nächster Wecker* der
+  Home-Assistant-App oder einen Datum/Uhrzeit-Helfer eintragen. *Öffnen vor dem Wecker* (Standard 15 min) vor
+  dem Wecker öffnet der Rollladen in *Stufen* (Standard 3) bis zur *Weckposition* (leer = offen), auch wenn die
+  Bewohner schlafen und in der Ruhezeit. Danach bleibt er dort bis zur Morgenfahrt (höchstens 3 Stunden). Nur
+  mit eingeschaltetem Schalter *Öffnen morgens*. Letzter Grund *Wecklicht*.
 - **Wackeln**: Taste *Wackeln* je Rollladen, *Alle wackeln* am zentralen Gerät, oder Aktion
   `autoshutterscontrol.wiggle`: fährt um *Wackeln um* (Standard 5 %) und nach *Wartezeit beim Wackeln* zurück.
   Zählt nicht als Handfahrt.

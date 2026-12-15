@@ -286,6 +286,7 @@
               "pos_wind": "Position Wind",
               "pos_frost": "Position Frost",
               "pos_rain": "Position Wassertropfenschutz",
+              "pos_hail": "Hagelposition",
               "pos_emergency": "Notfall-Position"
             },
             "data_description": {
@@ -293,6 +294,7 @@
               "pos_wind": "Jalousien und Markisen: meist 100 (oben).",
               "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.",
               "pos_rain": "Markisen: meist 100 (eingefahren).",
+              "pos_hail": "Wohin die Rollläden bei einer Hagelwarnung fahren (Seite Schutz). Leer = Position geschlossen. Markisen fahren ein.",
               "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein."
             }
           },
@@ -807,6 +809,22 @@
               "winter_temp": "Der Binärsensor Winter ist an, solange das Mittel der Außentemperatur der letzten 24 Stunden darunter liegt (1 °C Hysterese). Als Entität für das alternative Profil nutzbar."
             }
           },
+          "warnings": {
+            "name": "Unwetterwarnungen",
+            "description": "Warnungen eines Wetterdienstes (z. B. Deutscher Wetterdienst oder Meteoalarm), bevor Sturm oder Hagel da sind.",
+            "data": {
+              "storm_entities": "Sturmwarnung",
+              "hail_entities": "Hagelwarnung",
+              "warning_level": "Warnung ab Stufe",
+              "hail_protection": "Hagelschutz"
+            },
+            "data_description": {
+              "storm_entities": "Binärsensor (an = Warnung) oder Sensor mit Warnstufe (ab *Warnung ab Stufe*), z. B. die aktuelle Warnstufe der DWD-Integration. Solange eine Warnung an ist, fährt jeder Rollladen mit Windschutz in seine Windposition, bevor die erste Böe den Windsensor erreicht.",
+              "hail_entities": "Binärsensor oder Sensor mit Warnstufe für Hagel, z. B. ein Template-Binärsensor auf die Warnungen der DWD-Integration. Solange eine Warnung an ist, schließt jeder Rollladen mit *Hagelschutz* (Hagelposition) und Markisen fahren ein.",
+              "warning_level": "Bei einem Sensor mit Warnstufe zählt eine Warnung ab dieser Stufe. DWD: 1 Wetterwarnung, 2 Warnung vor markantem Wetter, 3 Unwetterwarnung, 4 Warnung vor extremem Unwetter.",
+              "hail_protection": "An: Dieser Rollladen schließt bei einer Hagelwarnung (Seite Schutz, Unwetterwarnungen)."
+            }
+          },
           "expert": {
             "name": "Experten",
             "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -905,6 +923,19 @@
               "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.",
               "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.",
               "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher."
+            }
+          },
+          "wake": {
+            "name": "Wecklicht",
+            "data": {
+              "wake_minutes": "Öffnen vor dem Wecker",
+              "wake_steps": "Stufen",
+              "pos_wake": "Weckposition"
+            },
+            "data_description": {
+              "wake_minutes": "So lange vor dem Wecker beginnt das Öffnen. 0 = aus.",
+              "wake_steps": "In wie vielen Stufen der Rollladen bis zum Wecker öffnet (z. B. 3: bei 15 Minuten alle 5 Minuten ein Drittel).",
+              "pos_wake": "Position beim Wecker. Leer = Position offen. Nach dem Wecker bleibt der Rollladen dort bis zur Morgenfahrt (höchstens 3 Stunden)."
             }
           },
           "expert": {
@@ -1292,6 +1323,7 @@
                 "pos_wind": "Position Wind",
                 "pos_frost": "Position Frost",
                 "pos_rain": "Position Wassertropfenschutz",
+                "pos_hail": "Hagelposition",
                 "pos_emergency": "Notfall-Position"
               },
               "data_description": {
@@ -1299,6 +1331,7 @@
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
+                "pos_hail": "Wohin die Rollläden bei einer Hagelwarnung fahren (Seite Schutz). Leer = Position geschlossen. Markisen fahren ein.\n↳ {inh_pos_hail}",
                 "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
@@ -1837,6 +1870,16 @@
                 "close_below_temp": "Schließt, solange die Außentemperatur darunter liegt, bis sie wieder 1 °C höher ist. Leer: aus.\n↳ {inh_close_below_temp}"
               }
             },
+            "warnings": {
+              "name": "Unwetterwarnungen",
+              "description": "Warnungen eines Wetterdienstes (z. B. Deutscher Wetterdienst oder Meteoalarm), bevor Sturm oder Hagel da sind.",
+              "data": {
+                "hail_protection": "Hagelschutz"
+              },
+              "data_description": {
+                "hail_protection": "An: Dieser Rollladen schließt bei einer Hagelwarnung (Seite Schutz, Unwetterwarnungen).\n↳ {inh_hail_protection}"
+              }
+            },
             "expert": {
               "name": "Experten",
               "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -1914,6 +1957,19 @@
                 "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.\n↳ {inh_pos_tv}",
                 "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
+              }
+            },
+            "wake": {
+              "name": "Wecklicht",
+              "data": {
+                "wake_minutes": "Öffnen vor dem Wecker",
+                "wake_steps": "Stufen",
+                "pos_wake": "Weckposition"
+              },
+              "data_description": {
+                "wake_minutes": "So lange vor dem Wecker beginnt das Öffnen. 0 = aus.\n↳ {inh_wake_minutes}",
+                "wake_steps": "In wie vielen Stufen der Rollladen bis zum Wecker öffnet (z. B. 3: bei 15 Minuten alle 5 Minuten ein Drittel).\n↳ {inh_wake_steps}",
+                "pos_wake": "Position beim Wecker. Leer = Position offen. Nach dem Wecker bleibt der Rollladen dort bis zur Morgenfahrt (höchstens 3 Stunden).\n↳ {inh_pos_wake}"
               }
             },
             "expert": {
@@ -2225,6 +2281,7 @@
                 "pos_wind": "Position Wind",
                 "pos_frost": "Position Frost",
                 "pos_rain": "Position Wassertropfenschutz",
+                "pos_hail": "Hagelposition",
                 "pos_emergency": "Notfall-Position"
               },
               "data_description": {
@@ -2232,6 +2289,7 @@
                 "pos_wind": "Jalousien und Markisen: meist 100 (oben).\n↳ {inh_pos_wind}",
                 "pos_frost": "Sanfter Frostschutz: Schließen hält hier an. Leer = aus.\n↳ {inh_pos_frost}",
                 "pos_rain": "Markisen: meist 100 (eingefahren).\n↳ {inh_pos_rain}",
+                "pos_hail": "Wohin die Rollläden bei einer Hagelwarnung fahren (Seite Schutz). Leer = Position geschlossen. Markisen fahren ein.\n↳ {inh_pos_hail}",
                 "pos_emergency": "Position bei einem Notfall (Rauch, Alarm; Seite Sonderfunktionen). Standard 100 % = Fluchtweg frei. Markisen fahren ein.\n↳ {inh_pos_emergency}"
               }
             },
@@ -2903,6 +2961,21 @@
                 "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
               }
             },
+            "wake": {
+              "name": "Wecklicht",
+              "data": {
+                "wake_entity": "Wecker",
+                "wake_minutes": "Öffnen vor dem Wecker",
+                "wake_steps": "Stufen",
+                "pos_wake": "Weckposition"
+              },
+              "data_description": {
+                "wake_entity": "Nächster Wecker eines Handys (Home-Assistant-App: Sensor *Nächster Wecker*) oder ein input_datetime. Der Rollladen öffnet in Stufen vor dem Wecker, auch wenn die Bewohner noch schlafen. Nur mit eingeschaltetem Schalter *Öffnen morgens*.\n↳ {inh_wake_entity}",
+                "wake_minutes": "So lange vor dem Wecker beginnt das Öffnen. 0 = aus.\n↳ {inh_wake_minutes}",
+                "wake_steps": "In wie vielen Stufen der Rollladen bis zum Wecker öffnet (z. B. 3: bei 15 Minuten alle 5 Minuten ein Drittel).\n↳ {inh_wake_steps}",
+                "pos_wake": "Position beim Wecker. Leer = Position offen. Nach dem Wecker bleibt der Rollladen dort bis zur Morgenfahrt (höchstens 3 Stunden).\n↳ {inh_pos_wake}"
+              }
+            },
             "expert": {
               "name": "Experten",
               "description": "Selten nötig. Die Werte gelten auch, wenn die Gruppe zugeklappt ist.",
@@ -2966,6 +3039,16 @@
               "data_description": {
                 "close_above_temp": "Schließt, solange die Außentemperatur darüber liegt, bis sie wieder 1 °C niedriger ist. Leer: aus.\n↳ {inh_close_above_temp}",
                 "close_below_temp": "Schließt, solange die Außentemperatur darunter liegt, bis sie wieder 1 °C höher ist. Leer: aus.\n↳ {inh_close_below_temp}"
+              }
+            },
+            "warnings": {
+              "name": "Unwetterwarnungen",
+              "description": "Warnungen eines Wetterdienstes (z. B. Deutscher Wetterdienst oder Meteoalarm), bevor Sturm oder Hagel da sind.",
+              "data": {
+                "hail_protection": "Hagelschutz"
+              },
+              "data_description": {
+                "hail_protection": "An: Dieser Rollladen schließt bei einer Hagelwarnung (Seite Schutz, Unwetterwarnungen).\n↳ {inh_hail_protection}"
               }
             },
             "expert": {
@@ -3255,6 +3338,7 @@
         "pos_wind": "Position Wind",
         "pos_frost": "Position Frost",
         "pos_rain": "Position Wassertropfenschutz",
+        "pos_hail": "Hagelposition",
         "pos_night": "Nachtposition (2. Stufe)",
         "pos_advent": "Position im Advent",
         "pos_emergency": "Notfall-Position",
@@ -3366,6 +3450,10 @@
         "frost_temp": "Frost unter",
         "frost_hysteresis": "Hysterese des Frosts",
         "rain_protection": "Wassertropfenschutz",
+        "storm_entities": "Sturmwarnung",
+        "hail_entities": "Hagelwarnung",
+        "warning_level": "Warnung ab Stufe",
+        "hail_protection": "Hagelschutz",
         "rain_threshold": "Regen ab",
         "rain_soon": "Schon bei „Regen bald“",
         "rain_hysteresis": "Hysterese des Regens",
@@ -3397,6 +3485,10 @@
         "tv_brightness": "TV-Sichtschutz unter Helligkeit",
         "tv_power": "TV an ab Leistung",
         "pos_tv": "TV-Position",
+        "wake_entity": "Wecker",
+        "wake_minutes": "Öffnen vor dem Wecker",
+        "wake_steps": "Stufen",
+        "pos_wake": "Weckposition",
         "summer_no_close": "Im Sommer nicht schließen",
         "summer_start": "Sommer ab (TT.MM.)",
         "summer_end": "Sommer bis (TT.MM.)",
@@ -3942,6 +4034,9 @@
       },
       "privacy_up_workday": {
         "name": "Sichtschutz am freien Tag ab Arbeitstag-Zeit"
+      },
+      "hail_protection": {
+        "name": "Hagelschutz"
       }
     },
     "binary_sensor": {
@@ -4037,8 +4132,10 @@
           "rain": "Wassertropfenschutz",
           "rain_window": "Regenschutz",
           "wind": "Windschutz",
+          "hail": "Hagelschutz",
           "trigger": "Externer Trigger",
           "tv": "TV-Sichtschutz",
+          "wake": "Wecklicht",
           "wiggle": "Wackeln",
           "hot_day": "Heißer Tag",
           "glare": "Blendschutz",
@@ -4903,6 +5000,18 @@
       },
       "pos_tv": {
         "name": "TV-Position"
+      },
+      "pos_hail": {
+        "name": "Hagelposition"
+      },
+      "wake_minutes": {
+        "name": "Öffnen vor dem Wecker"
+      },
+      "wake_steps": {
+        "name": "Stufen"
+      },
+      "pos_wake": {
+        "name": "Weckposition"
       }
     },
     "cover": {

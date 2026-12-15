@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta, tzinfo
+import math
 from typing import Any
 
 from .period import in_period, parse_day
@@ -130,3 +131,58 @@ def pressed(old: str | None, new: str | None) -> bool:
     """A button, input button or event entity was pressed (not restored, not unavailable)."""
     unusable = (None, "unavailable", "unknown")
     return old not in unusable and new not in unusable and old != new
+
+
+def parse_alarm(state: str | None, now: datetime, tz: tzinfo) -> datetime | None:
+    """Time of the next alarm: a timestamp sensor (phone) or an input_datetime.
+
+    A time without a date (input_datetime with time only) is the next one from now.
+    """
+    if state is None or str(state).strip().lower() in ("", "unavailable", "unknown", "none"):
+        return None
+    text = str(state).strip()
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        try:
+            clock = time.fromisoformat(text)
+        except ValueError:
+            return None
+        local = now.astimezone(tz)
+        moment = datetime.combine(local.date(), clock, tzinfo=tz)
+        if moment < local - timedelta(hours=3):
+            # Long past today: tomorrow's alarm
+            moment += timedelta(days=1)
+        return moment
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=tz)
+    return moment
+
+
+def wake_level(now: datetime, alarm: datetime | None, minutes: int, steps: int) -> float | None:
+    """How far the wake-up light is (0..1 in ``steps`` steps) before the alarm, else None."""
+    if alarm is None or now >= alarm:
+        return None
+    if minutes <= 0:
+        return None
+    start = alarm - timedelta(minutes=minutes)
+    if now < start:
+        return None
+    steps = max(1, steps)
+    done = (now - start) / (alarm - start)
+    return min(steps, math.floor(done * steps) + 1) / steps
+
+
+def warning_on(domain: str, state: str | None, level: float) -> bool:
+    """A weather warning is on: binary sensor / switch on, or a warning level from ``level``."""
+    if state is None:
+        return False
+    value = str(state).strip().lower()
+    if value in ("on", "true", "triggered"):
+        return True
+    if domain in ("binary_sensor", "input_boolean", "switch"):
+        return False
+    try:
+        return float(value) >= level
+    except ValueError:
+        return False

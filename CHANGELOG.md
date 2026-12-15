@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026.12.3-beta.10
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Wake-up light** (new, cover, page *Special functions*): with the sensor *Next alarm* of the Home Assistant
+  app (or a date/time helper) under *Alarm clock* the cover opens in steps before the alarm (*Open before the
+  alarm* 15 min, *Steps* 3, *Wake-up position* empty = open), also while the residents sleep and in quiet
+  hours, and stays open until the morning drive (at most 3 hours). Only with the switch *Morning drive* on.
+  Last reason *Wake-up light*.
+- **Weather warnings** (new, global, page *Protection*): *Storm warning* counts as wind for every cover with
+  wind protection, before the first gust. *Hail warning* closes every cover with *Hail protection* (default on)
+  to the new *Hail position* (empty = closed), awnings go in. Binary sensors or warning level sensors (e.g. DWD,
+  from *Warning from level*, default 2). Shown in the overview, diagnostics and the debug log.
+- Help (EN, DE, FR): wake-up light, weather warnings, and how to control the covers by voice (Assist, Alexa,
+  Google: no setting needed, expose the groups *All covers* and the profile groups).
 ## 2026.12.3-beta.9
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

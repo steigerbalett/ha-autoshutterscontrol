@@ -680,6 +680,7 @@ SETTINGS: tuple[Setting, ...] = (
     _pos("pos_wind", 0, 4),
     _pos("pos_frost", None, 4),
     _pos("pos_rain", 0, 4),
+    _pos("pos_hail", None, 4),
     _pos("pos_night", None, 5),
     _pos("pos_advent", None, 5),
     _pos("pos_emergency", 100, 5),
@@ -1213,6 +1214,36 @@ SETTINGS: tuple[Setting, ...] = (
         unit="K",
     ),
     Setting("rain_protection", BOOL, False, SEC_PROTECTION, stage=4),
+    # Weather warnings (e.g. DWD, Meteoalarm): storm counts as wind, hail closes
+    Setting(
+        "storm_entities",
+        ENTITIES,
+        (),
+        SEC_PROTECTION,
+        stage=4,
+        levels=GLOBAL_ONLY,
+        domains=("binary_sensor", "sensor", "input_boolean", "switch"),
+    ),
+    Setting(
+        "hail_entities",
+        ENTITIES,
+        (),
+        SEC_PROTECTION,
+        stage=4,
+        levels=GLOBAL_ONLY,
+        domains=("binary_sensor", "sensor", "input_boolean", "switch"),
+    ),
+    Setting(
+        "warning_level",
+        INT,
+        2,
+        SEC_PROTECTION,
+        stage=4,
+        levels=GLOBAL_ONLY,
+        minimum=1,
+        maximum=10,
+    ),
+    Setting("hail_protection", BOOL, True, SEC_PROTECTION, stage=4),
     Setting(
         "rain_threshold",
         FLOAT,
@@ -1357,6 +1388,19 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("tv_brightness", INT, 1000, SEC_SPECIAL, stage=4, minimum=0, maximum=200000, unit="lx"),
     Setting("tv_power", INT, 20, SEC_SPECIAL, stage=4, minimum=1, maximum=2000, unit="W"),
     Setting("pos_tv", INT, None, SEC_SPECIAL, stage=4, minimum=0, maximum=100, unit="%"),
+    # Wake-up light: open in steps before the alarm of the phone
+    Setting(
+        "wake_entity",
+        ENTITY,
+        None,
+        SEC_SPECIAL,
+        stage=4,
+        levels=COVER_ONLY,
+        domains=("sensor", "input_datetime"),
+    ),
+    Setting("wake_minutes", INT, 15, SEC_SPECIAL, stage=4, minimum=0, maximum=120, unit="min"),
+    Setting("wake_steps", INT, 3, SEC_SPECIAL, stage=4, minimum=1, maximum=10),
+    Setting("pos_wake", INT, None, SEC_SPECIAL, stage=4, minimum=0, maximum=100, unit="%"),
     Setting("summer_no_close", BOOL, False, SEC_SPECIAL, stage=5),
     Setting("summer_start", TEXT, "1.5.", SEC_SPECIAL, stage=5, levels=GLOBAL_ONLY),
     Setting("summer_end", TEXT, "30.9.", SEC_SPECIAL, stage=5, levels=GLOBAL_ONLY),
@@ -1658,7 +1702,14 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "pos_advent",
             "pos_awning",
         ),
-        "protect": ("pos_rain_window", "pos_wind", "pos_frost", "pos_rain", "pos_emergency"),
+        "protect": (
+            "pos_rain_window",
+            "pos_wind",
+            "pos_frost",
+            "pos_rain",
+            "pos_hail",
+            "pos_emergency",
+        ),
         GROUP_EXPERT: ("tolerance", "position_entity"),
     },
     SEC_DRIVE: {
@@ -1773,6 +1824,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
     SEC_PROTECTION: {
         # Rain at the open window, wind, frost and waterdrops at the top of the page
         "temperature": ("close_above_temp", "close_below_temp", "winter_temp"),
+        "warnings": ("storm_entities", "hail_entities", "warning_level", "hail_protection"),
         GROUP_EXPERT: (
             "rain_hysteresis",
             "rain_delay_end",
@@ -1812,6 +1864,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "trigger_return",
         ),
         "tv": ("tv_entities", "pos_tv", "tv_brightness", "tv_power"),
+        "wake": ("wake_entity", "wake_minutes", "wake_steps", "pos_wake"),
         GROUP_EXPERT: ("wiggle_value", "wiggle_wait"),
     },
     SEC_EXTRA: {

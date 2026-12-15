@@ -25,6 +25,9 @@ sidebar links here with **Help** at the top right.
 9. [Debug log: track down errors](#9-debug-log-track-down-errors)
 10. [TV privacy: nobody outside sees the screen](#10-tv-privacy-nobody-outside-sees-the-screen)
 11. [Emergency / smoke / alarm and panic](#11-emergency--smoke--alarm-and-panic)
+12. [Wake-up light: the cover opens before the phone alarm](#12-wake-up-light-the-cover-opens-before-the-phone-alarm)
+13. [Storm and hail warnings of the weather service](#13-storm-and-hail-warnings-of-the-weather-service)
+14. [Control the covers by voice (Assist, Alexa, Google)](#14-control-the-covers-by-voice-assist-alexa-google)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -178,3 +181,40 @@ Both stay until the buttons **Reset emergency** or **Reset panic** on the centra
 Tip: the emergency input also works with an alarm system. Enter its alarm panel (it counts when *triggered*) or a
 switch that an automation of the alarm system turns on under *Emergency / alarm input*: all covers open, e.g. so the
 neighbours or the fire brigade see in. For an alarm that should close everything instead, use the panic input.
+
+## 12. Wake-up light: the cover opens before the phone alarm
+
+1. In the Home Assistant app on the phone switch on the sensor **Next alarm** (app → Settings → Companion app →
+   Manage sensors).
+2. On the bedroom cover, page *Special functions*, group *Wake-up light*: enter this sensor under **Alarm clock**
+   (or a date/time helper).
+3. Optionally **Open before the alarm** (default 15 min), **Steps** (default 3) and **Wake-up position** (empty =
+   fully open).
+4. **Save**.
+
+The cover then opens in steps until the alarm, also while the residents still sleep and during quiet hours.
+Afterwards it stays open until the morning drive (at most 3 hours). With the switch *Morning drive* off (e.g. on
+holiday) nothing happens. Last reason *Wake-up light*.
+
+## 13. Storm and hail warnings of the weather service
+
+1. Set up an integration with warnings, e.g. **Deutscher Wetterdienst (DWD) Weather Warnings** or **Meteoalarm**.
+2. Global, page *Protection*, group *Weather warnings*:
+   - **Storm warning**: e.g. the sensor *Current warning level* of the DWD. From **Warning from level** (default 2)
+     every cover with wind protection goes to its wind position before the first gust arrives.
+   - **Hail warning**: a binary sensor that is on at hail (e.g. a template binary sensor on the DWD warnings with
+     "hail" in the name). Every cover with **Hail protection** (default on) closes to the *Hail position* (page
+     *Positions*, empty = closed), awnings go in.
+3. **Save**.
+
+When the warning ends, the covers go back to their target.
+
+## 14. Control the covers by voice (Assist, Alexa, Google)
+
+ASC needs nothing of its own for this: Home Assistant can drive every cover by voice. ASC also creates the group
+**All covers** and one group per profile with the name of the profile (e.g. "South side").
+
+1. *Settings → Voice assistants → Expose*: expose the groups and the covers to Assist (or Alexa or Google).
+2. Then e.g. "Close all covers" or "Open South side to 50 percent".
+
+A drive by voice counts like a manual drive: the automation waits afterwards (manual override).

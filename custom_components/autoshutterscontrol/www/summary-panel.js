@@ -58,6 +58,7 @@ const TEXTS = {
     tab_overview: "Overview",
     tab_edit: "Edit covers",
     tab_sun: "Sun",
+    wake: "wake-up light",
     view: "View",
     view_tiles: "Room tiles",
     view_table: "Table",
@@ -151,7 +152,7 @@ const TEXTS = {
       simulation: "Simulation",
       holiday: "Holiday",
     },
-    prot: { rain: "waterdrops", wind: "wind", frost: "frost", rain_window: "rain" },
+    prot: { rain: "waterdrops", wind: "wind", frost: "frost", rain_window: "rain", storm: "storm warning", hail: "hail warning" },
     brightness: "Brightness",
     columns: "Columns",
     columns_default: "Default",
@@ -307,6 +308,7 @@ const TEXTS = {
     tab_overview: "Übersicht",
     tab_edit: "Rollläden bearbeiten",
     tab_sun: "Sonne",
+    wake: "Wecklicht",
     view: "Ansicht",
     view_tiles: "Raum-Kacheln",
     view_table: "Tabelle",
@@ -400,7 +402,7 @@ const TEXTS = {
       simulation: "Simulation",
       holiday: "Urlaub",
     },
-    prot: { rain: "Wassertropfen", wind: "Wind", frost: "Frost", rain_window: "Regen" },
+    prot: { rain: "Wassertropfen", wind: "Wind", frost: "Frost", rain_window: "Regen", storm: "Sturmwarnung", hail: "Hagelwarnung" },
     brightness: "Helligkeit",
     columns: "Spalten",
     columns_default: "Standard",
@@ -1488,6 +1490,7 @@ class AscSummaryPanel extends HTMLElement {
     if (c.hot_day) flags.push(t.hot_day);
     if (c.holiday_day) flags.push(t.holiday_day);
     if (c.tv) flags.push(t.tv);
+    if (c.wake) flags.push(t.wake);
     if (c.interval_until) flags.push(`${t.interval} ${this._time(c.interval_until, false)}`);
     if (c.quiet) flags.push(t.quiet);
     for (const p of c.protections) flags.push(t.prot[p] || p);
