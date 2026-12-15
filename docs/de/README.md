@@ -625,6 +625,8 @@ Global, Seite *Zusatzbedingungen und -aktionen*, Gruppe *Mitteilungen*:
   - **Sturm- und Hagelwarnung**: wenn eine Warnung beginnt (Seite *Schutz*, *Unwetterwarnungen*).
   - **Wartung fällig**: Knopf *Wartung erledigt*.
 
+  Ein Knopf wirkt nur, solange seine Mitteilung aktuell ist (nicht mehr nach dem Ende der Ursache oder einem Neustart).
+
 Die Texte kommen in der Sprache von Home Assistant. Ohne Benachrichtigungsdienste und ohne die Benachrichtigung
 in Home Assistant wird nichts gesendet.
 

@@ -67,6 +67,11 @@ async def test_rain_window_message_and_close_button(
         },
         [cover_subentry(settings={"window_open_sensor": WINDOW, "ventilate_enabled": False})],
     )
+    # A button event without an open notification of ASC (fired by hand) does nothing
+    count = len(calls)
+    hass.bus.async_fire("mobile_app_notification_action", {"action": "ASC_CLOSE_sub_cover"})
+    await hass.async_block_till_done()
+    assert len(calls) == count
     await put(hass, RAIN, "on")
     await put(hass, WINDOW, "on")
     await hass.async_block_till_done()
@@ -149,6 +154,8 @@ async def test_emergency_panic_and_switched_off(hass: HomeAssistant, noon) -> No
     hass.bus.async_fire("mobile_app_notification_action", {"action": "ASC_CLEAR_EMERGENCY"})
     await hass.async_block_till_done()
     assert not manager.emergency
+    # The emergency notification is gone: its button no longer works
+    assert "ASC_CLEAR_EMERGENCY" not in manager.notifier.offered
     await put(hass, PANIC, "on")
     assert manager.panic
     assert sent[-1].data["data"]["actions"][0]["action"] == "ASC_CLEAR_PANIC"

@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026.12.3
+
+This release contains everything from 2026.12.3-beta.1 to 2026.12.3-beta.12 (details below), in short:
+
+- **New names**: the protection at the open window is now the **rain protection**, the former rain protection
+  (awnings) is the **waterdrop protection**; settings keep their values. Page order: rain at the window, wind,
+  frost, waterdrops.
+- **Debug log** (why ASC drives or not, last 1000 lines in the diagnostics): on by default in betas, off in
+  releases.
+- **Easy view simpler**, help checked, **help in French**; covers folded on the integration page.
+- **TV privacy**: the cover goes down while a TV is on in the dark; an unavailable TV counts as off.
+- **Emergency / smoke / alarm** with delays and **panic** (all covers close, button *Reset panic*).
+- **Overview page**: icons for every entity, **room tiles**, **day timeline**, **Why?** dialog, info bar with
+  icons, tab **Sun** with a compass.
+- **Wake-up light** before the phone alarm, **storm and hail warnings** (DWD or binary sensors).
+- **Notifications** to phones with buttons and in Home Assistant.
+- **Presence simulation** on holiday, **drives statistics**, **service reminder** and **calibration** of timed
+  covers.
+- Fixes from the review of the Home Assistant brands/HACS submission and an own review: lock-out action is
+  carried out (queued), units in the panel escaped, reading the editor settings is admin only, FHEM import and
+  icons read in the executor, extra actions as background tasks with their own context, no `DeviceInfo`
+  deprecation warnings with Home Assistant 2026.12.
+- Review of this release: a button of a notification only works while that notification of ASC is open; a
+  `mobile_app_notification_action` event fired by hand, or a button of an old notification after a restart, is
+  ignored (logged).
+- Behaviour: the debug log is off by default in this release.
+
 ## 2026.12.3-beta.12
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

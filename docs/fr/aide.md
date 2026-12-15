@@ -247,7 +247,9 @@ Un mouvement à la voix compte comme un mouvement manuel : l'automatisation atte
 4. **Save**.
 
 Le message a des boutons, p. ex. *Close* en cas de pluie, *Drive again* ou *Automatic off* quand un volet est
-bloqué, et *Reset emergency*. Sans téléphone : activer *Also as a notification in Home Assistant*.
+bloqué, et *Reset emergency*. Sans téléphone : activer *Also as a notification in Home Assistant*. Un bouton
+ne fonctionne que tant que son message est actuel : une fois la cause terminée (ou après un redémarrage de Home
+Assistant), ASC l'ignore.
 
 ## 16. Vacances : simuler une présence
 

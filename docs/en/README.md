@@ -609,6 +609,8 @@ Global, page *Extra conditions and actions*, group *Notifications*:
   - **Storm and hail warning**: when a warning starts (page *Protection*, *Weather warnings*).
   - **Service due**: button *Service done*.
 
+  A button only works while its notification is current (not after the cause is over or after a restart).
+
 The texts are in the language of Home Assistant. Without notify services and without the Home Assistant
 notification nothing is sent.
 

@@ -91,6 +91,9 @@ class Notifier:
         self.manager = manager
         self.hass = manager.hass
         self.sent: list[dict[str, Any]] = []
+        # Buttons of notifications that are still open: action -> tag. Only these are carried out,
+        # so an event fired by hand (or an old notification after a restart) does nothing.
+        self.offered: dict[str, str] = {}
 
     @callback
     def async_setup(self) -> None:
@@ -124,6 +127,8 @@ class Notifier:
         data: dict[str, Any] = {"tag": tag}
         if actions:
             data["actions"] = actions
+            for action in actions:
+                self.offered[action["action"]] = tag
         for service in services:
             if not self.hass.services.has_service("notify", service):
                 _LOGGER.warning("Notify service notify.%s not found", service)
@@ -147,12 +152,19 @@ class Notifier:
     def dismiss(self, kind: str, subentry_id: str | None = None) -> None:
         """The cause is over: remove the notification in Home Assistant."""
         tag = f"{DOMAIN}_{kind}" + (f"_{subentry_id}" if subentry_id else "")
+        for action in [a for a, t in self.offered.items() if t == tag]:
+            del self.offered[action]
         persistent_notification.async_dismiss(self.hass, tag)
 
     @callback
     def _on_action(self, event: Event) -> None:
-        parsed = parse_action(event.data.get("action"))
+        action = event.data.get("action")
+        parsed = parse_action(action)
         if parsed is None:
+            return
+        if action not in self.offered:
+            _LOGGER.info("Button %s ignored: no open notification of ASC offers it", action)
+            self.manager.debug.log("asc", "notify_action_ignored", action=action)
             return
         name, subentry_id = parsed
         manager = self.manager

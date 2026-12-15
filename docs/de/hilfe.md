@@ -238,7 +238,9 @@ Eine Fahrt per Sprache zählt wie eine Handfahrt: Die Automatik wartet danach (m
 4. **Speichern**.
 
 Die Nachricht hat Knöpfe, z. B. *Schließen* beim Regen, *Nochmal fahren* oder *Automatik aus*, wenn ein Rollladen
-hängt, und *Notfall zurücksetzen*. Ohne Handy: *Auch als Benachrichtigung in Home Assistant* einschalten.
+hängt, und *Notfall zurücksetzen*. Ohne Handy: *Auch als Benachrichtigung in Home Assistant* einschalten. Ein
+Knopf wirkt nur, solange seine Mitteilung aktuell ist: ist die Ursache vorbei (oder nach einem Neustart von Home
+Assistant), ignoriert ASC ihn.
 
 ## 16. Urlaub: Anwesenheit vortäuschen
 

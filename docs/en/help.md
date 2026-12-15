@@ -232,7 +232,8 @@ A drive by voice counts like a manual drive: the automation waits afterwards (ma
 4. **Save**.
 
 The message has buttons, e.g. *Close* at rain, *Drive again* or *Automatic off* when a cover is stuck, and
-*Reset emergency*. Without a phone: switch on *Also as a notification in Home Assistant*.
+*Reset emergency*. Without a phone: switch on *Also as a notification in Home Assistant*. A button only works
+while its message is current: once the cause is over (or after a restart of Home Assistant) ASC ignores it.
 
 ## 16. Holiday: pretend someone is at home
 
