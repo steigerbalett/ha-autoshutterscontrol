@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026.12.4-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Overview page, default view**: *Room tiles* in the easy view of the settings, *Table* in the expert view
+  (until a view is chosen under *Show control* → *View*). Fix: the overview page and the settings editor stored
+  their views under the same name in the browser, so choosing *Room tiles* could switch the editor to the expert
+  view and the other way round. A view stored by an earlier version is no longer used.
+- **Room tiles**: a thin frame encloses the covers of each room. New *Rooms side by side* (*Show control* →
+  *View*, default on): the rooms fill the width of the page, the covers of a room stay in one row and only wrap
+  when the page is too narrow.
+- **Linked sensors and values** can be folded with a click on the heading; folded at first with the room tiles
+  and in the easy view (stored in the browser).
+- Table: the **?** (*Why?*) next to the name is smaller and grey until the mouse is over it.
+
 ## 2026.12.3
 
 This release contains everything from 2026.12.3-beta.1 to 2026.12.3-beta.12 (details below), in short:

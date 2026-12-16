@@ -706,7 +706,8 @@ Gezeigt werden:
 - **Verknüpfte Sensoren und Werte** (wie die überwachten Geräte, NOTIFYDEV, in FHEM): jede Entität aus den
   Einstellungen mit aktuellem Wert und Einheit (z. B. Helligkeitssensor 23000 lx, Regen, Wind,
   Temperaturen, Fensterkontakte, Bewohner), der Einstellung, wer sie nutzt (Global und/oder Rollläden) und
-  wann sie sich zuletzt geändert hat. Fehlt eine Entität, steht dort *fehlt*. Unten links steht der Stand, unten rechts die installierte Version von ASC. Mit *Steuern einblenden*
+  wann sie sich zuletzt geändert hat. Der Abschnitt lässt sich mit einem Klick auf die Überschrift ein- und
+  ausklappen (bei den Raum-Kacheln und in der einfachen Ansicht anfangs eingeklappt, im Browser gespeichert). Fehlt eine Entität, steht dort *fehlt*. Unten links steht der Stand, unten rechts die installierte Version von ASC. Mit *Steuern einblenden*
   werden außerdem die globalen Schalter über der Tabelle (Automatik, Wochenendzeiten, Pause, Beschattung …)
   zu Kippschaltern. Ebenfalls mit *Steuern einblenden*
   (nur Administratoren) wird die Einstellung zur Auswahl: Die Entität lässt sich in ein anderes passendes Feld
@@ -716,8 +717,9 @@ Gezeigt werden:
 
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
 
-Standard ist die Ansicht **Raum-Kacheln**: je Raum von Home Assistant (Bereich des Rollladens oder seines Geräts,
-sonst *Ohne Raum*) eine Kachel je Rollladen mit Bild, Position → Ziel, nächster Öffnung und nächstem Schließen,
+In der einfachen Ansicht der Einstellungen ist **Raum-Kacheln** der Standard, in der Experten-Ansicht die
+**Tabelle**. Bei den Raum-Kacheln umschließt ein dünner Rahmen je Raum von Home Assistant (Bereich des Rollladens oder seines Geräts,
+sonst *Ohne Raum*) die Rollläden des Raums, eine Kachel je Rollladen mit Bild, Position → Ziel, nächster Öffnung und nächstem Schließen,
 dem Grund des Ziels und farbigen Hinweisen (z. B. *Nicht gefahren wegen*, Pause, Schutzfunktionen). Darunter
 steht der **Tagesablauf** von 0 bis 24 Uhr: Nacht (dunkel), Sichtschutz (schraffiert), Sonne am Fenster (gelb,
 aus Richtung und Höhengrenzen der Beschattung), die Fahrten (blau) und jetzt (rot). Fährst du mit der Maus
@@ -726,8 +728,9 @@ darüber, stehen die Uhrzeiten im Tooltip. Die **Tabelle** mit allen Spalten gib
 Das **?** neben dem Namen öffnet **Warum?**: alle Funktionen, die gerade etwas wollen, mit Position und
 Priorität (höchste zuerst), welche davon entscheidet und was den Rollladen zurückhält (mit *bis*).
 
-Mit *Steuern einblenden* erscheint oben **Ansicht**: *Raum-Kacheln* oder *Tabelle*, und *Symbole in der
-Infoleiste* (Standard an; die Werte der Leiste mit Symbolen statt mit Namen, der Name steht im Tooltip).
+Mit *Steuern einblenden* erscheint oben **Ansicht**: *Raum-Kacheln* oder *Tabelle*, bei den Kacheln
+*Räume nebeneinander* (Standard an: die Räume füllen die Breite der Seite, die Rollläden eines Raums bleiben in
+einer Reihe und brechen erst um, wenn die Seite zu schmal ist), und *Symbole in der Infoleiste* (Standard an; die Werte der Leiste mit Symbolen statt mit Namen, der Name steht im Tooltip).
 Darunter stehen zwei Häkchenreihen (die Spalten nur in der Tabelle). **Leiste** wählt die Werte über der Tabelle: Außentemperatur, Wind und Regen (Standard
 an), dazu auf Wunsch die Art des Tages (Arbeitstag, frei, Ferientag, Urlaub), die Saison (Winter mit
 24-Stunden-Mittel, Rollläden im Alternativprofil) und die Sonnenzeiten. Außerdem gibt es Knöpfe für alle

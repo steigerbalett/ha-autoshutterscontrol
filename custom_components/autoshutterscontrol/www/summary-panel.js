@@ -66,6 +66,8 @@ const TEXTS = {
     view_table: "Table",
     bar_icons: "Icons in the info bar",
     no_area: "No room",
+    rooms_row: "Rooms side by side",
+    linked_hint: "{n} entities",
     timeline: "Day",
     tl: {
       up: "Morning drive", down: "Evening drive", privacy: "Privacy", sun: "Sun on the window",
@@ -187,7 +189,8 @@ const TEXTS = {
       tab_globals: "Settings that apply to all covers unless a profile or cover has its own value",
       tab_edit: "Change the settings of one or several covers",
       tab_sun: "Path of the sun today and the sun range of every window",
-      view: "Room tiles or the table with all details (stored in this browser)",
+      view: "Room tiles or the table with all details (stored in this browser). Default: room tiles in the easy view, table in the expert view",
+      rooms_row: "Put the rooms next to each other to fill the page; the covers of a room stay in one row as long as there is room (stored in this browser)",
       bar_icons: "Show the values of the info bar with icons (stored in this browser)",
       why: "Which functions want what, and what holds the cover back",
       columns: "Choose the columns of the table (stored in this browser)",
@@ -318,6 +321,8 @@ const TEXTS = {
     view_table: "Tabelle",
     bar_icons: "Symbole in der Infoleiste",
     no_area: "Ohne Raum",
+    rooms_row: "Räume nebeneinander",
+    linked_hint: "{n} Entitäten",
     timeline: "Tagesablauf",
     tl: {
       up: "Morgens öffnen", down: "Abends schließen", privacy: "Sichtschutz", sun: "Sonne am Fenster",
@@ -439,7 +444,8 @@ const TEXTS = {
       tab_globals: "Einstellungen für alle Rollläden, solange ein Profil oder Rollladen keinen eigenen Wert hat",
       tab_edit: "Einstellungen eines oder mehrerer Rollläden ändern",
       tab_sun: "Sonnenbahn heute und der Sonnenbereich jedes Fensters",
-      view: "Raum-Kacheln oder die Tabelle mit allen Details (in diesem Browser gespeichert)",
+      view: "Raum-Kacheln oder die Tabelle mit allen Details (in diesem Browser gespeichert). Standard: Raum-Kacheln in der einfachen Ansicht, Tabelle in der Experten-Ansicht",
+      rooms_row: "Räume nebeneinander, damit die Seite gefüllt wird; die Rollläden eines Raums bleiben in einer Reihe, solange der Platz reicht (in diesem Browser gespeichert)",
       bar_icons: "Werte der Infoleiste mit Symbolen zeigen (in diesem Browser gespeichert)",
       why: "Welche Funktion was will und was den Rollladen zurückhält",
       columns: "Spalten der Tabelle auswählen (in diesem Browser gespeichert)",
@@ -532,7 +538,11 @@ const BAR_ICONS = {
 };
 const BAR_ICONS_KEY = "autoshutterscontrol-bar-icons";
 // Room tiles or the table (per browser)
-const VIEW_KEY = "autoshutterscontrol-view";
+// Tiles or table of the overview (the editor keeps its easy/expert view under EDIT_VIEW_KEY)
+const VIEW_KEY = "autoshutterscontrol-overview-view";
+const EDIT_VIEW_KEY = "autoshutterscontrol-view";
+const ROOMS_ROW_KEY = "autoshutterscontrol-rooms-row";
+const LINKED_KEY = "autoshutterscontrol-linked-open";
 
 // Local storage that may be missing (private mode): the choice lasts until a reload
 function loadSetting(key, fallback) {
@@ -697,6 +707,16 @@ class AscSummaryPanel extends HTMLElement {
     this._timer = null;
     this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
     this.shadowRoot.addEventListener("change", (ev) => this._change(ev));
+    // Linked sensors and values folded or open (toggle does not bubble)
+    this.shadowRoot.addEventListener(
+      "toggle",
+      (ev) => {
+        if (ev.target?.id !== "linked") return;
+        this._linkedOpen = ev.target.open;
+        saveSetting(LINKED_KEY, ev.target.open ? "open" : "closed");
+      },
+      true
+    );
     // The editor is done with the global settings: back to the tab Global
     this.shadowRoot.addEventListener("asc-editor-done", () => {
       this._globalsEditing = false;
@@ -709,6 +729,12 @@ class AscSummaryPanel extends HTMLElement {
     if (el.dataset.view !== undefined) {
       this._view = el.value;
       saveSetting(VIEW_KEY, el.value);
+      this._render();
+      return;
+    }
+    if (el.dataset.roomsRow !== undefined) {
+      this._roomsRow = el.checked;
+      saveSetting(ROOMS_ROW_KEY, el.checked ? "on" : "off");
       this._render();
       return;
     }
@@ -826,8 +852,41 @@ class AscSummaryPanel extends HTMLElement {
     return !this._tab || this._tab === "overview" || this._tab === "sun";
   }
 
+  // Easy or expert view: as chosen in the editor of this browser, else the global setting
+  get _easy() {
+    const stored = loadSetting(EDIT_VIEW_KEY, null);
+    const mode = stored === "easy" || stored === "expert" ? stored : this._data?.global?.view;
+    return (mode || "easy") === "easy";
+  }
+
   get _view() {
-    return this._viewChoice || loadSetting(VIEW_KEY, "tiles");
+    if (this._viewChoice) return this._viewChoice;
+    const stored = loadSetting(VIEW_KEY, null);
+    if (stored === "tiles" || stored === "table") return stored;
+    return this._easy ? "tiles" : "table";
+  }
+
+  get _roomsRow() {
+    if (this._roomsRowChoice === undefined) this._roomsRowChoice = loadSetting(ROOMS_ROW_KEY, "on") !== "off";
+    return this._roomsRowChoice;
+  }
+
+  set _roomsRow(value) {
+    this._roomsRowChoice = Boolean(value);
+  }
+
+  // Linked sensors and values: folded with the room tiles or in the easy view, unless opened here
+  get _linkedOpen() {
+    if (this._linkedChoice === undefined) {
+      const stored = loadSetting(LINKED_KEY, null);
+      if (stored === "open" || stored === "closed") return stored === "open";
+      return !(this._view === "tiles" || this._easy);
+    }
+    return this._linkedChoice;
+  }
+
+  set _linkedOpen(value) {
+    this._linkedChoice = Boolean(value);
   }
 
   set _view(value) {
@@ -1442,7 +1501,13 @@ class AscSummaryPanel extends HTMLElement {
     return `<div class="colbox" title="${esc(t.tip.view)}"><b>${esc(t.view)}</b>${radio("tiles", t.view_tiles)}${radio(
       "table",
       t.view_table
-    )}<label class="q" title="${esc(t.tip.bar_icons)}"><input type="checkbox" data-bar-icons ${
+    )}${
+      view === "tiles"
+        ? `<label class="q" title="${esc(t.tip.rooms_row)}"><input type="checkbox" data-rooms-row ${
+            this._roomsRow ? "checked" : ""
+          }> ${esc(t.rooms_row)}</label>`
+        : ""
+    }<label class="q" title="${esc(t.tip.bar_icons)}"><input type="checkbox" data-bar-icons ${
       this._barIcons ? "checked" : ""
     }> ${esc(t.bar_icons)}</label></div>`;
   }
@@ -1557,14 +1622,16 @@ class AscSummaryPanel extends HTMLElement {
       rooms.get(room).push(c);
     }
     const names = [...rooms.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
-    return names
+    // Side by side: a room is as wide as its covers in one row (--n), the rows fill the page
+    return `<div class="rooms ${this._roomsRow ? "row" : ""}">${names
       .map(
-        (room) => `<section class="room"><h3>${esc(room || t.no_area)}</h3><div class="tiles">${rooms
-          .get(room)
-          .map((c) => this._tile(c))
-          .join("")}</div></section>`
+        (room) =>
+          `<section class="room" style="--n:${rooms.get(room).length}"><h3>${esc(room || t.no_area)}</h3><div class="tiles">${rooms
+            .get(room)
+            .map((c) => this._tile(c))
+            .join("")}</div></section>`
       )
-      .join("");
+      .join("")}</div>`;
   }
 
   // "Why?": the wishes of the last decision, kept open over the refreshes
@@ -1726,14 +1793,16 @@ class AscSummaryPanel extends HTMLElement {
           </table></div>`}
         </div>
         <div class="card">
-          <h2>${t.linked}</h2>
+          <details id="linked" ${this._linkedOpen ? "open" : ""}><summary><h2>${t.linked}</h2> <small>${esc(
+            t.linked_hint.replace("{n}", String((this._data.entities || []).length))
+          )}</small></summary>
           <div class="scroll"><table>
             <thead><tr>
               <th title="${esc(t.tip.cols.entity)}">${t.entity}</th><th title="${esc(t.tip.cols.value)}">${t.value}</th><th title="${esc(t.tip.cols.setting)}">${t.setting}</th><th title="${esc(t.tip.cols.used_by)}">${t.used_by}</th>
               <th title="${esc(t.tip.cols.changed)}">${t.changed}</th>
             </tr></thead>
             <tbody>${this._entityRows()}</tbody>
-          </table></div>
+          </table></div></details>
           <p class="updated foot"><span>${t.updated}: ${this._time(this._data.time)}</span>${
             this._data.version ? `<span title="${esc(t.tip.version)}">ASC ${esc(this._data.version)}</span>` : ""
           }</p>
@@ -1854,8 +1923,18 @@ class AscSummaryPanel extends HTMLElement {
         .tab { opacity: .75; border-bottom: 2px solid transparent; border-radius: 0; }
         .tab.active { opacity: 1; border-bottom-color: currentColor; }
         /* Room tiles */
-        .room h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 500; color: var(--secondary-text-color); }
+        .rooms { display: grid; gap: 10px; margin-top: 10px; }
+        .room { border: 1px solid var(--divider-color); border-radius: 12px; padding: 0 10px 10px; min-width: 0; }
+        .room h3 { margin: 8px 0 6px; font-size: 15px; font-weight: 500; color: var(--secondary-text-color); }
         .tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        /* Side by side: rows of rooms; the covers of a room only wrap when the room is narrower than the page */
+        .rooms.row { display: flex; flex-wrap: wrap; align-items: stretch; }
+        .rooms.row .room { flex: 1 1 calc(var(--n) * 270px + 12px); max-width: 100%; box-sizing: border-box; }
+        .rooms.row .tiles { display: flex; flex-wrap: wrap; }
+        .rooms.row .tile { flex: 1 1 260px; min-width: 0; }
+        details#linked > summary { cursor: pointer; list-style-position: inside; display: list-item; margin: 4px 0; }
+        details#linked > summary h2 { display: inline; }
+        details#linked > summary small { color: var(--secondary-text-color); margin-left: 6px; }
         .tile { border: 1px solid var(--divider-color); border-radius: 10px; padding: 10px; display: grid; gap: 6px;
           align-content: start; background: var(--card-background-color, #fff); }
         .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 500; }
@@ -1879,7 +1958,11 @@ class AscSummaryPanel extends HTMLElement {
         .target { stroke: var(--warning-color, #db7c00); stroke-width: 1.4; stroke-dasharray: 3 2; fill: var(--warning-color, #db7c00); }
         button.why { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid var(--primary-color);
           color: var(--primary-color); font-size: 12px; line-height: 20px; flex: none; }
-        td.name button.why { width: 18px; height: 18px; line-height: 16px; font-size: 11px; }
+        td.name button.why { width: 14px; height: 14px; line-height: 13px; font-size: 9px; margin-left: 2px;
+          border-color: var(--divider-color); color: var(--secondary-text-color); background: none; opacity: .7;
+          vertical-align: 1px; }
+        td.name button.why:hover, td.name button.why:focus-visible { opacity: 1; color: var(--primary-color);
+          border-color: var(--primary-color); }
         /* Timeline: night, privacy, sun on the window, drives, now */
         .timeline { min-width: 180px; }
         .timeline.wide { min-width: 240px; }

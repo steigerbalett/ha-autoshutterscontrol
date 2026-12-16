@@ -111,12 +111,15 @@ from ..engine.settings import (
     SETTINGS,
     TWILIGHT_REAL,
     TYPE_BLIND,
+    VIEW_EASY,
+    VIEW_EXPERT,
     WINDOW_CLOSED,
     combine,
     hidden as setting_hidden,
     sections_for,
     settings_for,
     text_step,
+    view_easy,
 )
 from ..engine.special import PRESS_DOMAINS, alarm_entity_on, pressed, warning_on
 from ..engine.sun import Location, SunCalculator
@@ -1405,6 +1408,8 @@ class AscManager:
                 "alt_profiles": self.alt_profiles(),
                 "sun_times": self.sun_times(now),
                 "pause_until": _iso(self.pause_until),
+                # Easy or expert view of the settings: default view of the overview page
+                "view": VIEW_EASY if view_easy(self.global_settings) else VIEW_EXPERT,
                 # Compass: the sun of today above the horizon
                 "sun_path": [
                     {"t": _iso(p.when), "az": p.azimuth, "el": p.elevation}

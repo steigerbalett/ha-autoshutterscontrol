@@ -687,7 +687,9 @@ It shows:
   hours, hot day, rain/waterdrop/wind/frost;
 - **Linked sensors and values** (as the monitored devices, NOTIFYDEV, in FHEM): every entity of the
   settings with its current value and unit (e.g. brightness sensor 23000 lx, rain, wind, temperatures,
-  window contacts, residents), the setting, who uses it (global and/or covers) and when it last changed. A
+  window contacts, residents), the setting, who uses it (global and/or covers) and when it last changed. A click
+  on the heading folds or opens the section (folded at first with the room tiles and in the easy view, stored in
+  the browser). A
   missing entity shows *missing*. At the bottom left is the time of the data, at the bottom right the installed version of ASC. With *Show control* the global switches above the table (Automatic,
   Weekend times, Pause, Shading …) also become toggles. With *Show control* (administrators only) the setting
   becomes a select:
@@ -697,8 +699,9 @@ It shows:
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 
-The default view is **Room tiles**: per Home Assistant area (area of the cover or of its device, else *No
-room*) one tile per cover with a picture, position → target, next opening and closing, the reason of the
+In the easy view of the settings **Room tiles** is the default, in the expert view the **Table**. With the room
+tiles a thin frame encloses the covers of each Home Assistant area (area of the cover or of its device, else *No
+room*), one tile per cover with a picture, position → target, next opening and closing, the reason of the
 target and coloured hints (e.g. *Not driven because*, pause, protections). Below is the **Day** from 0 to 24 h:
 night (dark), privacy (hatched), sun on the window (yellow, from the direction and elevation limits of the
 shading), the drives (blue) and now (red). Hover over it for the times. The **Table** with all columns is still
@@ -707,7 +710,9 @@ there.
 The **?** next to the name opens **Why?**: every function that wants something right now with its position and
 priority (highest first), which one decides and what holds the cover back (with *until*).
 
-With *Show control* **View** appears at the top: *Room tiles* or *Table*, and *Icons in the info bar* (default
+With *Show control* **View** appears at the top: *Room tiles* or *Table*, with the tiles *Rooms side by side*
+(default on: the rooms fill the width of the page, the covers of a room stay in one row and only wrap when the
+page is too narrow), and *Icons in the info bar* (default
 on; the values of the bar with icons instead of names, the name is in the tooltip). Below are two rows of check
 boxes (the columns only in the table). **Info bar** chooses the values above the table: outdoor temperature, wind and rain (on by default),
 and on request the kind of today (workday, day off, calendar holiday, Holiday), the season (winter with the
