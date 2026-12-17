@@ -169,7 +169,7 @@ async def test_tv_off_unavailable(hass: HomeAssistant, noon) -> None:  # noqa: F
     assert calls == []
 
 
-async def test_tv_unavailable_counts_as_off(hass: HomeAssistant, noon) -> None:  # noqa: F811
+async def test_tv_unavailable_keeps_last_state(hass: HomeAssistant, noon) -> None:  # noqa: F811
     calls = noon
     hass.states.async_set(LUX, "200")
     hass.states.async_set(TV, "off")
@@ -183,7 +183,19 @@ async def test_tv_unavailable_counts_as_off(hass: HomeAssistant, noon) -> None: 
     assert controller.tv_active
     follow(hass, calls, 30)
     await hass.async_block_till_done()
-    # Switched off, the TV drops off the network: counts as off
+    count = len(calls)
+    # Short network loss while watching: the last known state (playing) counts
     await put(hass, TV, "unavailable")
+    assert controller.tv_active
+    assert len(calls) == count
+    await put(hass, TV, "playing")
+    # Switched off: off first, then it drops off the network, stays off
+    await put(hass, TV, "off")
     assert not controller.tv_active
     assert calls[-1].data["position"] == 100
+    follow(hass, calls, 100)
+    await hass.async_block_till_done()
+    count = len(calls)
+    await put(hass, TV, "unavailable")
+    assert not controller.tv_active
+    assert len(calls) == count

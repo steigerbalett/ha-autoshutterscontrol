@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.4-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy**: a TV entity that is *unavailable* or *unknown* keeps its last known state again (back to the
+  behaviour before 2026.12.3-beta.8). A TV reports *off* before it drops off the network, so it is recognised as
+  off; a short network loss while watching no longer ends the privacy. A TV that is unavailable since the start
+  of Home Assistant counts as off.
+
 ## 2026.12.4-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

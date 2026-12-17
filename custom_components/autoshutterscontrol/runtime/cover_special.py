@@ -102,16 +102,16 @@ class SpecialMixin:
     def tv_on(self) -> bool:
         """One of the TV entities is on.
 
-        Unavailable counts as off (not the last known state): many TVs drop off the
-        network when switched off, a "playing" from before must not hold the cover.
+        Unavailable or unknown keeps the last known state: a TV reports "off" before it
+        drops off the network, and a short network loss while watching must not end the
+        privacy. Unavailable from the start (nothing known yet) counts as off.
         """
-        for entity_id in self.cfg["tv_entities"]:
-            state = self.hass.states.get(entity_id)
-            if state is not None and tv_entity_on(
-                entity_id.split(".", 1)[0], state.state, self.cfg["tv_power"]
-            ):
-                return True
-        return False
+        return any(
+            tv_entity_on(
+                entity_id.split(".", 1)[0], self._entity_state(entity_id), self.cfg["tv_power"]
+            )
+            for entity_id in self.cfg["tv_entities"]
+        )
 
     def tv_states(self) -> dict[str, str | None]:
         """State of every TV entity (debug log, diagnostics)."""

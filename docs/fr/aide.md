@@ -174,7 +174,8 @@ protections pluie, vent et gel avec leurs délais, changements de fenêtre, déc
 Quand un téléviseur est allumé et qu'il fait sombre (luminosité égale ou inférieure à *TV privacy below
 brightness*, 1000 lx par défaut), le volet descend à la position TV. Quand le téléviseur est éteint, il
 revient. La fermeture du soir se fait normalement ; un volet déjà plus bas reste en place. Avec un capteur de
-puissance, le téléviseur compte comme allumé à partir de *TV on from power* (20 W par défaut).
+puissance, le téléviseur compte comme allumé à partir de *TV on from power* (20 W par défaut). Tant que le
+téléviseur est *indisponible*, son dernier état connu compte.
 
 ## 11. Urgence / fumée / alarme et panique
 

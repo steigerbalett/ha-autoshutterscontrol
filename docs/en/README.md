@@ -511,7 +511,9 @@ Page *Special functions*; fields with entities exist only on the cover.
   position, evening), so nobody outside sees the screen. It only closes: a cover further down stays, and a
   closing drive (evening, residents asleep, night position) goes further down as usual. It stays until the TV
   is off, also when it gets brighter; then the cover goes back to its target (the position before, unless
-  something else applies by now). Last reason *TV privacy*, flag in the overview.
+  something else applies by now). A TV entity that is *unavailable* or *unknown* keeps its last known state
+  (a TV reports *off* before it drops off the network; a short network loss does not end the privacy). Last
+  reason *TV privacy*, flag in the overview.
 - **Wake-up light** (cover, group *Wake-up light*): enter the sensor *Next alarm* of the Home Assistant app or a
   date/time helper under **Alarm clock**. *Open before the alarm* (default 15 min) before the alarm the cover
   opens in *Steps* (default 3) up to the *Wake-up position* (empty = open), also while the residents sleep and
