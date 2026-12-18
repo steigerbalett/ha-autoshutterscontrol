@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.5-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Settings as entities** (new, settings page *Overview*, default on): off removes the setting entities of the
+  covers (numbers, switches, selects, times, texts, about 240 per cover) and the sub-device per settings page.
+  The integration page, the start of Home Assistant and the recorder get much lighter (in a test with one cover: 68 instead
+  of 290 entities and 2 instead of 14 devices); everything is set in the dialog and on the overview page
+  as before. Automations that change a setting entity stop working while it is off.
+- Help (EN, DE, FR): *Integration page slow: fewer entities*.
+
 ## 2026.12.4
 
 This release contains everything from 2026.12.4-beta.1 to 2026.12.4-beta.3 (details below), in short:

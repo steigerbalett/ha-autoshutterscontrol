@@ -466,7 +466,9 @@ class ShadingMixin:
     # --- slats ------------------------------------------------------------------
 
     def shows(self, section: str) -> bool:
-        """The settings page is used: slats only for blinds."""
+        """The settings page has entities: slats only for blinds, none without setting entities."""
+        if not self.manager.global_cfg["setting_entities"]:
+            return False
         return section != SEC_TILT or self.cfg["cover_type"] == TYPE_BLIND
 
     @property

@@ -1067,12 +1067,14 @@
         "data": {
           "panel": "Overview in the sidebar",
           "view_mode": "View",
-          "debug_log": "Debug log"
+          "debug_log": "Debug log",
+          "setting_entities": "Settings as entities"
         },
         "data_description": {
           "panel": "Page AutoShuttersControl in the sidebar with all covers and sensors, more room than here, and the tab *Edit covers*. Saved with *Submit*.",
           "view_mode": "*Easy* shows the main settings only. Everything that already differs from the default stays visible. *Expert* shows every page and field.",
-          "debug_log": "Records why ASC drives or does not drive: sensor values, rain, wind and frost protection with their waits, window changes, decisions and drive commands. The lines go to the Home Assistant log (debug level, only for ASC) and the last 1000 into *Download diagnostics* of the integration. Switch it on to track down a problem, then off again. On by default in beta versions, off in releases. Saved with *Submit*."
+          "debug_log": "Records why ASC drives or does not drive: sensor values, rain, wind and frost protection with their waits, window changes, decisions and drive commands. The lines go to the Home Assistant log (debug level, only for ASC) and the last 1000 into *Download diagnostics* of the integration. Switch it on to track down a problem, then off again. On by default in beta versions, off in releases. Saved with *Submit*.",
+          "setting_entities": "Every setting of a cover also as an entity (number, switch, selection, time, text) on a device per settings page, about 240 per cover, for automations and dashboards. Off: these entities and devices are removed, the integration page, the start of Home Assistant and the recorder get much lighter; you set everything in this dialog and on the overview page as before. Automations that change a setting entity stop working. Saved with *Submit*, ASC reloads."
         }
       },
       "export": {
@@ -3632,6 +3634,7 @@
         "drive_check": "Check every drive",
         "panel": "Overview in the sidebar",
         "debug_log": "Debug log",
+        "setting_entities": "Settings as entities",
         "view_mode": "View",
         "drive_stagger": "Staggered drives",
         "block_before_up": "Do not close before opening (minutes)",

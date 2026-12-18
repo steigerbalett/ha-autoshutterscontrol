@@ -31,6 +31,7 @@ in der Seitenleiste von Home Assistant verlinkt oben rechts mit **Hilfe** hierhe
 15. [Mitteilungen aufs Handy mit Knöpfen](#15-mitteilungen-aufs-handy-mit-knöpfen)
 16. [Urlaub: Anwesenheit vortäuschen](#16-urlaub-anwesenheit-vortäuschen)
 17. [Wartung und Fahrten im Blick](#17-wartung-und-fahrten-im-blick)
+18. [Integrationsseite langsam: weniger Entitäten](#18-integrationsseite-langsam-weniger-entitäten)
 
 Fahre mit der Maus über Felder, Spaltenköpfe, Schalter und Knöpfe: Ein Tooltip erklärt sie.
 
@@ -261,3 +262,17 @@ verschieben sich zusätzlich um zufällige Minuten (*Urlaub: Zeiten verschieben 
 
 Der Sensor **Fahrten** zeigt, wie oft ASC gefahren ist (heute, gesamt, Motorlaufzeit). Ist die Wartung fällig,
 geht **Wartung fällig** an und eine Mitteilung kommt. Nach der Wartung den Knopf **Wartung erledigt** drücken.
+
+## 18. Integrationsseite langsam: weniger Entitäten
+
+Jeder Rollladen bringt jede Einstellung auch als Entität mit (rund 240) und ein Untergerät je Einstellungsseite.
+Bei vielen Rollläden wird die Seite *Einstellungen → Geräte & Dienste → AutoShuttersControl* dadurch lang und
+langsam.
+
+1. *Einstellungen → Geräte & Dienste → AutoShuttersControl → Konfigurieren*, Seite *Übersicht*.
+2. **Einstellungen als Entitäten** ausschalten und **Absenden**. ASC lädt neu und entfernt diese Entitäten und
+   Untergeräte.
+
+Alles lässt sich weiter im Dialog und auf der Übersichtsseite einstellen. Automationen oder Dashboards, die eine
+Einstellungs-Entität nutzen, funktionieren danach nicht mehr. Wieder
+einschalten legt alles neu an.

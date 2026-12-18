@@ -915,7 +915,10 @@ with the helpers of Home Assistant. A cover without a device (e.g. a template co
 - **All settings** are on one sub-device per page of the cover dialog, e.g. "Living room · Shading" or
   "Living room · Window contacts". They are listed on the device page of the cover under *Connected devices*.
   Each sub-device has the button *Reset to inherited values* for the values of this page. Only fields that pick
-  entities, conditions or actions stay in the dialog *Edit covers*.
+  entities, conditions or actions stay in the dialog *Edit covers*. *Settings as entities* (settings, page
+  *Overview*, default on) switches them off: then a cover has no sub-devices and about 240 entities fewer, the
+  integration page, the start of Home Assistant and the recorder get much lighter, and you set everything in the
+  dialog and on the overview page.
 - Numbers, times and texts show the effective value: with nothing set on the cover, the one from the profile or
   the global settings (attribute `source`). A value you set here applies to this cover only. An empty text
   field takes the inherited value again.

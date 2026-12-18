@@ -1553,6 +1553,8 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("panel", BOOL, False, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
     # Debug log: why ASC does what it does, into the log and the diagnostics
     Setting("debug_log", BOOL, PRERELEASE, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
+    # Every cover setting also as an entity (number, switch, select ...) on a device per page
+    Setting("setting_entities", BOOL, True, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY),
     Setting(
         "view_mode", SELECT, VIEW_EASY, SEC_SUMMARY, stage=5, levels=GLOBAL_ONLY, options=VIEW_MODES
     ),

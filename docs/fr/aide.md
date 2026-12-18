@@ -34,6 +34,7 @@ anglais. Les noms des pages, champs et boutons sont donc cités en anglais, *en 
 15. [Messages sur le téléphone avec boutons](#15-messages-sur-le-téléphone-avec-boutons)
 16. [Vacances : simuler une présence](#16-vacances--simuler-une-présence)
 17. [Suivre les mouvements et l'entretien](#17-suivre-les-mouvements-et-lentretien)
+18. [Page de l'intégration lente : moins d'entités](#18-page-de-lintégration-lente--moins-dentités)
 
 Survolez les champs, en-têtes de colonnes, interrupteurs et boutons avec la souris : une info-bulle les
 explique.
@@ -272,3 +273,14 @@ to*).
 Le capteur *Drives* montre combien de fois ASC a fait bouger le volet (aujourd'hui, au total, durée de marche
 du moteur). Quand un entretien est dû, *Service due* s'active et un message arrive. Après l'entretien, appuyer
 sur le bouton *Service done*.
+
+## 18. Page de l'intégration lente : moins d'entités
+
+Chaque volet apporte aussi chaque réglage comme entité (environ 240) et un sous-appareil par page de réglages.
+Avec beaucoup de volets, la page *Settings → Devices & services → AutoShuttersControl* devient longue et lente.
+
+1. *Settings → Devices & services → AutoShuttersControl → Configure*, page *Overview*.
+2. Désactiver **Settings as entities** et **Submit**. ASC se recharge et supprime ces entités et sous-appareils.
+
+Tout se règle toujours dans la boîte de dialogue et sur la page de vue d'ensemble. Les automatisations ou tableaux
+de bord qui utilisent une entité de réglage cessent de fonctionner. La réactiver recrée tout.

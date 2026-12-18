@@ -31,6 +31,7 @@ sidebar links here with **Help** at the top right.
 15. [Messages to the phone with buttons](#15-messages-to-the-phone-with-buttons)
 16. [Holiday: pretend someone is at home](#16-holiday-pretend-someone-is-at-home)
 17. [Keep an eye on drives and service](#17-keep-an-eye-on-drives-and-service)
+18. [Integration page slow: fewer entities](#18-integration-page-slow-fewer-entities)
 
 Hover over fields, column headers, switches and buttons: a tooltip explains them.
 
@@ -252,3 +253,14 @@ drives also shift by random minutes (*Holiday: shift the times up to*).
 
 The sensor **Drives** shows how often ASC drove (today, in total, motor run time). When a service is due,
 **Service due** turns on and a message comes. After the service press the button **Service done**.
+
+## 18. Integration page slow: fewer entities
+
+Every cover brings each setting also as an entity (about 240) and a sub-device per settings page. With many
+covers the page *Settings → Devices & services → AutoShuttersControl* gets long and slow.
+
+1. *Settings → Devices & services → AutoShuttersControl → Configure*, page *Overview*.
+2. Switch off **Settings as entities** and **Submit**. ASC reloads and removes these entities and sub-devices.
+
+You still set everything in the dialog and on the overview page. Automations or dashboards that use a setting
+entity stop working. Switching it on again creates everything again.

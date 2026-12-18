@@ -322,11 +322,15 @@ async def async_remove_entry(hass: HomeAssistant, entry: AscConfigEntry) -> None
 
 @callback
 def _remove_unused_pages(hass: HomeAssistant, manager: AscManager) -> None:
-    """Entities and device of a settings page the cover does not use (slats)."""
+    """Entities and device of a settings page the cover does not use (slats, or all pages
+    when the setting entities are switched off)."""
     dev_reg = dr.async_get(hass)
     ent_reg = er.async_get(hass)
+    pages = sorted(
+        {s.section for s in settings_for(LEVEL_COVER) if entity_platform(s)} | {SEC_TILT}
+    )
     for sub_id, controller in manager.controllers.items():
-        for section in (SEC_TILT,):
+        for section in pages:
             if controller.shows(section):
                 continue
             for platform, key in [

@@ -938,7 +938,10 @@ Template-Cover), bekommt er ein eigenes Gerät „ASC ‹Name›“ unter dem ze
   „Wohnzimmer · Beschattung“ oder „Wohnzimmer · Fensterkontakte“. Du findest sie auf der Geräteseite des
   Rollladens unter *Verbundene Geräte*. Jedes Untergerät hat den Knopf *Auf geerbte Werte zurücksetzen* für die
   Werte dieser Seite. Nur Felder, die Entitäten, Bedingungen oder Aktionen auswählen, gibt es weiterhin nur im
-  Dialog *Rollläden bearbeiten*.
+  Dialog *Rollläden bearbeiten*. *Einstellungen als Entitäten* (Einstellungen, Seite *Übersicht*, Standard an)
+  schaltet sie ab: Dann hat ein Rollladen keine Untergeräte und rund 240 Entitäten weniger, die Integrationsseite,
+  der Start von Home Assistant und der Recorder werden deutlich leichter, und eingestellt wird im Dialog und auf
+  der Übersichtsseite.
 - Zahlen, Zeiten und Texte zeigen den wirksamen Wert: ist am Rollladen nichts eingetragen, den aus dem Profil
   oder den globalen Einstellungen (Attribut `source`). Ein Wert, den du hier setzt, gilt nur für diesen
   Rollladen. Ein leeres Textfeld nimmt wieder den geerbten Wert.

@@ -708,7 +708,9 @@ class AscManager:
             for sub_id, sub in self.entry.subentries.items()
             if sub.data.get(CONF_SETTINGS, {}).get("cover_type") == TYPE_BLIND
         }
-        return set(self.entry.subentries) | blinds
+        # Setting entities switched off or on: created or removed at the reload
+        entities = {"setting_entities"} if self.global_cfg["setting_entities"] else set()
+        return set(self.entry.subentries) | blinds | entities
 
     def _make_sun(self) -> SunCalculator:
         cfg = self.hass.config
