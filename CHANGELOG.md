@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.4-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Integration page**: ASC no longer folds its covers on *Settings → Devices & services → AutoShuttersControl*.
+  It did so by patching an internal element of the Home Assistant frontend (`ha-config-sub-entry-row`, private
+  field `_expanded`), which can change with any Home Assistant release (from the review of the submission). The
+  covers are shown as Home Assistant shows them; the arrow in front of a cover folds it.
+- README: badge *Marketplace | HACS Default* instead of *Custom*.
+
 ## 2026.12.4-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

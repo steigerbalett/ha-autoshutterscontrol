@@ -1,6 +1,6 @@
 # AutoShuttersControl for HA (ASC)
 
-[![Marketplace / HACS Custom](https://img.shields.io/badge/Marketplace%20%7C%20HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=steigerbalett&repository=ha-autoshutterscontrol&category=integration)
+[![Marketplace / HACS Default](https://img.shields.io/badge/Marketplace%20%7C%20HACS-Default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=steigerbalett&repository=ha-autoshutterscontrol&category=integration)
 [![Home Assistant 2026.10+](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![Release](https://img.shields.io/github/v/release/steigerbalett/ha-autoshutterscontrol?include_prereleases&sort=semver)](https://github.com/steigerbalett/ha-autoshutterscontrol/releases)
 [![Downloads](https://img.shields.io/github/downloads/steigerbalett/ha-autoshutterscontrol/total?label=downloads)](https://github.com/steigerbalett/ha-autoshutterscontrol/releases)
