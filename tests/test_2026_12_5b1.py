@@ -40,3 +40,25 @@ async def test_setting_entities_off_and_on(hass: HomeAssistant) -> None:
     hass.config_entries.async_update_entry(entry, options={"settings": {}})
     await hass.async_block_till_done()
     assert _count(hass, entry.entry_id) == (entities_on, devices_on)
+
+
+async def test_setting_entities_in_the_overview_form(hass: HomeAssistant) -> None:
+    """The option is on the page Overview of the settings dialog."""
+    await setup_hass(hass)
+    set_cover(hass, position=100)
+    mock_cover_services(hass)
+    entry = await setup_entry(hass, {}, [cover_subentry()])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "summary"}
+    )
+    assert "setting_entities" in {str(k) for k in result["data_schema"].schema}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"panel": False, "debug_log": False, "setting_entities": False}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "save"}
+    )
+    await hass.async_block_till_done()
+    assert entry.options["settings"]["setting_entities"] is False
+    assert _count(hass, entry.entry_id)[1] <= 2

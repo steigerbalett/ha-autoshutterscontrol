@@ -579,7 +579,7 @@ class AscOptionsFlow(OptionsFlow):
     async def async_step_summary(self, user_input=None) -> ConfigFlowResult:
         """Overview of all covers and linked sensors, the sidebar page and the debug log."""
         if user_input is not None:
-            for key in ("panel", "debug_log"):
+            for key in ("panel", "debug_log", "setting_entities"):
                 value = bool(user_input.get(key))
                 if value == BY_KEY[key].default:
                     # Default (debug log: on in betas, off in releases)
@@ -606,12 +606,16 @@ class AscOptionsFlow(OptionsFlow):
             placeholders = manager.summary_markdown()
         panel = bool(self.settings.get("panel", BY_KEY["panel"].default))
         debug_log = bool(self.settings.get("debug_log", BY_KEY["debug_log"].default))
+        setting_entities = bool(
+            self.settings.get("setting_entities", BY_KEY["setting_entities"].default)
+        )
         return self.async_show_form(
             step_id=STEP_SUMMARY,
             data_schema=vol.Schema(
                 {
                     vol.Optional("panel", default=panel): bool,
                     vol.Optional("debug_log", default=debug_log): bool,
+                    vol.Optional("setting_entities", default=setting_entities): bool,
                 }
             ),
             description_placeholders=placeholders,

@@ -44,4 +44,8 @@ def test_panel_keeps_its_view_apart_from_the_editor() -> None:
     text = PANEL.read_text("utf-8")
     assert 'const VIEW_KEY = "autoshutterscontrol-overview-view"' in text
     assert 'const EDIT_VIEW_KEY = "autoshutterscontrol-view"' in text
-    assert "saveSetting(EDIT_VIEW_KEY" not in text
+    # Only the button Easy/Expert view writes the editor's key, tiles/table never do
+    assert text.count("saveSetting(EDIT_VIEW_KEY") == 1
+    assert "saveSetting(VIEW_KEY, el.value)" in text
+    start = text.index('closest("#toggle_mode")')
+    assert text.index("saveSetting(EDIT_VIEW_KEY") - start < 300

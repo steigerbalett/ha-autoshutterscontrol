@@ -701,7 +701,8 @@ It shows:
 
 On the sidebar page a click on a cover or an entity opens its dialog.
 
-In the easy view of the settings **Room tiles** is the default, in the expert view the **Table**. With the room
+In the easy view of the settings **Room tiles** is the default, in the expert view the **Table**. The button
+**Expert view** / **Easy view** at the top right switches between both (in this browser, also for *Edit covers*). With the room
 tiles a thin frame encloses the covers of each Home Assistant area (area of the cover or of its device, else *No
 room*), one tile per cover with a picture, position → target, next opening and closing, the reason of the
 target and coloured hints (e.g. *Not driven because*, pause, protections). Below is the **Day** from 0 to 24 h:

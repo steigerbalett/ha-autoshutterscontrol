@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.5-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Overview page**: new button *Expert view* / *Easy view* at the top right, next to *Show control*. It switches
+  the view in this browser (also for *Edit covers*); room tiles or table and the folded *Linked sensors and
+  values* follow it.
+- Fix: *Settings as entities* (2026.12.5-beta.1) was missing on the page *Overview* of the settings dialog; it is
+  there now, below *Debug log*, also in the easy view.
+
 ## 2026.12.5-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

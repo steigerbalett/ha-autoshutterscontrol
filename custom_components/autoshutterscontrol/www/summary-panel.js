@@ -92,6 +92,8 @@ const TEXTS = {
     tab_globals: "Globals",
     quick: "Control",
     quick_show: "Show control",
+    mode_to_expert: "Expert view",
+    mode_to_easy: "Easy view",
     quick_hide: "Hide control",
     q_automatic: "Automatic",
     q_pause: "Pause",
@@ -206,6 +208,7 @@ const TEXTS = {
       act_advent: "Advent: do the deferred evening drives now",
       act_pause: "Pause all automatic drives for one hour",
       quick: "Show or hide the switches of every cover, the buttons for all covers and the choice of columns and info bar",
+      mode: "Switch between the easy and the expert view (this browser, also for Edit covers): easy shows room tiles and the main settings, expert the table and every setting",
       sun: "Position of the sun now: direction (azimuth, 180° = south) and height above the horizon",
       forecast: "Highest temperature of the weather forecast for today (used for hot days and smart shading)",
       house: "Residents status of the whole house (from the residents sensors)",
@@ -347,6 +350,8 @@ const TEXTS = {
     tab_globals: "Global",
     quick: "Steuern",
     quick_show: "Steuern einblenden",
+    mode_to_expert: "Experten-Ansicht",
+    mode_to_easy: "Einfache Ansicht",
     quick_hide: "Steuern ausblenden",
     q_automatic: "Automatik",
     q_pause: "Pause",
@@ -461,6 +466,7 @@ const TEXTS = {
       act_advent: "Advent: die aufgeschobenen Abendfahrten jetzt fahren",
       act_pause: "Alle automatischen Fahrten eine Stunde pausieren",
       quick: "Schalter jedes Rollladens, Knöpfe für alle Rollläden und die Auswahl von Spalten und Leiste ein- oder ausblenden",
+      mode: "Zwischen einfacher und Experten-Ansicht wechseln (dieser Browser, auch für Rollläden bearbeiten): einfach zeigt Raum-Kacheln und die Haupteinstellungen, Experte die Tabelle und alle Einstellungen",
       sun: "Sonnenstand jetzt: Richtung (Azimut, 180° = Süden) und Höhe über dem Horizont",
       forecast: "Höchsttemperatur der Wettervorhersage für heute (für heiße Tage und die smarte Beschattung)",
       house: "Bewohner-Status des ganzen Hauses (aus den Bewohner-Sensoren)",
@@ -1084,6 +1090,20 @@ class AscSummaryPanel extends HTMLElement {
     }
     if (ev.target.closest("#why_close") || ev.target.classList?.contains("backdrop")) {
       this._why = null;
+      this._render();
+      return;
+    }
+    if (ev.target.closest("#toggle_mode")) {
+      // Easy or expert view: stored like the editor does; the tiles/table follow it
+      saveSetting(EDIT_VIEW_KEY, this._easy ? "expert" : "easy");
+      this._viewChoice = undefined;
+      this._linkedChoice = undefined;
+      try {
+        localStorage.removeItem(VIEW_KEY);
+        localStorage.removeItem(LINKED_KEY);
+      } catch (_err) {
+        // nothing stored
+      }
       this._render();
       return;
     }
@@ -1779,7 +1799,9 @@ class AscSummaryPanel extends HTMLElement {
         ${this._onboarding()}
         <div class="card">
           <div class="head"><h2>${t.summary}</h2>
-            <span><button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
+            <span><button class="link" id="toggle_mode" title="${esc(t.tip.mode)}">${
+              this._easy ? t.mode_to_expert : t.mode_to_easy
+            }</button> <button class="link" id="toggle_quick" title="${esc(t.tip.quick)}" aria-pressed="${this._showQuick ? "true" : "false"}">${
               this._showQuick ? t.quick_hide : t.quick_show
             }</button></span></div>
           ${this._globalInfo()}

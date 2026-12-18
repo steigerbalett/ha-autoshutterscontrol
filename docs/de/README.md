@@ -720,7 +720,8 @@ Gezeigt werden:
 Auf der Seite in der Seitenleiste öffnet ein Klick auf einen Rollladen oder eine Entität ihren Dialog.
 
 In der einfachen Ansicht der Einstellungen ist **Raum-Kacheln** der Standard, in der Experten-Ansicht die
-**Tabelle**. Bei den Raum-Kacheln umschließt ein dünner Rahmen je Raum von Home Assistant (Bereich des Rollladens oder seines Geräts,
+**Tabelle**. Oben rechts wechselt der Knopf **Experten-Ansicht** / **Einfache Ansicht** zwischen beiden (in diesem
+Browser, gilt auch für *Rollläden bearbeiten*). Bei den Raum-Kacheln umschließt ein dünner Rahmen je Raum von Home Assistant (Bereich des Rollladens oder seines Geräts,
 sonst *Ohne Raum*) die Rollläden des Raums, eine Kachel je Rollladen mit Bild, Position → Ziel, nächster Öffnung und nächstem Schließen,
 dem Grund des Ziels und farbigen Hinweisen (z. B. *Nicht gefahren wegen*, Pause, Schutzfunktionen). Darunter
 steht der **Tagesablauf** von 0 bis 24 Uhr: Nacht (dunkel), Sichtschutz (schraffiert), Sonne am Fenster (gelb,
