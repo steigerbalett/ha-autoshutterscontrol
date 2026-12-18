@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.6
+
+This release contains 2026.12.6-beta.1 and the changes of 2026.12.5 (details below), in short:
+
+- **Settings as entities** is now **off by default**. Behaviour change: on the update ASC removes the setting
+  entities and the sub-device per settings page of every cover, unless *Settings as entities* was switched on
+  (settings page *Overview*). Automations or dashboards that use such an entity: switch it on, the entities come
+  back with the same IDs.
+- Behaviour: the debug log is off by default in this release.
+
+From 2026.12.5 (released just before, contained here as well):
+
+- **Settings as entities** (new): off removes the setting entities and the sub-device per settings page of
+  every cover; the integration page, the start of Home Assistant and the recorder get much lighter.
+- **Overview page**: button *Expert view* / *Easy view* at the top right; *Settings as entities* is on the page
+  *Overview* of the settings dialog.
+
 ## 2026.12.6-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
