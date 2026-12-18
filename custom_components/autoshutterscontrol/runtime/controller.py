@@ -137,6 +137,8 @@ class CoverController(
         self._unsub_wiggle: CALLBACK_TYPE | None = None
         # Last usable state of force / pause / trigger entities
         self._last_states: dict[str, str] = {}
+        # TV privacy: since when each TV entity is on
+        self._tv_since: dict[str, datetime] = {}
         self._force: str | None = None
         self._trigger_pos: int | None = None
         self._frost_effect: tuple[bool, bool] = (False, False)

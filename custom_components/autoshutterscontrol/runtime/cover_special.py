@@ -57,6 +57,11 @@ from ..engine.special import (
 from ..engine.window import lockout_active
 from .common import _LOGGER, _UNUSABLE, _iso, _never, _parse
 
+# TV privacy: a TV must be on this long before the cover goes down (checked every minute),
+# and an unavailable TV counts as off after this long
+TV_CONFIRM = timedelta(seconds=60)
+TV_LOST = timedelta(minutes=10)
+
 if TYPE_CHECKING:
     pass
 
@@ -99,19 +104,38 @@ class SpecialMixin:
 
     # --- TV privacy ----------------------------------------------------------------
 
-    def tv_on(self) -> bool:
+    def tv_on(self, start: bool = False, now: datetime | None = None) -> bool:
         """One of the TV entities is on.
 
-        Unavailable or unknown keeps the last known state: a TV reports "off" before it
-        drops off the network, and a short network loss while watching must not end the
-        privacy. Unavailable from the start (nothing known yet) counts as off.
+        To start the privacy a TV must be on now and already at the check before
+        (on for TV_CONFIRM): a TV that reconnects often reports its old "playing"
+        for a moment before "off". Unavailable or unknown never starts it.
+        While the privacy holds, unavailable or unknown keeps the last known state
+        (a TV reports "off" before it drops off the network, a short network loss
+        must not end the privacy), but at most for TV_LOST.
         """
-        return any(
-            tv_entity_on(
-                entity_id.split(".", 1)[0], self._entity_state(entity_id), self.cfg["tv_power"]
-            )
-            for entity_id in self.cfg["tv_entities"]
+        now = now or dt_util.utcnow()
+        return any(self._tv_entity_on(e, start, now) for e in self.cfg["tv_entities"])
+
+    def _tv_entity_on(self, entity_id: str, start: bool, now: datetime) -> bool:
+        domain = entity_id.split(".", 1)[0]
+        state = self.hass.states.get(entity_id)
+        if state is None:
+            self._tv_since.pop(entity_id, None)
+            return False
+        if state.state in _UNUSABLE:
+            if start or now - state.last_changed >= TV_LOST:
+                return False
+            return tv_entity_on(domain, self._last_states.get(entity_id), self.cfg["tv_power"])
+        self._last_states[entity_id] = state.state
+        if not tv_entity_on(domain, state.state, self.cfg["tv_power"]):
+            self._tv_since.pop(entity_id, None)
+            return False
+        # On since: a power sensor changes its value all the time, so not its last change
+        since = self._tv_since.setdefault(
+            entity_id, now if domain == "sensor" else min(now, state.last_changed)
         )
+        return not start or now - since >= TV_CONFIRM
 
     def tv_states(self) -> dict[str, str | None]:
         """State of every TV entity (debug log, diagnostics)."""
@@ -132,7 +156,7 @@ class SpecialMixin:
         want = (
             bool(self.cfg["tv_entities"])
             and not self.awning
-            and self.tv_on()
+            and self.tv_on(start=not self.tv_active, now=now)
             and (
                 self.tv_active
                 or tv_dark(

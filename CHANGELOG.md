@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.7-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy**: the cover only goes down once a TV is on at two checks in a row (at least 1 minute), so a
+  *playing* that a TV reports for a moment when it reconnects no longer starts it. *Unavailable* or *unknown*
+  never starts the privacy, and while it holds it keeps the last known state for at most 10 minutes, then the
+  TV counts as off (a TV that drops off the network without reporting *off* no longer keeps the cover down).
+  ASC checks every minute whether the TV is still on. A power sensor counts from its first value above the limit.
+
 ## 2026.12.6
 
 This release contains 2026.12.6-beta.1 and the changes of 2026.12.5 (details below), in short:

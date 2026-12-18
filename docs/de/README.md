@@ -523,9 +523,12 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   Er fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, und eine Schließfahrt (abends, Bewohner
   schlafen, Nachtposition) fährt wie gewohnt weiter zu. Der Sichtschutz bleibt, bis der Fernseher aus ist, auch
   wenn es heller wird; dann fährt der Rollladen in seinen Zielzustand (die Position davor, außer inzwischen gilt
-  etwas anderes). Ist eine TV-Entität *nicht verfügbar* oder *unbekannt*, gilt ihr letzter bekannter Zustand
-  (ein Fernseher meldet *aus*, bevor er aus dem Netz verschwindet; ein kurzer Netzausfall beendet den Sichtschutz
-  nicht). Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
+  etwas anderes). Der Rollladen fährt erst, wenn ein Fernseher bei zwei Prüfungen nacheinander an ist
+  (mindestens 1 Minute; ein Fernseher meldet beim Wiederverbinden oft kurz sein altes *playing*). ASC prüft jede
+  Minute, ob der Fernseher noch an ist. Ist eine TV-Entität *nicht verfügbar* oder *unbekannt*, gilt ihr letzter
+  bekannter Zustand (ein Fernseher meldet *aus*, bevor er aus dem Netz verschwindet; ein kurzer Netzausfall
+  beendet den Sichtschutz nicht), höchstens 10 Minuten lang, danach gilt er als aus; *nicht verfügbar* startet den
+  Sichtschutz nie. Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
 - **Wecklicht** (Rollladen, Gruppe *Wecklicht*): unter **Wecker** den Sensor *Nächster Wecker* der
   Home-Assistant-App oder einen Datum/Uhrzeit-Helfer eintragen. *Öffnen vor dem Wecker* (Standard 15 min) vor
   dem Wecker öffnet der Rollladen in *Stufen* (Standard 3) bis zur *Weckposition* (leer = offen), auch wenn die

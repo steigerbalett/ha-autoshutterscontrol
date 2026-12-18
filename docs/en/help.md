@@ -165,7 +165,8 @@ their waits, window changes, decisions and drive commands.
 While a TV is on and it is dark (brightness at or below *TV privacy below brightness*, default 1000 lx), the
 cover goes down to the TV position. When the TV is off, it goes back. An evening drive closes as usual; a cover
 that is already further down stays. With a power sensor the TV counts as on from *TV on from power* (default
-20 W). While the TV is *unavailable*, its last known state counts.
+20 W). The TV must be on for at least a minute before the cover
+goes down. While it is *unavailable*, its last known state counts, for at most 10 minutes.
 
 ## 11. Emergency / smoke / alarm and panic
 

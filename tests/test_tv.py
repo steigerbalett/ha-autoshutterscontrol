@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from custom_components.autoshutterscontrol.engine.arbiter import (
     BLOCK_DIRECTION,
@@ -23,6 +26,13 @@ from .helpers import cover_subentry, local, set_cover, setup_entry
 from .test_stage4 import TIME_MODE, follow, noon, put, reason, tick  # noqa: F401
 
 TV = "media_player.tv"
+
+
+async def confirm(hass: HomeAssistant, freezer, seconds: int = 61) -> None:
+    """Next check of the minute tick: the TV is still on, the privacy may start."""
+    await tick(hass, freezer, dt_util.utcnow() + timedelta(seconds=seconds))
+
+
 POWER = "sensor.tv_power"
 LUX = "sensor.lux"
 
@@ -91,6 +101,7 @@ async def test_tv_privacy(hass: HomeAssistant, noon, freezer) -> None:  # noqa: 
     )
     # Bright: the TV alone does nothing
     await put(hass, TV, "playing")
+    await confirm(hass, freezer)
     assert calls == []
     # Dark: down to the TV position
     await put(hass, LUX, "800")
@@ -108,6 +119,7 @@ async def test_tv_privacy(hass: HomeAssistant, noon, freezer) -> None:  # noqa: 
     # TV on in the dark, then the evening drive closes as usual
     await put(hass, LUX, "500")
     await put(hass, TV, "on")
+    await confirm(hass, freezer)
     assert calls[-1].data["position"] == 30
     follow(hass, calls, 30)
     await tick(hass, freezer, local(2026, 11, 25, 16, 0, 1))
@@ -120,7 +132,11 @@ async def test_tv_privacy(hass: HomeAssistant, noon, freezer) -> None:  # noqa: 
     assert len(calls) == count
 
 
-async def test_tv_power_sensor_and_lower_cover(hass: HomeAssistant, noon) -> None:  # noqa: F811
+async def test_tv_power_sensor_and_lower_cover(
+    hass: HomeAssistant,
+    noon,  # noqa: F811
+    freezer,
+) -> None:
     calls = noon
     hass.states.async_set(LUX, "200")
     hass.states.async_set(POWER, "1.5")
@@ -130,6 +146,10 @@ async def test_tv_power_sensor_and_lower_cover(hass: HomeAssistant, noon) -> Non
         [cover_subentry(settings={"tv_entities": [POWER], "pos_tv": 30})],
     )
     await put(hass, POWER, "95")
+    assert calls == []
+    # The value changes all the time: on since the first value above the limit counts
+    await put(hass, POWER, "96")
+    await confirm(hass, freezer)
     assert calls[-1].data["position"] == 30
     follow(hass, calls, 30)
     await hass.async_block_till_done()
@@ -169,7 +189,11 @@ async def test_tv_off_unavailable(hass: HomeAssistant, noon) -> None:  # noqa: F
     assert calls == []
 
 
-async def test_tv_unavailable_keeps_last_state(hass: HomeAssistant, noon) -> None:  # noqa: F811
+async def test_tv_unavailable_keeps_last_state(
+    hass: HomeAssistant,
+    noon,  # noqa: F811
+    freezer,
+) -> None:
     calls = noon
     hass.states.async_set(LUX, "200")
     hass.states.async_set(TV, "off")
@@ -180,6 +204,8 @@ async def test_tv_unavailable_keeps_last_state(hass: HomeAssistant, noon) -> Non
     )
     controller = next(iter(entry.runtime_data.controllers.values()))
     await put(hass, TV, "playing")
+    assert not controller.tv_active
+    await confirm(hass, freezer)
     assert controller.tv_active
     follow(hass, calls, 30)
     await hass.async_block_till_done()
@@ -199,3 +225,54 @@ async def test_tv_unavailable_keeps_last_state(hass: HomeAssistant, noon) -> Non
     await put(hass, TV, "unavailable")
     assert not controller.tv_active
     assert len(calls) == count
+
+
+async def test_tv_brief_playing_starts_nothing(
+    hass: HomeAssistant,
+    noon,  # noqa: F811
+    freezer,
+) -> None:
+    """A TV that reconnects reports its old "playing" for a moment, then "off"."""
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "unavailable")
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    await put(hass, TV, "playing")
+    await confirm(hass, freezer, 20)
+    await put(hass, TV, "off")
+    await confirm(hass, freezer)
+    assert not controller.tv_active
+    assert calls == []
+
+
+async def test_tv_unavailable_too_long_counts_as_off(
+    hass: HomeAssistant,
+    noon,  # noqa: F811
+    freezer,
+) -> None:
+    """Playing, then gone from the network without "off": off after 10 minutes."""
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "off")
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    await put(hass, TV, "playing")
+    await confirm(hass, freezer)
+    assert controller.tv_active
+    follow(hass, calls, 30)
+    await hass.async_block_till_done()
+    await put(hass, TV, "unavailable")
+    await confirm(hass, freezer, 9 * 60)
+    assert controller.tv_active
+    await confirm(hass, freezer, 2 * 60)
+    assert not controller.tv_active
+    assert calls[-1].data["position"] == 100
