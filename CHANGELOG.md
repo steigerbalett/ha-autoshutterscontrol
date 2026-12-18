@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.6-beta.1
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **Settings as entities** is now **off by default**. Behaviour change: on the update ASC removes the setting
+  entities (numbers, switches, selects, times, texts) and the sub-device per settings page of every cover, unless
+  *Settings as entities* was switched on in the settings (page *Overview*). Automations or dashboards that use
+  such an entity: switch it on before or after the update, the entities come back with the same IDs.
+- Help (EN, DE, FR) and README: *Settings as entities* default off.
+
 ## 2026.12.5
 
 This release contains everything from 2026.12.5-beta.1 to 2026.12.5-beta.2 (details below), in short:

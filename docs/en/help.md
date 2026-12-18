@@ -256,11 +256,13 @@ The sensor **Drives** shows how often ASC drove (today, in total, motor run time
 
 ## 18. Integration page slow: fewer entities
 
-Every cover brings each setting also as an entity (about 240) and a sub-device per settings page. With many
-covers the page *Settings → Devices & services → AutoShuttersControl* gets long and slow.
+By default ASC does not create the settings as entities, so the integration page stays fast also with many
+covers. You set everything in the dialog and on the overview page.
+
+If you need a setting as an entity (e.g. a position in an automation or a dashboard):
 
 1. *Settings → Devices & services → AutoShuttersControl → Configure*, page *Overview*.
-2. Switch off **Settings as entities** and **Submit**. ASC reloads and removes these entities and sub-devices.
+2. Switch on **Settings as entities** and **Submit**. ASC reloads and creates about 240 entities per cover and a
+   sub-device per settings page.
 
-You still set everything in the dialog and on the overview page. Automations or dashboards that use a setting
-entity stop working. Switching it on again creates everything again.
+With many covers the integration page then gets long and slow. Switching it off removes everything again.

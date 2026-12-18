@@ -265,14 +265,13 @@ geht **Wartung fällig** an und eine Mitteilung kommt. Nach der Wartung den Knop
 
 ## 18. Integrationsseite langsam: weniger Entitäten
 
-Jeder Rollladen bringt jede Einstellung auch als Entität mit (rund 240) und ein Untergerät je Einstellungsseite.
-Bei vielen Rollläden wird die Seite *Einstellungen → Geräte & Dienste → AutoShuttersControl* dadurch lang und
-langsam.
+Standardmäßig legt ASC die Einstellungen nicht als Entitäten an, die Integrationsseite bleibt so auch mit vielen
+Rollläden schnell. Eingestellt wird im Dialog und auf der Übersichtsseite.
+
+Brauchst du eine Einstellung als Entität (z. B. eine Position in einer Automation oder einem Dashboard):
 
 1. *Einstellungen → Geräte & Dienste → AutoShuttersControl → Konfigurieren*, Seite *Übersicht*.
-2. **Einstellungen als Entitäten** ausschalten und **Absenden**. ASC lädt neu und entfernt diese Entitäten und
-   Untergeräte.
+2. **Einstellungen als Entitäten** einschalten und **Absenden**. ASC lädt neu und legt je Rollladen rund 240
+   Entitäten und ein Untergerät je Einstellungsseite an.
 
-Alles lässt sich weiter im Dialog und auf der Übersichtsseite einstellen. Automationen oder Dashboards, die eine
-Einstellungs-Entität nutzen, funktionieren danach nicht mehr. Wieder
-einschalten legt alles neu an.
+Mit vielen Rollläden wird die Integrationsseite dann lang und langsam. Ausschalten entfernt alles wieder.

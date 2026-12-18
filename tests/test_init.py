@@ -48,7 +48,7 @@ async def base(hass: HomeAssistant, freezer: FrozenDateTimeFactory):
 
 
 async def test_entities_and_next_times(hass: HomeAssistant, base) -> None:
-    await setup_entry(hass, TIME_MODE)
+    await setup_entry(hass, {**TIME_MODE, "setting_entities": True})
     up = hass.states.get(eid(hass, "sensor", "next_up")).state
     down = hass.states.get(eid(hass, "sensor", "next_down")).state
     assert up == "2026-11-25T04:00:00+00:00"
@@ -264,7 +264,7 @@ async def test_services(hass: HomeAssistant, base, freezer) -> None:
     set_cover(hass, COVER2, position=0)
     entry = await setup_entry(
         hass,
-        TIME_MODE,
+        {**TIME_MODE, "setting_entities": True},
         [cover_subentry(), cover_subentry(COVER2, sub_id="sub_cover2")],
     )
     await hass.services.async_call(
@@ -311,7 +311,7 @@ async def test_services(hass: HomeAssistant, base, freezer) -> None:
 
 
 async def test_number_entity_writes_cover_setting(hass: HomeAssistant, base) -> None:
-    entry = await setup_entry(hass, TIME_MODE)
+    entry = await setup_entry(hass, {**TIME_MODE, "setting_entities": True})
     ent = er.async_get(hass)
     number = eid(hass, "number", "pos_open")
     ent.async_update_entity(number, disabled_by=None)

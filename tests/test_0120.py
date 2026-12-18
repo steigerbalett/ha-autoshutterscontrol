@@ -14,7 +14,9 @@ from .test_init import eid
 async def test_sub_devices_per_page(hass: HomeAssistant) -> None:
     await setup_hass(hass)
     set_cover(hass, position=0)
-    entry = await setup_entry(hass, {}, [cover_subentry(settings={"shading_azimuth_start": 120})])
+    entry = await setup_entry(
+        hass, {"setting_entities": True}, [cover_subentry(settings={"shading_azimuth_start": 120})]
+    )
     dev_reg = dr.async_get(hass)
     ent_reg = er.async_get(hass)
     main = dev_reg.async_get_device_by_identifier((DOMAIN, "sub_cover"), entry.entry_id)
@@ -37,7 +39,7 @@ async def test_sub_devices_per_page(hass: HomeAssistant) -> None:
 async def test_write_text_switch_number(hass: HomeAssistant) -> None:
     await setup_hass(hass)
     set_cover(hass, position=0)
-    entry = await setup_entry(hass)
+    entry = await setup_entry(hass, {"setting_entities": True})
     text = eid(hass, "text", "shading_time_slots")
     await hass.services.async_call(
         "text", "set_value", {"entity_id": text, "value": "09:00-13:00"}, blocking=True
@@ -76,7 +78,7 @@ async def test_reset_section(hass: HomeAssistant) -> None:
     set_cover(hass, position=0)
     entry = await setup_entry(
         hass,
-        {},
+        {"setting_entities": True},
         [cover_subentry(settings={"shading_time_slots": "09:00-12:00", "brightness_up": 500})],
     )
     reset = er.async_get(hass).async_get_entity_id("button", DOMAIN, "sub_cover_reset_shading")

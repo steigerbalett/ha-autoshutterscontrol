@@ -84,7 +84,7 @@ async def test_slats_only_for_blinds(hass: HomeAssistant) -> None:
     set_cover(hass, "cover.kitchen", position=0)
     entry = await setup_entry(
         hass,
-        {},
+        {"setting_entities": True},
         [
             cover_subentry(),
             cover_subentry("cover.kitchen", {"tilt_shading": 40}, sub_id="sub_k"),

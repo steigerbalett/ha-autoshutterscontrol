@@ -276,11 +276,13 @@ sur le bouton *Service done*.
 
 ## 18. Page de l'intégration lente : moins d'entités
 
-Chaque volet apporte aussi chaque réglage comme entité (environ 240) et un sous-appareil par page de réglages.
-Avec beaucoup de volets, la page *Settings → Devices & services → AutoShuttersControl* devient longue et lente.
+Par défaut, ASC ne crée pas les réglages comme entités : la page de l'intégration reste rapide, même avec beaucoup
+de volets. Tout se règle dans la boîte de dialogue et sur la page de vue d'ensemble.
+
+S'il vous faut un réglage comme entité (p. ex. une position dans une automatisation ou un tableau de bord) :
 
 1. *Settings → Devices & services → AutoShuttersControl → Configure*, page *Overview*.
-2. Désactiver **Settings as entities** et **Submit**. ASC se recharge et supprime ces entités et sous-appareils.
+2. Activer **Settings as entities** et **Submit**. ASC se recharge et crée environ 240 entités par volet et un
+   sous-appareil par page de réglages.
 
-Tout se règle toujours dans la boîte de dialogue et sur la page de vue d'ensemble. Les automatisations ou tableaux
-de bord qui utilisent une entité de réglage cessent de fonctionner. La réactiver recrée tout.
+Avec beaucoup de volets, la page de l'intégration devient alors longue et lente. La désactiver supprime tout.

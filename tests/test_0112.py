@@ -145,7 +145,7 @@ async def test_no_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None
         "cover", "shelly", "abc-cover", suggested_object_id="living_room", device_id=device.id
     )
     set_cover(hass, position=100)
-    entry = await setup_entry(hass, {})
+    entry = await setup_entry(hass, {"setting_entities": True})
     manager = entry.runtime_data
     # Since 1.0.0 ASC does not change the device of another integration;
     # the link of an older version is removed once
