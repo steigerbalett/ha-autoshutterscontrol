@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.4
+
+This release contains everything from 2026.12.4-beta.1 to 2026.12.4-beta.3 (details below), in short:
+
+- **Overview page**: default view *Room tiles* in the easy view, *Table* in the expert view; a thin frame per
+  room and *Rooms side by side* (default on); *Linked sensors and values* can be folded; smaller **?** in the
+  table. Fix: overview page and settings editor no longer share one stored view in the browser.
+- **TV privacy**: an *unavailable* TV keeps its last known state again (a TV reports *off* before it drops off
+  the network; a short network loss no longer ends the privacy).
+- **Integration page**: ASC no longer folds its covers there (it patched an internal element of the Home
+  Assistant frontend; from the review of the submission).
+- README: badge *Marketplace | HACS Default*.
+- Behaviour: the debug log is off by default in this release.
+
 ## 2026.12.4-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
