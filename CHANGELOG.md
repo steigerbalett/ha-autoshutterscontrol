@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.5
+
+This release contains everything from 2026.12.5-beta.1 to 2026.12.5-beta.2 (details below), in short:
+
+- **Settings as entities** (new, default on): off removes the setting entities and the sub-device per settings
+  page of every cover, the integration page, the start of Home Assistant and the recorder get much lighter.
+- **Overview page**: button *Expert view* / *Easy view* at the top right; *Settings as entities* is on the page
+  *Overview* of the settings dialog.
+- Behaviour: the debug log is off by default in this release.
+
 ## 2026.12.5-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
