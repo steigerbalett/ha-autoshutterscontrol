@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.7-beta.2
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy after a restart**: a privacy that was on before Home Assistant restarted now stays while the TV
+  integration is still starting (TV *unavailable*, nothing known yet), at most 10 minutes. Before, it ended at the
+  start and the cover went up and down again.
+- **Help texts**: about 50 settings that had no explanation under the field now have one (times, positions,
+  brightness and sun elevation, shading and glare, slats, wind and frost, Advent and summer, conditions).
+- **Install**: ASC is in the HACS default list now; README and setup guide no longer describe a custom repository.
+
 ## 2026.12.7-beta.1
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

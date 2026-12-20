@@ -104,8 +104,12 @@
         "data_description": {
           "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.",
           "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.",
+          "time_up_early_workday": "An Arbeitstagen öffnet der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.",
+          "time_up_late_workday": "An Arbeitstagen öffnet der Rollladen spätestens um diese Zeit, auch wenn Sonnenereignis oder Helligkeit noch nicht so weit sind.",
           "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
           "time_up_late_free": "Leer: „Späteste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
+          "time_down_early_workday": "An Arbeitstagen schließt der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.",
+          "time_down_late_workday": "An Arbeitstagen schließt der Rollladen spätestens um diese Zeit, auch wenn es noch hell ist.",
           "time_down_early_free": "Leer: „Frühestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.",
           "time_down_late_free": "Leer: „Spätestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert."
         },
@@ -121,6 +125,8 @@
               "offset_down": "Versatz abends"
             },
             "data_description": {
+              "twilight_up": "Nur für den Modus Sonne: welches Sonnenereignis öffnet. Am frühesten ist die astronomische Dämmerung, am spätesten die goldene Stunde. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe morgens“.",
+              "twilight_down": "Nur für den Modus Sonne: welches Sonnenereignis schließt. Am frühesten ist die goldene Stunde, am spätesten die astronomische Dämmerung. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe abends“.",
               "horizon_up": "Nur bei „Eigene Sonnenhöhe“.",
               "horizon_down": "Nur bei „Eigene Sonnenhöhe“.",
               "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.",
@@ -254,7 +260,11 @@
           "pos_shading": "Position Beschattung"
         },
         "data_description": {
-          "pos_sleep": "Solange die Bewohner schlafen. Leer: „Position geschlossen“ derselben Ebene, erst danach der geerbte Wert."
+          "pos_open": "Position für offen in % (100 = ganz offen). Weniger, z. B. 90, wenn der Rollladen nicht bis zum Anschlag fahren soll.",
+          "pos_closed": "Position für geschlossen in % (0 = ganz zu). Etwas mehr, z. B. 5, lässt die Schlitze der Lamellen offen.",
+          "pos_sleep": "Solange die Bewohner schlafen. Leer: „Position geschlossen“ derselben Ebene, erst danach der geerbte Wert.",
+          "pos_ventilate": "Position, solange ein Fenster offen oder gekippt ist und der Rollladen sonst tiefer stünde.",
+          "pos_shading": "Position, solange die Sonne aufs Fenster scheint und die Beschattung aktiv ist."
         },
         "sections": {
           "more": {
@@ -273,6 +283,7 @@
               "pos_comfort": "Für ein ganz geöffnetes Fenster, solange der Schalter Komfort an ist.",
               "pos_shading_alt": "Gilt, solange die Entität für die alternative Position (Seite Beschattung) an ist. Leer: „Position Beschattung“ derselben Ebene, erst danach der geerbte Wert.",
               "pos_glare": "Position während des Blendschutzes.",
+              "pos_privacy": "Position für den Sichtschutz am Abend, bevor die Abendfahrt schließt (Seite Sichtschutz).",
               "pos_privacy_up": "Leer: „Position Sichtschutz (abends)“ derselben Ebene, erst danach der geerbte Wert.",
               "pos_night": "Abends fährt der Rollladen zuerst auf Position geschlossen, später (Nachtposition ab oder Entität) auf diese Position. Leer = aus.",
               "pos_advent": "Mit Advent schließt der Rollladen abends nur bis hierher, statt zu warten. Leer = warten wie bisher.",
@@ -406,6 +417,7 @@
         },
         "data_description": {
           "override_blocks": "Diese Fahrten warten, bis die Übersteuerung endet.",
+          "override_reset": "Wann ASC nach einer Handfahrt wieder übernimmt: nach einer Dauer, zu einer festen Uhrzeit, bei der nächsten geplanten Fahrt oder nur mit dem Knopf Manuelle Übersteuerung beenden.",
           "override_minutes": "Bei „nach einer Dauer“.",
           "override_reset_time": "Bei „zu einer festen Uhrzeit“.",
           "override_return": "Wenn die Übersteuerung endet, fährt der Rollladen seinen aktuellen Zielzustand an.",
@@ -436,8 +448,12 @@
         },
         "data_description": {
           "light_logic": "Nur beim Modus „Helligkeit und Sonnenhöhe“.",
+          "brightness_up": "Modi Helligkeit: Der Rollladen öffnet, sobald der Helligkeitssensor (Seite Sensoren) diesen Wert erreicht, zwischen frühester und spätester Öffnungszeit.",
+          "brightness_down": "Modi Helligkeit: Der Rollladen schließt, sobald die Helligkeit auf diesen Wert fällt, zwischen frühester und spätester Schließzeit.",
           "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.",
           "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.",
+          "elevation_up": "Modi Sonnenhöhe: Der Rollladen öffnet, sobald die Sonne so hoch steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.",
+          "elevation_down": "Modi Sonnenhöhe: Der Rollladen schließt, sobald die Sonne so tief steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.",
           "elevation_sensor": "Sensor, Zahl oder input_number mit einer Sonnenhöhe in Grad."
         },
         "sections": {
@@ -463,7 +479,8 @@
         },
         "data_description": {
           "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.",
-          "lockout": "Weich oder hart: Der Rollladen schließt nicht, solange die Tür offen ist, und schließt, wenn die Tür zu ist. Hart wartet auch bei Regen und Wind und kann den Aktor sperren (Seite Sonderfunktionen)."
+          "lockout": "Weich oder hart: Der Rollladen schließt nicht, solange die Tür offen ist, und schließt, wenn die Tür zu ist. Hart wartet auch bei Regen und Wind und kann den Aktor sperren (Seite Sonderfunktionen).",
+          "lockout_tilted": "An: Auch eine gekippte Tür zählt für den Aussperrschutz als offen. Aus: nur eine offene Tür."
         },
         "sections": {
           "behaviour": {
@@ -543,7 +560,9 @@
               "sleep_allow_shading": "Beschattung trotz Schlaf"
             },
             "data_description": {
-              "sleep_allow_open": "Morgens öffnen, auch wenn die Bewohner noch schlafen."
+              "sleep_allow_open": "Morgens öffnen, auch wenn die Bewohner noch schlafen.",
+              "sleep_allow_ventilate": "Solange die Bewohner schlafen, darf der Rollladen bei offenem Fenster trotzdem auf die Lüftungsposition fahren.",
+              "sleep_allow_shading": "Solange die Bewohner schlafen, darf die Beschattung den Rollladen trotzdem fahren."
             }
           },
           "defense": {
@@ -555,6 +574,7 @@
             },
             "data_description": {
               "self_defense_mode": "Schließt Rollläden mit offenem oder gekipptem Fenster, wenn niemand zu Hause ist. Braucht zusätzlich den Schalter Selbstschutz am zentralen Gerät.",
+              "self_defense_delay": "So lange muss niemand zu Hause sein, bevor der Selbstschutz die Rollläden schließt.",
               "self_defense_all": "Auch Rollläden ohne offenes Fenster."
             }
           },
@@ -586,6 +606,9 @@
         "data_description": {
           "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.",
           "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.",
+          "shading_brightness_start": "Die Beschattung beginnt, wenn die Helligkeit (Helligkeitssensor der Beschattung) die Wartezeit lang mindestens diesen Wert hat.",
+          "shading_brightness_end": "Die Beschattung endet, wenn die Helligkeit die Wartezeit lang unter diesem Wert liegt. Niedriger als der Startwert, damit sie nicht hin und her schaltet.",
+          "shading_temp_out_min": "Beschattung erst ab dieser Außentemperatur. Leer: bei jeder Temperatur.",
           "shading_end_open": "Aus: Der Rollladen bleibt bis zum Abend auf der Beschattungsposition."
         },
         "sections": {
@@ -606,6 +629,7 @@
               "shading_azimuth_start": "Kompassgrad: 90 Ost, 180 Süd, 270 West. Das Fenster zeigt in den Bereich zwischen diesen Werten.",
               "window_azimuth": "Richtung, in die das Fenster zeigt (0 Nord, 90 Ost, 180 Süd, 270 West), für den automatischen Lamellenwinkel. Leer: Mitte des Sonnenrichtungs-Bereichs.",
               "sun_depth": "So weit darf direkte Sonne über den Boden fallen. Mit Brüstung und Fensterhöhe (pro Rollladen) fährt die Beschattung nur so weit herunter wie nötig: Hohe Sonne lässt den Großteil des Fensters offen. Nie unter die Beschattungsposition. Leer: aus.",
+              "shading_end_sun_leaves": "An: Die Beschattung endet sofort, wenn die Sonne den Richtungs- oder Höhenbereich des Fensters verlässt. Aus: erst nach der Wartezeit vor dem Ende.",
               "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.",
               "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird."
             }
@@ -648,6 +672,7 @@
               "shading_temp_in_min": "Leer = nicht genutzt.",
               "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.",
               "shading_temp_hysteresis": "Die Beschattung endet erst unter der Schwelle minus diesem Wert.",
+              "shading_weather_conditions": "Beschattung nur bei einem dieser Zustände der Wetter-Entität (z. B. sonnig). Leer: bei jedem Wetter.",
               "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.",
               "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.",
               "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.",
@@ -667,6 +692,8 @@
             "data_description": {
               "glare": "Bei greller Sonne auf dem Fenster auf die Blendschutz-Position fahren, unabhängig von der Temperatur, auch im Winter. Nur tagsüber, nicht wenn niemand zu Hause ist.",
               "glare_brightness_start": "Ohne Helligkeitssensor entscheidet sonniges Wetter.",
+              "glare_brightness_end": "Der Blendschutz endet unter dieser Helligkeit. Niedriger als sein Startwert.",
+              "glare_delay_start": "Der Blendschutz beginnt, wenn die Bedingung so lange gilt.",
               "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt."
             }
           },
@@ -692,7 +719,10 @@
             },
             "data_description": {
               "shading_time_start": "Leer = den ganzen Tag.",
-              "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt."
+              "shading_time_end": "Beschattung nur bis zu dieser Uhrzeit. Leer = keine Endzeit.",
+              "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.",
+              "shading_delay_start": "So lange müssen die Startbedingungen gelten, bevor der Rollladen auf die Beschattungsposition fährt (keine Fahrt für eine einzelne helle Minute).",
+              "shading_delay_end": "So lange müssen die Endbedingungen gelten, bevor die Beschattung endet (eine vorbeiziehende Wolke öffnet nicht)."
             }
           },
           "expert": {
@@ -730,7 +760,13 @@
           "tilt_privacy": "Lamellen Sichtschutz"
         },
         "data_description": {
-          "tilt_sleep": "Leer = Lamellen geschlossen."
+          "tilt_open": "Lamellenstellung in %, solange der Rollladen offen ist.",
+          "tilt_closed": "Lamellenstellung in %, solange der Rollladen geschlossen ist.",
+          "tilt_sleep": "Leer = Lamellen geschlossen.",
+          "tilt_ventilate": "Lamellenstellung in % in der Lüftungsposition.",
+          "tilt_comfort": "Lamellenstellung in % in der Komfortposition.",
+          "tilt_shading": "Lamellenstellung in % bei der Beschattung; mit Sonnennachführung der Startwert.",
+          "tilt_privacy": "Lamellenstellung in % in der Sichtschutzposition."
         },
         "sections": {
           "sun": {
@@ -764,7 +800,10 @@
             },
             "data_description": {
               "tilt_mode": "Position, dann Lamellen nach der Wartezeit oder bei Stillstand, oder erst Lamellen (z. B. Z-Wave).",
-              "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde."
+              "tilt_delay": "Wartezeit nach der Positionsfahrt, bevor die Lamellen gestellt werden (für Jalousien, die nur einen Befehl gleichzeitig annehmen).",
+              "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.",
+              "tilt_close_first": "Erst die Lamellen schließen, dann auf den neuen Winkel stellen: Manche Jalousien treffen den Winkel nur aus der geschlossenen Stellung.",
+              "tilt_tolerance": "Lamellen, die so viele % vom Ziel abweichen, gelten als erreicht; kein neuer Befehl."
             }
           }
         }
@@ -800,8 +839,10 @@
           "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).",
           "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.",
           "wind_protection": "Fährt auf die Position Wind.",
+          "wind_threshold": "Windschutz ab dieser Windgeschwindigkeit (Windsensor, Seite Sensoren), in dessen Einheit.",
           "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.",
           "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).",
+          "frost_temp": "Frostschutz unter dieser Außentemperatur, damit der Rollladen nicht am Rahmen festfriert. Was er tut, legt der Modus Frostschutz fest (sanft, vormittags oder nachmittags nicht fahren, gar nicht fahren).",
           "rain_protection": "Fährt auf die Position Wassertropfenschutz.",
           "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.",
           "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts."
@@ -852,6 +893,7 @@
               "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.",
               "rain_delay_end": "Minuten ohne Regen, bevor der Rollladen zurückfährt.",
               "wind_hysteresis": "Der Wind endet erst unter der Schwelle minus diesem Wert.",
+              "wind_delay_start": "So lange muss der Wind über der Schwelle bleiben, bevor der Schutz beginnt. 0: bei der ersten Böe.",
               "wind_delay_end": "Minuten mit ruhigem Wind, bevor der Rollladen zurückfährt.",
               "frost_hysteresis": "Der Frost endet erst über der Schwelle plus diesem Wert.",
               "rain_delay_start": "Minuten."
@@ -886,6 +928,7 @@
             "data_description": {
               "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.",
               "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.",
+              "advent_end": "Wann der Advent-Modus endet: Heilige Drei Könige (6. Januar), Mariä Lichtmess (2. Februar) oder ein Datum.",
               "advent_end_date": "Nur bei „Adventsmodus bis“ = Eigener Tag, z. B. 15.1. Darf im neuen Jahr liegen."
             }
           },
@@ -899,6 +942,8 @@
             },
             "data_description": {
               "summer_no_close": "Im Sommer (Zeitraum unten) schließen Abendfahrt und Sichtschutz nicht. Schlafen, Selbstschutz und Schutzfunktionen schließen weiter.",
+              "summer_start": "Beginn des Sommers im Jahr, als Tag und Monat (z. B. 1.5.).",
+              "summer_end": "Ende des Sommers im Jahr, als Tag und Monat (z. B. 30.9.).",
               "holiday_shift": "Mit dem Schalter Urlaub verschieben sich Morgen- und Abendfahrt jeden Tag um zufällige Minuten, für jeden Rollladen anders und nach einem Neustart gleich. 0: keine Verschiebung."
             }
           },
@@ -991,7 +1036,11 @@
           "condition_shading": "Bedingung für die Beschattung"
         },
         "data_description": {
-          "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen."
+          "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.",
+          "condition_open": "Automatische Öffnungsfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).",
+          "condition_close": "Automatische Schließfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).",
+          "condition_ventilate": "Lüften nur, wenn sie zutrifft.",
+          "condition_shading": "Beschattung nur, wenn sie zutrifft."
         },
         "sections": {
           "actions": {
@@ -1006,6 +1055,7 @@
             "data_description": {
               "action_drive": "Variablen: position, reason.",
               "action_manual": "Variable: position.",
+              "action_override_end": "Läuft, wenn eine manuelle Übersteuerung endet (nach Zeit, per Knopf oder bei der nächsten Fahrt).",
               "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.",
               "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection)."
             }
@@ -1176,12 +1226,12 @@
           "data_description": {
             "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.\n↳ {inh_up_mode}",
             "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.\n↳ {inh_down_mode}",
-            "time_up_early_workday": "↳ {inh_time_up_early_workday}",
-            "time_up_late_workday": "↳ {inh_time_up_late_workday}",
+            "time_up_early_workday": "An Arbeitstagen öffnet der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.\n↳ {inh_time_up_early_workday}",
+            "time_up_late_workday": "An Arbeitstagen öffnet der Rollladen spätestens um diese Zeit, auch wenn Sonnenereignis oder Helligkeit noch nicht so weit sind.\n↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_early_free}",
             "time_up_late_free": "Leer: „Späteste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_late_free}",
-            "time_down_early_workday": "↳ {inh_time_down_early_workday}",
-            "time_down_late_workday": "↳ {inh_time_down_late_workday}",
+            "time_down_early_workday": "An Arbeitstagen schließt der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.\n↳ {inh_time_down_early_workday}",
+            "time_down_late_workday": "An Arbeitstagen schließt der Rollladen spätestens um diese Zeit, auch wenn es noch hell ist.\n↳ {inh_time_down_late_workday}",
             "time_down_early_free": "Leer: „Frühestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_down_early_free}",
             "time_down_late_free": "Leer: „Spätestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_down_late_free}"
           },
@@ -1197,8 +1247,8 @@
                 "offset_down": "Versatz abends"
               },
               "data_description": {
-                "twilight_up": "↳ {inh_twilight_up}",
-                "twilight_down": "↳ {inh_twilight_down}",
+                "twilight_up": "Nur für den Modus Sonne: welches Sonnenereignis öffnet. Am frühesten ist die astronomische Dämmerung, am spätesten die goldene Stunde. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe morgens“.\n↳ {inh_twilight_up}",
+                "twilight_down": "Nur für den Modus Sonne: welches Sonnenereignis schließt. Am frühesten ist die goldene Stunde, am spätesten die astronomische Dämmerung. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe abends“.\n↳ {inh_twilight_down}",
                 "horizon_up": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_up}",
                 "horizon_down": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_down}",
                 "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_up}",
@@ -1332,11 +1382,11 @@
             "pos_shading": "Position Beschattung"
           },
           "data_description": {
-            "pos_open": "↳ {inh_pos_open}",
-            "pos_closed": "↳ {inh_pos_closed}",
+            "pos_open": "Position für offen in % (100 = ganz offen). Weniger, z. B. 90, wenn der Rollladen nicht bis zum Anschlag fahren soll.\n↳ {inh_pos_open}",
+            "pos_closed": "Position für geschlossen in % (0 = ganz zu). Etwas mehr, z. B. 5, lässt die Schlitze der Lamellen offen.\n↳ {inh_pos_closed}",
             "pos_sleep": "Solange die Bewohner schlafen. Leer: „Position geschlossen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_sleep}",
-            "pos_ventilate": "↳ {inh_pos_ventilate}",
-            "pos_shading": "↳ {inh_pos_shading}"
+            "pos_ventilate": "Position, solange ein Fenster offen oder gekippt ist und der Rollladen sonst tiefer stünde.\n↳ {inh_pos_ventilate}",
+            "pos_shading": "Position, solange die Sonne aufs Fenster scheint und die Beschattung aktiv ist.\n↳ {inh_pos_shading}"
           },
           "sections": {
             "more": {
@@ -1355,7 +1405,7 @@
                 "pos_comfort": "Für ein ganz geöffnetes Fenster, solange der Schalter Komfort an ist.\n↳ {inh_pos_comfort}",
                 "pos_shading_alt": "Gilt, solange die Entität für die alternative Position (Seite Beschattung) an ist. Leer: „Position Beschattung“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_shading_alt}",
                 "pos_glare": "Position während des Blendschutzes.\n↳ {inh_pos_glare}",
-                "pos_privacy": "↳ {inh_pos_privacy}",
+                "pos_privacy": "Position für den Sichtschutz am Abend, bevor die Abendfahrt schließt (Seite Sichtschutz).\n↳ {inh_pos_privacy}",
                 "pos_privacy_up": "Leer: „Position Sichtschutz (abends)“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_privacy_up}",
                 "pos_night": "Abends fährt der Rollladen zuerst auf Position geschlossen, später (Nachtposition ab oder Entität) auf diese Position. Leer = aus.\n↳ {inh_pos_night}",
                 "pos_advent": "Mit Advent schließt der Rollladen abends nur bis hierher, statt zu warten. Leer = warten wie bisher.\n↳ {inh_pos_advent}",
@@ -1485,7 +1535,7 @@
           },
           "data_description": {
             "override_blocks": "Diese Fahrten warten, bis die Übersteuerung endet.\n↳ {inh_override_blocks}",
-            "override_reset": "↳ {inh_override_reset}",
+            "override_reset": "Wann ASC nach einer Handfahrt wieder übernimmt: nach einer Dauer, zu einer festen Uhrzeit, bei der nächsten geplanten Fahrt oder nur mit dem Knopf Manuelle Übersteuerung beenden.\n↳ {inh_override_reset}",
             "override_minutes": "Bei „nach einer Dauer“.\n↳ {inh_override_minutes}",
             "override_reset_time": "Bei „zu einer festen Uhrzeit“.\n↳ {inh_override_reset_time}",
             "override_return": "Wenn die Übersteuerung endet, fährt der Rollladen seinen aktuellen Zielzustand an.\n↳ {inh_override_return}",
@@ -1509,12 +1559,12 @@
           },
           "data_description": {
             "light_logic": "Nur beim Modus „Helligkeit und Sonnenhöhe“.\n↳ {inh_light_logic}",
-            "brightness_up": "↳ {inh_brightness_up}",
-            "brightness_down": "↳ {inh_brightness_down}",
+            "brightness_up": "Modi Helligkeit: Der Rollladen öffnet, sobald der Helligkeitssensor (Seite Sensoren) diesen Wert erreicht, zwischen frühester und spätester Öffnungszeit.\n↳ {inh_brightness_up}",
+            "brightness_down": "Modi Helligkeit: Der Rollladen schließt, sobald die Helligkeit auf diesen Wert fällt, zwischen frühester und spätester Schließzeit.\n↳ {inh_brightness_down}",
             "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.\n↳ {inh_brightness_duration}",
             "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.\n↳ {inh_elevation_source}",
-            "elevation_up": "↳ {inh_elevation_up}",
-            "elevation_down": "↳ {inh_elevation_down}",
+            "elevation_up": "Modi Sonnenhöhe: Der Rollladen öffnet, sobald die Sonne so hoch steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.\n↳ {inh_elevation_up}",
+            "elevation_down": "Modi Sonnenhöhe: Der Rollladen schließt, sobald die Sonne so tief steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.\n↳ {inh_elevation_down}",
             "elevation_sensor": "Sensor, Zahl oder input_number mit einer Sonnenhöhe in Grad.\n↳ {inh_elevation_sensor}"
           },
           "sections": {
@@ -1543,7 +1593,7 @@
             "window_preset": "Setzt passende Felder dieser Seite: Terrassentür (öffnet ganz, fährt bei offener Tür nicht herunter), Lüftungsfenster (Lüftungsposition, kein Aussperrschutz), Nur Schutz (keine Fahrt, nur nicht herunter). Selbst eingetragene Felder gehen vor.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.\n↳ {inh_ventilate_enabled}",
             "lockout": "Weich oder hart: Der Rollladen schließt nicht, solange die Tür offen ist, und schließt, wenn die Tür zu ist. Hart wartet auch bei Regen und Wind und kann den Aktor sperren (Seite Sonderfunktionen).\n↳ {inh_lockout}",
-            "lockout_tilted": "↳ {inh_lockout_tilted}"
+            "lockout_tilted": "An: Auch eine gekippte Tür zählt für den Aussperrschutz als offen. Aus: nur eine offene Tür.\n↳ {inh_lockout_tilted}"
           },
           "sections": {
             "behaviour": {
@@ -1624,8 +1674,8 @@
               },
               "data_description": {
                 "sleep_allow_open": "Morgens öffnen, auch wenn die Bewohner noch schlafen.\n↳ {inh_sleep_allow_open}",
-                "sleep_allow_ventilate": "↳ {inh_sleep_allow_ventilate}",
-                "sleep_allow_shading": "↳ {inh_sleep_allow_shading}"
+                "sleep_allow_ventilate": "Solange die Bewohner schlafen, darf der Rollladen bei offenem Fenster trotzdem auf die Lüftungsposition fahren.\n↳ {inh_sleep_allow_ventilate}",
+                "sleep_allow_shading": "Solange die Bewohner schlafen, darf die Beschattung den Rollladen trotzdem fahren.\n↳ {inh_sleep_allow_shading}"
               }
             },
             "defense": {
@@ -1637,7 +1687,7 @@
               },
               "data_description": {
                 "self_defense_mode": "Schließt Rollläden mit offenem oder gekipptem Fenster, wenn niemand zu Hause ist. Braucht zusätzlich den Schalter Selbstschutz am zentralen Gerät.\n↳ {inh_self_defense_mode}",
-                "self_defense_delay": "↳ {inh_self_defense_delay}",
+                "self_defense_delay": "So lange muss niemand zu Hause sein, bevor der Selbstschutz die Rollläden schließt.\n↳ {inh_self_defense_delay}",
                 "self_defense_all": "Auch Rollläden ohne offenes Fenster.\n↳ {inh_self_defense_all}"
               }
             },
@@ -1669,9 +1719,9 @@
           "data_description": {
             "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.\n↳ {inh_shading_mode}",
             "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.\n↳ {inh_shading_strategy}",
-            "shading_brightness_start": "↳ {inh_shading_brightness_start}",
-            "shading_brightness_end": "↳ {inh_shading_brightness_end}",
-            "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
+            "shading_brightness_start": "Die Beschattung beginnt, wenn die Helligkeit (Helligkeitssensor der Beschattung) die Wartezeit lang mindestens diesen Wert hat.\n↳ {inh_shading_brightness_start}",
+            "shading_brightness_end": "Die Beschattung endet, wenn die Helligkeit die Wartezeit lang unter diesem Wert liegt. Niedriger als der Startwert, damit sie nicht hin und her schaltet.\n↳ {inh_shading_brightness_end}",
+            "shading_temp_out_min": "Beschattung erst ab dieser Außentemperatur. Leer: bei jeder Temperatur.\n↳ {inh_shading_temp_out_min}",
             "shading_end_open": "Aus: Der Rollladen bleibt bis zum Abend auf der Beschattungsposition.\n↳ {inh_shading_end_open}"
           },
           "sections": {
@@ -1695,7 +1745,7 @@
                 "shading_elevation_max": "↳ {inh_shading_elevation_max}",
                 "window_azimuth": "Richtung, in die das Fenster zeigt (0 Nord, 90 Ost, 180 Süd, 270 West), für den automatischen Lamellenwinkel. Leer: Mitte des Sonnenrichtungs-Bereichs.\n↳ {inh_window_azimuth}",
                 "sun_depth": "So weit darf direkte Sonne über den Boden fallen. Mit Brüstung und Fensterhöhe (pro Rollladen) fährt die Beschattung nur so weit herunter wie nötig: Hohe Sonne lässt den Großteil des Fensters offen. Nie unter die Beschattungsposition. Leer: aus.\n↳ {inh_sun_depth}",
-                "shading_end_sun_leaves": "↳ {inh_shading_end_sun_leaves}",
+                "shading_end_sun_leaves": "An: Die Beschattung endet sofort, wenn die Sonne den Richtungs- oder Höhenbereich des Fensters verlässt. Aus: erst nach der Wartezeit vor dem Ende.\n↳ {inh_shading_end_sun_leaves}",
                 "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.\n↳ {inh_shading_low_sun_elevation}",
                 "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird.\n↳ {inh_shading_low_sun_brightness}"
               }
@@ -1738,7 +1788,7 @@
                 "shading_temp_in_min": "Leer = nicht genutzt.\n↳ {inh_shading_temp_in_min}",
                 "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.\n↳ {inh_shading_forecast_min}",
                 "shading_temp_hysteresis": "Die Beschattung endet erst unter der Schwelle minus diesem Wert.\n↳ {inh_shading_temp_hysteresis}",
-                "shading_weather_conditions": "↳ {inh_shading_weather_conditions}",
+                "shading_weather_conditions": "Beschattung nur bei einem dieser Zustände der Wetter-Entität (z. B. sonnig). Leer: bei jedem Wetter.\n↳ {inh_shading_weather_conditions}",
                 "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.\n↳ {inh_heat_protection_temp}",
                 "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.\n↳ {inh_hot_day}",
                 "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.\n↳ {inh_hot_day_temp}",
@@ -1758,8 +1808,8 @@
               "data_description": {
                 "glare": "Bei greller Sonne auf dem Fenster auf die Blendschutz-Position fahren, unabhängig von der Temperatur, auch im Winter. Nur tagsüber, nicht wenn niemand zu Hause ist.\n↳ {inh_glare}",
                 "glare_brightness_start": "Ohne Helligkeitssensor entscheidet sonniges Wetter.\n↳ {inh_glare_brightness_start}",
-                "glare_brightness_end": "↳ {inh_glare_brightness_end}",
-                "glare_delay_start": "↳ {inh_glare_delay_start}",
+                "glare_brightness_end": "Der Blendschutz endet unter dieser Helligkeit. Niedriger als sein Startwert.\n↳ {inh_glare_brightness_end}",
+                "glare_delay_start": "Der Blendschutz beginnt, wenn die Bedingung so lange gilt.\n↳ {inh_glare_delay_start}",
                 "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt.\n↳ {inh_glare_delay_end}"
               }
             },
@@ -1785,10 +1835,10 @@
               },
               "data_description": {
                 "shading_time_start": "Leer = den ganzen Tag.\n↳ {inh_shading_time_start}",
-                "shading_time_end": "↳ {inh_shading_time_end}",
+                "shading_time_end": "Beschattung nur bis zu dieser Uhrzeit. Leer = keine Endzeit.\n↳ {inh_shading_time_end}",
                 "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.\n↳ {inh_shading_time_slots}",
-                "shading_delay_start": "↳ {inh_shading_delay_start}",
-                "shading_delay_end": "↳ {inh_shading_delay_end}"
+                "shading_delay_start": "So lange müssen die Startbedingungen gelten, bevor der Rollladen auf die Beschattungsposition fährt (keine Fahrt für eine einzelne helle Minute).\n↳ {inh_shading_delay_start}",
+                "shading_delay_end": "So lange müssen die Endbedingungen gelten, bevor die Beschattung endet (eine vorbeiziehende Wolke öffnet nicht).\n↳ {inh_shading_delay_end}"
               }
             },
             "expert": {
@@ -1828,13 +1878,13 @@
             "tilt_privacy": "Lamellen Sichtschutz"
           },
           "data_description": {
-            "tilt_open": "↳ {inh_tilt_open}",
-            "tilt_closed": "↳ {inh_tilt_closed}",
+            "tilt_open": "Lamellenstellung in %, solange der Rollladen offen ist.\n↳ {inh_tilt_open}",
+            "tilt_closed": "Lamellenstellung in %, solange der Rollladen geschlossen ist.\n↳ {inh_tilt_closed}",
             "tilt_sleep": "Leer = Lamellen geschlossen.\n↳ {inh_tilt_sleep}",
-            "tilt_ventilate": "↳ {inh_tilt_ventilate}",
-            "tilt_comfort": "↳ {inh_tilt_comfort}",
-            "tilt_shading": "↳ {inh_tilt_shading}",
-            "tilt_privacy": "↳ {inh_tilt_privacy}"
+            "tilt_ventilate": "Lamellenstellung in % in der Lüftungsposition.\n↳ {inh_tilt_ventilate}",
+            "tilt_comfort": "Lamellenstellung in % in der Komfortposition.\n↳ {inh_tilt_comfort}",
+            "tilt_shading": "Lamellenstellung in % bei der Beschattung; mit Sonnennachführung der Startwert.\n↳ {inh_tilt_shading}",
+            "tilt_privacy": "Lamellenstellung in % in der Sichtschutzposition.\n↳ {inh_tilt_privacy}"
           },
           "sections": {
             "sun": {
@@ -1868,10 +1918,10 @@
               },
               "data_description": {
                 "tilt_mode": "Position, dann Lamellen nach der Wartezeit oder bei Stillstand, oder erst Lamellen (z. B. Z-Wave).\n↳ {inh_tilt_mode}",
-                "tilt_delay": "↳ {inh_tilt_delay}",
+                "tilt_delay": "Wartezeit nach der Positionsfahrt, bevor die Lamellen gestellt werden (für Jalousien, die nur einen Befehl gleichzeitig annehmen).\n↳ {inh_tilt_delay}",
                 "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.\n↳ {inh_tilt_timeout}",
-                "tilt_close_first": "↳ {inh_tilt_close_first}",
-                "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+                "tilt_close_first": "Erst die Lamellen schließen, dann auf den neuen Winkel stellen: Manche Jalousien treffen den Winkel nur aus der geschlossenen Stellung.\n↳ {inh_tilt_close_first}",
+                "tilt_tolerance": "Lamellen, die so viele % vom Ziel abweichen, gelten als erreicht; kein neuer Befehl.\n↳ {inh_tilt_tolerance}"
               }
             }
           }
@@ -1907,10 +1957,10 @@
             "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
             "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
-            "wind_threshold": "↳ {inh_wind_threshold}",
+            "wind_threshold": "Windschutz ab dieser Windgeschwindigkeit (Windsensor, Seite Sensoren), in dessen Einheit.\n↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
             "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).\n↳ {inh_frost_mode}",
-            "frost_temp": "↳ {inh_frost_temp}",
+            "frost_temp": "Frostschutz unter dieser Außentemperatur, damit der Rollladen nicht am Rahmen festfriert. Was er tut, legt der Modus Frostschutz fest (sanft, vormittags oder nachmittags nicht fahren, gar nicht fahren).\n↳ {inh_frost_temp}",
             "rain_protection": "Fährt auf die Position Wassertropfenschutz.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
             "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
@@ -1953,7 +2003,7 @@
                 "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.\n↳ {inh_rain_hysteresis}",
                 "rain_delay_end": "Minuten ohne Regen, bevor der Rollladen zurückfährt.\n↳ {inh_rain_delay_end}",
                 "wind_hysteresis": "Der Wind endet erst unter der Schwelle minus diesem Wert.\n↳ {inh_wind_hysteresis}",
-                "wind_delay_start": "↳ {inh_wind_delay_start}",
+                "wind_delay_start": "So lange muss der Wind über der Schwelle bleiben, bevor der Schutz beginnt. 0: bei der ersten Böe.\n↳ {inh_wind_delay_start}",
                 "wind_delay_end": "Minuten mit ruhigem Wind, bevor der Rollladen zurückfährt.\n↳ {inh_wind_delay_end}",
                 "frost_hysteresis": "Der Frost endet erst über der Schwelle plus diesem Wert.\n↳ {inh_frost_hysteresis}",
                 "rain_delay_start": "Minuten.\n↳ {inh_rain_delay_start}"
@@ -1988,7 +2038,7 @@
               "data_description": {
                 "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
                 "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.\n↳ {inh_advent_start_date}",
-                "advent_end": "↳ {inh_advent_end}",
+                "advent_end": "Wann der Advent-Modus endet: Heilige Drei Könige (6. Januar), Mariä Lichtmess (2. Februar) oder ein Datum.\n↳ {inh_advent_end}",
                 "advent_end_date": "Nur bei „Adventsmodus bis“ = Eigener Tag, z. B. 15.1. Darf im neuen Jahr liegen.\n↳ {inh_advent_end_date}"
               }
             },
@@ -2066,10 +2116,10 @@
           },
           "data_description": {
             "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.\n↳ {inh_condition_all}",
-            "condition_open": "↳ {inh_condition_open}",
-            "condition_close": "↳ {inh_condition_close}",
-            "condition_ventilate": "↳ {inh_condition_ventilate}",
-            "condition_shading": "↳ {inh_condition_shading}"
+            "condition_open": "Automatische Öffnungsfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).\n↳ {inh_condition_open}",
+            "condition_close": "Automatische Schließfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).\n↳ {inh_condition_close}",
+            "condition_ventilate": "Lüften nur, wenn sie zutrifft.\n↳ {inh_condition_ventilate}",
+            "condition_shading": "Beschattung nur, wenn sie zutrifft.\n↳ {inh_condition_shading}"
           },
           "sections": {
             "actions": {
@@ -2084,7 +2134,7 @@
               "data_description": {
                 "action_drive": "Variablen: position, reason.\n↳ {inh_action_drive}",
                 "action_manual": "Variable: position.\n↳ {inh_action_manual}",
-                "action_override_end": "↳ {inh_action_override_end}",
+                "action_override_end": "Läuft, wenn eine manuelle Übersteuerung endet (nach Zeit, per Knopf oder bei der nächsten Fahrt).\n↳ {inh_action_override_end}",
                 "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}",
                 "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
               }
@@ -2214,12 +2264,12 @@
           "data_description": {
             "up_mode": "Zeit: zur frühesten Öffnungszeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Beginn des ersten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Morgen; der Tag beginnt trotzdem mit der Sonne (für Beschattung und Sichtschutz), nach der Beschattung fährt der Rollladen tagsüber wieder hoch.\n↳ {inh_up_mode}",
             "down_mode": "Zeit: zur frühesten Schließzeit. Sonne: zum Sonnenereignis. Entität: zur Zeit der Entität. Zeitplan-Helfer: zum Ende des letzten Blocks des Wochentags. Nicht per ASC: keine Fahrt am Abend.\n↳ {inh_down_mode}",
-            "time_up_early_workday": "↳ {inh_time_up_early_workday}",
-            "time_up_late_workday": "↳ {inh_time_up_late_workday}",
+            "time_up_early_workday": "An Arbeitstagen öffnet der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.\n↳ {inh_time_up_early_workday}",
+            "time_up_late_workday": "An Arbeitstagen öffnet der Rollladen spätestens um diese Zeit, auch wenn Sonnenereignis oder Helligkeit noch nicht so weit sind.\n↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Leer: „Früheste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_early_free}",
             "time_up_late_free": "Leer: „Späteste Öffnung an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_up_late_free}",
-            "time_down_early_workday": "↳ {inh_time_down_early_workday}",
-            "time_down_late_workday": "↳ {inh_time_down_late_workday}",
+            "time_down_early_workday": "An Arbeitstagen schließt der Rollladen um diese Zeit (Modus Zeit), mit Sonne, Helligkeit oder Entität nie früher.\n↳ {inh_time_down_early_workday}",
+            "time_down_late_workday": "An Arbeitstagen schließt der Rollladen spätestens um diese Zeit, auch wenn es noch hell ist.\n↳ {inh_time_down_late_workday}",
             "time_down_early_free": "Leer: „Frühestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_down_early_free}",
             "time_down_late_free": "Leer: „Spätestes Schließen an Arbeitstagen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_time_down_late_free}"
           },
@@ -2235,8 +2285,8 @@
                 "offset_down": "Versatz abends"
               },
               "data_description": {
-                "twilight_up": "↳ {inh_twilight_up}",
-                "twilight_down": "↳ {inh_twilight_down}",
+                "twilight_up": "Nur für den Modus Sonne: welches Sonnenereignis öffnet. Am frühesten ist die astronomische Dämmerung, am spätesten die goldene Stunde. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe morgens“.\n↳ {inh_twilight_up}",
+                "twilight_down": "Nur für den Modus Sonne: welches Sonnenereignis schließt. Am frühesten ist die goldene Stunde, am spätesten die astronomische Dämmerung. Eigene Sonnenhöhe: das Feld „Eigene Sonnenhöhe abends“.\n↳ {inh_twilight_down}",
                 "horizon_up": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_up}",
                 "horizon_down": "Nur bei „Eigene Sonnenhöhe“.\n↳ {inh_horizon_down}",
                 "offset_up": "Minuten, die zum Sonnenereignis, zur Zeit der Entität (Wecker) oder zum Zeitplan-Helfer addiert werden; negativ = früher.\n↳ {inh_offset_up}",
@@ -2308,11 +2358,11 @@
             "invert": "Richtung umkehren"
           },
           "data_description": {
-            "pos_open": "↳ {inh_pos_open}",
-            "pos_closed": "↳ {inh_pos_closed}",
+            "pos_open": "Position für offen in % (100 = ganz offen). Weniger, z. B. 90, wenn der Rollladen nicht bis zum Anschlag fahren soll.\n↳ {inh_pos_open}",
+            "pos_closed": "Position für geschlossen in % (0 = ganz zu). Etwas mehr, z. B. 5, lässt die Schlitze der Lamellen offen.\n↳ {inh_pos_closed}",
             "pos_sleep": "Solange die Bewohner schlafen. Leer: „Position geschlossen“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_sleep}",
-            "pos_ventilate": "↳ {inh_pos_ventilate}",
-            "pos_shading": "↳ {inh_pos_shading}",
+            "pos_ventilate": "Position, solange ein Fenster offen oder gekippt ist und der Rollladen sonst tiefer stünde.\n↳ {inh_pos_ventilate}",
+            "pos_shading": "Position, solange die Sonne aufs Fenster scheint und die Beschattung aktiv ist.\n↳ {inh_pos_shading}",
             "cover_type": "Bringt passende Werte mit, solange du sie am Rollladen nicht selbst einträgst:\n- Fenster: wie eingestellt.\n- Fenster EG / Tür EG: Selbstschutz auch bei geschlossenem Fenster.\n- Dachfenster: Schutz bei Regen.\n- Tür / Tür EG: wie die Vorlage Terrassentür (Aussperrschutz, Lüften = ganz offen).\n- Jalousie: nur hier gibt es die Seite Lamellen.\n- Markise: fährt bei Beschattung aus und sonst, nachts, bei Wind, Regen und Frost ein; gehört zu keiner Gruppe.\n- Vorhang: kein Regen-, Wassertropfen-, Wind-, Frost- und Selbstschutz.\n↳ {inh_cover_type}",
             "invert": "Für Rollläden, die 0 % als offen melden.\n↳ {inh_invert}"
           },
@@ -2335,7 +2385,7 @@
                 "pos_comfort": "Für ein ganz geöffnetes Fenster, solange der Schalter Komfort an ist.\n↳ {inh_pos_comfort}",
                 "pos_shading_alt": "Gilt, solange die Entität für die alternative Position (Seite Beschattung) an ist. Leer: „Position Beschattung“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_shading_alt}",
                 "pos_glare": "Position während des Blendschutzes.\n↳ {inh_pos_glare}",
-                "pos_privacy": "↳ {inh_pos_privacy}",
+                "pos_privacy": "Position für den Sichtschutz am Abend, bevor die Abendfahrt schließt (Seite Sichtschutz).\n↳ {inh_pos_privacy}",
                 "pos_privacy_up": "Leer: „Position Sichtschutz (abends)“ derselben Ebene, erst danach der geerbte Wert.\n↳ {inh_pos_privacy_up}",
                 "pos_night": "Abends fährt der Rollladen zuerst auf Position geschlossen, später (Nachtposition ab oder Entität) auf diese Position. Leer = aus.\n↳ {inh_pos_night}",
                 "pos_advent": "Mit Advent schließt der Rollladen abends nur bis hierher, statt zu warten. Leer = warten wie bisher.\n↳ {inh_pos_advent}",
@@ -2536,7 +2586,7 @@
           },
           "data_description": {
             "override_blocks": "Diese Fahrten warten, bis die Übersteuerung endet.\n↳ {inh_override_blocks}",
-            "override_reset": "↳ {inh_override_reset}",
+            "override_reset": "Wann ASC nach einer Handfahrt wieder übernimmt: nach einer Dauer, zu einer festen Uhrzeit, bei der nächsten geplanten Fahrt oder nur mit dem Knopf Manuelle Übersteuerung beenden.\n↳ {inh_override_reset}",
             "override_minutes": "Bei „nach einer Dauer“.\n↳ {inh_override_minutes}",
             "override_reset_time": "Bei „zu einer festen Uhrzeit“.\n↳ {inh_override_reset_time}",
             "override_return": "Wenn die Übersteuerung endet, fährt der Rollladen seinen aktuellen Zielzustand an.\n↳ {inh_override_return}",
@@ -2562,7 +2612,7 @@
             "window_preset": "Setzt passende Felder dieser Seite: Terrassentür (öffnet ganz, fährt bei offener Tür nicht herunter), Lüftungsfenster (Lüftungsposition, kein Aussperrschutz), Nur Schutz (keine Fahrt, nur nicht herunter). Selbst eingetragene Felder gehen vor.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Bei gekipptem oder offenem Fenster in die Lüftungsposition fahren.\n↳ {inh_ventilate_enabled}",
             "lockout": "Weich oder hart: Der Rollladen schließt nicht, solange die Tür offen ist, und schließt, wenn die Tür zu ist. Hart wartet auch bei Regen und Wind und kann den Aktor sperren (Seite Sonderfunktionen).\n↳ {inh_lockout}",
-            "lockout_tilted": "↳ {inh_lockout_tilted}"
+            "lockout_tilted": "An: Auch eine gekippte Tür zählt für den Aussperrschutz als offen. Aus: nur eine offene Tür.\n↳ {inh_lockout_tilted}"
           },
           "title": "Fensterkontakte",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
@@ -2611,12 +2661,12 @@
           },
           "data_description": {
             "light_logic": "Nur beim Modus „Helligkeit und Sonnenhöhe“.\n↳ {inh_light_logic}",
-            "brightness_up": "↳ {inh_brightness_up}",
-            "brightness_down": "↳ {inh_brightness_down}",
+            "brightness_up": "Modi Helligkeit: Der Rollladen öffnet, sobald der Helligkeitssensor (Seite Sensoren) diesen Wert erreicht, zwischen frühester und spätester Öffnungszeit.\n↳ {inh_brightness_up}",
+            "brightness_down": "Modi Helligkeit: Der Rollladen schließt, sobald die Helligkeit auf diesen Wert fällt, zwischen frühester und spätester Schließzeit.\n↳ {inh_brightness_down}",
             "brightness_duration": "Gegen kurze Schwankungen, z. B. Wolken oder Scheinwerfer.\n↳ {inh_brightness_duration}",
             "elevation_source": "Fest: die Werte unten. Sensor: der Wert des Sensors. Sensor + Versatz: Sensorwert plus die Werte unten.\n↳ {inh_elevation_source}",
-            "elevation_up": "↳ {inh_elevation_up}",
-            "elevation_down": "↳ {inh_elevation_down}",
+            "elevation_up": "Modi Sonnenhöhe: Der Rollladen öffnet, sobald die Sonne so hoch steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.\n↳ {inh_elevation_up}",
+            "elevation_down": "Modi Sonnenhöhe: Der Rollladen schließt, sobald die Sonne so tief steht. Mit Schwellen-Sensor: der Versatz zu dessen Wert.\n↳ {inh_elevation_down}",
             "elevation_sensor": "Sensor, Zahl oder input_number mit einer Sonnenhöhe in Grad.\n↳ {inh_elevation_sensor}"
           },
           "sections": {
@@ -2685,8 +2735,8 @@
               },
               "data_description": {
                 "sleep_allow_open": "Morgens öffnen, auch wenn die Bewohner noch schlafen.\n↳ {inh_sleep_allow_open}",
-                "sleep_allow_ventilate": "↳ {inh_sleep_allow_ventilate}",
-                "sleep_allow_shading": "↳ {inh_sleep_allow_shading}"
+                "sleep_allow_ventilate": "Solange die Bewohner schlafen, darf der Rollladen bei offenem Fenster trotzdem auf die Lüftungsposition fahren.\n↳ {inh_sleep_allow_ventilate}",
+                "sleep_allow_shading": "Solange die Bewohner schlafen, darf die Beschattung den Rollladen trotzdem fahren.\n↳ {inh_sleep_allow_shading}"
               }
             },
             "defense": {
@@ -2698,7 +2748,7 @@
               },
               "data_description": {
                 "self_defense_mode": "Schließt Rollläden mit offenem oder gekipptem Fenster, wenn niemand zu Hause ist. Braucht zusätzlich den Schalter Selbstschutz am zentralen Gerät.\n↳ {inh_self_defense_mode}",
-                "self_defense_delay": "↳ {inh_self_defense_delay}",
+                "self_defense_delay": "So lange muss niemand zu Hause sein, bevor der Selbstschutz die Rollläden schließt.\n↳ {inh_self_defense_delay}",
                 "self_defense_all": "Auch Rollläden ohne offenes Fenster.\n↳ {inh_self_defense_all}"
               }
             },
@@ -2729,13 +2779,13 @@
           },
           "data_description": {
             "tilt_entity": "Eigene Cover-Entität für die Lamellen. Leer = dieser Rollladen.\n↳ {inh_tilt_entity}",
-            "tilt_open": "↳ {inh_tilt_open}",
-            "tilt_closed": "↳ {inh_tilt_closed}",
+            "tilt_open": "Lamellenstellung in %, solange der Rollladen offen ist.\n↳ {inh_tilt_open}",
+            "tilt_closed": "Lamellenstellung in %, solange der Rollladen geschlossen ist.\n↳ {inh_tilt_closed}",
             "tilt_sleep": "Leer = Lamellen geschlossen.\n↳ {inh_tilt_sleep}",
-            "tilt_ventilate": "↳ {inh_tilt_ventilate}",
-            "tilt_comfort": "↳ {inh_tilt_comfort}",
-            "tilt_shading": "↳ {inh_tilt_shading}",
-            "tilt_privacy": "↳ {inh_tilt_privacy}"
+            "tilt_ventilate": "Lamellenstellung in % in der Lüftungsposition.\n↳ {inh_tilt_ventilate}",
+            "tilt_comfort": "Lamellenstellung in % in der Komfortposition.\n↳ {inh_tilt_comfort}",
+            "tilt_shading": "Lamellenstellung in % bei der Beschattung; mit Sonnennachführung der Startwert.\n↳ {inh_tilt_shading}",
+            "tilt_privacy": "Lamellenstellung in % in der Sichtschutzposition.\n↳ {inh_tilt_privacy}"
           },
           "title": "Lamellen",
           "description": "Leere Felder erben. ↳ zeigt den geerbten Wert.",
@@ -2771,10 +2821,10 @@
               },
               "data_description": {
                 "tilt_mode": "Position, dann Lamellen nach der Wartezeit oder bei Stillstand, oder erst Lamellen (z. B. Z-Wave).\n↳ {inh_tilt_mode}",
-                "tilt_delay": "↳ {inh_tilt_delay}",
+                "tilt_delay": "Wartezeit nach der Positionsfahrt, bevor die Lamellen gestellt werden (für Jalousien, die nur einen Befehl gleichzeitig annehmen).\n↳ {inh_tilt_delay}",
                 "tilt_timeout": "Nach dieser Zeit werden die Lamellen gesetzt, auch wenn kein Stillstand gemeldet wurde.\n↳ {inh_tilt_timeout}",
-                "tilt_close_first": "↳ {inh_tilt_close_first}",
-                "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+                "tilt_close_first": "Erst die Lamellen schließen, dann auf den neuen Winkel stellen: Manche Jalousien treffen den Winkel nur aus der geschlossenen Stellung.\n↳ {inh_tilt_close_first}",
+                "tilt_tolerance": "Lamellen, die so viele % vom Ziel abweichen, gelten als erreicht; kein neuer Befehl.\n↳ {inh_tilt_tolerance}"
               }
             }
           }
@@ -2793,9 +2843,9 @@
           "data_description": {
             "shading_mode": "Standardmäßig aus. Immer, oder nur wenn jemand / niemand zu Hause ist.\n↳ {inh_shading_mode}",
             "shading_strategy": "*Nach den Bedingungen*: wie bisher. *Intelligent*: beschattet nur, wenn es warm ist: draußen jetzt mindestens *Intelligent: ab Temperatur*, oder heute so warm vorhergesagt und die Nacht nicht kälter als *Intelligent: Tiefstwert mindestens*. Sonst bleibt der Rollladen offen und die Sonne wärmt den Raum. Sonne, Helligkeit und die übrigen Bedingungen gelten weiter.\n↳ {inh_shading_strategy}",
-            "shading_brightness_start": "↳ {inh_shading_brightness_start}",
-            "shading_brightness_end": "↳ {inh_shading_brightness_end}",
-            "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
+            "shading_brightness_start": "Die Beschattung beginnt, wenn die Helligkeit (Helligkeitssensor der Beschattung) die Wartezeit lang mindestens diesen Wert hat.\n↳ {inh_shading_brightness_start}",
+            "shading_brightness_end": "Die Beschattung endet, wenn die Helligkeit die Wartezeit lang unter diesem Wert liegt. Niedriger als der Startwert, damit sie nicht hin und her schaltet.\n↳ {inh_shading_brightness_end}",
+            "shading_temp_out_min": "Beschattung erst ab dieser Außentemperatur. Leer: bei jeder Temperatur.\n↳ {inh_shading_temp_out_min}",
             "shading_end_open": "Aus: Der Rollladen bleibt bis zum Abend auf der Beschattungsposition.\n↳ {inh_shading_end_open}"
           },
           "sections": {
@@ -2825,7 +2875,7 @@
                 "horizon": "Punkte Richtung:Höhe in Grad, z. B. 200:18, 230:25. Unter dem Horizont trifft die Sonne das Fenster nicht. Der Knopf Sonne hat das Fenster verlassen fügt einen Punkt hinzu.\n↳ {inh_horizon}",
                 "window_sill": "Höhe der Glas-Unterkante, für die Beschattung nach Sonneneinfall.\n↳ {inh_window_sill}",
                 "window_height": "Höhe des Glases.\n↳ {inh_window_height}",
-                "shading_end_sun_leaves": "↳ {inh_shading_end_sun_leaves}",
+                "shading_end_sun_leaves": "An: Die Beschattung endet sofort, wenn die Sonne den Richtungs- oder Höhenbereich des Fensters verlässt. Aus: erst nach der Wartezeit vor dem Ende.\n↳ {inh_shading_end_sun_leaves}",
                 "shading_low_sun_elevation": "Steht die Sonne tiefer, gilt die Schwelle bei tiefer Sonne, für Beschattung und Blendschutz. Hilft gegen blendende Abendsonne, obwohl es insgesamt schon dunkler ist. Leer: aus.\n↳ {inh_shading_low_sun_elevation}",
                 "shading_low_sun_brightness": "Helligkeit, ab der bei tiefer Sonne beschattet wird.\n↳ {inh_shading_low_sun_brightness}"
               }
@@ -2868,7 +2918,7 @@
                 "shading_temp_in_min": "Leer = nicht genutzt.\n↳ {inh_shading_temp_in_min}",
                 "shading_forecast_min": "Leer = nicht genutzt. Aus dem Vorhersage-Sensor oder der Tagesvorhersage der Wetter-Entität.\n↳ {inh_shading_forecast_min}",
                 "shading_temp_hysteresis": "Die Beschattung endet erst unter der Schwelle minus diesem Wert.\n↳ {inh_shading_temp_hysteresis}",
-                "shading_weather_conditions": "↳ {inh_shading_weather_conditions}",
+                "shading_weather_conditions": "Beschattung nur bei einem dieser Zustände der Wetter-Entität (z. B. sonnig). Leer: bei jedem Wetter.\n↳ {inh_shading_weather_conditions}",
                 "heat_protection_temp": "Beschattet ab dieser Außentemperatur, auch ohne Sonne, und hält sie bis zum Abend. Leer = aus.\n↳ {inh_heat_protection_temp}",
                 "hot_day": "An einem heißen Tag fährt die Morgenfahrt direkt auf die Beschattungsposition statt ganz auf, solange die Sonne das Fenster heute noch trifft. Nachts passiert nichts, die Wohnung kann auskühlen. Standard aus.\n↳ {inh_hot_day}",
                 "hot_day_temp": "Vorhergesagte Höchsttemperatur von heute (Vorhersage-Sensor oder Wetter-Entität), ab der ein Tag als heiß gilt.\n↳ {inh_hot_day_temp}",
@@ -2888,8 +2938,8 @@
               "data_description": {
                 "glare": "Bei greller Sonne auf dem Fenster auf die Blendschutz-Position fahren, unabhängig von der Temperatur, auch im Winter. Nur tagsüber, nicht wenn niemand zu Hause ist.\n↳ {inh_glare}",
                 "glare_brightness_start": "Ohne Helligkeitssensor entscheidet sonniges Wetter.\n↳ {inh_glare_brightness_start}",
-                "glare_brightness_end": "↳ {inh_glare_brightness_end}",
-                "glare_delay_start": "↳ {inh_glare_delay_start}",
+                "glare_brightness_end": "Der Blendschutz endet unter dieser Helligkeit. Niedriger als sein Startwert.\n↳ {inh_glare_brightness_end}",
+                "glare_delay_start": "Der Blendschutz beginnt, wenn die Bedingung so lange gilt.\n↳ {inh_glare_delay_start}",
                 "glare_delay_end": "Er endet sofort, wenn die Sonne das Fenster verlässt.\n↳ {inh_glare_delay_end}"
               }
             },
@@ -2915,10 +2965,10 @@
               },
               "data_description": {
                 "shading_time_start": "Leer = den ganzen Tag.\n↳ {inh_shading_time_start}",
-                "shading_time_end": "↳ {inh_shading_time_end}",
+                "shading_time_end": "Beschattung nur bis zu dieser Uhrzeit. Leer = keine Endzeit.\n↳ {inh_shading_time_end}",
                 "shading_time_slots": "Mehrere Zeitfenster, z. B. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Gilt statt *von* / *bis*. Leer = nicht genutzt.\n↳ {inh_shading_time_slots}",
-                "shading_delay_start": "↳ {inh_shading_delay_start}",
-                "shading_delay_end": "↳ {inh_shading_delay_end}"
+                "shading_delay_start": "So lange müssen die Startbedingungen gelten, bevor der Rollladen auf die Beschattungsposition fährt (keine Fahrt für eine einzelne helle Minute).\n↳ {inh_shading_delay_start}",
+                "shading_delay_end": "So lange müssen die Endbedingungen gelten, bevor die Beschattung endet (eine vorbeiziehende Wolke öffnet nicht).\n↳ {inh_shading_delay_end}"
               }
             },
             "expert": {
@@ -2972,7 +3022,7 @@
               "data_description": {
                 "advent_start": "1. Advent (jedes Jahr neu berechnet) oder ein fester Tag.\n↳ {inh_advent_start}",
                 "advent_start_date": "Nur bei „Adventsmodus ab“ = Eigener Tag, z. B. 1.12.\n↳ {inh_advent_start_date}",
-                "advent_end": "↳ {inh_advent_end}",
+                "advent_end": "Wann der Advent-Modus endet: Heilige Drei Könige (6. Januar), Mariä Lichtmess (2. Februar) oder ein Datum.\n↳ {inh_advent_end}",
                 "advent_end_date": "Nur bei „Adventsmodus bis“ = Eigener Tag, z. B. 15.1. Darf im neuen Jahr liegen.\n↳ {inh_advent_end_date}"
               }
             },
@@ -3111,10 +3161,10 @@
             "rain_window_lockout_min": "Tiefste Position des Regenschutzes, solange der Aussperrschutz greift (0 % = zu).\n↳ {inh_rain_window_lockout_min}",
             "rain_window_return": "Vorherige Position: Ist es wieder trocken oder das Fenster zu, fährt der Rollladen dorthin zurück, wo er vor dem Regenschutz stand, außer inzwischen gilt etwas anderes (andere Fahrzeit, Beschattung, Handfahrt …). Zielzustand: immer der aktuelle Zielzustand.\n↳ {inh_rain_window_return}",
             "wind_protection": "Fährt auf die Position Wind.\n↳ {inh_wind_protection}",
-            "wind_threshold": "↳ {inh_wind_threshold}",
+            "wind_threshold": "Windschutz ab dieser Windgeschwindigkeit (Windsensor, Seite Sensoren), in dessen Einheit.\n↳ {inh_wind_threshold}",
             "wind_mode": "Nur ganz auf oder ganz zu: Ein halb offener Rollladen fängt den Wind. Näheres Ende: das Ende, das näher an dem liegt, was die anderen Funktionen gerade wollen. Ein von Hand dazwischen gefahrener Rollladen fährt wieder an ein Ende.\n↳ {inh_wind_mode}",
             "frost_mode": "Braucht die Außentemperatur (Seite Sensoren).\n↳ {inh_frost_mode}",
-            "frost_temp": "↳ {inh_frost_temp}",
+            "frost_temp": "Frostschutz unter dieser Außentemperatur, damit der Rollladen nicht am Rahmen festfriert. Was er tut, legt der Modus Frostschutz fest (sanft, vormittags oder nachmittags nicht fahren, gar nicht fahren).\n↳ {inh_frost_temp}",
             "rain_protection": "Fährt auf die Position Wassertropfenschutz.\n↳ {inh_rain_protection}",
             "rain_threshold": "Regenmenge über diesem Wert. Ein Binärsensor zählt an als Regen.\n↳ {inh_rain_threshold}",
             "rain_soon": "Nur für einen Regensensor mit den Zuständen Trocken / Bald / Regen (z. B. „Regenwarnung Status“ der DWD-Precipitation-Integration): Der Wassertropfenschutz fährt schon bei „Bald“, also bevor der Regen da ist. Aus: „Bald“ ändert nichts.\n↳ {inh_rain_soon}"
@@ -3157,7 +3207,7 @@
                 "rain_hysteresis": "Der Regen endet erst bei der Schwelle minus diesem Wert.\n↳ {inh_rain_hysteresis}",
                 "rain_delay_end": "Minuten ohne Regen, bevor der Rollladen zurückfährt.\n↳ {inh_rain_delay_end}",
                 "wind_hysteresis": "Der Wind endet erst unter der Schwelle minus diesem Wert.\n↳ {inh_wind_hysteresis}",
-                "wind_delay_start": "↳ {inh_wind_delay_start}",
+                "wind_delay_start": "So lange muss der Wind über der Schwelle bleiben, bevor der Schutz beginnt. 0: bei der ersten Böe.\n↳ {inh_wind_delay_start}",
                 "wind_delay_end": "Minuten mit ruhigem Wind, bevor der Rollladen zurückfährt.\n↳ {inh_wind_delay_end}",
                 "frost_hysteresis": "Der Frost endet erst über der Schwelle plus diesem Wert.\n↳ {inh_frost_hysteresis}",
                 "rain_delay_start": "Minuten.\n↳ {inh_rain_delay_start}"
@@ -3177,10 +3227,10 @@
           },
           "data_description": {
             "condition_all": "Automatische Fahrten nur, wenn sie erfüllt ist. Schutzfunktionen, Zwang und Dienstaufrufe ohne Regeln sind nicht betroffen.\n↳ {inh_condition_all}",
-            "condition_open": "↳ {inh_condition_open}",
-            "condition_close": "↳ {inh_condition_close}",
-            "condition_ventilate": "↳ {inh_condition_ventilate}",
-            "condition_shading": "↳ {inh_condition_shading}"
+            "condition_open": "Automatische Öffnungsfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).\n↳ {inh_condition_open}",
+            "condition_close": "Automatische Schließfahrten nur, wenn sie zutrifft (zusätzlich zur Bedingung für alle Fahrten).\n↳ {inh_condition_close}",
+            "condition_ventilate": "Lüften nur, wenn sie zutrifft.\n↳ {inh_condition_ventilate}",
+            "condition_shading": "Beschattung nur, wenn sie zutrifft.\n↳ {inh_condition_shading}"
           },
           "sections": {
             "actions": {
@@ -3195,7 +3245,7 @@
               "data_description": {
                 "action_drive": "Variablen: position, reason.\n↳ {inh_action_drive}",
                 "action_manual": "Variable: position.\n↳ {inh_action_manual}",
-                "action_override_end": "↳ {inh_action_override_end}",
+                "action_override_end": "Läuft, wenn eine manuelle Übersteuerung endet (nach Zeit, per Knopf oder bei der nächsten Fahrt).\n↳ {inh_action_override_end}",
                 "action_rain_window": "Einmal je Regen bei offenem Fenster, z. B. eine Benachrichtigung.\n↳ {inh_action_rain_window}",
                 "action_lockout": "Läuft beim Sperren und Entsperren (Aussperrschutz hart, Schalter *Hardware-Sperre*). Variable locked: true oder false. Z. B. für den Sperrbefehl eines Homematic-Aktors (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
               }

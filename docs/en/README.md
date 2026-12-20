@@ -2,9 +2,8 @@
 
 ## Installation
 
-1. *Settings → Marketplace* (Home Assistant 2026.11 and newer, before that HACS) → three dots → *Custom
-   repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*. Or press the
-   button in the [README](../../README.md#installation).
+1. *Settings → Marketplace* (Home Assistant 2026.11 and newer, before that HACS) → search for
+   *AutoShuttersControl*. Or press the button in the [README](../../README.md#installation).
 2. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
 3. *Settings → Devices & services → Add integration → AutoShuttersControl for HA (ASC)*.
 
@@ -515,7 +514,8 @@ Page *Special functions*; fields with entities exist only on the cover.
   (at least 1 minute; a TV that reconnects often reports its old *playing* for a moment). ASC checks every
   minute whether the TV is still on. A TV entity that is *unavailable* or *unknown* keeps its last known state
   (a TV reports *off* before it drops off the network; a short network loss does not end the privacy), for at
-  most 10 minutes, then it counts as off; *unavailable* never starts the privacy. Last
+  most 10 minutes, then it counts as off; *unavailable* never starts the privacy. A privacy that was on before a
+  restart of Home Assistant stays while the TV integration is still starting (at most 10 minutes). Last
   reason *TV privacy*, flag in the overview.
 - **Wake-up light** (cover, group *Wake-up light*): enter the sensor *Next alarm* of the Home Assistant app or a
   date/time helper under **Alarm clock**. *Open before the alarm* (default 15 min) before the alarm the cover

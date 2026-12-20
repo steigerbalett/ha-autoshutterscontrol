@@ -112,7 +112,8 @@ class SpecialMixin:
         for a moment before "off". Unavailable or unknown never starts it.
         While the privacy holds, unavailable or unknown keeps the last known state
         (a TV reports "off" before it drops off the network, a short network loss
-        must not end the privacy), but at most for TV_LOST.
+        must not end the privacy; after a restart with nothing known yet: on), but at
+        most for TV_LOST.
         """
         now = now or dt_util.utcnow()
         return any(self._tv_entity_on(e, start, now) for e in self.cfg["tv_entities"])
@@ -126,7 +127,12 @@ class SpecialMixin:
         if state.state in _UNUSABLE:
             if start or now - state.last_changed >= TV_LOST:
                 return False
-            return tv_entity_on(domain, self._last_states.get(entity_id), self.cfg["tv_power"])
+            last = self._last_states.get(entity_id)
+            if last is None:
+                # Nothing known yet (privacy stored before a restart, the TV integration
+                # is still starting): keep it until the TV reports, at most TV_LOST
+                return True
+            return tv_entity_on(domain, last, self.cfg["tv_power"])
         self._last_states[entity_id] = state.state
         if not tv_entity_on(domain, state.state, self.cfg["tv_power"]):
             self._tv_since.pop(entity_id, None)

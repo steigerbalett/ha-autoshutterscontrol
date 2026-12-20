@@ -25,15 +25,14 @@ replaces per-cover blueprint automations.
 #### Marketplace (Home Assistant 2026.11 and newer)
 
 Since Home Assistant 2026.11, HACS is part of Home Assistant as the
-[Marketplace](https://www.home-assistant.io/integrations/marketplace/). Until AutoShuttersControl for HA (ASC) is in
-its community catalog, add it as a custom repository. The button does that for you:
+[Marketplace](https://www.home-assistant.io/integrations/marketplace/). AutoShuttersControl for HA (ASC) is in its
+community catalog (HACS default), so you find it by searching. The button opens it directly:
 
 [![Open your Home Assistant instance and open this repository in the Marketplace / HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=steigerbalett&repository=ha-autoshutterscontrol&category=integration)
 
-1. Open *Settings → Marketplace* as an administrator, or press the button above.
-2. Without the button: menu (three dots) → *Custom repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, type *Integration*.
-3. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
-4. *Settings → Devices & services → Add integration → AutoShuttersControl for HA (ASC)*.
+1. Open *Settings → Marketplace* as an administrator and search for *AutoShuttersControl*, or press the button above.
+2. Install *AutoShuttersControl for HA (ASC)* and restart Home Assistant.
+3. *Settings → Devices & services → Add integration → AutoShuttersControl for HA (ASC)*.
 
 Pre-releases (versions like `2026.12.1-beta.1`) bring new functions early for testing: switch on *Show beta versions* for the
 repository to get them.
@@ -99,15 +98,14 @@ ersetzt Blueprint-Automationen je Rollladen.
 #### Marketplace (ab Home Assistant 2026.11)
 
 Seit Home Assistant 2026.11 ist HACS als [Marketplace](https://www.home-assistant.io/integrations/marketplace/)
-fest in Home Assistant enthalten. Bis AutoShuttersControl for HA (ASC) in dessen Community-Katalog steht, wird es als
-benutzerdefiniertes Repository hinzugefügt. Der Button erledigt das:
+fest in Home Assistant enthalten. AutoShuttersControl for HA (ASC) steht in dessen Community-Katalog (HACS Default) und
+lässt sich dort suchen. Der Button öffnet es direkt:
 
 [![Öffne deine Home-Assistant-Instanz und zeige dieses Repository im Marketplace / in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=steigerbalett&repository=ha-autoshutterscontrol&category=integration)
 
-1. Als Administrator *Einstellungen → Marketplace* öffnen oder den Button oben drücken.
-2. Ohne Button: Menü (drei Punkte) → *Benutzerdefinierte Repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, Typ *Integration*.
-3. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
-4. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
+1. Als Administrator *Einstellungen → Marketplace* öffnen und nach *AutoShuttersControl* suchen, oder den Button oben drücken.
+2. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
+3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
 Pre-Releases (Versionen wie `2026.12.1-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.

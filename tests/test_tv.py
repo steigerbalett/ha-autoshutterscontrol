@@ -276,3 +276,34 @@ async def test_tv_unavailable_too_long_counts_as_off(
     await confirm(hass, freezer, 2 * 60)
     assert not controller.tv_active
     assert calls[-1].data["position"] == 100
+
+
+async def test_tv_privacy_kept_over_a_restart(
+    hass: HomeAssistant,
+    noon,  # noqa: F811
+    freezer,
+) -> None:
+    """After a restart the TV integration may still be starting: the privacy stays."""
+    calls = noon
+    hass.states.async_set(LUX, "200")
+    hass.states.async_set(TV, "off")
+    entry = await setup_entry(
+        hass,
+        {**TIME_MODE, "brightness_sensor": [LUX]},
+        [cover_subentry(settings={"tv_entities": [TV], "pos_tv": 30})],
+    )
+    await put(hass, TV, "playing")
+    await confirm(hass, freezer)
+    follow(hass, calls, 30)
+    await hass.async_block_till_done()
+    count = len(calls)
+    hass.states.async_set(TV, "unavailable")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    controller = next(iter(entry.runtime_data.controllers.values()))
+    assert controller.tv_active
+    assert len(calls) == count
+    # The TV reports again: off ends it
+    await put(hass, TV, "off")
+    assert not controller.tv_active
+    assert calls[-1].data["position"] == 100

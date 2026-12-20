@@ -2,9 +2,8 @@
 
 ## Installation
 
-1. *Einstellungen → Marketplace* (ab Home Assistant 2026.11, vorher HACS) → drei Punkte → *Benutzerdefinierte
-   Repositories* → `https://github.com/steigerbalett/ha-autoshutterscontrol`, Typ *Integration*. Oder den Button
-   in der [README](../../README.md#installation-1) drücken.
+1. *Einstellungen → Marketplace* (ab Home Assistant 2026.11, vorher HACS) → nach *AutoShuttersControl* suchen.
+   Oder den Button in der [README](../../README.md#installation-1) drücken.
 2. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → AutoShuttersControl for HA (ASC)*.
 
@@ -528,7 +527,8 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   Minute, ob der Fernseher noch an ist. Ist eine TV-Entität *nicht verfügbar* oder *unbekannt*, gilt ihr letzter
   bekannter Zustand (ein Fernseher meldet *aus*, bevor er aus dem Netz verschwindet; ein kurzer Netzausfall
   beendet den Sichtschutz nicht), höchstens 10 Minuten lang, danach gilt er als aus; *nicht verfügbar* startet den
-  Sichtschutz nie. Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
+  Sichtschutz nie. Ein Sichtschutz, der vor einem Neustart von Home Assistant an war, bleibt, solange die
+  TV-Integration noch startet (höchstens 10 Minuten). Letzter Grund *TV-Sichtschutz*, Hinweis in der Übersicht.
 - **Wecklicht** (Rollladen, Gruppe *Wecklicht*): unter **Wecker** den Sensor *Nächster Wecker* der
   Home-Assistant-App oder einen Datum/Uhrzeit-Helfer eintragen. *Öffnen vor dem Wecker* (Standard 15 min) vor
   dem Wecker öffnet der Rollladen in *Stufen* (Standard 3) bis zur *Weckposition* (leer = offen), auch wenn die

@@ -167,7 +167,8 @@ Läuft ein Fernseher und ist es dunkel (Helligkeit auf oder unter *TV-Sichtschut
 1000 lx), fährt der Rollladen auf die TV-Position. Ist der Fernseher aus, fährt er zurück. Eine Abendfahrt
 schließt wie gewohnt; ein Rollladen, der schon weiter unten ist, bleibt. Mit einem Leistungssensor gilt der
 Fernseher ab *TV an ab Leistung* (Standard 20 W) als an. Der Fernseher muss mindestens eine Minute an sein, bevor der
-Rollladen fährt. Ist er *nicht verfügbar*, gilt sein letzter bekannter Zustand, höchstens 10 Minuten lang.
+Rollladen fährt. Ist er *nicht verfügbar*, gilt sein letzter bekannter Zustand, höchstens 10 Minuten lang, auch direkt
+nach einem Neustart von Home Assistant.
 
 ## 11. Notfall / Rauch / Alarm und Panik
 

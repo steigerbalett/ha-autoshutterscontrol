@@ -48,9 +48,8 @@ Dann weiß AutoShuttersControl abends schon, ob morgen ausgeschlafen wird.
 ## 2. Installieren
 
 1. Öffne *Einstellungen → Marketplace* (ab Home Assistant 2026.11, vorher heißt es HACS).
-2. Oben rechts die drei Punkte → *Benutzerdefinierte Repositories*.
-3. Trage `https://github.com/steigerbalett/ha-autoshutterscontrol` ein, Typ *Integration*.
-4. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
+2. Nach *AutoShuttersControl* suchen.
+3. *AutoShuttersControl for HA (ASC)* installieren und Home Assistant neu starten.
 
 Schneller geht es mit dem Knopf in der [README](../../README.md#deutsch). Pre-Releases (Versionen wie `2026.12.1-beta.1`) bringen neue Funktionen vorab zum Testen: Wer sie haben möchte, schaltet beim
 Repository *Beta-Versionen anzeigen* ein.

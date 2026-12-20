@@ -104,8 +104,12 @@
         "data_description": {
           "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.",
           "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.",
+          "time_up_early_workday": "On workdays the cover opens at this time (mode Time), with Sun, Brightness or an entity never earlier.",
+          "time_up_late_workday": "On workdays the cover opens at the latest at this time, also when the sun event or the brightness has not come yet.",
           "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.",
           "time_up_late_free": "Empty: “Latest opening on workdays” of the same level, then the inherited value.",
+          "time_down_early_workday": "On workdays the cover closes at this time (mode Time), with Sun, Brightness or an entity never earlier.",
+          "time_down_late_workday": "On workdays the cover closes at the latest at this time, also when it is still bright.",
           "time_down_early_free": "Empty: “Earliest closing on workdays” of the same level, then the inherited value.",
           "time_down_late_free": "Empty: “Latest closing on workdays” of the same level, then the inherited value."
         },
@@ -121,6 +125,8 @@
               "offset_down": "Offset in the evening"
             },
             "data_description": {
+              "twilight_up": "Only for the mode Sun: which sun event opens the cover. The earliest is the astronomical twilight, the latest the golden hour. Own sun elevation: the field \"Own sun elevation in the morning\".",
+              "twilight_down": "Only for the mode Sun: which sun event closes the cover. The earliest is the golden hour, the latest the astronomical twilight. Own sun elevation: the field \"Own sun elevation in the evening\".",
               "horizon_up": "Only used with \"Own sun elevation\".",
               "horizon_down": "Only used with \"Own sun elevation\".",
               "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.",
@@ -254,7 +260,11 @@
           "pos_shading": "Shading position"
         },
         "data_description": {
-          "pos_sleep": "While residents sleep. Empty: “Closed position” of the same level, then the inherited value."
+          "pos_open": "Position for open in % (100 = fully open). Less, e.g. 90, if the cover should not run to the end stop.",
+          "pos_closed": "Position for closed in % (0 = fully closed). A little more, e.g. 5, leaves the slits of the slats open.",
+          "pos_sleep": "While residents sleep. Empty: “Closed position” of the same level, then the inherited value.",
+          "pos_ventilate": "Position while a window is open or tilted and the cover would otherwise be lower.",
+          "pos_shading": "Position while the sun shines on the window and shading is active."
         },
         "sections": {
           "more": {
@@ -273,6 +283,7 @@
               "pos_comfort": "Used for a fully open window while the switch Comfort is on.",
               "pos_shading_alt": "Used while the entity for the alternative position (page Shading) is on. Empty: “Shading position” of the same level, then the inherited value.",
               "pos_glare": "Position during glare protection.",
+              "pos_privacy": "Position for privacy in the evening, before the evening drive closes the cover (page Privacy).",
               "pos_privacy_up": "Empty: “Privacy position (evening)” of the same level, then the inherited value.",
               "pos_night": "In the evening the cover first goes to the closed position, later (night position from, or the entity) to this position. Empty = off.",
               "pos_advent": "With Advent the cover closes in the evening only down to here instead of waiting. Empty = wait as before.",
@@ -406,6 +417,7 @@
         },
         "data_description": {
           "override_blocks": "These drives wait until the override ends.",
+          "override_reset": "When ASC takes over again after a drive by hand: after a duration, at a fixed time, at the next scheduled drive, or only with the button End manual override.",
           "override_minutes": "Used with \"after a duration\".",
           "override_reset_time": "Used with \"at a fixed time\".",
           "override_return": "When the override ends the cover drives to its current target.",
@@ -436,8 +448,12 @@
         },
         "data_description": {
           "light_logic": "Only for the mode \"Brightness and sun elevation\".",
+          "brightness_up": "Modes Brightness: the cover opens once the brightness sensor (page Sensors) reaches this value, between the earliest and the latest opening time.",
+          "brightness_down": "Modes Brightness: the cover closes once the brightness falls to this value, between the earliest and the latest closing time.",
           "brightness_duration": "Against short changes, e.g. clouds or headlights.",
           "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.",
+          "elevation_up": "Modes Sun elevation: the cover opens once the sun is this high. With a threshold sensor: the offset to its value.",
+          "elevation_down": "Modes Sun elevation: the cover closes once the sun is this low. With a threshold sensor: the offset to its value.",
           "elevation_sensor": "Sensor, number or input_number with a sun elevation in degrees."
         },
         "sections": {
@@ -463,7 +479,8 @@
         },
         "data_description": {
           "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.",
-          "lockout": "Soft or hard: the cover does not close while the door is open and closes when the door is closed. Hard also waits with rain and wind and can lock the actuator (page Special functions)."
+          "lockout": "Soft or hard: the cover does not close while the door is open and closes when the door is closed. Hard also waits with rain and wind and can lock the actuator (page Special functions).",
+          "lockout_tilted": "On: a tilted door also counts as open for the lock-out protection. Off: only an open door."
         },
         "sections": {
           "behaviour": {
@@ -543,7 +560,9 @@
               "sleep_allow_shading": "Shading while asleep"
             },
             "data_description": {
-              "sleep_allow_open": "Open in the morning even if the residents still sleep."
+              "sleep_allow_open": "Open in the morning even if the residents still sleep.",
+              "sleep_allow_ventilate": "While the residents sleep, the cover may still go to the ventilation position at an open window.",
+              "sleep_allow_shading": "While the residents sleep, shading may still drive the cover."
             }
           },
           "defense": {
@@ -555,6 +574,7 @@
             },
             "data_description": {
               "self_defense_mode": "Closes covers with an open or tilted window when nobody is at home. Also needs the switch Self defense of the central device.",
+              "self_defense_delay": "How long nobody must be at home before self defense closes the covers.",
               "self_defense_all": "Also covers without an open window."
             }
           },
@@ -586,6 +606,9 @@
         "data_description": {
           "shading_mode": "Off by default. Always, or only when someone / nobody is at home.",
           "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.",
+          "shading_brightness_start": "Shading starts once the brightness (shading brightness sensor) is at least this value for the wait before shading.",
+          "shading_brightness_end": "Shading ends once the brightness is below this value for the wait before ending. Lower than the start value, so it does not switch back and forth.",
+          "shading_temp_out_min": "Shading only from this outdoor temperature. Empty: at any temperature.",
           "shading_end_open": "Off: the cover stays at the shading position until the evening."
         },
         "sections": {
@@ -606,6 +629,7 @@
               "shading_azimuth_start": "Compass degrees: 90 east, 180 south, 270 west. The window faces the range between these values.",
               "window_azimuth": "Direction the window faces (0 north, 90 east, 180 south, 270 west), for the automatic slat angle. Empty: middle of the sun direction range.",
               "sun_depth": "How far direct sun may fall over the floor. With window sill and window height (per cover) the shading goes only as far down as needed: a high sun leaves most of the window open. Never below the shading position. Empty: off.",
+              "shading_end_sun_leaves": "On: shading ends at once when the sun leaves the direction or elevation range of the window. Off: only after the wait before ending.",
               "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.",
               "shading_low_sun_brightness": "Brightness from which a low sun shades."
             }
@@ -648,6 +672,7 @@
               "shading_temp_in_min": "Empty = not used.",
               "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.",
               "shading_temp_hysteresis": "Shading ends only below the threshold minus this value.",
+              "shading_weather_conditions": "Shading only with one of these conditions of the weather entity (e.g. sunny). Empty: with every weather.",
               "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.",
               "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.",
               "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.",
@@ -667,6 +692,8 @@
             "data_description": {
               "glare": "Lower the cover to the glare position when bright sun shines on the window, whatever the temperature, also in winter. Only by day, not while nobody is at home.",
               "glare_brightness_start": "Without a brightness sensor a sunny weather decides.",
+              "glare_brightness_end": "Glare protection ends below this brightness. Lower than its start value.",
+              "glare_delay_start": "Glare protection starts once the condition has held this long.",
               "glare_delay_end": "It ends at once when the sun leaves the window."
             }
           },
@@ -692,7 +719,10 @@
             },
             "data_description": {
               "shading_time_start": "Empty = the whole day.",
-              "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used."
+              "shading_time_end": "Shading only until this time of day. Empty = no end time.",
+              "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.",
+              "shading_delay_start": "The start conditions must hold this long before the cover goes to the shading position (no drive for a single bright minute).",
+              "shading_delay_end": "The end conditions must hold this long before shading ends (a passing cloud does not open the cover)."
             }
           },
           "expert": {
@@ -730,7 +760,13 @@
           "tilt_privacy": "Slats for privacy"
         },
         "data_description": {
-          "tilt_sleep": "Empty = slats when closed."
+          "tilt_open": "Slat position in % while the cover is open.",
+          "tilt_closed": "Slat position in % while the cover is closed.",
+          "tilt_sleep": "Empty = slats when closed.",
+          "tilt_ventilate": "Slat position in % in the ventilation position.",
+          "tilt_comfort": "Slat position in % in the comfort position.",
+          "tilt_shading": "Slat position in % while shading; with sun tracking the start value.",
+          "tilt_privacy": "Slat position in % in the privacy position."
         },
         "sections": {
           "sun": {
@@ -764,7 +800,10 @@
             },
             "data_description": {
               "tilt_mode": "Position then slats after the wait, when the cover stands still, or slats first (e.g. Z-Wave).",
-              "tilt_timeout": "After this time the slats are set even if no standstill was reported."
+              "tilt_delay": "Wait after the position drive before the slats are set (for blinds that only accept one command at a time).",
+              "tilt_timeout": "After this time the slats are set even if no standstill was reported.",
+              "tilt_close_first": "Close the slats first, then turn them to the new angle: some blinds reach the angle only from closed.",
+              "tilt_tolerance": "Slats within this many % of the target count as reached; no new command."
             }
           }
         }
@@ -800,8 +839,10 @@
           "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).",
           "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.",
           "wind_protection": "Drives to the wind position.",
+          "wind_threshold": "Wind protection from this wind speed (wind sensor, page Sensors), in its unit.",
           "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.",
           "frost_mode": "Needs the outdoor temperature (page Sensors).",
+          "frost_temp": "Frost protection below this outdoor temperature, so the cover cannot freeze to the frame. What it does depends on the frost protection mode (soft, no drives in the morning or in the afternoon, no drives at all).",
           "rain_protection": "Drives to the waterdrop protection position.",
           "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.",
           "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing."
@@ -852,6 +893,7 @@
               "rain_hysteresis": "Rain ends only at or below the threshold minus this value.",
               "rain_delay_end": "Minutes without rain before the cover goes back.",
               "wind_hysteresis": "Wind ends only below the threshold minus this value.",
+              "wind_delay_start": "The wind must stay above the threshold this long before the protection starts. 0: at the first gust.",
               "wind_delay_end": "Minutes with calm wind before the cover goes back.",
               "frost_hysteresis": "Frost ends only above the threshold plus this value.",
               "rain_delay_start": "Minutes."
@@ -886,6 +928,7 @@
             "data_description": {
               "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.",
               "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.",
+              "advent_end": "When the Advent mode ends: Epiphany (6 January), Candlemas (2 February) or a date.",
               "advent_end_date": "Only with \"Advent mode until\" = Own day, e.g. 15.1. May be in the new year."
             }
           },
@@ -899,6 +942,8 @@
             },
             "data_description": {
               "summer_no_close": "In summer (period below) the evening drive and privacy do not close. Sleep, self defense and protections still close.",
+              "summer_start": "Start of the summer time of the year, as day and month (e.g. 1.5.).",
+              "summer_end": "End of the summer time of the year, as day and month (e.g. 30.9.).",
               "holiday_shift": "With the switch Holiday on, the morning and the evening drive shift every day by a random number of minutes, different for every cover and the same after a restart. 0: no shift."
             }
           },
@@ -991,7 +1036,11 @@
           "condition_shading": "Condition for shading"
         },
         "data_description": {
-          "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected."
+          "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.",
+          "condition_open": "The automatic opening drives only when it is true (in addition to the condition for all drives).",
+          "condition_close": "The automatic closing drives only when it is true (in addition to the condition for all drives).",
+          "condition_ventilate": "Ventilation only when it is true.",
+          "condition_shading": "Shading only when it is true."
         },
         "sections": {
           "actions": {
@@ -1006,6 +1055,7 @@
             "data_description": {
               "action_drive": "Variables: position, reason.",
               "action_manual": "Variable: position.",
+              "action_override_end": "Runs when a manual override ends (by time, button or the next drive).",
               "action_rain_window": "Once per rain with an open window, e.g. a notification.",
               "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection)."
             }
@@ -1176,12 +1226,12 @@
           "data_description": {
             "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.\n↳ {inh_up_mode}",
             "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.\n↳ {inh_down_mode}",
-            "time_up_early_workday": "↳ {inh_time_up_early_workday}",
-            "time_up_late_workday": "↳ {inh_time_up_late_workday}",
+            "time_up_early_workday": "On workdays the cover opens at this time (mode Time), with Sun, Brightness or an entity never earlier.\n↳ {inh_time_up_early_workday}",
+            "time_up_late_workday": "On workdays the cover opens at the latest at this time, also when the sun event or the brightness has not come yet.\n↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_early_free}",
             "time_up_late_free": "Empty: “Latest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_late_free}",
-            "time_down_early_workday": "↳ {inh_time_down_early_workday}",
-            "time_down_late_workday": "↳ {inh_time_down_late_workday}",
+            "time_down_early_workday": "On workdays the cover closes at this time (mode Time), with Sun, Brightness or an entity never earlier.\n↳ {inh_time_down_early_workday}",
+            "time_down_late_workday": "On workdays the cover closes at the latest at this time, also when it is still bright.\n↳ {inh_time_down_late_workday}",
             "time_down_early_free": "Empty: “Earliest closing on workdays” of the same level, then the inherited value.\n↳ {inh_time_down_early_free}",
             "time_down_late_free": "Empty: “Latest closing on workdays” of the same level, then the inherited value.\n↳ {inh_time_down_late_free}"
           },
@@ -1197,8 +1247,8 @@
                 "offset_down": "Offset in the evening"
               },
               "data_description": {
-                "twilight_up": "↳ {inh_twilight_up}",
-                "twilight_down": "↳ {inh_twilight_down}",
+                "twilight_up": "Only for the mode Sun: which sun event opens the cover. The earliest is the astronomical twilight, the latest the golden hour. Own sun elevation: the field \"Own sun elevation in the morning\".\n↳ {inh_twilight_up}",
+                "twilight_down": "Only for the mode Sun: which sun event closes the cover. The earliest is the golden hour, the latest the astronomical twilight. Own sun elevation: the field \"Own sun elevation in the evening\".\n↳ {inh_twilight_down}",
                 "horizon_up": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_up}",
                 "horizon_down": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_down}",
                 "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.\n↳ {inh_offset_up}",
@@ -1332,11 +1382,11 @@
             "pos_shading": "Shading position"
           },
           "data_description": {
-            "pos_open": "↳ {inh_pos_open}",
-            "pos_closed": "↳ {inh_pos_closed}",
+            "pos_open": "Position for open in % (100 = fully open). Less, e.g. 90, if the cover should not run to the end stop.\n↳ {inh_pos_open}",
+            "pos_closed": "Position for closed in % (0 = fully closed). A little more, e.g. 5, leaves the slits of the slats open.\n↳ {inh_pos_closed}",
             "pos_sleep": "While residents sleep. Empty: “Closed position” of the same level, then the inherited value.\n↳ {inh_pos_sleep}",
-            "pos_ventilate": "↳ {inh_pos_ventilate}",
-            "pos_shading": "↳ {inh_pos_shading}"
+            "pos_ventilate": "Position while a window is open or tilted and the cover would otherwise be lower.\n↳ {inh_pos_ventilate}",
+            "pos_shading": "Position while the sun shines on the window and shading is active.\n↳ {inh_pos_shading}"
           },
           "sections": {
             "more": {
@@ -1355,7 +1405,7 @@
                 "pos_comfort": "Used for a fully open window while the switch Comfort is on.\n↳ {inh_pos_comfort}",
                 "pos_shading_alt": "Used while the entity for the alternative position (page Shading) is on. Empty: “Shading position” of the same level, then the inherited value.\n↳ {inh_pos_shading_alt}",
                 "pos_glare": "Position during glare protection.\n↳ {inh_pos_glare}",
-                "pos_privacy": "↳ {inh_pos_privacy}",
+                "pos_privacy": "Position for privacy in the evening, before the evening drive closes the cover (page Privacy).\n↳ {inh_pos_privacy}",
                 "pos_privacy_up": "Empty: “Privacy position (evening)” of the same level, then the inherited value.\n↳ {inh_pos_privacy_up}",
                 "pos_night": "In the evening the cover first goes to the closed position, later (night position from, or the entity) to this position. Empty = off.\n↳ {inh_pos_night}",
                 "pos_advent": "With Advent the cover closes in the evening only down to here instead of waiting. Empty = wait as before.\n↳ {inh_pos_advent}",
@@ -1485,7 +1535,7 @@
           },
           "data_description": {
             "override_blocks": "These drives wait until the override ends.\n↳ {inh_override_blocks}",
-            "override_reset": "↳ {inh_override_reset}",
+            "override_reset": "When ASC takes over again after a drive by hand: after a duration, at a fixed time, at the next scheduled drive, or only with the button End manual override.\n↳ {inh_override_reset}",
             "override_minutes": "Used with \"after a duration\".\n↳ {inh_override_minutes}",
             "override_reset_time": "Used with \"at a fixed time\".\n↳ {inh_override_reset_time}",
             "override_return": "When the override ends the cover drives to its current target.\n↳ {inh_override_return}",
@@ -1509,12 +1559,12 @@
           },
           "data_description": {
             "light_logic": "Only for the mode \"Brightness and sun elevation\".\n↳ {inh_light_logic}",
-            "brightness_up": "↳ {inh_brightness_up}",
-            "brightness_down": "↳ {inh_brightness_down}",
+            "brightness_up": "Modes Brightness: the cover opens once the brightness sensor (page Sensors) reaches this value, between the earliest and the latest opening time.\n↳ {inh_brightness_up}",
+            "brightness_down": "Modes Brightness: the cover closes once the brightness falls to this value, between the earliest and the latest closing time.\n↳ {inh_brightness_down}",
             "brightness_duration": "Against short changes, e.g. clouds or headlights.\n↳ {inh_brightness_duration}",
             "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.\n↳ {inh_elevation_source}",
-            "elevation_up": "↳ {inh_elevation_up}",
-            "elevation_down": "↳ {inh_elevation_down}",
+            "elevation_up": "Modes Sun elevation: the cover opens once the sun is this high. With a threshold sensor: the offset to its value.\n↳ {inh_elevation_up}",
+            "elevation_down": "Modes Sun elevation: the cover closes once the sun is this low. With a threshold sensor: the offset to its value.\n↳ {inh_elevation_down}",
             "elevation_sensor": "Sensor, number or input_number with a sun elevation in degrees.\n↳ {inh_elevation_sensor}"
           },
           "sections": {
@@ -1543,7 +1593,7 @@
             "window_preset": "Sets matching fields of this page: patio door (opens fully, does not go down while the door is open), vent window (ventilation position, no lock-out), protection only (no drive, only not down). Fields you set yourself win.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.\n↳ {inh_ventilate_enabled}",
             "lockout": "Soft or hard: the cover does not close while the door is open and closes when the door is closed. Hard also waits with rain and wind and can lock the actuator (page Special functions).\n↳ {inh_lockout}",
-            "lockout_tilted": "↳ {inh_lockout_tilted}"
+            "lockout_tilted": "On: a tilted door also counts as open for the lock-out protection. Off: only an open door.\n↳ {inh_lockout_tilted}"
           },
           "sections": {
             "behaviour": {
@@ -1624,8 +1674,8 @@
               },
               "data_description": {
                 "sleep_allow_open": "Open in the morning even if the residents still sleep.\n↳ {inh_sleep_allow_open}",
-                "sleep_allow_ventilate": "↳ {inh_sleep_allow_ventilate}",
-                "sleep_allow_shading": "↳ {inh_sleep_allow_shading}"
+                "sleep_allow_ventilate": "While the residents sleep, the cover may still go to the ventilation position at an open window.\n↳ {inh_sleep_allow_ventilate}",
+                "sleep_allow_shading": "While the residents sleep, shading may still drive the cover.\n↳ {inh_sleep_allow_shading}"
               }
             },
             "defense": {
@@ -1637,7 +1687,7 @@
               },
               "data_description": {
                 "self_defense_mode": "Closes covers with an open or tilted window when nobody is at home. Also needs the switch Self defense of the central device.\n↳ {inh_self_defense_mode}",
-                "self_defense_delay": "↳ {inh_self_defense_delay}",
+                "self_defense_delay": "How long nobody must be at home before self defense closes the covers.\n↳ {inh_self_defense_delay}",
                 "self_defense_all": "Also covers without an open window.\n↳ {inh_self_defense_all}"
               }
             },
@@ -1669,9 +1719,9 @@
           "data_description": {
             "shading_mode": "Off by default. Always, or only when someone / nobody is at home.\n↳ {inh_shading_mode}",
             "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.\n↳ {inh_shading_strategy}",
-            "shading_brightness_start": "↳ {inh_shading_brightness_start}",
-            "shading_brightness_end": "↳ {inh_shading_brightness_end}",
-            "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
+            "shading_brightness_start": "Shading starts once the brightness (shading brightness sensor) is at least this value for the wait before shading.\n↳ {inh_shading_brightness_start}",
+            "shading_brightness_end": "Shading ends once the brightness is below this value for the wait before ending. Lower than the start value, so it does not switch back and forth.\n↳ {inh_shading_brightness_end}",
+            "shading_temp_out_min": "Shading only from this outdoor temperature. Empty: at any temperature.\n↳ {inh_shading_temp_out_min}",
             "shading_end_open": "Off: the cover stays at the shading position until the evening.\n↳ {inh_shading_end_open}"
           },
           "sections": {
@@ -1695,7 +1745,7 @@
                 "shading_elevation_max": "↳ {inh_shading_elevation_max}",
                 "window_azimuth": "Direction the window faces (0 north, 90 east, 180 south, 270 west), for the automatic slat angle. Empty: middle of the sun direction range.\n↳ {inh_window_azimuth}",
                 "sun_depth": "How far direct sun may fall over the floor. With window sill and window height (per cover) the shading goes only as far down as needed: a high sun leaves most of the window open. Never below the shading position. Empty: off.\n↳ {inh_sun_depth}",
-                "shading_end_sun_leaves": "↳ {inh_shading_end_sun_leaves}",
+                "shading_end_sun_leaves": "On: shading ends at once when the sun leaves the direction or elevation range of the window. Off: only after the wait before ending.\n↳ {inh_shading_end_sun_leaves}",
                 "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.\n↳ {inh_shading_low_sun_elevation}",
                 "shading_low_sun_brightness": "Brightness from which a low sun shades.\n↳ {inh_shading_low_sun_brightness}"
               }
@@ -1738,7 +1788,7 @@
                 "shading_temp_in_min": "Empty = not used.\n↳ {inh_shading_temp_in_min}",
                 "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.\n↳ {inh_shading_forecast_min}",
                 "shading_temp_hysteresis": "Shading ends only below the threshold minus this value.\n↳ {inh_shading_temp_hysteresis}",
-                "shading_weather_conditions": "↳ {inh_shading_weather_conditions}",
+                "shading_weather_conditions": "Shading only with one of these conditions of the weather entity (e.g. sunny). Empty: with every weather.\n↳ {inh_shading_weather_conditions}",
                 "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.\n↳ {inh_heat_protection_temp}",
                 "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.\n↳ {inh_hot_day}",
                 "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.\n↳ {inh_hot_day_temp}",
@@ -1758,8 +1808,8 @@
               "data_description": {
                 "glare": "Lower the cover to the glare position when bright sun shines on the window, whatever the temperature, also in winter. Only by day, not while nobody is at home.\n↳ {inh_glare}",
                 "glare_brightness_start": "Without a brightness sensor a sunny weather decides.\n↳ {inh_glare_brightness_start}",
-                "glare_brightness_end": "↳ {inh_glare_brightness_end}",
-                "glare_delay_start": "↳ {inh_glare_delay_start}",
+                "glare_brightness_end": "Glare protection ends below this brightness. Lower than its start value.\n↳ {inh_glare_brightness_end}",
+                "glare_delay_start": "Glare protection starts once the condition has held this long.\n↳ {inh_glare_delay_start}",
                 "glare_delay_end": "It ends at once when the sun leaves the window.\n↳ {inh_glare_delay_end}"
               }
             },
@@ -1785,10 +1835,10 @@
               },
               "data_description": {
                 "shading_time_start": "Empty = the whole day.\n↳ {inh_shading_time_start}",
-                "shading_time_end": "↳ {inh_shading_time_end}",
+                "shading_time_end": "Shading only until this time of day. Empty = no end time.\n↳ {inh_shading_time_end}",
                 "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.\n↳ {inh_shading_time_slots}",
-                "shading_delay_start": "↳ {inh_shading_delay_start}",
-                "shading_delay_end": "↳ {inh_shading_delay_end}"
+                "shading_delay_start": "The start conditions must hold this long before the cover goes to the shading position (no drive for a single bright minute).\n↳ {inh_shading_delay_start}",
+                "shading_delay_end": "The end conditions must hold this long before shading ends (a passing cloud does not open the cover).\n↳ {inh_shading_delay_end}"
               }
             },
             "expert": {
@@ -1828,13 +1878,13 @@
             "tilt_privacy": "Slats for privacy"
           },
           "data_description": {
-            "tilt_open": "↳ {inh_tilt_open}",
-            "tilt_closed": "↳ {inh_tilt_closed}",
+            "tilt_open": "Slat position in % while the cover is open.\n↳ {inh_tilt_open}",
+            "tilt_closed": "Slat position in % while the cover is closed.\n↳ {inh_tilt_closed}",
             "tilt_sleep": "Empty = slats when closed.\n↳ {inh_tilt_sleep}",
-            "tilt_ventilate": "↳ {inh_tilt_ventilate}",
-            "tilt_comfort": "↳ {inh_tilt_comfort}",
-            "tilt_shading": "↳ {inh_tilt_shading}",
-            "tilt_privacy": "↳ {inh_tilt_privacy}"
+            "tilt_ventilate": "Slat position in % in the ventilation position.\n↳ {inh_tilt_ventilate}",
+            "tilt_comfort": "Slat position in % in the comfort position.\n↳ {inh_tilt_comfort}",
+            "tilt_shading": "Slat position in % while shading; with sun tracking the start value.\n↳ {inh_tilt_shading}",
+            "tilt_privacy": "Slat position in % in the privacy position.\n↳ {inh_tilt_privacy}"
           },
           "sections": {
             "sun": {
@@ -1868,10 +1918,10 @@
               },
               "data_description": {
                 "tilt_mode": "Position then slats after the wait, when the cover stands still, or slats first (e.g. Z-Wave).\n↳ {inh_tilt_mode}",
-                "tilt_delay": "↳ {inh_tilt_delay}",
+                "tilt_delay": "Wait after the position drive before the slats are set (for blinds that only accept one command at a time).\n↳ {inh_tilt_delay}",
                 "tilt_timeout": "After this time the slats are set even if no standstill was reported.\n↳ {inh_tilt_timeout}",
-                "tilt_close_first": "↳ {inh_tilt_close_first}",
-                "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+                "tilt_close_first": "Close the slats first, then turn them to the new angle: some blinds reach the angle only from closed.\n↳ {inh_tilt_close_first}",
+                "tilt_tolerance": "Slats within this many % of the target count as reached; no new command.\n↳ {inh_tilt_tolerance}"
               }
             }
           }
@@ -1907,10 +1957,10 @@
             "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
             "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
-            "wind_threshold": "↳ {inh_wind_threshold}",
+            "wind_threshold": "Wind protection from this wind speed (wind sensor, page Sensors), in its unit.\n↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
             "frost_mode": "Needs the outdoor temperature (page Sensors).\n↳ {inh_frost_mode}",
-            "frost_temp": "↳ {inh_frost_temp}",
+            "frost_temp": "Frost protection below this outdoor temperature, so the cover cannot freeze to the frame. What it does depends on the frost protection mode (soft, no drives in the morning or in the afternoon, no drives at all).\n↳ {inh_frost_temp}",
             "rain_protection": "Drives to the waterdrop protection position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
             "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
@@ -1953,7 +2003,7 @@
                 "rain_hysteresis": "Rain ends only at or below the threshold minus this value.\n↳ {inh_rain_hysteresis}",
                 "rain_delay_end": "Minutes without rain before the cover goes back.\n↳ {inh_rain_delay_end}",
                 "wind_hysteresis": "Wind ends only below the threshold minus this value.\n↳ {inh_wind_hysteresis}",
-                "wind_delay_start": "↳ {inh_wind_delay_start}",
+                "wind_delay_start": "The wind must stay above the threshold this long before the protection starts. 0: at the first gust.\n↳ {inh_wind_delay_start}",
                 "wind_delay_end": "Minutes with calm wind before the cover goes back.\n↳ {inh_wind_delay_end}",
                 "frost_hysteresis": "Frost ends only above the threshold plus this value.\n↳ {inh_frost_hysteresis}",
                 "rain_delay_start": "Minutes.\n↳ {inh_rain_delay_start}"
@@ -1988,7 +2038,7 @@
               "data_description": {
                 "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
                 "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.\n↳ {inh_advent_start_date}",
-                "advent_end": "↳ {inh_advent_end}",
+                "advent_end": "When the Advent mode ends: Epiphany (6 January), Candlemas (2 February) or a date.\n↳ {inh_advent_end}",
                 "advent_end_date": "Only with \"Advent mode until\" = Own day, e.g. 15.1. May be in the new year.\n↳ {inh_advent_end_date}"
               }
             },
@@ -2066,10 +2116,10 @@
           },
           "data_description": {
             "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.\n↳ {inh_condition_all}",
-            "condition_open": "↳ {inh_condition_open}",
-            "condition_close": "↳ {inh_condition_close}",
-            "condition_ventilate": "↳ {inh_condition_ventilate}",
-            "condition_shading": "↳ {inh_condition_shading}"
+            "condition_open": "The automatic opening drives only when it is true (in addition to the condition for all drives).\n↳ {inh_condition_open}",
+            "condition_close": "The automatic closing drives only when it is true (in addition to the condition for all drives).\n↳ {inh_condition_close}",
+            "condition_ventilate": "Ventilation only when it is true.\n↳ {inh_condition_ventilate}",
+            "condition_shading": "Shading only when it is true.\n↳ {inh_condition_shading}"
           },
           "sections": {
             "actions": {
@@ -2084,7 +2134,7 @@
               "data_description": {
                 "action_drive": "Variables: position, reason.\n↳ {inh_action_drive}",
                 "action_manual": "Variable: position.\n↳ {inh_action_manual}",
-                "action_override_end": "↳ {inh_action_override_end}",
+                "action_override_end": "Runs when a manual override ends (by time, button or the next drive).\n↳ {inh_action_override_end}",
                 "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}",
                 "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
               }
@@ -2214,12 +2264,12 @@
           "data_description": {
             "up_mode": "Time: at the earliest opening time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the start of the first block of the weekday. Not by ASC: no morning drive; the day still runs from sunrise for shading and privacy, after shading by day the cover goes back up.\n↳ {inh_up_mode}",
             "down_mode": "Time: at the earliest closing time. Sun: at the sun event. Entity: at the time of the entity. Schedule helper: at the end of the last block of the weekday. Not by ASC: no evening drive.\n↳ {inh_down_mode}",
-            "time_up_early_workday": "↳ {inh_time_up_early_workday}",
-            "time_up_late_workday": "↳ {inh_time_up_late_workday}",
+            "time_up_early_workday": "On workdays the cover opens at this time (mode Time), with Sun, Brightness or an entity never earlier.\n↳ {inh_time_up_early_workday}",
+            "time_up_late_workday": "On workdays the cover opens at the latest at this time, also when the sun event or the brightness has not come yet.\n↳ {inh_time_up_late_workday}",
             "time_up_early_free": "Empty: “Earliest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_early_free}",
             "time_up_late_free": "Empty: “Latest opening on workdays” of the same level, then the inherited value.\n↳ {inh_time_up_late_free}",
-            "time_down_early_workday": "↳ {inh_time_down_early_workday}",
-            "time_down_late_workday": "↳ {inh_time_down_late_workday}",
+            "time_down_early_workday": "On workdays the cover closes at this time (mode Time), with Sun, Brightness or an entity never earlier.\n↳ {inh_time_down_early_workday}",
+            "time_down_late_workday": "On workdays the cover closes at the latest at this time, also when it is still bright.\n↳ {inh_time_down_late_workday}",
             "time_down_early_free": "Empty: “Earliest closing on workdays” of the same level, then the inherited value.\n↳ {inh_time_down_early_free}",
             "time_down_late_free": "Empty: “Latest closing on workdays” of the same level, then the inherited value.\n↳ {inh_time_down_late_free}"
           },
@@ -2235,8 +2285,8 @@
                 "offset_down": "Offset in the evening"
               },
               "data_description": {
-                "twilight_up": "↳ {inh_twilight_up}",
-                "twilight_down": "↳ {inh_twilight_down}",
+                "twilight_up": "Only for the mode Sun: which sun event opens the cover. The earliest is the astronomical twilight, the latest the golden hour. Own sun elevation: the field \"Own sun elevation in the morning\".\n↳ {inh_twilight_up}",
+                "twilight_down": "Only for the mode Sun: which sun event closes the cover. The earliest is the golden hour, the latest the astronomical twilight. Own sun elevation: the field \"Own sun elevation in the evening\".\n↳ {inh_twilight_down}",
                 "horizon_up": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_up}",
                 "horizon_down": "Only used with \"Own sun elevation\".\n↳ {inh_horizon_down}",
                 "offset_up": "Minutes added to the sun event, the time of the entity (alarm) or the schedule helper; negative = earlier.\n↳ {inh_offset_up}",
@@ -2308,11 +2358,11 @@
             "invert": "Invert direction"
           },
           "data_description": {
-            "pos_open": "↳ {inh_pos_open}",
-            "pos_closed": "↳ {inh_pos_closed}",
+            "pos_open": "Position for open in % (100 = fully open). Less, e.g. 90, if the cover should not run to the end stop.\n↳ {inh_pos_open}",
+            "pos_closed": "Position for closed in % (0 = fully closed). A little more, e.g. 5, leaves the slits of the slats open.\n↳ {inh_pos_closed}",
             "pos_sleep": "While residents sleep. Empty: “Closed position” of the same level, then the inherited value.\n↳ {inh_pos_sleep}",
-            "pos_ventilate": "↳ {inh_pos_ventilate}",
-            "pos_shading": "↳ {inh_pos_shading}",
+            "pos_ventilate": "Position while a window is open or tilted and the cover would otherwise be lower.\n↳ {inh_pos_ventilate}",
+            "pos_shading": "Position while the sun shines on the window and shading is active.\n↳ {inh_pos_shading}",
             "cover_type": "Brings matching values, as long as you do not set them on the cover yourself:\n- Window: as set.\n- Window / Door ground floor: self defense also with the window closed.\n- Roof window: waterdrop and rain protection.\n- Door / Door ground floor: like the preset Terrace door (lockout protection, ventilate = fully open).\n- Blind: only here there is the page Slats.\n- Awning: extends for shading and retracts otherwise, at night, with wind, rain and frost; in no group.\n- Curtain: no rain, waterdrop, wind, frost and self defense.\n↳ {inh_cover_type}",
             "invert": "For covers that report 0 % as open.\n↳ {inh_invert}"
           },
@@ -2335,7 +2385,7 @@
                 "pos_comfort": "Used for a fully open window while the switch Comfort is on.\n↳ {inh_pos_comfort}",
                 "pos_shading_alt": "Used while the entity for the alternative position (page Shading) is on. Empty: “Shading position” of the same level, then the inherited value.\n↳ {inh_pos_shading_alt}",
                 "pos_glare": "Position during glare protection.\n↳ {inh_pos_glare}",
-                "pos_privacy": "↳ {inh_pos_privacy}",
+                "pos_privacy": "Position for privacy in the evening, before the evening drive closes the cover (page Privacy).\n↳ {inh_pos_privacy}",
                 "pos_privacy_up": "Empty: “Privacy position (evening)” of the same level, then the inherited value.\n↳ {inh_pos_privacy_up}",
                 "pos_night": "In the evening the cover first goes to the closed position, later (night position from, or the entity) to this position. Empty = off.\n↳ {inh_pos_night}",
                 "pos_advent": "With Advent the cover closes in the evening only down to here instead of waiting. Empty = wait as before.\n↳ {inh_pos_advent}",
@@ -2536,7 +2586,7 @@
           },
           "data_description": {
             "override_blocks": "These drives wait until the override ends.\n↳ {inh_override_blocks}",
-            "override_reset": "↳ {inh_override_reset}",
+            "override_reset": "When ASC takes over again after a drive by hand: after a duration, at a fixed time, at the next scheduled drive, or only with the button End manual override.\n↳ {inh_override_reset}",
             "override_minutes": "Used with \"after a duration\".\n↳ {inh_override_minutes}",
             "override_reset_time": "Used with \"at a fixed time\".\n↳ {inh_override_reset_time}",
             "override_return": "When the override ends the cover drives to its current target.\n↳ {inh_override_return}",
@@ -2562,7 +2612,7 @@
             "window_preset": "Sets matching fields of this page: patio door (opens fully, does not go down while the door is open), vent window (ventilation position, no lock-out), protection only (no drive, only not down). Fields you set yourself win.\n↳ {inh_window_preset}",
             "ventilate_enabled": "Drive to the ventilation position when the window is tilted or open.\n↳ {inh_ventilate_enabled}",
             "lockout": "Soft or hard: the cover does not close while the door is open and closes when the door is closed. Hard also waits with rain and wind and can lock the actuator (page Special functions).\n↳ {inh_lockout}",
-            "lockout_tilted": "↳ {inh_lockout_tilted}"
+            "lockout_tilted": "On: a tilted door also counts as open for the lock-out protection. Off: only an open door.\n↳ {inh_lockout_tilted}"
           },
           "title": "Window contacts",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
@@ -2611,12 +2661,12 @@
           },
           "data_description": {
             "light_logic": "Only for the mode \"Brightness and sun elevation\".\n↳ {inh_light_logic}",
-            "brightness_up": "↳ {inh_brightness_up}",
-            "brightness_down": "↳ {inh_brightness_down}",
+            "brightness_up": "Modes Brightness: the cover opens once the brightness sensor (page Sensors) reaches this value, between the earliest and the latest opening time.\n↳ {inh_brightness_up}",
+            "brightness_down": "Modes Brightness: the cover closes once the brightness falls to this value, between the earliest and the latest closing time.\n↳ {inh_brightness_down}",
             "brightness_duration": "Against short changes, e.g. clouds or headlights.\n↳ {inh_brightness_duration}",
             "elevation_source": "Fixed: the values below. Sensor: the value of the sensor. Sensor + offset: sensor value plus the values below.\n↳ {inh_elevation_source}",
-            "elevation_up": "↳ {inh_elevation_up}",
-            "elevation_down": "↳ {inh_elevation_down}",
+            "elevation_up": "Modes Sun elevation: the cover opens once the sun is this high. With a threshold sensor: the offset to its value.\n↳ {inh_elevation_up}",
+            "elevation_down": "Modes Sun elevation: the cover closes once the sun is this low. With a threshold sensor: the offset to its value.\n↳ {inh_elevation_down}",
             "elevation_sensor": "Sensor, number or input_number with a sun elevation in degrees.\n↳ {inh_elevation_sensor}"
           },
           "sections": {
@@ -2685,8 +2735,8 @@
               },
               "data_description": {
                 "sleep_allow_open": "Open in the morning even if the residents still sleep.\n↳ {inh_sleep_allow_open}",
-                "sleep_allow_ventilate": "↳ {inh_sleep_allow_ventilate}",
-                "sleep_allow_shading": "↳ {inh_sleep_allow_shading}"
+                "sleep_allow_ventilate": "While the residents sleep, the cover may still go to the ventilation position at an open window.\n↳ {inh_sleep_allow_ventilate}",
+                "sleep_allow_shading": "While the residents sleep, shading may still drive the cover.\n↳ {inh_sleep_allow_shading}"
               }
             },
             "defense": {
@@ -2698,7 +2748,7 @@
               },
               "data_description": {
                 "self_defense_mode": "Closes covers with an open or tilted window when nobody is at home. Also needs the switch Self defense of the central device.\n↳ {inh_self_defense_mode}",
-                "self_defense_delay": "↳ {inh_self_defense_delay}",
+                "self_defense_delay": "How long nobody must be at home before self defense closes the covers.\n↳ {inh_self_defense_delay}",
                 "self_defense_all": "Also covers without an open window.\n↳ {inh_self_defense_all}"
               }
             },
@@ -2729,13 +2779,13 @@
           },
           "data_description": {
             "tilt_entity": "Separate cover entity for the slats. Empty = this cover.\n↳ {inh_tilt_entity}",
-            "tilt_open": "↳ {inh_tilt_open}",
-            "tilt_closed": "↳ {inh_tilt_closed}",
+            "tilt_open": "Slat position in % while the cover is open.\n↳ {inh_tilt_open}",
+            "tilt_closed": "Slat position in % while the cover is closed.\n↳ {inh_tilt_closed}",
             "tilt_sleep": "Empty = slats when closed.\n↳ {inh_tilt_sleep}",
-            "tilt_ventilate": "↳ {inh_tilt_ventilate}",
-            "tilt_comfort": "↳ {inh_tilt_comfort}",
-            "tilt_shading": "↳ {inh_tilt_shading}",
-            "tilt_privacy": "↳ {inh_tilt_privacy}"
+            "tilt_ventilate": "Slat position in % in the ventilation position.\n↳ {inh_tilt_ventilate}",
+            "tilt_comfort": "Slat position in % in the comfort position.\n↳ {inh_tilt_comfort}",
+            "tilt_shading": "Slat position in % while shading; with sun tracking the start value.\n↳ {inh_tilt_shading}",
+            "tilt_privacy": "Slat position in % in the privacy position.\n↳ {inh_tilt_privacy}"
           },
           "title": "Slats",
           "description": "Empty fields inherit. ↳ shows the inherited value.",
@@ -2771,10 +2821,10 @@
               },
               "data_description": {
                 "tilt_mode": "Position then slats after the wait, when the cover stands still, or slats first (e.g. Z-Wave).\n↳ {inh_tilt_mode}",
-                "tilt_delay": "↳ {inh_tilt_delay}",
+                "tilt_delay": "Wait after the position drive before the slats are set (for blinds that only accept one command at a time).\n↳ {inh_tilt_delay}",
                 "tilt_timeout": "After this time the slats are set even if no standstill was reported.\n↳ {inh_tilt_timeout}",
-                "tilt_close_first": "↳ {inh_tilt_close_first}",
-                "tilt_tolerance": "↳ {inh_tilt_tolerance}"
+                "tilt_close_first": "Close the slats first, then turn them to the new angle: some blinds reach the angle only from closed.\n↳ {inh_tilt_close_first}",
+                "tilt_tolerance": "Slats within this many % of the target count as reached; no new command.\n↳ {inh_tilt_tolerance}"
               }
             }
           }
@@ -2793,9 +2843,9 @@
           "data_description": {
             "shading_mode": "Off by default. Always, or only when someone / nobody is at home.\n↳ {inh_shading_mode}",
             "shading_strategy": "*By the conditions*: as before. *Smart*: shades only when it is warm: outside now at least *Smart: from temperature*, or forecast that warm today and the night not colder than *Smart: lowest at least*. Otherwise the cover stays open and the sun warms the room. Sun, brightness and the other conditions still apply.\n↳ {inh_shading_strategy}",
-            "shading_brightness_start": "↳ {inh_shading_brightness_start}",
-            "shading_brightness_end": "↳ {inh_shading_brightness_end}",
-            "shading_temp_out_min": "↳ {inh_shading_temp_out_min}",
+            "shading_brightness_start": "Shading starts once the brightness (shading brightness sensor) is at least this value for the wait before shading.\n↳ {inh_shading_brightness_start}",
+            "shading_brightness_end": "Shading ends once the brightness is below this value for the wait before ending. Lower than the start value, so it does not switch back and forth.\n↳ {inh_shading_brightness_end}",
+            "shading_temp_out_min": "Shading only from this outdoor temperature. Empty: at any temperature.\n↳ {inh_shading_temp_out_min}",
             "shading_end_open": "Off: the cover stays at the shading position until the evening.\n↳ {inh_shading_end_open}"
           },
           "sections": {
@@ -2825,7 +2875,7 @@
                 "horizon": "Points direction:elevation in degrees, e.g. 200:18, 230:25. Below the horizon the sun counts as not on the window. The button Sun has left the window adds a point.\n↳ {inh_horizon}",
                 "window_sill": "Height of the lower edge of the glass, for shading by the depth of the sun.\n↳ {inh_window_sill}",
                 "window_height": "Height of the glass.\n↳ {inh_window_height}",
-                "shading_end_sun_leaves": "↳ {inh_shading_end_sun_leaves}",
+                "shading_end_sun_leaves": "On: shading ends at once when the sun leaves the direction or elevation range of the window. Off: only after the wait before ending.\n↳ {inh_shading_end_sun_leaves}",
                 "shading_low_sun_elevation": "When the sun is lower, the low sun threshold applies, for shading and glare protection. Helps against a blinding evening sun although it is darker overall. Empty: off.\n↳ {inh_shading_low_sun_elevation}",
                 "shading_low_sun_brightness": "Brightness from which a low sun shades.\n↳ {inh_shading_low_sun_brightness}"
               }
@@ -2868,7 +2918,7 @@
                 "shading_temp_in_min": "Empty = not used.\n↳ {inh_shading_temp_in_min}",
                 "shading_forecast_min": "Empty = not used. From the forecast sensor or the daily forecast of the weather entity.\n↳ {inh_shading_forecast_min}",
                 "shading_temp_hysteresis": "Shading ends only below the threshold minus this value.\n↳ {inh_shading_temp_hysteresis}",
-                "shading_weather_conditions": "↳ {inh_shading_weather_conditions}",
+                "shading_weather_conditions": "Shading only with one of these conditions of the weather entity (e.g. sunny). Empty: with every weather.\n↳ {inh_shading_weather_conditions}",
                 "heat_protection_temp": "Shades from this outdoor temperature on, also without sun, and keeps it until the evening. Empty = off.\n↳ {inh_heat_protection_temp}",
                 "hot_day": "On a hot day the morning drive goes straight to the shading position instead of opening, as long as the sun will still shine on the window today. Nothing happens at night, so the rooms can cool down. Off by default.\n↳ {inh_hot_day}",
                 "hot_day_temp": "Forecast maximum temperature of today (forecast sensor or weather entity) from which a day counts as hot.\n↳ {inh_hot_day_temp}",
@@ -2888,8 +2938,8 @@
               "data_description": {
                 "glare": "Lower the cover to the glare position when bright sun shines on the window, whatever the temperature, also in winter. Only by day, not while nobody is at home.\n↳ {inh_glare}",
                 "glare_brightness_start": "Without a brightness sensor a sunny weather decides.\n↳ {inh_glare_brightness_start}",
-                "glare_brightness_end": "↳ {inh_glare_brightness_end}",
-                "glare_delay_start": "↳ {inh_glare_delay_start}",
+                "glare_brightness_end": "Glare protection ends below this brightness. Lower than its start value.\n↳ {inh_glare_brightness_end}",
+                "glare_delay_start": "Glare protection starts once the condition has held this long.\n↳ {inh_glare_delay_start}",
                 "glare_delay_end": "It ends at once when the sun leaves the window.\n↳ {inh_glare_delay_end}"
               }
             },
@@ -2915,10 +2965,10 @@
               },
               "data_description": {
                 "shading_time_start": "Empty = the whole day.\n↳ {inh_shading_time_start}",
-                "shading_time_end": "↳ {inh_shading_time_end}",
+                "shading_time_end": "Shading only until this time of day. Empty = no end time.\n↳ {inh_shading_time_end}",
                 "shading_time_slots": "Several windows, e.g. 09:00-13:00 14:00-18:00 (ASC_Shading_BetweenTheTime). Used instead of *from* / *until*. Empty = not used.\n↳ {inh_shading_time_slots}",
-                "shading_delay_start": "↳ {inh_shading_delay_start}",
-                "shading_delay_end": "↳ {inh_shading_delay_end}"
+                "shading_delay_start": "The start conditions must hold this long before the cover goes to the shading position (no drive for a single bright minute).\n↳ {inh_shading_delay_start}",
+                "shading_delay_end": "The end conditions must hold this long before shading ends (a passing cloud does not open the cover).\n↳ {inh_shading_delay_end}"
               }
             },
             "expert": {
@@ -2972,7 +3022,7 @@
               "data_description": {
                 "advent_start": "First Sunday of Advent (calculated every year) or a fixed day.\n↳ {inh_advent_start}",
                 "advent_start_date": "Only with \"Advent mode from\" = Own day, e.g. 1.12.\n↳ {inh_advent_start_date}",
-                "advent_end": "↳ {inh_advent_end}",
+                "advent_end": "When the Advent mode ends: Epiphany (6 January), Candlemas (2 February) or a date.\n↳ {inh_advent_end}",
                 "advent_end_date": "Only with \"Advent mode until\" = Own day, e.g. 15.1. May be in the new year.\n↳ {inh_advent_end_date}"
               }
             },
@@ -3111,10 +3161,10 @@
             "rain_window_lockout_min": "Lowest position of the rain protection while the lock-out protection is active (0 % = closed).\n↳ {inh_rain_window_lockout_min}",
             "rain_window_return": "Previous position: when it is dry again or the window is closed, the cover goes back to where it was before the rain protection, unless something else applies by now (other drive time, shading, manual drive ...). Target state: always the current target.\n↳ {inh_rain_window_return}",
             "wind_protection": "Drives to the wind position.\n↳ {inh_wind_protection}",
-            "wind_threshold": "↳ {inh_wind_threshold}",
+            "wind_threshold": "Wind protection from this wind speed (wind sensor, page Sensors), in its unit.\n↳ {inh_wind_threshold}",
             "wind_mode": "Only fully open or fully closed: a half open cover catches the wind. Nearest: the end nearest to what the other functions want now. A cover moved by hand in between goes back to an end.\n↳ {inh_wind_mode}",
             "frost_mode": "Needs the outdoor temperature (page Sensors).\n↳ {inh_frost_mode}",
-            "frost_temp": "↳ {inh_frost_temp}",
+            "frost_temp": "Frost protection below this outdoor temperature, so the cover cannot freeze to the frame. What it does depends on the frost protection mode (soft, no drives in the morning or in the afternoon, no drives at all).\n↳ {inh_frost_temp}",
             "rain_protection": "Drives to the waterdrop protection position.\n↳ {inh_rain_protection}",
             "rain_threshold": "Rain amount above this value. A binary sensor counts on as rain.\n↳ {inh_rain_threshold}",
             "rain_soon": "Only for a rain sensor with the states dry / soon / rain (e.g. \"Rain warning status\" of the DWD Precipitation integration): the waterdrop protection already drives at \"soon\", before the rain arrives. Off: \"soon\" changes nothing.\n↳ {inh_rain_soon}"
@@ -3157,7 +3207,7 @@
                 "rain_hysteresis": "Rain ends only at or below the threshold minus this value.\n↳ {inh_rain_hysteresis}",
                 "rain_delay_end": "Minutes without rain before the cover goes back.\n↳ {inh_rain_delay_end}",
                 "wind_hysteresis": "Wind ends only below the threshold minus this value.\n↳ {inh_wind_hysteresis}",
-                "wind_delay_start": "↳ {inh_wind_delay_start}",
+                "wind_delay_start": "The wind must stay above the threshold this long before the protection starts. 0: at the first gust.\n↳ {inh_wind_delay_start}",
                 "wind_delay_end": "Minutes with calm wind before the cover goes back.\n↳ {inh_wind_delay_end}",
                 "frost_hysteresis": "Frost ends only above the threshold plus this value.\n↳ {inh_frost_hysteresis}",
                 "rain_delay_start": "Minutes.\n↳ {inh_rain_delay_start}"
@@ -3177,10 +3227,10 @@
           },
           "data_description": {
             "condition_all": "Automatic drives only when it is true. Protections, force and service calls without rules are not affected.\n↳ {inh_condition_all}",
-            "condition_open": "↳ {inh_condition_open}",
-            "condition_close": "↳ {inh_condition_close}",
-            "condition_ventilate": "↳ {inh_condition_ventilate}",
-            "condition_shading": "↳ {inh_condition_shading}"
+            "condition_open": "The automatic opening drives only when it is true (in addition to the condition for all drives).\n↳ {inh_condition_open}",
+            "condition_close": "The automatic closing drives only when it is true (in addition to the condition for all drives).\n↳ {inh_condition_close}",
+            "condition_ventilate": "Ventilation only when it is true.\n↳ {inh_condition_ventilate}",
+            "condition_shading": "Shading only when it is true.\n↳ {inh_condition_shading}"
           },
           "sections": {
             "actions": {
@@ -3195,7 +3245,7 @@
               "data_description": {
                 "action_drive": "Variables: position, reason.\n↳ {inh_action_drive}",
                 "action_manual": "Variable: position.\n↳ {inh_action_manual}",
-                "action_override_end": "↳ {inh_action_override_end}",
+                "action_override_end": "Runs when a manual override ends (by time, button or the next drive).\n↳ {inh_action_override_end}",
                 "action_rain_window": "Once per rain with an open window, e.g. a notification.\n↳ {inh_action_rain_window}",
                 "action_lockout": "Runs on locking and unlocking (hard lock-out, switch *Hardware lock*). Variable locked: true or false. E.g. for the lock command of a Homematic actuator (ASC_LockOut_Cmd: inhibit, blocked, protection).\n↳ {inh_action_lockout}"
               }
