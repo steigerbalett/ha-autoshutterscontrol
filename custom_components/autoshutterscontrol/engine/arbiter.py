@@ -257,6 +257,8 @@ class Situation:
     # Shortly before the morning opening / evening closing (ASC_BlockingTime_before…)
     before_up: bool = False
     before_down: bool = False
+    # TV privacy ended and it kept the cover down: the cover may go back up
+    tv_return: bool = False
 
 
 @dataclass(frozen=True)
@@ -888,6 +890,15 @@ def decide(cfg: Mapping[str, Any], situation: Situation, wishes: Iterable[Wish |
             return _blocked(situation, wish, BLOCK_AT_TARGET)
         if wish.source == "tv" and current < wish.position:
             # TV privacy only closes: further down (by hand ...) stays
+            return _blocked(situation, wish, BLOCK_DIRECTION)
+        if (
+            situation.trigger == TRIGGER_TV
+            and not wish.bypass_rules
+            and not protective
+            and not situation.tv_return
+            and current < wish.position
+        ):
+            # Neither the start nor the end of TV privacy opens a cover that it did not close
             return _blocked(situation, wish, BLOCK_DIRECTION)
         if (
             not wish.bypass_rules

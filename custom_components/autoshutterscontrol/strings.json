@@ -983,11 +983,13 @@
             "name": "TV privacy",
             "data": {
               "pos_tv": "TV position",
+              "tv_return": "Go back up after TV privacy",
               "tv_brightness": "TV privacy below brightness",
               "tv_power": "TV on from power"
             },
             "data_description": {
-              "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.",
+              "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off: see Go back up after TV privacy.",
+              "tv_return": "When the TV is off, the cover goes back up to its target, but only if TV privacy closed it or kept it from opening. A cover closed by hand stays down. Off: TV privacy never opens; the cover stays down until the next drive of another function (e.g. in the morning).",
               "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.",
               "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use."
             }
@@ -2068,11 +2070,13 @@
               "name": "TV privacy",
               "data": {
                 "pos_tv": "TV position",
+                "tv_return": "Go back up after TV privacy",
                 "tv_brightness": "TV privacy below brightness",
                 "tv_power": "TV on from power"
               },
               "data_description": {
-                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.\n↳ {inh_pos_tv}",
+                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off: see Go back up after TV privacy.\n↳ {inh_pos_tv}",
+                "tv_return": "When the TV is off, the cover goes back up to its target, but only if TV privacy closed it or kept it from opening. A cover closed by hand stays down. Off: TV privacy never opens; the cover stays down until the next drive of another function (e.g. in the morning).\n↳ {inh_tv_return}",
                 "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
               }
@@ -3091,12 +3095,14 @@
               "data": {
                 "tv_entities": "TV entities",
                 "pos_tv": "TV position",
+                "tv_return": "Go back up after TV privacy",
                 "tv_brightness": "TV privacy below brightness",
                 "tv_power": "TV on from power"
               },
               "data_description": {
                 "tv_entities": "Media player (e.g. Android TV), switch, binary sensor or power sensor in W. While one is on in the dark, the cover goes to the TV position.\n↳ {inh_tv_entities}",
-                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off, the cover goes back to its target.\n↳ {inh_pos_tv}",
+                "pos_tv": "Where the cover goes while a TV is on in the dark, so nobody outside sees the screen. Empty = privacy position (evening). Only closes: a cover further down stays, a closing drive (evening, residents asleep) goes further down as usual. When the TV is off: see Go back up after TV privacy.\n↳ {inh_pos_tv}",
+                "tv_return": "When the TV is off, the cover goes back up to its target, but only if TV privacy closed it or kept it from opening. A cover closed by hand stays down. Off: TV privacy never opens; the cover stays down until the next drive of another function (e.g. in the morning).\n↳ {inh_tv_return}",
                 "tv_brightness": "TV privacy starts when the brightness (brightness sensors of the page Sensors) is at or below this value while a TV is on; it stays until the TV is off. 1000 lx: about where a bright screen outshines the reflection on the window pane. Without a brightness sensor: sun below 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "For a power sensor among the TV entities: the TV counts as on from this power. 20 W: well above standby (usually below 2 W), below every TV in use.\n↳ {inh_tv_power}"
               }
@@ -3625,6 +3631,7 @@
         "tv_brightness": "TV privacy below brightness",
         "tv_power": "TV on from power",
         "pos_tv": "TV position",
+        "tv_return": "Go back up after TV privacy",
         "wake_entity": "Alarm clock",
         "wake_minutes": "Open before the alarm",
         "wake_steps": "Steps",
@@ -4144,6 +4151,9 @@
       },
       "trigger_return": {
         "name": "Go back after the trigger"
+      },
+      "tv_return": {
+        "name": "Go back up after TV privacy"
       },
       "summer_no_close": {
         "name": "Do not close in summer"

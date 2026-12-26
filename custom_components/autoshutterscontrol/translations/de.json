@@ -983,11 +983,13 @@
             "name": "TV-Sichtschutz",
             "data": {
               "pos_tv": "TV-Position",
+              "tv_return": "Nach dem TV-Sichtschutz wieder hochfahren",
               "tv_brightness": "TV-Sichtschutz unter Helligkeit",
               "tv_power": "TV an ab Leistung"
             },
             "data_description": {
-              "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.",
+              "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Wenn der Fernseher aus ist: siehe Nach dem TV-Sichtschutz wieder hochfahren.",
+              "tv_return": "Ist der Fernseher aus, fährt der Rollladen wieder hoch in seinen Zielzustand, aber nur, wenn der TV-Sichtschutz ihn geschlossen oder am Öffnen gehindert hat. Ein von Hand geschlossener Rollladen bleibt unten. Aus: Der TV-Sichtschutz fährt nie nach oben; der Rollladen bleibt unten bis zur nächsten Fahrt einer anderen Funktion (z. B. morgens).",
               "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.",
               "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher."
             }
@@ -2068,11 +2070,13 @@
               "name": "TV-Sichtschutz",
               "data": {
                 "pos_tv": "TV-Position",
+                "tv_return": "Nach dem TV-Sichtschutz wieder hochfahren",
                 "tv_brightness": "TV-Sichtschutz unter Helligkeit",
                 "tv_power": "TV an ab Leistung"
               },
               "data_description": {
-                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.\n↳ {inh_pos_tv}",
+                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Wenn der Fernseher aus ist: siehe Nach dem TV-Sichtschutz wieder hochfahren.\n↳ {inh_pos_tv}",
+                "tv_return": "Ist der Fernseher aus, fährt der Rollladen wieder hoch in seinen Zielzustand, aber nur, wenn der TV-Sichtschutz ihn geschlossen oder am Öffnen gehindert hat. Ein von Hand geschlossener Rollladen bleibt unten. Aus: Der TV-Sichtschutz fährt nie nach oben; der Rollladen bleibt unten bis zur nächsten Fahrt einer anderen Funktion (z. B. morgens).\n↳ {inh_tv_return}",
                 "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
               }
@@ -3091,12 +3095,14 @@
               "data": {
                 "tv_entities": "TV-Entitäten",
                 "pos_tv": "TV-Position",
+                "tv_return": "Nach dem TV-Sichtschutz wieder hochfahren",
                 "tv_brightness": "TV-Sichtschutz unter Helligkeit",
                 "tv_power": "TV an ab Leistung"
               },
               "data_description": {
                 "tv_entities": "Mediaplayer (z. B. Android TV), Schalter, Binärsensor oder Leistungssensor in W. Ist einer davon im Dunkeln an, fährt der Rollladen auf die TV-Position.\n↳ {inh_tv_entities}",
-                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Ist der Fernseher aus, fährt der Rollladen in seinen Zielzustand zurück.\n↳ {inh_pos_tv}",
+                "pos_tv": "Hierhin fährt der Rollladen, solange im Dunkeln ein Fernseher läuft, damit niemand von außen das Bild sieht. Leer = Sichtschutzposition (abends). Fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, eine Schließfahrt (abends, Bewohner schlafen) fährt wie gewohnt weiter zu. Wenn der Fernseher aus ist: siehe Nach dem TV-Sichtschutz wieder hochfahren.\n↳ {inh_pos_tv}",
+                "tv_return": "Ist der Fernseher aus, fährt der Rollladen wieder hoch in seinen Zielzustand, aber nur, wenn der TV-Sichtschutz ihn geschlossen oder am Öffnen gehindert hat. Ein von Hand geschlossener Rollladen bleibt unten. Aus: Der TV-Sichtschutz fährt nie nach oben; der Rollladen bleibt unten bis zur nächsten Fahrt einer anderen Funktion (z. B. morgens).\n↳ {inh_tv_return}",
                 "tv_brightness": "Der TV-Sichtschutz beginnt, wenn die Helligkeit (Helligkeitssensoren der Seite Sensoren) bei laufendem Fernseher auf oder unter diesen Wert fällt, und bleibt, bis der Fernseher aus ist. 1000 lx: etwa ab hier überstrahlt ein helles Bild die Spiegelung der Scheibe. Ohne Helligkeitssensor: Sonne unter 3°.\n↳ {inh_tv_brightness}",
                 "tv_power": "Für einen Leistungssensor unter den TV-Entitäten: Ab dieser Leistung gilt der Fernseher als an. 20 W: deutlich über Standby (meist unter 2 W), unter jedem laufenden Fernseher.\n↳ {inh_tv_power}"
               }
@@ -3625,6 +3631,7 @@
         "tv_brightness": "TV-Sichtschutz unter Helligkeit",
         "tv_power": "TV an ab Leistung",
         "pos_tv": "TV-Position",
+        "tv_return": "Nach dem TV-Sichtschutz wieder hochfahren",
         "wake_entity": "Wecker",
         "wake_minutes": "Öffnen vor dem Wecker",
         "wake_steps": "Stufen",
@@ -4144,6 +4151,9 @@
       },
       "trigger_return": {
         "name": "Nach dem Trigger zurückfahren"
+      },
+      "tv_return": {
+        "name": "Nach dem TV-Sichtschutz wieder hochfahren"
       },
       "summer_no_close": {
         "name": "Im Sommer nicht schließen"

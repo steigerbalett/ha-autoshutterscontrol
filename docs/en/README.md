@@ -507,10 +507,13 @@ Page *Special functions*; fields with entities exist only on the cover.
   a switch, a binary sensor or a power sensor in W (on from *TV on from power*, default 20 W). While a TV is on
   and the brightness (sensors of the page *Sensors*) is at or below *TV privacy below brightness* (default
   1000 lx, without a brightness sensor: sun below 3°), the cover goes down to the *TV position* (empty = privacy
-  position, evening), so nobody outside sees the screen. It only closes: a cover further down stays, and a
+  position, evening), so nobody outside sees the screen. It only closes: neither its start nor its end
+  opens a cover that it did not close itself (or keep from opening); one closed further by hand stays down. A
   closing drive (evening, residents asleep, night position) goes further down as usual. It stays until the TV
   is off, also when it gets brighter; then the cover goes back to its target (the position before, unless
-  something else applies by now). The cover only goes down once a TV is on at two checks in a row
+  something else applies by now). With *Go back up after TV privacy* off it does not open at all then and stays
+  down until the next drive of another function (e.g. in the morning).
+  The cover only goes down once a TV is on at two checks in a row
   (at least 1 minute; a TV that reconnects often reports its old *playing* for a moment). ASC checks every
   minute whether the TV is still on. A TV entity that is *unavailable* or *unknown* keeps its last known state
   (a TV reports *off* before it drops off the network; a short network loss does not end the privacy), for at

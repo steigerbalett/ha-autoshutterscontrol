@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.7-beta.3
+
+Beta: HACS offers it once *Show beta versions* is switched on for the repository.
+
+- **TV privacy only closes**: neither its start nor its end opens a cover any more that TV privacy did not close
+  itself (or keep from opening). Before, a cover closed by hand went up when the TV was switched off, and with an
+  open window the start of the privacy could lift a cover to the ventilation position.
+- **Go back up after TV privacy** (new, page *Special functions*, group *TV privacy*, default on = as before): off
+  leaves the cover down when the TV is switched off, until the next drive of another function (e.g. in the morning).
+
 ## 2026.12.7-beta.2
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.

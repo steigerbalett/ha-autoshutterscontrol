@@ -1388,6 +1388,7 @@ SETTINGS: tuple[Setting, ...] = (
     Setting("tv_brightness", INT, 1000, SEC_SPECIAL, stage=4, minimum=0, maximum=200000, unit="lx"),
     Setting("tv_power", INT, 20, SEC_SPECIAL, stage=4, minimum=1, maximum=2000, unit="W"),
     Setting("pos_tv", INT, None, SEC_SPECIAL, stage=4, minimum=0, maximum=100, unit="%"),
+    Setting("tv_return", BOOL, True, SEC_SPECIAL, stage=4),
     # Wake-up light: open in steps before the alarm of the phone
     Setting(
         "wake_entity",
@@ -1881,7 +1882,7 @@ GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
             "trigger_position2",
             "trigger_return",
         ),
-        "tv": ("tv_entities", "pos_tv", "tv_brightness", "tv_power"),
+        "tv": ("tv_entities", "pos_tv", "tv_return", "tv_brightness", "tv_power"),
         "wake": ("wake_entity", "wake_minutes", "wake_steps", "pos_wake"),
         GROUP_EXPERT: ("wiggle_value", "wiggle_wait"),
     },

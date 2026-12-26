@@ -27,6 +27,8 @@ from ..const import (
     SWITCH_SELF_DEFENSE,
 )
 from ..engine.arbiter import (
+    REASON_MANUAL,
+    REASON_TV,
     REASON_WIGGLE,
     TRIGGER_EXTERNAL,
     TRIGGER_FORCE,
@@ -38,6 +40,7 @@ from ..engine.arbiter import (
     TRIGGER_SCHEDULE_DOWN,
     TRIGGER_TV,
     TRIGGER_WAKE,
+    tv_position,
 )
 from ..engine.daynight import DOWN, effective_down, effective_up
 from ..engine.period import in_period, parse_day
@@ -156,6 +159,27 @@ class SpecialMixin:
         """TV privacy holds the cover at the TV position (stays until the TV is off)."""
         return bool(self.state.get("tv"))
 
+    def mark_tv_kept(self) -> None:
+        """TV privacy closed the cover or kept it from opening."""
+        if not self.state.get("tv_kept"):
+            self.state["tv_kept"] = True
+            self._save()
+
+    def tv_return(self) -> bool:
+        """The end of TV privacy may open the cover again.
+
+        Only if the privacy closed it (or kept it from opening), and not when it was
+        closed further by hand meanwhile.
+        """
+        if self.tv_active or not self.cfg["tv_return"]:
+            return False
+        last = self.state.get("last") or {}
+        if last.get("reason") == REASON_MANUAL:
+            current = self.current_position()
+            if current is not None and current < tv_position(self.cfg) - self.cfg["tolerance"]:
+                return False
+        return bool(self.state.get("tv_kept")) or last.get("reason") == REASON_TV
+
     @callback
     def check_tv(self, now: datetime | None = None) -> None:
         """Start TV privacy when a TV is on in the dark, end it when the TV is off."""
@@ -176,6 +200,7 @@ class SpecialMixin:
             return
         if want:
             self.state["tv"] = True
+            self.state.pop("tv_kept", None)
         else:
             self.state.pop("tv", None)
         self._save()

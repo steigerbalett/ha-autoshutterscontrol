@@ -25,6 +25,7 @@ from ..const import (
 )
 from ..engine.arbiter import (
     BLOCK_AT_TARGET,
+    BLOCK_DIRECTION,
     BLOCK_GUEST,
     BLOCK_LOCKOUT,
     BLOCK_QUIET,
@@ -33,6 +34,7 @@ from ..engine.arbiter import (
     REASON_RAIN_WINDOW,
     TEMPORARY_REASONS,
     TRIGGER_APPLY_TARGET,
+    TRIGGER_TV,
     Decision,
     Situation,
     awning_wishes,
@@ -123,6 +125,7 @@ class DecisionMixin:
             before_up=self._before(self.next_up, self.cfg["block_before_up"], now),
             before_down=self._before(self.next_down, self.cfg["block_before_down"], now),
             awning=self.awning,
+            tv_return=self.tv_return(),
         )
 
     def _shading_from(self) -> float | None:
@@ -317,6 +320,13 @@ class DecisionMixin:
                 self.state["missed"] = True
                 self._save()
         self._log_skipped(decision)
+        if (
+            decision.source == "tv"
+            and trigger != TRIGGER_TV
+            and decision.blocked_by in (BLOCK_AT_TARGET, BLOCK_DIRECTION)
+        ):
+            # Another function would have opened now: made up for when the TV is off
+            self.mark_tv_kept()
         if decision.reason == REASON_RAIN_WINDOW:
             if not self._rain_window_notified:
                 self._rain_window_notified = True
@@ -373,6 +383,8 @@ class DecisionMixin:
             )
             self.notify()
             return decision
+        if decision.source == "tv":
+            self.mark_tv_kept()
         self._drive(decision.position, decision.reason, trigger, decision.source)  # type: ignore[arg-type]
         return decision
 

@@ -489,6 +489,9 @@
       "trigger_return": {
         "default": "mdi:gesture-tap"
       },
+      "tv_return": {
+        "default": "mdi:television"
+      },
       "summer_no_close": {
         "default": "mdi:toggle-switch-outline"
       },

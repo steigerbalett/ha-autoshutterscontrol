@@ -164,7 +164,9 @@ ihren Wartezeiten, Fensteränderungen, Entscheidungen und Fahrbefehle.
 3. **Speichern**.
 
 Läuft ein Fernseher und ist es dunkel (Helligkeit auf oder unter *TV-Sichtschutz unter Helligkeit*, Standard
-1000 lx), fährt der Rollladen auf die TV-Position. Ist der Fernseher aus, fährt er zurück. Eine Abendfahrt
+1000 lx), fährt der Rollladen auf die TV-Position. Ist der Fernseher aus, fährt er zurück, aber nur, wenn
+der TV-Sichtschutz ihn geschlossen hat. Soll er danach unten bleiben: **Nach dem TV-Sichtschutz wieder hochfahren**
+ausschalten. Eine Abendfahrt
 schließt wie gewohnt; ein Rollladen, der schon weiter unten ist, bleibt. Mit einem Leistungssensor gilt der
 Fernseher ab *TV an ab Leistung* (Standard 20 W) als an. Der Fernseher muss mindestens eine Minute an sein, bevor der
 Rollladen fährt. Ist er *nicht verfügbar*, gilt sein letzter bekannter Zustand, höchstens 10 Minuten lang, auch direkt

@@ -519,10 +519,13 @@ Seite *Sonderfunktionen*; Felder mit Entitäten gibt es nur am Rollladen.
   Leistung*, Standard 20 W). Läuft ein Fernseher und ist die Helligkeit (Sensoren der Seite *Sensoren*) auf oder
   unter *TV-Sichtschutz unter Helligkeit* (Standard 1000 lx, ohne Helligkeitssensor: Sonne unter 3°), fährt der
   Rollladen auf die *TV-Position* (leer = Sichtschutzposition abends), damit niemand von außen das Bild sieht.
-  Er fährt nur nach unten: Ein weiter geschlossener Rollladen bleibt, und eine Schließfahrt (abends, Bewohner
-  schlafen, Nachtposition) fährt wie gewohnt weiter zu. Der Sichtschutz bleibt, bis der Fernseher aus ist, auch
+  Er schließt nur: Weder Beginn noch Ende des Sichtschutzes öffnen einen Rollladen, den er nicht selbst
+  geschlossen (oder am Öffnen gehindert) hat; ein von Hand weiter geschlossener bleibt unten.
+  Eine Schließfahrt (abends, Bewohner schlafen, Nachtposition) fährt wie gewohnt weiter zu. Der Sichtschutz bleibt, bis der Fernseher aus ist, auch
   wenn es heller wird; dann fährt der Rollladen in seinen Zielzustand (die Position davor, außer inzwischen gilt
-  etwas anderes). Der Rollladen fährt erst, wenn ein Fernseher bei zwei Prüfungen nacheinander an ist
+  etwas anderes). Mit *Nach dem TV-Sichtschutz wieder hochfahren* aus fährt er dann gar nicht nach oben, sondern
+  bleibt bis zur nächsten Fahrt einer anderen Funktion unten (z. B. morgens).
+  Der Rollladen fährt erst, wenn ein Fernseher bei zwei Prüfungen nacheinander an ist
   (mindestens 1 Minute; ein Fernseher meldet beim Wiederverbinden oft kurz sein altes *playing*). ASC prüft jede
   Minute, ob der Fernseher noch an ist. Ist eine TV-Entität *nicht verfügbar* oder *unbekannt*, gilt ihr letzter
   bekannter Zustand (ein Fernseher meldet *aus*, bevor er aus dem Netz verschwindet; ein kurzer Netzausfall
