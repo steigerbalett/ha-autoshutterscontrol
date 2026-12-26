@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.7
+
+This release contains 2026.12.7-beta.1 to beta.3 (details below), in short:
+
+- **TV privacy only closes**: neither its start nor its end opens a cover any more that TV privacy did not close
+  itself (or keep from opening). A cover closed by hand stays down when the TV is switched off.
+- **Go back up after TV privacy** (new, page *Special functions*, group *TV privacy*, default on = as before): off
+  leaves the cover down when the TV is switched off, until the next drive of another function (e.g. in the morning).
+- **TV privacy starts and holds more reliably**: the cover only goes down once a TV is on for at least 1 minute;
+  *unavailable* never starts the privacy and holds it for at most 10 minutes, also over a restart of Home Assistant.
+- **Help texts** for about 50 settings that had none; ASC is in the HACS default list, the guides say so.
+
 ## 2026.12.7-beta.3
 
 Beta: HACS offers it once *Show beta versions* is switched on for the repository.
