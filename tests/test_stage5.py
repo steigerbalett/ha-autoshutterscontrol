@@ -11,10 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    async_capture_events,
-    async_fire_time_changed,
-)
+from pytest_homeassistant.common import async_capture_events, async_fire_time_changed
 
 from custom_components.autoshutterscontrol.const import DOMAIN, STORAGE_KEY
 from custom_components.autoshutterscontrol.diagnostics import async_get_config_entry_diagnostics

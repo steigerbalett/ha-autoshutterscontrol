@@ -123,7 +123,7 @@ async def test_pause_without_duration(hass: HomeAssistant, freezer) -> None:
 
 async def test_no_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from custom_components.autoshutterscontrol import _unlink_cover_devices
 
@@ -173,7 +173,7 @@ async def test_no_link_on_the_cover_device(hass: HomeAssistant, freezer) -> None
 
 async def test_own_address_is_kept(hass: HomeAssistant, freezer) -> None:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from .helpers import setup_hass
 

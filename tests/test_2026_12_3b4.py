@@ -8,7 +8,7 @@ import threading
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.script import SCRIPT_MODE_PARALLEL, SCRIPT_MODE_QUEUED
 import pytest
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant.common import async_mock_service
 
 from custom_components.autoshutterscontrol import fhem_entities
 from custom_components.autoshutterscontrol.engine import fhem

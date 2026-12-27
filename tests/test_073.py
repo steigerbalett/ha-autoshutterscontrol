@@ -7,10 +7,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import (
-    async_capture_events,
-    async_fire_time_changed,
-)
+from pytest_homeassistant.common import async_capture_events, async_fire_time_changed
 
 from custom_components.autoshutterscontrol.const import DOMAIN
 
@@ -337,7 +334,7 @@ async def test_guest_only_manual(hass: HomeAssistant, freezer) -> None:
 
 async def test_entities_on_the_cover_device(hass: HomeAssistant, freezer) -> None:
     from homeassistant.helpers import device_registry as dr
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     await setup_hass(hass)
     freezer.move_to(local(2026, 11, 25, 12, 0))
